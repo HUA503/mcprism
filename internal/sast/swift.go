@@ -2,6 +2,7 @@ package sast
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -10,6 +11,8 @@ import (
 // lexical pass: it does not type-check Swift or resolve helpers across files.
 var (
 	swiftToolHandlerRe = regexp.MustCompile(`\.\s*withMethodHandler\s*\(\s*CallTool\s*\.\s*self\s*\)\s*\{\s*([A-Za-z_][A-Za-z0-9_]*)\s+in\b`)
+	swiftFunctionRe    = regexp.MustCompile(`(?s)\bfunc\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>]+>\s*)?\(([^()]*)\)\s*(?:(?:async|throws|rethrows)\s*)*(?:->\s*[^{}]+)?\{`)
+	swiftCallRe        = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
 	swiftLetVarRe      = regexp.MustCompile(`\b(?:let|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]+)?\s*=\s*([^\n;]+)`)
 	swiftPropAssignRe  = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*(arguments|executableURL)\s*=\s*([^\n;]+)`)
 	swiftProcessRe     = regexp.MustCompile(`\bProcess\s*\(`)
@@ -18,6 +21,24 @@ var (
 	swiftFileCallRe    = regexp.MustCompile(`(?:\b(?:Data|String)\s*\(\s*(?:contentsOf|contentsOfFile)\s*:|\bFileHandle\s*\(\s*for(?:Reading|Writing)AtPath\s*:|\bFileHandle\s*\(\s*for(?:Reading|Writing)From\s*:|\b(?:contents|createFile|removeItem|attributesOfItem|fileExists|createDirectory|contentsOfDirectory)\s*\(\s*at(?:Path)?\s*:|\b(?:open|fopen)\s*\()`)
 	swiftSystemCallRe  = regexp.MustCompile(`\b(?:system|popen|execv|execve|posix_spawn)\s*\(`)
 )
+
+const maxSwiftHelperDepth = 8
+
+type swiftFunction struct {
+	name      string
+	params    []string
+	body      string
+	startLine int
+}
+
+type swiftHandler struct {
+	name      string
+	request   string
+	seeded    map[string]bool
+	body      string
+	startLine int
+	depth     int
+}
 
 func analyzeSwift(path string) []Issue {
 	lines, src := readLines(path)
@@ -29,6 +50,8 @@ func analyzeSwift(path string) []Issue {
 	for _, line := range maskedLines(lines, maskSwiftComments) {
 		out = append(out, lineSecretIssues(path, line)...)
 	}
+	functions := extractSwiftFunctions(code)
+	var queue []swiftHandler
 	for _, match := range swiftToolHandlerRe.FindAllStringSubmatchIndex(code, -1) {
 		param := code[match[2]:match[3]]
 		open := strings.LastIndexByte(code[match[0]:match[1]], '{') + match[0]
@@ -39,16 +62,81 @@ func analyzeSwift(path string) []Issue {
 		bodyStart := open + 1
 		body := code[bodyStart:close]
 		baseLine := strings.Count(src[:bodyStart], "\n") + 1
-		out = append(out, scanSwiftToolBody(path, lines, body, param, baseLine)...)
+		queue = append(queue, swiftHandler{
+			name: "tool@" + strconv.Itoa(baseLine), request: param,
+			body: body, startLine: baseLine,
+		})
+	}
+	seen := map[string]bool{}
+	for head := 0; head < len(queue); head++ {
+		handler := queue[head]
+		key := handler.name + "::" + javaTaintKey(handler.name, handler.seeded)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		issues, helpers := scanSwiftToolBody(path, lines, handler, functions)
+		out = append(out, issues...)
+		queue = append(queue, helpers...)
 	}
 	return dedupIssues(out)
 }
 
-func scanSwiftToolBody(path string, lines []srcLine, body, request string, baseLine int) []Issue {
+func extractSwiftFunctions(code string) map[string]swiftFunction {
+	functions := map[string]swiftFunction{}
+	counts := map[string]int{}
+	ambiguous := map[string]bool{}
+	for _, match := range swiftFunctionRe.FindAllStringSubmatchIndex(code, -1) {
+		name := code[match[2]:match[3]]
+		counts[name]++
+		if counts[name] > 1 {
+			delete(functions, name)
+			ambiguous[name] = true
+			continue
+		}
+		if ambiguous[name] {
+			continue
+		}
+		open := strings.LastIndexByte(code[match[0]:match[1]], '{') + match[0]
+		close := matchClose(code, open, '{', '}')
+		if close < 0 {
+			continue
+		}
+		functions[name] = swiftFunction{
+			name: name, params: swiftParameterNames(code[match[4]:match[5]]),
+			body: code[open+1 : close], startLine: strings.Count(code[:open+1], "\n") + 1,
+		}
+	}
+	return functions
+}
+
+func swiftParameterNames(text string) []string {
+	var names []string
+	for _, param := range splitJavaTopLevel(text) {
+		declaration := strings.TrimSpace(strings.SplitN(param, "=", 2)[0])
+		if colon := strings.IndexByte(declaration, ':'); colon >= 0 {
+			declaration = declaration[:colon]
+		}
+		ids := regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`).FindAllString(declaration, -1)
+		if len(ids) != 0 {
+			names = append(names, ids[len(ids)-1])
+		}
+	}
+	return names
+}
+
+func scanSwiftToolBody(path string, lines []srcLine, handler swiftHandler, functions map[string]swiftFunction) ([]Issue, []swiftHandler) {
+	body := handler.body
 	tainted := map[string]bool{}
-	source := regexp.MustCompile(`\b` + regexp.QuoteMeta(request) + `\s*\.\s*arguments\b`)
+	for name := range handler.seeded {
+		tainted[name] = true
+	}
+	var source *regexp.Regexp
+	if handler.request != "" {
+		source = regexp.MustCompile(`\b` + regexp.QuoteMeta(handler.request) + `\s*\.\s*arguments\b`)
+	}
 	exprIsTainted := func(expr string) bool {
-		if source.MatchString(expr) {
+		if source != nil && source.MatchString(expr) {
 			return true
 		}
 		for name := range tainted {
@@ -67,7 +155,7 @@ func scanSwiftToolBody(path string, lines []srcLine, body, request string, baseL
 			}
 		}
 	}
-	lineAt := func(offset int) int { return baseLine + strings.Count(body[:offset], "\n") }
+	lineAt := func(offset int) int { return handler.startLine + strings.Count(body[:offset], "\n") }
 	codeAt := func(line int) string {
 		if line > 0 && line <= len(lines) {
 			return trimCode(lines[line-1].text)
@@ -75,6 +163,7 @@ func scanSwiftToolBody(path string, lines []srcLine, body, request string, baseL
 		return ""
 	}
 	var out []Issue
+	var helpers []swiftHandler
 	addSink := func(pattern *regexp.Regexp, ruleID, title string, severity Severity, advice string) {
 		for _, match := range pattern.FindAllStringIndex(body, -1) {
 			open := strings.LastIndexByte(body[match[0]:match[1]], '(')
@@ -130,7 +219,38 @@ func scanSwiftToolBody(path string, lines []srcLine, body, request string, baseL
 		"Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing.")
 	addSink(swiftFileCallRe, "MCP803", "Tool argument reaches a Swift filesystem path", SeverityHigh,
 		"Resolve the path against a fixed base directory and verify the normalized path remains inside that directory.")
-	return out
+	if handler.depth < maxSwiftHelperDepth {
+		for _, match := range swiftCallRe.FindAllStringSubmatchIndex(body, -1) {
+			name := body[match[2]:match[3]]
+			function, ok := functions[name]
+			if !ok || len(function.params) == 0 {
+				continue
+			}
+			open := strings.LastIndexByte(body[match[0]:match[1]], '(') + match[0]
+			close := matchClose(body, open, '(', ')')
+			if close < 0 {
+				continue
+			}
+			args := splitJavaTopLevel(body[open+1 : close])
+			if len(args) != len(function.params) {
+				continue
+			}
+			seeded := map[string]bool{}
+			for i, arg := range args {
+				if exprIsTainted(arg) {
+					seeded[function.params[i]] = true
+				}
+			}
+			if len(seeded) == 0 {
+				continue
+			}
+			helpers = append(helpers, swiftHandler{
+				name: function.name, seeded: seeded, body: function.body,
+				startLine: function.startLine, depth: handler.depth + 1,
+			})
+		}
+	}
+	return out, helpers
 }
 
 // maskSwiftNonCode preserves offsets and line numbers while hiding comments
