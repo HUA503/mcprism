@@ -7,8 +7,10 @@ don't cross-post identical text everywhere.
 
 **Current release: [v0.43.29](https://github.com/HUA503/mcprism/releases/tag/v0.43.29).**
 The copy below reflects the current product and privacy boundaries.
+Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
+Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** Rust source scans follow tool-controlled arguments through direct module paths and common grouped imports such as `use crate::helpers::{run, sanitize as clean};` when the free function name is unique. See the [v0.43.26 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.26).
+**Latest improvement:** v0.43.29 reports source files and directory branches skipped by SAST bounds, unreadable entries, and source trees with no supported files. The warnings appear separately from security findings in CLI and report formats; the GitHub Action lists skipped paths and exposes a coverage-warning count. See the [v0.43.29 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.29).
 
 ## The hook
 
@@ -147,7 +149,8 @@ and source scans run offline; the optional Registry commands fetch public
 metadata, and live probing is opt-in. It reads launch commands, checks source
 code and tool metadata, and flags shell+network risks, injected descriptions,
 secrets, and metadata endpoints. YAML policies and SARIF, JUnit XML, CycloneDX,
-and CSV output let teams gate on a score or grade.
+and CSV output let teams gate on a score or grade. The GitHub Action also lists
+source paths skipped by analysis bounds and exposes `coverage-warning-count`.
 
 https://github.com/HUA503/mcprism
 ```
@@ -207,6 +210,8 @@ MCP 现在 Claude、Cursor、VS Code 都内置了，但加一个 server 基本�
 
 mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命令、只枚举工具不调用、检查工具描述里的注入指令、按类型和熵识别密钥、检查云元数据等网络目标，给出 0-100 分和 A-F 评级，映射 OWASP MCP。
 
+源码分析遇到文件大小、目录深度或总源码量限制时会明确列出跳过的路径；GitHub Action 也会显示覆盖警告数量，避免把受限扫描误当作完整扫描。
+
 单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存工具定义指纹，发现工具清单变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Claude、Codex、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、Kiro、Amazon Q、GitHub Copilot CLI 和 Zed 等客户端的 MCP 配置；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
 
 攻击面分析（含示例）：https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
@@ -244,7 +249,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open (updated Nov 27, 2026) | Based on current main and refreshed to v0.29.0; awaiting review | MCP Scanners |
-| [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Open (updated Nov 27, 2026) | Refreshed description to v0.29.0 capabilities; awaiting review | Tools and code |
-| [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Nov 27, 2026) | Wait for `approved-for-pr`; proposal evidence still points to v0.2.0 | Emerging list |
+| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open (checked Nov 29, 2026; last updated Nov 27) | Listing is awaiting review; its language list currently omits Java, Kotlin, Swift and C# | MCP Scanners |
+| [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Open (checked Nov 29, 2026; last updated Nov 27) | Listing is awaiting review; its language list currently omits Java, Kotlin, Swift and C# | Tools and code |
+| [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Nov 29, 2026; last updated Sep 30) | Wait for `approved-for-pr`; proposal evidence still points to v0.2.0 | Emerging list |
 | mcp.so / Glama |  |  | These catalog servers; list only if a tools section applies |
