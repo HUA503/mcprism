@@ -32,11 +32,6 @@ semantic versioning.
 - Follow typed, uniquely resolved Java helper calls across source files, with
   a bounded project index and sink locations reported in the helper file.
 
-### Fixed
-
-- Skip PAX metadata headers when extracting public GitHub source archives, so
-  repositories using these headers can be scanned with `vet --repo`.
-
 ### Added
 
 - Add initial Kotlin SAST for official SDK `server.addTool` trailing-lambda
@@ -65,6 +60,13 @@ semantic versioning.
 
 - Add bilingual guidance to issue forms so English- and Chinese-speaking users
   can ask questions, report bugs and suggest features with safer examples.
+
+## [0.43.9] - 2026-11-29
+
+### Fixed
+
+- Skip PAX metadata headers when extracting public GitHub source archives, so
+  repositories using these headers can be scanned with `vet --repo`.
 
 ## [0.43.8] - 2026-11-29
 
@@ -864,6 +866,7 @@ secrets on a command line no longer appear in reports.
 [0.39.0]: https://github.com/HUA503/mcprism/compare/v0.38.0...v0.39.0
 [0.41.0]: https://github.com/HUA503/mcprism/compare/v0.40.0...v0.41.0
 [0.43.8]: https://github.com/HUA503/mcprism/compare/v0.43.7...v0.43.8
+[0.43.9]: https://github.com/HUA503/mcprism/compare/v0.43.8...v0.43.9
 [0.43.7]: https://github.com/HUA503/mcprism/compare/v0.43.6...v0.43.7
 [0.43.6]: https://github.com/HUA503/mcprism/compare/v0.43.5...v0.43.6
 [0.43.5]: https://github.com/HUA503/mcprism/compare/v0.43.4...v0.43.5
