@@ -68,6 +68,7 @@ var pyToolDecRe = regexp.MustCompile(`@[\w\.]+\.(tool|call_tool)\b`)
 var pyDefRe = regexp.MustCompile(`\bdef\s+(\w+)\s*\(([^)]*)\)`)
 var pyCallRe = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*\(`)
 var pyAssignmentTargetRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*(.*?)\s*$`)
+var pyKeywordArgRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*=\s*(.*)$`)
 var pyCallableExprRe = regexp.MustCompile(`^[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*$`)
 var pyFromImportRe = regexp.MustCompile(`^from\s+(\.*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\.+)\s+import\s+(.+?)\s*$`)
 var pyImportRe = regexp.MustCompile(`^import\s+(.+?)\s*$`)
@@ -210,6 +211,89 @@ func pythonCalls(text string, imports pythonImports, targets ...string) []python
 	}
 	sort.Slice(calls, func(i, j int) bool { return calls[i].start < calls[j].start })
 	return calls
+}
+
+// pythonHTTPURLArgument selects the URL across simple verb calls and generic
+// request/stream methods, whose first positional argument is the HTTP method.
+func pythonHTTPURLArgument(args, target string) string {
+	var positional []string
+	for _, arg := range splitCallArgs(args) {
+		if m := pyKeywordArgRe.FindStringSubmatch(arg); m != nil {
+			if m[1] == "url" {
+				return strings.TrimSpace(m[2])
+			}
+			continue
+		}
+		positional = append(positional, strings.TrimSpace(arg))
+	}
+	index := 0
+	if strings.HasSuffix(target, ".request") || strings.HasSuffix(target, ".stream") {
+		index = 1 // requests/httpx.request(method, url, ...)
+	}
+	if index >= len(positional) {
+		return ""
+	}
+	return positional[index]
+}
+
+// pythonHTTPClientReceivers recognizes explicitly constructed HTTP clients;
+// unknown receivers are left alone to avoid treating arbitrary .get() methods
+// as network sinks.
+func pythonHTTPClientReceivers(text string, imports pythonImports) map[string]bool {
+	constructors := []string{"requests.Session", "requests.session", "httpx.Client", "httpx.AsyncClient", "aiohttp.ClientSession"}
+	assignments := map[string]string{}
+	ambiguous := map[string]bool{}
+	contextClients := map[string]bool{}
+	withClientRe := regexp.MustCompile(`^\s*(?:async\s+)?with\s+(.+?)\s+as\s+([A-Za-z_]\w*)\s*:`)
+	for _, line := range strings.Split(text, "\n") {
+		if m := withClientRe.FindStringSubmatch(line); m != nil {
+			expression, name := strings.TrimSpace(m[1]), m[2]
+			for _, constructor := range pythonCalls(expression, imports, constructors...) {
+				open := constructor.end - 1
+				close := matchClose(expression, open, '(', ')')
+				if close >= 0 && strings.TrimSpace(expression[:constructor.start]) == "" && strings.TrimSpace(expression[close+1:]) == "" {
+					contextClients[name] = true
+					break
+				}
+			}
+		}
+		m := pyAssignmentTargetRe.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		name, expression := m[1], strings.TrimSpace(m[2])
+		isHTTPClient := false
+		for _, constructor := range pythonCalls(expression, imports, constructors...) {
+			open := constructor.end - 1
+			close := matchClose(expression, open, '(', ')')
+			if close >= 0 && strings.TrimSpace(expression[:constructor.start]) == "" && strings.TrimSpace(expression[close+1:]) == "" {
+				isHTTPClient = true
+				break
+			}
+		}
+		if prior, exists := assignments[name]; exists {
+			if prior != expression {
+				delete(assignments, name)
+				ambiguous[name] = true
+			}
+			continue
+		}
+		if isHTTPClient && !ambiguous[name] {
+			assignments[name] = expression
+		} else if ambiguous[name] {
+			delete(assignments, name)
+		}
+	}
+	clients := make(map[string]bool, len(assignments))
+	for name := range assignments {
+		clients[name] = true
+	}
+	for name := range contextClients {
+		if !ambiguous[name] {
+			clients[name] = true
+		}
+	}
+	return clients
 }
 
 // pythonCallableAliases follows simple local assignments of imported callables,
@@ -930,16 +1014,50 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 	}
 
 	// 3. outbound network (SSRF)
-	netTargets := []string{"requests.get", "requests.post", "requests.put", "requests.request", "httpx.get", "httpx.post", "httpx.put", "urllib.request.urlopen", "urllib.urlopen", "urlopen"}
+	netTargets := []string{
+		"requests.get", "requests.post", "requests.put", "requests.patch",
+		"requests.delete", "requests.head", "requests.options", "requests.request",
+		"httpx.get", "httpx.post", "httpx.put", "httpx.patch",
+		"httpx.delete", "httpx.head", "httpx.options", "httpx.request",
+		"aiohttp.request",
+		"urllib.request.urlopen", "urllib.urlopen", "urlopen",
+	}
 	for _, call := range pythonCalls(text, imports, netTargets...) {
 		open := call.end - 1
 		close := matchClose(text, open, '(', ')')
+		if close < 0 {
+			continue
+		}
 		arg := text[open+1 : close]
-		firstArg, _ := splitTopComma(arg)
+		urlArg := pythonHTTPURLArgument(arg, call.canonical)
+		if urlArg == "" {
+			continue
+		}
 		line := off2line(call.start)
 		code := lineText(b, line)
-		if pyControllable(firstArg, b.params) && !isConstURLArg(firstArg) {
+		if pyControllable(urlArg, b.params) && !isConstURLArg(urlArg) {
 			out = append(out, issue(path, "MCP802", "Tool argument controls a request URL (SSRF)", SeverityHigh, line, code,
+				"Pin a constant base URL or allow-list hosts, and block metadata endpoints and private ranges."))
+		}
+	}
+	for receiver := range pythonHTTPClientReceivers(text, imports) {
+		methodRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(receiver) + `\s*\.\s*(get|post|put|patch|delete|head|options|request|stream|ws_connect)\s*\(`)
+		for _, match := range methodRe.FindAllStringIndex(text, -1) {
+			open := strings.LastIndex(text[match[0]:match[1]], "(") + match[0]
+			close := matchClose(text, open, '(', ')')
+			if close < 0 {
+				continue
+			}
+			method := strings.TrimSpace(text[match[0]:open])
+			if dot := strings.LastIndex(method, "."); dot >= 0 {
+				method = method[dot+1:]
+			}
+			urlArg := pythonHTTPURLArgument(text[open+1:close], "http-client."+method)
+			if !pyControllable(urlArg, b.params) || isConstURLArg(urlArg) {
+				continue
+			}
+			line := off2line(match[0])
+			out = append(out, issue(path, "MCP802", "Tool argument controls a request URL (SSRF)", SeverityHigh, line, lineText(b, line),
 				"Pin a constant base URL or allow-list hosts, and block metadata endpoints and private ranges."))
 		}
 	}

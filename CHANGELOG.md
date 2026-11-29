@@ -6,6 +6,12 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Improved
+
+- Expand Python SSRF sink coverage to `requests`, `httpx` and `aiohttp` request
+  methods, including session/client instances and correct method-plus-URL
+  argument handling for generic `request()` calls.
+
 ## [0.43.17] - 2026-11-29
 
 ### Improved
