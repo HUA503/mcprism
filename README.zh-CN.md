@@ -328,6 +328,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | `--profile` | 内置基线：`default` · `strict` · `ci` |
 | `--suppressions` | 抑制清单 YAML 文件路径 |
 | `--fail-on` | 有未被抑制的发现达到指定严重级别时判定审查失败，可选 `critical` / `high` / `medium` / `low` |
+| `--fail-on-coverage-warning` | 源码分析因跳过文件或 helper 而不完整时判定失败 |
 | `--timeout` | 单个 server 的握手超时（默认 `10s`） |
 | `--project-only`（`scan`） | 只自动发现项目级配置，跳过用户级配置。用 `--project DIR` 指定起始目录。 |
 | `-i, --interactive` | 在 TUI 中浏览发现 |
@@ -348,7 +349,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | 退出码 | 含义 |
 |---|---|
 | `0` | 审查完成并通过检查。 |
-| `1` | 策略检查或 `--fail-on` 检查未通过，报告照常输出。 |
+| `1` | 策略检查、`--fail-on` 或 `--fail-on-coverage-warning` 检查未通过，报告照常输出。 |
 | `2` | 命令执行失败，例如参数无效、显式扫描的目录中存在无法解析的配置文件，或报告写入失败。 |
 
 ## 示例输出
@@ -591,6 +592,8 @@ jobs:
           source-target: ./server
           sarif-file: mcprism.sarif
           source-sarif-file: mcprism-source.sarif
+          # 可选：源码文件或 helper 未能完整分析时让构建失败。
+          # fail-on-coverage-warning: true
           # 可选：会动态连接单个 server；请使用不含密钥的隔离 runner。
           # inventory-target: mcp.json
           # inventory-baseline: mcp.tools.lock.json
@@ -615,6 +618,8 @@ jobs:
 Jenkins、GitLab 等其他 CI 请使用上面的 CLI 示例。
 Action 会在 workflow 摘要中显示 SARIF 严重级别统计；源码扫描不完整时还会列出跳过的路径，并提供
 `findings-count`、`source-findings-count` 与 `coverage-warning-count` 输出，供后续步骤使用。
+覆盖警告默认只展示，不会让构建失败。设置 `fail-on-coverage-warning: true` 可将不完整的源码扫描作为失败条件；
+CLI 对应参数为 `mcprism vet ./server --fail-on-coverage-warning`。
 GitHub-hosted Linux/macOS runner 使用预装的 `jq` 统计 SARIF；Windows 使用 PowerShell 内置 JSON 解析。
 Action 固定到 release tag 时会自动使用同版本二进制。需要更强的供应链保护时，可将 Action 固定到完整 commit SHA。
 

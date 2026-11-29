@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Add `--fail-on-coverage-warning` for CI gates that require complete source
+  analysis, and expose the option through the GitHub Action on Linux, macOS and
+  Windows runners.
+
 ## [0.43.30] - 2026-11-29
 
 ### Improved

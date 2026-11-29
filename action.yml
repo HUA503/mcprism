@@ -46,6 +46,10 @@ inputs:
   fail-on:
     description: Optional severity threshold that fails the scan.
     required: false
+  fail-on-coverage-warning:
+    description: Fail when source analysis reports incomplete coverage because files or helpers were skipped.
+    required: false
+    default: "false"
   sarif-file:
     description: SARIF report path relative to the workspace.
     required: false
@@ -94,6 +98,7 @@ runs:
         MC_PRISM_INVENTORY_TARGET: ${{ inputs['inventory-target'] }}
         MC_PRISM_INVENTORY_BASELINE: ${{ inputs['inventory-baseline'] }}
         MC_PRISM_FAIL_ON: ${{ inputs['fail-on'] }}
+        MC_PRISM_FAIL_ON_COVERAGE_WARNING: ${{ inputs['fail-on-coverage-warning'] }}
         MC_PRISM_SARIF_FILE: ${{ inputs.sarif-file }}
       run: bash "$GITHUB_ACTION_PATH/action-entrypoint.sh"
     - id: scan-windows
@@ -113,5 +118,6 @@ runs:
         MC_PRISM_INVENTORY_TARGET: ${{ inputs['inventory-target'] }}
         MC_PRISM_INVENTORY_BASELINE: ${{ inputs['inventory-baseline'] }}
         MC_PRISM_FAIL_ON: ${{ inputs['fail-on'] }}
+        MC_PRISM_FAIL_ON_COVERAGE_WARNING: ${{ inputs['fail-on-coverage-warning'] }}
         MC_PRISM_SARIF_FILE: ${{ inputs.sarif-file }}
       run: '& (Join-Path $env:GITHUB_ACTION_PATH "action-entrypoint.ps1")'
