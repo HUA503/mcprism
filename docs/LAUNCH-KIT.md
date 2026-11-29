@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.13](https://github.com/HUA503/mcprism/releases/tag/v0.43.13).**
+**Current release: [v0.43.14](https://github.com/HUA503/mcprism/releases/tag/v0.43.14).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** The VS Code extension can cancel long workspace scans and keeps findings from completed folders. See the [v0.43.13 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.13).
+**Latest improvement:** Swift MCP servers now receive initial source analysis for tool-controlled process, URLSession and filesystem flows. See the [v0.43.14 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.14).
 
 ## The hook
 

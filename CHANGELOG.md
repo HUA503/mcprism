@@ -33,10 +33,6 @@ semantic versioning.
   a bounded project index and sink locations reported in the helper file.
 
 ### Added
-
-- Add initial Swift SAST for official MCP Swift SDK `withMethodHandler(CallTool.self)`
-  callbacks, tracing tool arguments through local assignments into process,
-  network-request and filesystem sinks.
 - Add initial Kotlin SAST for official SDK `server.addTool` trailing-lambda
   handlers, tracing request arguments through simple local assignments and
   uniquely named block-bodied and simple expression-bodied helper chains up to
@@ -63,6 +59,14 @@ semantic versioning.
 
 - Add bilingual guidance to issue forms so English- and Chinese-speaking users
   can ask questions, report bugs and suggest features with safer examples.
+
+## [0.43.14] - 2026-11-29
+
+### Added
+
+- Add initial Swift SAST for official MCP Swift SDK `withMethodHandler(CallTool.self)`
+  callbacks, tracing tool arguments through local assignments into process,
+  network-request and filesystem sinks.
 
 ## [0.43.13] - 2026-11-29
 
@@ -900,6 +904,7 @@ secrets on a command line no longer appear in reports.
 [0.43.9]: https://github.com/HUA503/mcprism/compare/v0.43.8...v0.43.9
 [0.43.11]: https://github.com/HUA503/mcprism/compare/v0.43.10...v0.43.11
 [0.43.12]: https://github.com/HUA503/mcprism/compare/v0.43.11...v0.43.12
+[0.43.14]: https://github.com/HUA503/mcprism/compare/v0.43.13...v0.43.14
 [0.43.13]: https://github.com/HUA503/mcprism/compare/v0.43.12...v0.43.13
 [0.43.10]: https://github.com/HUA503/mcprism/compare/v0.43.9...v0.43.10
 [0.43.7]: https://github.com/HUA503/mcprism/compare/v0.43.6...v0.43.7
