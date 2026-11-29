@@ -33,7 +33,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.29" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
+  <img src="assets/demo.gif?v=0.43.30" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ mcprism vet server.py            # 审查单个文件
 `vet` 默认只做静态分析，不会运行目标。加 `--probe` 才会启动它并枚举 tools、resources 和 prompts。源码目录或文件会走下面的源码分析引擎，不需要联网。`--repo` 会下载公开 GitHub 仓库的源码归档进行静态检查，不会运行下载的代码；省略 `--ref` 时使用仓库默认分支。
 
 <p align="center">
-  <img src="assets/vet.png?v=0.43.29" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">
+  <img src="assets/vet.png?v=0.43.30" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">
 </p>
 
 ## VS Code 编辑器
@@ -170,13 +170,13 @@ mcprism vet server.py            # 审查单个文件
 ## 报告
 
 <p align="center">
-  <img src="assets/screenshot-dynamic.png?v=0.43.29-zh-demo" alt="mcprism 对在线 server 的 HTML 报告" width="86%">
+  <img src="assets/screenshot-dynamic.png?v=0.43.30-zh-demo" alt="mcprism 对在线 server 的 HTML 报告" width="86%">
 </p>
 
 跨多个 server 的批量审查（静态模式）：
 
 <p align="center">
-  <img src="assets/screenshot-static.png?v=0.43.29" alt="mcprism 跨多个 server 的 HTML 报告" width="70%">
+  <img src="assets/screenshot-static.png?v=0.43.30" alt="mcprism 跨多个 server 的 HTML 报告" width="70%">
 </p>
 
 ## 安装
@@ -186,7 +186,7 @@ mcprism vet server.py            # 审查单个文件
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # 固定安装版本，不使用 latest
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.29 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.30 sh
 ```
 
 ```powershell
@@ -194,7 +194,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
-$env:MC_PRISM_VERSION = "v0.43.29"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.30"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -356,7 +356,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 以静态模式扫描两个本地 server：
 
 ```text
-◆ mcprism   v0.43.29 · 2026-11-29
+◆ mcprism   v0.43.30 · 2026-11-29
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -481,14 +481,14 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 - Python/Go 会保守地把包含受控变量的局部赋值结果也视为受控，不会分析 helper 实际返回什么；简单的 tuple/list 解包赋值也会传播 taint，Python 支持 `*rest` 目标，Go 同时支持 `var` 声明。Go 的多个 RHS 表达式会按位置追踪；若单个 helper 调用返回多个值，只要调用参数受控，就会保守地将所有目标都标记为受控。因此，即使 helper 总是返回固定白名单值，调用处仍可能报风险。报告需要结合 helper 实现复核。
 - Rust 跨文件追踪只在目录扫描时启用，且仅解析 Cargo 同包内简单 `crate`/`self`/`super` 导入（含分组导入和别名）及直接限定调用的唯一自由函数；重导出和 `tests`、`examples`、`benches`、`src/bin` 文件不会纳入共享 helper 分析。
 - Go 使用标准库 `go/parser` 定位 helper 函数边界，并会跟踪 `run := exec.Command` 这类简单的本地进程执行函数别名；动态表达式和被赋予不同值的变量不会跟踪，且尚未构建全程序数据流图。JS/Python 没有使用 tree-sitter。
-- 源码扫描对单个文件限制为 2 MiB、每棵目录树限制为 64 MiB、最多进入 12 层目录。被跳过的文件、目录、没有可分析源码的目录和文件系统错误会作为覆盖范围警告显示；判断扫描结果前请先检查这些警告。
+- 源码扫描对单个文件限制为 2 MiB、每棵目录树限制为 64 MiB、最多进入 12 层目录。跨文件 helper 分析触及各语言的深度、文件数或体积上限时也会发出覆盖范围警告；被跳过的文件、目录、没有可分析源码的目录和文件系统错误同样会显示。判断扫描结果前请先检查这些警告。
 - Rust 识别 `rmcp` 的 `#[tool]` 宏，以及常见进程、`reqwest`、`TcpStream` 网络连接、文件系统和密钥模式；进程与文件规则支持 `std::process::Command`、`std::fs::File` 的直接及分组 `use` 别名。
 - JavaScript/TypeScript、Python、Go、Rust 会执行各自文档描述的源码分析；Java 当前覆盖官方 SDK 显式 lambda 回调、Spring AI `@McpTool` 方法、同文件 helper，以及接收者类型明确的跨文件 helper（最多 8 层）。它不会解析反射、接口动态分派或任意 Spring Bean 装配。其他语言写的 server 只做配置和元数据层面的检查。
 
 对高风险 server，请配合完整数据流分析工具和人工复核一起使用。规则细节和更多示例见 [docs/SAST.md](docs/SAST.md)。
 
 <p align="center">
-  <img src="assets/sast.png?v=0.43.29" alt="mcprism 源码分析发现" width="94%">
+  <img src="assets/sast.png?v=0.43.30" alt="mcprism 源码分析发现" width="94%">
 </p>
 
 ## 检测内容
@@ -552,7 +552,7 @@ Roo Code 配置。全局扩展配置也会从 VS Code 兼容编辑器的存储�
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.29
+  rev: v0.43.30
   hooks:
     - id: mcprism
 ```
@@ -585,7 +585,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.29
+        uses: HUA503/mcprism@v0.43.30
         with:
           target: mcp.json
           source-target: ./server

@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.29](https://github.com/HUA503/mcprism/releases/tag/v0.43.29).**
+**Current release: [v0.43.30](https://github.com/HUA503/mcprism/releases/tag/v0.43.30).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.29 reports source files and directory branches skipped by SAST bounds, unreadable entries, and source trees with no supported files. The warnings appear separately from security findings in CLI and report formats; the GitHub Action lists skipped paths and exposes a coverage-warning count. See the [v0.43.29 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.29).
+**Latest improvement:** v0.43.30 reports when cross-file helper analysis hits its language-specific limits, alongside skipped source files, unreadable entries and empty scans. Coverage warnings appear separately from security findings in CLI and report formats. See the [v0.43.30 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.30).
 
 ## The hook
 
