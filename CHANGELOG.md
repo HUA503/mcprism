@@ -12,6 +12,8 @@ semantic versioning.
 
 - Extend offline prompt-injection signatures to high-signal mixed Chinese and
   English directives, including hidden-prompt disclosure and credential theft.
+- Expand C# SSRF sink coverage to common `HttpClient` JSON request extensions,
+  and check the request URI argument rather than unrelated request-body data.
 
 ## [0.43.18] - 2026-11-29
 

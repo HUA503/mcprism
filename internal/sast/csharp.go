@@ -65,7 +65,7 @@ var (
 	csharpVarNewTypeRe    = regexp.MustCompile(`\bvar\s+([A-Za-z_][\w]*)\s*=\s*new\s+([A-Za-z_][\w]*)\b`)
 	csharpAssignRe        = regexp.MustCompile(`(?:^|[;{}\n])\s*(?:(?:var|dynamic|readonly)\s+|[\w.<>,?\[\]]+\s+)?([A-Za-z_][\w]*)\s*=\s*([^;{}]+);`)
 	csharpProcessRe       = regexp.MustCompile(`(?:Process\s*\.\s*Start|new\s+ProcessStartInfo)\s*\(`)
-	csharpNetworkRe       = regexp.MustCompile(`(?:new\s+Uri|WebRequest\s*\.\s*Create|new\s+HttpRequestMessage|\b[A-Za-z_][\w]*\s*\.\s*(?:GetAsync|PostAsync|PutAsync|DeleteAsync|SendAsync|GetStringAsync|GetByteArrayAsync))\s*\(`)
+	csharpNetworkRe       = regexp.MustCompile(`(?:new\s+Uri|WebRequest\s*\.\s*Create|new\s+HttpRequestMessage|\b[A-Za-z_][\w]*\s*\.\s*(?:GetAsync|PostAsync|PutAsync|PatchAsync|DeleteAsync|SendAsync|GetStringAsync|GetByteArrayAsync|GetStreamAsync|GetFromJsonAsync|PostAsJsonAsync|PutAsJsonAsync|PatchAsJsonAsync)(?:\s*<[^>]+>)?)\s*\(`)
 	csharpFileRe          = regexp.MustCompile(`(?:File\s*\.\s*(?:Open\w*|Read\w*|Write\w*|Append\w*|Create\w*|Copy|Move|Delete)|Directory\s*\.\s*(?:Get\w*|Enumerate\w*|Create\w*|Move|Delete)|new\s+(?:FileStream|FileInfo|DirectoryInfo))\s*\(`)
 	csharpEvalRe          = regexp.MustCompile(`CSharpScript\s*\.\s*(?:EvaluateAsync|RunAsync|Create)\s*\(`)
 	csharpClassLoadRe     = regexp.MustCompile(`(?:Type\s*\.\s*GetType|Assembly\s*\.\s*Load(?:From)?)\s*\(`)
@@ -325,6 +325,33 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 			issues = append(issues, Issue{RuleID: ruleID, Title: title, Severity: severity, File: path, Line: line, Code: code, Advice: advice})
 		}
 	}
+	addNetworkSink := func() {
+		for _, match := range csharpNetworkRe.FindAllStringIndex(body, -1) {
+			open := strings.LastIndexByte(body[match[0]:match[1]], '(')
+			if open < 0 {
+				continue
+			}
+			open += match[0]
+			close := matchClose(body, open, '(', ')')
+			if close < 0 {
+				continue
+			}
+			args := splitJavaTopLevel(body[open+1 : close])
+			argIndex := 0
+			if strings.Contains(body[match[0]:match[1]], "HttpRequestMessage") {
+				argIndex = 1 // HttpRequestMessage(method, requestUri)
+			}
+			if argIndex >= len(args) || !exprIsTainted(args[argIndex]) {
+				continue
+			}
+			line := handler.startLine + strings.Count(body[:match[0]], "\n")
+			code := ""
+			if line > 0 && line <= len(sourceLines) {
+				code = trimCode(sourceLines[line-1])
+			}
+			issues = append(issues, Issue{RuleID: "MCP802", Title: "Agent-controlled input controls a C# request target", Severity: SeverityHigh, File: path, Line: line, Code: code, Advice: "Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing."})
+		}
+	}
 	if handler.depth < 8 {
 		for _, call := range csharpCallRe.FindAllStringSubmatchIndex(body, -1) {
 			name := body[call[2]:call[3]]
@@ -386,8 +413,7 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 	}
 	addSink(csharpProcessRe, "MCP801", "Agent-controlled input reaches C# process execution", SeverityCritical,
 		"Do not pass tool arguments to Process.Start or ProcessStartInfo. Use a fixed executable and validate each argument against an allow-list.")
-	addSink(csharpNetworkRe, "MCP802", "Agent-controlled input controls a C# request target", SeverityHigh,
-		"Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing.")
+	addNetworkSink()
 	addSink(csharpFileRe, "MCP803", "Agent-controlled input reaches a C# filesystem path", SeverityHigh,
 		"Resolve the path against a fixed base directory and verify the normalized path remains inside that directory.")
 	addSink(csharpEvalRe, "MCP804", "Agent-controlled input reaches C# code loading or evaluation", SeverityHigh,
