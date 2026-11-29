@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.19](https://github.com/HUA503/mcprism/releases/tag/v0.43.19).**
+**Current release: [v0.43.20](https://github.com/HUA503/mcprism/releases/tag/v0.43.20).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** mcprism detects high-signal prompt-injection directives that mix Chinese instruction verbs with English technical terms such as `system prompt`, `chain of thought` and `API key`. See the [v0.43.19 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.19).
+**Latest improvement:** mcprism detects more C# MCP server SSRF paths through `HttpClient`, including JSON request methods, while checking the URI separately from request-body data. See the [v0.43.20 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.20).
 
 ## The hook
 
