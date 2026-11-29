@@ -21,6 +21,7 @@ type pythonFunctionScopes struct {
 	imports    map[string]pythonImports
 	bytes      int64
 	files      int
+	limited    bool
 }
 
 type pythonImports struct {
@@ -31,9 +32,14 @@ type pythonImports struct {
 }
 
 func analyzePython(path string) []Issue {
+	issues, _ := analyzePythonDetailed(path)
+	return issues
+}
+
+func analyzePythonDetailed(path string) ([]Issue, bool) {
 	lines, src := readLines(path)
 	if src == "" {
-		return nil
+		return nil, false
 	}
 	var out []Issue
 	rootBytes := int64(len(src))
@@ -59,7 +65,7 @@ func analyzePython(path string) []Issue {
 	for _, l := range maskedPythonLines(lines) {
 		out = append(out, lineSecretIssues(path, l)...)
 	}
-	return dedupIssues(out)
+	return dedupIssues(out), scopes.limited
 }
 
 // ---------- handler extraction ----------
@@ -412,9 +418,7 @@ func buildPythonFunctionScope(path string, lines []srcLine, depth int, scopes *p
 			localNames[m[1]] = true
 		}
 	}
-	if depth < maxPythonModuleDepth {
-		mergePythonImportedFunctions(path, lines, functions, localNames, depth, scopes)
-	}
+	mergePythonImportedFunctions(path, lines, functions, localNames, depth, scopes)
 	return functions
 }
 
@@ -512,15 +516,22 @@ func pythonImportedScope(modulePath string, depth int, scopes *pythonFunctionSco
 		return functions, true
 	}
 	if scopes.files >= maxPythonModuleFiles || depth >= maxPythonModuleDepth {
+		scopes.limited = true
 		return nil, false
 	}
 	info, err := os.Lstat(modulePath)
 	if err != nil || !info.Mode().IsRegular() || info.Size() > maxSourceFileSize ||
 		scopes.bytes+info.Size() > maxPythonModuleBytes {
+		if info != nil && (info.Size() > maxSourceFileSize || scopes.bytes+info.Size() > maxPythonModuleBytes) {
+			scopes.limited = true
+		}
 		return nil, false
 	}
 	moduleLines, moduleSrc := readLines(modulePath)
 	if moduleSrc == "" || scopes.bytes+int64(len(moduleSrc)) > maxPythonModuleBytes {
+		if moduleSrc != "" {
+			scopes.limited = true
+		}
 		return nil, false
 	}
 	scopes.bytes += info.Size()

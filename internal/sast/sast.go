@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -92,6 +93,7 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 	swiftIndex := buildSwiftProjectIndex(sourcePaths, root)
 	jsPathAliases := loadJSPathAliases(root)
 	var issues []Issue
+	var pythonHelperLimited, jsHelperLimited []string
 	for _, p := range sourcePaths {
 		file, openErr := os.Open(p)
 		if openErr != nil {
@@ -128,10 +130,54 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 			continue
 		}
 		if isJSSourceExt(filepath.Ext(p)) {
-			issues = append(issues, analyzeJSWithPathAliases(p, root, jsPathAliases)...)
+			jsIssues, limited := analyzeJSWithPathAliasesDetailed(p, root, jsPathAliases)
+			issues = append(issues, jsIssues...)
+			if limited {
+				jsHelperLimited = append(jsHelperLimited, p)
+			}
+			continue
+		}
+		if strings.EqualFold(filepath.Ext(p), ".py") {
+			pythonIssues, limited := analyzePythonDetailed(p)
+			issues = append(issues, pythonIssues...)
+			if limited {
+				pythonHelperLimited = append(pythonHelperLimited, p)
+			}
 			continue
 		}
 		issues = append(issues, AnalyzeFile(p)...)
+	}
+	if len(pythonHelperLimited) > 0 {
+		analysis.Warnings = append(analysis.Warnings, crossFileLimitWarning("Python", len(pythonHelperLimited), coverageSamples(root, pythonHelperLimited)))
+	}
+	if len(jsHelperLimited) > 0 {
+		analysis.Warnings = append(analysis.Warnings, crossFileLimitWarning("JavaScript/TypeScript", len(jsHelperLimited), coverageSamples(root, jsHelperLimited)))
+	}
+	for _, limited := range []struct {
+		language string
+		entries  map[string]bool
+	}{
+		{"Go", goIndex.limitedEntries},
+		{"Rust", rustIndex.limitedEntries},
+	} {
+		paths := limitedEntryPaths(limited.entries)
+		if len(paths) > 0 {
+			analysis.Warnings = append(analysis.Warnings, crossFileLimitWarning(limited.language, len(paths), coverageSamples(root, paths)))
+		}
+	}
+	for _, limited := range []struct {
+		language string
+		paths    []string
+	}{
+		{"Java", javaIndex.limited},
+		{"Rust", rustIndex.limited},
+		{"C#", csharpIndex.limited},
+		{"Kotlin", kotlinIndex.limited},
+		{"Swift", swiftIndex.limited},
+	} {
+		if len(limited.paths) > 0 {
+			analysis.Warnings = append(analysis.Warnings, projectIndexLimitWarning(limited.language, len(limited.paths), coverageSamples(root, limited.paths)))
+		}
 	}
 	if len(oversizedFiles) > 0 {
 		analysis.Warnings = append(analysis.Warnings, fmt.Sprintf("SAST skipped %d supported source file(s) above the 2 MiB per-file limit (not analyzed): %s.", len(oversizedFiles), coverageSamples(root, oversizedFiles)))
@@ -168,6 +214,23 @@ func coveragePath(root, path string) string {
 		}
 		return r
 	}, path)
+}
+
+func crossFileLimitWarning(language string, count int, samples string) string {
+	return fmt.Sprintf("SAST stopped following %s cross-file helpers at an analysis limit for %d entry file(s) (8 imports deep, 64 files, 16 MiB per entry file, or 2 MiB per imported file); some helper flows may be untracked. Entry files: %s.", language, count, samples)
+}
+
+func projectIndexLimitWarning(language string, count int, samples string) string {
+	return fmt.Sprintf("SAST could not add %d %s source file(s) to its cross-file helper index because the 64-file or 16 MiB project-index limit was reached; cross-file flows involving them may be untracked. Skipped files: %s.", count, language, samples)
+}
+
+func limitedEntryPaths(entries map[string]bool) []string {
+	paths := make([]string, 0, len(entries))
+	for path := range entries {
+		paths = append(paths, path)
+	}
+	sort.Strings(paths)
+	return paths
 }
 
 func coverageSamples(root string, paths []string) string {
@@ -224,9 +287,17 @@ func AnalyzeFileDetailed(path string) ([]Issue, []string) {
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs":
-		return analyzeJSWithRoot(path, filepath.Dir(path)), nil
+		issues, limited := analyzeJSWithPathAliasesDetailed(path, filepath.Dir(path), loadJSPathAliases(filepath.Dir(path)))
+		if limited {
+			return issues, []string{crossFileLimitWarning("JavaScript/TypeScript", 1, coveragePath(filepath.Dir(path), path))}
+		}
+		return issues, nil
 	case ".py":
-		return analyzePython(path), nil
+		issues, limited := analyzePythonDetailed(path)
+		if limited {
+			return issues, []string{crossFileLimitWarning("Python", 1, coveragePath(filepath.Dir(path), path))}
+		}
+		return issues, nil
 	case ".go":
 		return analyzeGo(path), nil
 	case ".rs":

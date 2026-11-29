@@ -51,6 +51,7 @@ type javaProjectIndex struct {
 	files   map[string]javaFileIndex
 	methods map[string]javaFunction
 	ambig   map[string]bool
+	limited []string
 }
 
 var javaTypeDeclRe = regexp.MustCompile(`\b(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)[^;{}]*\{`)
@@ -79,11 +80,18 @@ func buildJavaProjectIndex(paths []string) *javaProjectIndex {
 	idx := &javaProjectIndex{files: map[string]javaFileIndex{}, methods: map[string]javaFunction{}, ambig: map[string]bool{}}
 	files, bytes := 0, int64(0)
 	for _, path := range paths {
-		if !strings.EqualFold(filepath.Ext(path), ".java") || files >= maxJavaProjectFiles {
+		if !strings.EqualFold(filepath.Ext(path), ".java") {
+			continue
+		}
+		if files >= maxJavaProjectFiles {
+			idx.limited = append(idx.limited, path)
 			continue
 		}
 		info, err := os.Stat(path)
 		if err != nil || info.Size() > maxSourceFileSize || bytes+info.Size() > maxJavaProjectBytes {
+			if info != nil && info.Size() <= maxSourceFileSize && bytes+info.Size() > maxJavaProjectBytes {
+				idx.limited = append(idx.limited, path)
+			}
 			continue
 		}
 		_, src := readLines(path)

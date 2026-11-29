@@ -52,6 +52,7 @@ type csharpProjectIndex struct {
 	files   map[string]csharpFileIndex
 	methods map[string]csharpFunction
 	ambig   map[string]bool
+	limited []string
 }
 
 var (
@@ -81,11 +82,18 @@ func buildCSharpProjectIndex(paths []string) *csharpProjectIndex {
 	idx := &csharpProjectIndex{files: map[string]csharpFileIndex{}, methods: map[string]csharpFunction{}, ambig: map[string]bool{}}
 	files, bytes := 0, int64(0)
 	for _, path := range paths {
-		if !strings.EqualFold(filepath.Ext(path), ".cs") || files >= maxCSharpProjectFiles {
+		if !strings.EqualFold(filepath.Ext(path), ".cs") {
+			continue
+		}
+		if files >= maxCSharpProjectFiles {
+			idx.limited = append(idx.limited, path)
 			continue
 		}
 		info, err := os.Stat(path)
 		if err != nil || info.Size() > maxSourceFileSize || bytes+info.Size() > maxCSharpProjectBytes {
+			if info != nil && info.Size() <= maxSourceFileSize && bytes+info.Size() > maxCSharpProjectBytes {
+				idx.limited = append(idx.limited, path)
+			}
 			continue
 		}
 		_, src := readLines(path)

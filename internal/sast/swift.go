@@ -58,7 +58,8 @@ type swiftFileIndex struct {
 }
 
 type swiftProjectIndex struct {
-	files map[string]swiftFileIndex
+	files   map[string]swiftFileIndex
+	limited []string
 }
 
 func analyzeSwift(path string) []Issue {
@@ -72,11 +73,18 @@ func buildSwiftProjectIndex(paths []string, root string) *swiftProjectIndex {
 	fileCount := 0
 	var totalBytes int64
 	for _, path := range paths {
-		if !strings.EqualFold(filepath.Ext(path), ".swift") || fileCount >= maxSwiftProjectFiles {
+		if !strings.EqualFold(filepath.Ext(path), ".swift") {
+			continue
+		}
+		if fileCount >= maxSwiftProjectFiles {
+			index.limited = append(index.limited, path)
 			continue
 		}
 		info, err := os.Stat(path)
 		if err != nil || info.Size() > maxSourceFileSize || totalBytes+info.Size() > maxSwiftProjectBytes {
+			if info != nil && info.Size() <= maxSourceFileSize && totalBytes+info.Size() > maxSwiftProjectBytes {
+				index.limited = append(index.limited, path)
+			}
 			continue
 		}
 		lines, src := readLines(path)
