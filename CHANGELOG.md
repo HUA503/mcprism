@@ -10,6 +10,8 @@ semantic versioning.
 
 - Replace the stale competitor feature matrix with a product-fit guide and
   clearer analysis boundaries in the English and Chinese READMEs.
+- Add a JetBrains IDE plugin with project scanning, an in-IDE findings view,
+  source navigation, and release ZIP packaging.
 
 ## [0.43.21] - 2026-11-29
 

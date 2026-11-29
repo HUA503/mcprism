@@ -40,6 +40,26 @@ jobs:
           npx --yes @vscode/vsce@4.1.1 package --out "$vsix"
           sha256sum "$vsix" >> ../../dist/checksums.txt
           gh release upload "$GITHUB_REF_NAME" "$vsix" ../../dist/checksums.txt --clobber
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.1.0"
+      - name: Build and upload JetBrains plugin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          plugin_version="${GITHUB_REF_NAME#v}"
+          gradle --no-daemon -p editors/jetbrains -PpluginVersion="$plugin_version" verifyPluginConfiguration buildPlugin
+          plugin_zip="editors/jetbrains/build/distributions/mcprism-jetbrains-${plugin_version}.zip"
+          if [[ ! -s "$plugin_zip" ]]; then
+            echo "JetBrains plugin archive not found: $plugin_zip"
+            exit 1
+          fi
+          sha256sum "$plugin_zip" >> dist/checksums.txt
+          gh release upload "$GITHUB_REF_NAME" "$plugin_zip" dist/checksums.txt --clobber
       - name: Attest release archives
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

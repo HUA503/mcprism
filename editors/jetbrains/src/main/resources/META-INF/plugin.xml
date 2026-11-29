@@ -1,0 +1,27 @@
+<idea-plugin>
+    <id>com.hua503.mcprism</id>
+    <name>mcprism</name>
+    <vendor url="https://github.com/HUA503/mcprism">HUA503</vendor>
+    <description><![CDATA[
+        Run mcprism's static MCP server source scan from an IntelliJ-based IDE.
+        Findings are shown in a project tool window and open their source location on double-click.
+        The mcprism command-line executable must be installed separately.
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="mcprism"
+                    anchor="bottom"
+                    factoryClass="com.hua503.mcprism.McprismToolWindowFactory"
+                    secondary="true"/>
+    </extensions>
+
+    <actions>
+        <action id="com.hua503.mcprism.ScanProject"
+                class="com.hua503.mcprism.ScanProjectAction"
+                text="mcprism: Scan Project"
+                description="Scan the current project with mcprism">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

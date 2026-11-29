@@ -18,7 +18,8 @@ them; add `--read-content` to scan bounded prompt/resource text too. If you do
 not use MCP servers, you probably do not need mcprism yet.
 
 Prefer to review source in your editor? The [VS Code extension](editors/vscode/README.md)
-puts findings in the Problems panel while keeping scans static.
+puts findings in the Problems panel, and the [JetBrains plugin](editors/jetbrains/README.md)
+shows them in a tool window. Both keep scans static.
 
 mcprism is a security scanner for [Model Context Protocol](https://modelcontextprotocol.io/)
 servers. It looks at a server from three angles:
@@ -153,6 +154,16 @@ Command Palette to review source findings in Problems. The extension performs
 a static scan and does not launch the MCP server. Its progress notification can
 cancel a long scan; findings from completed folders remain in Problems.
 
+## JetBrains IDEs
+
+Install the mcprism CLI, then install the plugin ZIP from the
+[GitHub Releases](https://github.com/HUA503/mcprism/releases) page using
+**Settings/Preferences → Plugins → Install Plugin from Disk…**. Open the
+**mcprism** tool window or choose **Tools → mcprism: Scan Project** to review
+source findings and jump to their locations. See the
+[JetBrains plugin guide](editors/jetbrains/README.md) for requirements and CLI
+path setup. Scans are static and do not launch MCP servers.
+
 ## Contents
 
 - [Changelog](CHANGELOG.md)
@@ -164,6 +175,7 @@ cancel a long scan; findings from completed folders remain in Problems.
 - [Install](#install)
 - [Quick start](#quick-start)
 - [VS Code](#vs-code)
+- [JetBrains IDEs](#jetbrains-ides)
 - [Example output](#example-output)
 - [Policy as code](#policy-as-code)
 - [Source-code review (SAST)](#source-code-review-sast)
@@ -984,7 +996,7 @@ so only run servers you trust.
 - [x] Pre-commit hook
 - [x] GitHub Actions integration with SARIF output
 - [x] VS Code workspace scan extension
-- [ ] JetBrains editor integration
+- [x] JetBrains editor integration
 - [x] Scoop package
 - [x] Homebrew formula
 - [x] Nix package

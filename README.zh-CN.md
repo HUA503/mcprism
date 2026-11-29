@@ -12,7 +12,7 @@ MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和�
 
 运行 `mcprism scan` 检查 AI 客户端里已配置的 server；如果没有发现配置，用 `mcprism doctor` 查看发现结果；用 `mcprism vet ...` 单独审查准备接入的 server。动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt/resource 正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
 
-习惯在编辑器里审查源码？安装 [VS Code 扩展](editors/vscode/README.md)，扫描发现会显示在 Problems 面板中，且扫描不会启动 MCP Server。
+习惯在编辑器里审查源码？安装 [VS Code 扩展](editors/vscode/README.md) 或 [JetBrains 插件](editors/jetbrains/README.md)，扫描发现会显示在编辑器面板中，且扫描不会启动 MCP Server。
 
 mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server 的安全扫描器。它从三个角度审查一个 server：
 
@@ -114,6 +114,14 @@ mcprism vet server.py            # 审查单个文件
 **mcprism: Scan Workspace**，源码发现会显示在 Problems 面板中。扫描是静态的，不会启动 MCP Server。
 进度提示可以取消长时间扫描；已完成文件夹的发现会保留在 Problems 面板中。
 
+## JetBrains IDE
+
+先安装 `mcprism` 命令行工具，再从 [GitHub Releases](https://github.com/HUA503/mcprism/releases)
+下载 JetBrains 插件 ZIP。在 IDE 中打开 **Settings/Preferences → Plugins → ⚙ → Install Plugin from Disk…**
+并选择 ZIP。打开 **mcprism** 工具窗口，或运行 **Tools → mcprism: Scan Project**，即可查看源码发现并跳转到对应位置。
+如果 IDE 找不到 CLI，可在工具窗口点击 **CLI Path…** 设置可执行文件路径。扫描是静态的，不会启动 MCP Server。
+更多说明见 [JetBrains 插件指南](editors/jetbrains/README.md)。
+
 ## 目录
 
 - [更新日志](CHANGELOG.md)
@@ -125,6 +133,7 @@ mcprism vet server.py            # 审查单个文件
 - [安装](#安装)
 - [快速开始](#快速开始)
 - [VS Code 编辑器](#vs-code-编辑器)
+- [JetBrains IDE](#jetbrains-ide)
 - [示例输出](#示例输出)
 - [策略即代码](#策略即代码)
 - [源码分析（SAST）](#源码分析sast)
@@ -678,7 +687,7 @@ flowchart TD
 - [x] pre-commit hook
 - [x] GitHub Actions 集成和 SARIF 输出
 - [x] VS Code 工作区扫描扩展
-- [ ] JetBrains 编辑器集成
+- [x] JetBrains 编辑器集成
 - [x] Scoop 包
 - [x] Homebrew 公式
 - [x] Nix 包
