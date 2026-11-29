@@ -32,6 +32,11 @@ semantic versioning.
 - Follow typed, uniquely resolved Java helper calls across source files, with
   a bounded project index and sink locations reported in the helper file.
 
+### Fixed
+
+- Skip PAX metadata headers when extracting public GitHub source archives, so
+  repositories using these headers can be scanned with `vet --repo`.
+
 ### Added
 
 - Add initial Kotlin SAST for official SDK `server.addTool` trailing-lambda
