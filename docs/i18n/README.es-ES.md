@@ -250,7 +250,7 @@ Añade el comando al perfil del shell para habilitarlo en las próximas sesiones
 Escaneo de dos servidores locales en modo estático:
 
 ```text
-◆ mcprism   v0.43.24 · 2026-11-29
+◆ mcprism   v0.43.25 · 2026-11-29
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
