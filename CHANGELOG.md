@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Improved
+
+- Trace Swift tool arguments through unique top-level helpers across source
+  files in the same Swift Package Manager target during bounded directory scans.
+
 ## [0.43.22] - 2026-11-29
 
 ### Changed

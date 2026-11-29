@@ -1,6 +1,8 @@
 package sast
 
 import (
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -8,10 +10,11 @@ import (
 
 // Swift analysis recognizes tool-call closures registered with the official
 // MCP Swift SDK's Server.withMethodHandler(CallTool.self) API. It is a bounded
-// lexical pass: it does not type-check Swift or resolve helpers across files.
+// lexical pass and does not type-check Swift.
 var (
 	swiftToolHandlerRe = regexp.MustCompile(`\.\s*withMethodHandler\s*\(\s*CallTool\s*\.\s*self\s*\)\s*\{\s*([A-Za-z_][A-Za-z0-9_]*)\s+in\b`)
 	swiftFunctionRe    = regexp.MustCompile(`(?s)\bfunc\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>]+>\s*)?\(([^()]*)\)\s*(?:(?:async|throws|rethrows)\s*)*(?:->\s*[^{}]+)?\{`)
+	swiftPrivateRe     = regexp.MustCompile(`\b(?:private|fileprivate)\b`)
 	swiftCallRe        = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
 	swiftLetVarRe      = regexp.MustCompile(`\b(?:let|var)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=\n]+)?\s*=\s*([^\n;]+)`)
 	swiftPropAssignRe  = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*(arguments|executableURL)\s*=\s*([^\n;]+)`)
@@ -24,14 +27,23 @@ var (
 
 const maxSwiftHelperDepth = 8
 
+const (
+	maxSwiftProjectFiles = 64
+	maxSwiftProjectBytes = 16 << 20
+)
+
 type swiftFunction struct {
+	path      string
 	name      string
 	params    []string
 	body      string
 	startLine int
+	topLevel  bool
+	private   bool
 }
 
 type swiftHandler struct {
+	path      string
 	name      string
 	request   string
 	seeded    map[string]bool
@@ -40,17 +52,117 @@ type swiftHandler struct {
 	depth     int
 }
 
+type swiftFileIndex struct {
+	lines     []srcLine
+	functions map[string]swiftFunction
+}
+
+type swiftProjectIndex struct {
+	files map[string]swiftFileIndex
+}
+
 func analyzeSwift(path string) []Issue {
+	return analyzeSwiftWithIndex(path, nil)
+}
+
+func buildSwiftProjectIndex(paths []string, root string) *swiftProjectIndex {
+	index := &swiftProjectIndex{files: map[string]swiftFileIndex{}}
+	modules := map[string]map[string]swiftFunction{}
+	ambiguous := map[string]map[string]bool{}
+	fileCount := 0
+	var totalBytes int64
+	for _, path := range paths {
+		if !strings.EqualFold(filepath.Ext(path), ".swift") || fileCount >= maxSwiftProjectFiles {
+			continue
+		}
+		info, err := os.Stat(path)
+		if err != nil || info.Size() > maxSourceFileSize || totalBytes+info.Size() > maxSwiftProjectBytes {
+			continue
+		}
+		lines, src := readLines(path)
+		if src == "" {
+			continue
+		}
+		code := maskSwiftNonCode(src)
+		functions := extractSwiftFunctions(code)
+		functionCounts := map[string]int{}
+		for _, match := range swiftFunctionRe.FindAllStringSubmatch(code, -1) {
+			functionCounts[match[1]]++
+		}
+		for name, function := range functions {
+			function.path = path
+			functions[name] = function
+		}
+		index.files[path] = swiftFileIndex{lines: lines, functions: functions}
+		module := swiftModuleRoot(path, root)
+		if module != "" {
+			if modules[module] == nil {
+				modules[module] = map[string]swiftFunction{}
+				ambiguous[module] = map[string]bool{}
+			}
+			for name, function := range functions {
+				if !function.topLevel || function.private || ambiguous[module][name] {
+					continue
+				}
+				if _, exists := modules[module][name]; exists {
+					delete(modules[module], name)
+					ambiguous[module][name] = true
+				} else {
+					modules[module][name] = function
+				}
+			}
+			for name, count := range functionCounts {
+				if count > 1 {
+					delete(modules[module], name)
+					ambiguous[module][name] = true
+				}
+			}
+		}
+		fileCount++
+		totalBytes += int64(len(src))
+	}
+	for path, file := range index.files {
+		module := swiftModuleRoot(path, root)
+		for name, function := range modules[module] {
+			if _, exists := file.functions[name]; !exists {
+				file.functions[name] = function
+			}
+		}
+		index.files[path] = file
+	}
+	return index
+}
+
+func swiftModuleRoot(path, projectRoot string) string {
+	rel, err := filepath.Rel(projectRoot, path)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return ""
+	}
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	for i := 0; i+1 < len(parts); i++ {
+		if parts[i] == "Sources" {
+			return filepath.Join(projectRoot, filepath.FromSlash(strings.Join(parts[:i+2], "/")))
+		}
+	}
+	return ""
+}
+
+func analyzeSwiftWithIndex(path string, index *swiftProjectIndex) []Issue {
 	lines, src := readLines(path)
 	if src == "" {
 		return nil
 	}
 	code := maskSwiftNonCode(src)
+	functions := extractSwiftFunctions(code)
+	if index != nil {
+		if file, ok := index.files[path]; ok {
+			lines, functions = file.lines, file.functions
+		}
+	}
 	var out []Issue
 	for _, line := range maskedLines(lines, maskSwiftComments) {
 		out = append(out, lineSecretIssues(path, line)...)
 	}
-	functions := extractSwiftFunctions(code)
 	var queue []swiftHandler
 	for _, match := range swiftToolHandlerRe.FindAllStringSubmatchIndex(code, -1) {
 		param := code[match[2]:match[3]]
@@ -63,7 +175,7 @@ func analyzeSwift(path string) []Issue {
 		body := code[bodyStart:close]
 		baseLine := strings.Count(src[:bodyStart], "\n") + 1
 		queue = append(queue, swiftHandler{
-			name: "tool@" + strconv.Itoa(baseLine), request: param,
+			path: path, name: "tool@" + strconv.Itoa(baseLine), request: param,
 			body: body, startLine: baseLine,
 		})
 	}
@@ -75,7 +187,17 @@ func analyzeSwift(path string) []Issue {
 			continue
 		}
 		seen[key] = true
-		issues, helpers := scanSwiftToolBody(path, lines, handler, functions)
+		handlerPath := handler.path
+		if handlerPath == "" {
+			handlerPath = path
+		}
+		handlerLines, handlerFunctions := lines, functions
+		if index != nil {
+			if file, ok := index.files[handlerPath]; ok {
+				handlerLines, handlerFunctions = file.lines, file.functions
+			}
+		}
+		issues, helpers := scanSwiftToolBody(handlerPath, handlerLines, handler, handlerFunctions)
 		out = append(out, issues...)
 		queue = append(queue, helpers...)
 	}
@@ -86,7 +208,9 @@ func extractSwiftFunctions(code string) map[string]swiftFunction {
 	functions := map[string]swiftFunction{}
 	counts := map[string]int{}
 	ambiguous := map[string]bool{}
-	for _, match := range swiftFunctionRe.FindAllStringSubmatchIndex(code, -1) {
+	matches := swiftFunctionRe.FindAllStringSubmatchIndex(code, -1)
+	topLevel := swiftTopLevelFunctions(code, matches)
+	for _, match := range matches {
 		name := code[match[2]:match[3]]
 		counts[name]++
 		if counts[name] > 1 {
@@ -105,9 +229,40 @@ func extractSwiftFunctions(code string) map[string]swiftFunction {
 		functions[name] = swiftFunction{
 			name: name, params: swiftParameterNames(code[match[4]:match[5]]),
 			body: code[open+1 : close], startLine: strings.Count(code[:open+1], "\n") + 1,
+			topLevel: topLevel[match[0]],
+			private:  swiftPrivateRe.MatchString(code[swiftDeclarationPrefix(code, match[0]):match[0]]),
 		}
 	}
 	return functions
+}
+
+func swiftDeclarationPrefix(code string, offset int) int {
+	start := offset - 1
+	for start >= 0 && code[start] != '\n' && code[start] != ';' && code[start] != '{' && code[start] != '}' {
+		start--
+	}
+	return start + 1
+}
+
+func swiftTopLevelFunctions(code string, matches [][]int) map[int]bool {
+	topLevel := make(map[int]bool, len(matches))
+	depth := 0
+	next := 0
+	for i := 0; i < len(code); i++ {
+		for next < len(matches) && matches[next][0] == i {
+			topLevel[i] = depth == 0
+			next++
+		}
+		switch code[i] {
+		case '{':
+			depth++
+		case '}':
+			if depth > 0 {
+				depth--
+			}
+		}
+	}
+	return topLevel
 }
 
 func swiftParameterNames(text string) []string {
@@ -245,7 +400,7 @@ func scanSwiftToolBody(path string, lines []srcLine, handler swiftHandler, funct
 				continue
 			}
 			helpers = append(helpers, swiftHandler{
-				name: function.name, seeded: seeded, body: function.body,
+				path: function.path, name: function.name, seeded: seeded, body: function.body,
 				startLine: function.startLine, depth: handler.depth + 1,
 			})
 		}

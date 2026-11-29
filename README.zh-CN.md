@@ -427,7 +427,7 @@ mcprism vet ./mcp-server/src/tool.ts
   还可解析扫描目录中本地包导出的 handler。handler 需使用 `context.Context`
   和 `mcp.CallToolRequest`。
 - Rust：官方 `rmcp` SDK 的 `#[tool]` 方法。
-- Swift：官方 SDK `Server.withMethodHandler(CallTool.self)` 工具回调；会追踪同文件唯一 helper，最多 8 层。
+- Swift：官方 SDK `Server.withMethodHandler(CallTool.self)` 工具回调；会追踪同文件 helper，最多 8 层。目录扫描还会在单个 Swift Package Manager target 中追踪唯一的顶层跨文件 helper，索引最多 64 个 Swift 文件、16 MiB。
 - Java：官方 SDK 的 `.callHandler(...)` / `.toolCall(...)` lambda 回调及 Spring AI `@McpTool` 方法；可追踪同文件 helper，以及接收者类型明确且目标方法唯一的跨文件调用（最多 8 层）。
 
 对每个工具，它把 handler 参数当作攻击者可控的数据。JS/TS、Python、Go 和 Rust 会追踪简单局部别名及传入明确 helper 的参数；Go 还能跨同一 package 的多个源码文件追踪唯一普通函数和 receiver 类型可识别的方法，也会沿 `go.mod` 中本地 package 的显式导入继续追踪已导出的函数及已知类型的方法（每个入口最多 8 层、64 个源码文件、16 MiB）；此外会识别标准库危险 sink 的显式导入别名。Rust 支持多层同文件 helper 调用。发现会标明文件和行号、展示代码、给出修复方式：
@@ -477,7 +477,7 @@ Python 的 sink 规则会识别 `os`、`subprocess`、`requests`、`httpx`、`ur
 
 JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`http`、`https`、`got`、`request`、`node-fetch`、`undici`、`net` 和 `tls` 的具名 ES 导入及解构式 CommonJS 导入别名；支持的请求库还可通过静态模块别名调用。网络目标检查覆盖 `net.connect`、`net.createConnection` 和 `tls.connect`。
 
-- 跨文件追踪覆盖 Go 同 package 普通函数、可推断 receiver 类型的方法，以及通过 `go.mod` 导入的本地 package 已导出函数和已知类型上的方法；不会跟踪外部依赖。Python/JS/TS 跟踪显式导入的 helper，其中 Python/JS/TS 有深度、文件数和源码体积上限，且不追踪重新导出。Python 支持 `__init__.py` 标记包中的显式多层相对导入；不解析绝对 dotted package 导入。JS/TS 支持扫描目录内相对模块的具名、命名空间、默认及“默认+具名” ES 导入、解构式 CommonJS `require()` 导入，以及通过模块对象进行的静态具名调用；也会读取扫描根目录 `tsconfig.json` 中直接配置的 `compilerOptions.paths` 映射，不加载 `extends` 继承配置或子目录中的 tsconfig。单文件扫描以所在目录为边界。不支持逃出扫描目录的导入、动态计算的属性名或 npm 包导入。命名空间导入仅追踪直接调用的已导出函数。Go 无法识别或无法唯一确定 receiver 类型的 method 调用仍不会追踪。JS/TS、Python 和 Go 还会追踪由受控输入赋值的简单静态字段；Python 和 Go 支持字面量字典/map 键。引擎不建模任意对象图、函数返回值或动态分派。sink 仍通过模式匹配识别，特殊排版或生成代码可能漏检或误判。
+- 跨文件追踪覆盖 Go 同 package 普通函数、可推断 receiver 类型的方法，以及通过 `go.mod` 导入的本地 package 已导出函数和已知类型上的方法；不会跟踪外部依赖。Python/JS/TS 跟踪显式导入的 helper，其中 Python/JS/TS 有深度、文件数和源码体积上限，且不追踪重新导出。Swift 目录扫描会在 `Sources/<target>` 中追踪唯一的顶层 helper；单文件扫描、重载函数、类型内方法以及自定义 SwiftPM target 路径不跨文件解析。Python 支持 `__init__.py` 标记包中的显式多层相对导入；不解析绝对 dotted package 导入。JS/TS 支持扫描目录内相对模块的具名、命名空间、默认及“默认+具名” ES 导入、解构式 CommonJS `require()` 导入，以及通过模块对象进行的静态具名调用；也会读取扫描根目录 `tsconfig.json` 中直接配置的 `compilerOptions.paths` 映射，不加载 `extends` 继承配置或子目录中的 tsconfig。单文件扫描以所在目录为边界。不支持逃出扫描目录的导入、动态计算的属性名或 npm 包导入。命名空间导入仅追踪直接调用的已导出函数。Go 无法识别或无法唯一确定 receiver 类型的 method 调用仍不会追踪。JS/TS、Python 和 Go 还会追踪由受控输入赋值的简单静态字段；Python 和 Go 支持字面量字典/map 键。引擎不建模任意对象图、函数返回值或动态分派。sink 仍通过模式匹配识别，特殊排版或生成代码可能漏检或误判。
 - Python/Go 会保守地把包含受控变量的局部赋值结果也视为受控，不会分析 helper 实际返回什么；简单的 tuple/list 解包赋值也会传播 taint，Python 支持 `*rest` 目标，Go 同时支持 `var` 声明。Go 的多个 RHS 表达式会按位置追踪；若单个 helper 调用返回多个值，只要调用参数受控，就会保守地将所有目标都标记为受控。因此，即使 helper 总是返回固定白名单值，调用处仍可能报风险。报告需要结合 helper 实现复核。
 - Rust 跨文件追踪只在目录扫描时启用，且仅解析 Cargo 同包内简单 `crate`/`self`/`super` 导入的唯一自由函数；分组导入、重导出、直接限定路径调用和 `tests`、`examples`、`benches`、`src/bin` 文件不会纳入共享 helper 分析。
 - Go 使用标准库 `go/parser` 定位 helper 函数边界，并会跟踪 `run := exec.Command` 这类简单的本地进程执行函数别名；动态表达式和被赋予不同值的变量不会跟踪，且尚未构建全程序数据流图。JS/Python 没有使用 tree-sitter。
@@ -696,6 +696,7 @@ flowchart TD
 - [x] C# 目录扫描支持唯一解析的跨文件 helper 和具体类型接收者调用
 - [x] Kotlin MCP SDK `server.addTool` 回调的初始 SAST
 - [x] 官方 Swift SDK `withMethodHandler(CallTool.self)` 工具回调的初始 SAST
+- [x] Swift Package Manager target 扫描支持唯一顶层 helper 的跨文件追踪
 - [ ] 扩大动态分派、函数返回值和复杂对象图的数据流覆盖；当前跨文件和 helper 追踪有范围上限，且按语言分别实现。详见 [SAST 分析边界](docs/SAST.md)。
 - [ ] 为实时探测提供内置沙箱封装
 
