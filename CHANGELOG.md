@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
-## [Unreleased]
+## [0.43.23] - 2026-11-29
 
 ### Improved
 
@@ -974,6 +974,7 @@ secrets on a command line no longer appear in reports.
 [0.43.18]: https://github.com/HUA503/mcprism/compare/v0.43.17...v0.43.18
 [0.43.19]: https://github.com/HUA503/mcprism/compare/v0.43.18...v0.43.19
 [0.43.20]: https://github.com/HUA503/mcprism/compare/v0.43.19...v0.43.20
+[0.43.23]: https://github.com/HUA503/mcprism/compare/v0.43.22...v0.43.23
 [0.43.22]: https://github.com/HUA503/mcprism/compare/v0.43.21...v0.43.22
 [0.43.21]: https://github.com/HUA503/mcprism/compare/v0.43.20...v0.43.21
 [0.43.14]: https://github.com/HUA503/mcprism/compare/v0.43.13...v0.43.14
