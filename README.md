@@ -620,8 +620,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   Go `var` declarations, are supported, so wrappers that always return a fixed
   safe value may still be over-reported.
   Rust tracking follows local aliases inside recognized `rmcp #[tool]` methods,
-  same-file helpers, and explicitly imported, uniquely named free functions in
-  the same Cargo package during a source-tree scan.
+  same-file helpers, and explicitly imported or directly qualified, uniquely
+  named free functions in the same Cargo package during a source-tree scan.
   Be aware of the known limits; a clean report is not proof of safety:
 - Cross-file taint tracking is limited to Go same-package free functions,
   inferable methods, and exported free functions in local module packages;
