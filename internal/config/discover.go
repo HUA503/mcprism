@@ -210,6 +210,16 @@ func globalCandidates() []candPath {
 	add("qwen-code", "system-defaults", qwenDefaults)
 	add("qwen-code", "system", qwenSettings)
 
+	// Antigravity App, IDE and CLI share this user MCP config. Installed
+	// plugins can add their own mcp_config.json files under the plugin root.
+	antigravityConfigDir := filepath.Join(home, ".gemini", "config")
+	add("antigravity", "global", filepath.Join(antigravityConfigDir, "mcp_config.json"))
+	if pluginConfigs, err := filepath.Glob(filepath.Join(antigravityConfigDir, "plugins", "*", "mcp_config.json")); err == nil {
+		for _, pluginConfig := range pluginConfigs {
+			add("antigravity", "global", pluginConfig)
+		}
+	}
+
 	// Codex CLI / IDE use TOML, with CODEX_HOME allowing a custom config dir.
 	codexHome := os.Getenv("CODEX_HOME")
 	if codexHome == "" {
@@ -275,6 +285,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".kiro", "settings", "mcp.json"), "kiro", "project"},
 			candPath{filepath.Join(d, ".gemini", "settings.json"), "gemini-cli", "project"},
 			candPath{filepath.Join(d, ".qwen", "settings.json"), "qwen-code", "project"},
+			candPath{filepath.Join(d, ".agents", "mcp_config.json"), "antigravity", "project"},
 			candPath{filepath.Join(d, "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},
@@ -282,6 +293,11 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".codex", "config.toml"), "codex", "project"},
 			candPath{filepath.Join(d, "config.toml"), "codex", "project"},
 		)
+		if pluginConfigs, err := filepath.Glob(filepath.Join(d, ".agents", "plugins", "*", "mcp_config.json")); err == nil {
+			for _, pluginConfig := range pluginConfigs {
+				out = append(out, candPath{pluginConfig, "antigravity", "project"})
+			}
+		}
 		parent := filepath.Dir(d)
 		if parent == d {
 			break

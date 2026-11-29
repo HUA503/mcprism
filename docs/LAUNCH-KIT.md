@@ -8,7 +8,7 @@ don't cross-post identical text everywhere.
 **Current release: [v0.43.16](https://github.com/HUA503/mcprism/releases/tag/v0.43.16).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** mcprism now discovers Qwen Code's user, project and system MCP settings, including `httpUrl` endpoints. See the [v0.43.16 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.16).
+**Latest improvement:** mcprism now discovers Antigravity IDE and CLI global, workspace and plugin MCP configs. See the Google [MCP configuration guide](https://antigravity.google/docs/mcp?tab=ide).
 
 ## The hook
 
@@ -30,7 +30,8 @@ Go source analysis follows tool-controlled inputs through exported helpers
 in local module packages; Rust directory scans follow explicitly imported
 helpers inside the same Cargo package. Both have bounded traversal. It
 automatically discovers configs from Claude, Codex, Cursor, VS Code, Windsurf,
-Cline, Roo Code, Gemini CLI, Qwen Code, OpenCode, Kiro, Amazon Q, GitHub Copilot CLI, and
+Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
+GitHub Copilot CLI, and
 Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
 tool definitions; the lock stores tool names and fingerprints, not the
@@ -61,7 +62,8 @@ Hi HN. I built mcprism, a security scanner for MCP (Model Context Protocol) serv
 MCP is built into Claude, Cursor, VS Code and others. Adding a tool usually means running a third-party package on your machine - npx -y @someone/..., a pip/uv package, or a remote URL. That process runs as your user, inherits your environment (often AWS, GitHub and OpenAI keys), can run shell commands, and can reach the network. A typo-squatted or republished package is a supply-chain problem, and the client doesn't review it.
 
 mcprism auto-discovers MCP configs from major clients, including Claude, Codex,
-Cursor, VS Code, Windsurf, Cline, Roo Code, Gemini CLI, Qwen Code, OpenCode, Kiro, Amazon
+Cursor, VS Code, Windsurf, Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity,
+OpenCode, Kiro, Amazon
 Q, GitHub Copilot CLI, and Zed, so you can scan servers you configured without
 copying them into a separate file.
 

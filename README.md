@@ -311,7 +311,7 @@ Release archives from v0.8.4 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Qwen Code, Kiro, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
+# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -708,7 +708,8 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 ## Supported clients & transports
 
 mcprism reads the JSON/JSONC MCP config used by Claude Desktop, Claude Code,
-GitHub Copilot CLI, Qwen Code, Junie, JetBrains Air, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf,
+GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Junie, JetBrains Air, Zed, Cursor,
+VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global
 `~/.aws/amazonq/agents/default.json` and project `.amazonq/default.json`
@@ -750,6 +751,13 @@ Linux, `/Library/Application Support/QwenCode/system-defaults.json` and
 `QWEN_CODE_SYSTEM_DEFAULTS_PATH` or `QWEN_CODE_SYSTEM_SETTINGS_PATH` to
 override either system path. Qwen Code's `httpUrl` setting is treated as a
 Streamable HTTP endpoint.
+
+Antigravity IDE and CLI use the global config at
+`~/.gemini/config/mcp_config.json`; workspace configs live at
+`.agents/mcp_config.json`. The scanner also discovers plugin configs at
+`~/.gemini/config/plugins/*/mcp_config.json` and
+`.agents/plugins/*/mcp_config.json`. Remote entries using `serverUrl` (or
+`url`) are treated as Streamable HTTP endpoints.
 
 OpenCode discovery checks user configs in `~/.config/opencode/`, project
 configs named `opencode.json(c)` or `.opencode/opencode.json(c)`, and system
