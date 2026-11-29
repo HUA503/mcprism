@@ -418,14 +418,15 @@ mcprism vet ./mcp-server/src/tool.ts
   还可解析扫描目录中本地包导出的 handler。handler 需使用 `context.Context`
   和 `mcp.CallToolRequest`。
 - Rust：官方 `rmcp` SDK 的 `#[tool]` 方法。
+- Swift：官方 SDK `Server.withMethodHandler(CallTool.self)` 工具回调；会追踪同文件唯一 helper，最多 8 层。
 - Java：官方 SDK 的 `.callHandler(...)` / `.toolCall(...)` lambda 回调及 Spring AI `@McpTool` 方法；可追踪同文件 helper，以及接收者类型明确且目标方法唯一的跨文件调用（最多 8 层）。
 
 对每个工具，它把 handler 参数当作攻击者可控的数据。JS/TS、Python、Go 和 Rust 会追踪简单局部别名及传入明确 helper 的参数；Go 还能跨同一 package 的多个源码文件追踪唯一普通函数和 receiver 类型可识别的方法，也会沿 `go.mod` 中本地 package 的显式导入继续追踪已导出的函数及已知类型的方法（每个入口最多 8 层、64 个源码文件、16 MiB）；此外会识别标准库危险 sink 的显式导入别名。Rust 支持多层同文件 helper 调用。发现会标明文件和行号、展示代码、给出修复方式：
 
 | 规则 | sink | 默认级别 |
 |---|---|---|
-| MCP801 | 工具参数流入命令/进程 sink（`exec`、`spawn`、`os.system`、`subprocess shell=True`） | critical |
-| MCP802 | 工具参数控制出站网络目标（`fetch`、`requests`、`httpx`、Python `socket`、Node.js `net` / `tls`、Go `net.Dial`、Rust `TcpStream`）——SSRF | high |
+| MCP801 | 工具参数流入命令/进程 sink（`exec`、`spawn`、`os.system`、`subprocess shell=True`、Swift `Process`） | critical |
+| MCP802 | 工具参数控制出站网络目标（`fetch`、`requests`、`httpx`、Python `socket`、Node.js `net` / `tls`、Go `net.Dial`、Swift `URLSession`、Rust `TcpStream`）——SSRF | high |
 | MCP803 | 工具参数被当作文件路径，且没有限定范围 | high |
 | MCP804 | 动态执行代码（`eval`、`Function`、`exec`） | high |
 | MCP805 | 不安全反序列化（`pickle`、`marshal`、`yaml.load`） | high |

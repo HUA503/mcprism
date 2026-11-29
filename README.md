@@ -535,8 +535,8 @@ name the file and line, show the code, and say how to fix it:
 
 | Rule | Sink | Default |
 |---|---|---|
-| MCP801 | Tool input reaches a process/command sink (`exec`, `spawn`, `os.system`, `subprocess shell=True`) | critical |
-| MCP802 | Tool input controls an outbound network target (`fetch`, `requests`, `httpx`, `socket`, `net`, `tls`, `TcpStream`) — SSRF | high |
+| MCP801 | Tool input reaches a process/command sink (`exec`, `spawn`, `os.system`, `subprocess shell=True`, Swift `Process`) | critical |
+| MCP802 | Tool input controls an outbound network target (`fetch`, `requests`, `httpx`, `socket`, `net`, `tls`, `URLSession`, `TcpStream`) — SSRF | high |
 | MCP803 | Tool input used as a filesystem path without confinement | high |
 | MCP804 | Dynamic code execution (`eval`, `Function`, `exec`) | high |
 | MCP805 | Unsafe deserialization (`pickle`, `marshal`, `yaml.load`) | high |
@@ -593,6 +593,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   Python follows explicitly imported helpers and their helper chains across
   same-directory modules and relative imports within marked parent packages,
   within bounded depth, file count and source size.
+  Swift follows uniquely named same-file helpers from official `CallTool`
+  handlers up to eight calls deep.
   JS/TS, Python and Go also track taint through simple statically named fields;
   Python and Go support literal dictionary/map keys.
   Python/Go local assignments conservatively inherit taint when their expression

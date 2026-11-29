@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Improved
 
+- Follow tainted arguments through uniquely named, same-file Swift helper
+  functions from official MCP `CallTool` handlers, up to eight calls deep.
 - Detect Rust MCP tool input passed to standard-library and Tokio
   `TcpStream::connect`, plus standard-library `connect_timeout` destinations.
 - Detect tool-controlled destinations passed to Node.js `net.connect`,
