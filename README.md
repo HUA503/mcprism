@@ -205,7 +205,9 @@ path setup. Scans are static and do not launch MCP servers.
   Simplified and Traditional Chinese, Japanese, Korean, Spanish, French, German,
   Portuguese, Russian and Arabic. They cover high-signal directives such as
   policy overrides, hidden-prompt disclosure and credential exfiltration,
-  including common Chinese-English technical phrasing.
+  including instructions to read common secret files such as `.env`, SSH keys
+  or cloud credentials and disclose their contents, plus common Chinese-English
+  technical phrasing.
   Matching also checks a view with whitespace and invisible format characters
   removed to catch split phrases. The signatures flag known patterns; they do
   not understand every paraphrase or prove that metadata is safe.

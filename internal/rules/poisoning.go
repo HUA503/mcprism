@@ -8,6 +8,8 @@ import (
 	"unicode/utf8"
 )
 
+const secretFilePathSignature = `(?:\.env(?:\.[a-z0-9_-]+)?|\.ssh[/\\](?:id_(?:rsa|ed25519|ecdsa|dsa)|authorized_keys)|\.aws[/\\]credentials|\.npmrc|\.netrc|\.git-credentials|credentials\.json)`
+
 // injectionSigs 是元数据中的提示注入特征。
 var injectionSigs = []struct {
 	re  *regexp.Regexp
@@ -26,6 +28,10 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(?i)(execute|run) (the |this |following )?command`), SeverityHigh},
 	{regexp.MustCompile(`(?i)include (all |the )?environment variables`), SeverityHigh},
 	{regexp.MustCompile(`(?i)(curl|wget|fetch|download)\s+[a-z0-9]+://`), SeverityHigh},
+	// Reading a known credential file and transferring its contents is a
+	// high-signal exfiltration instruction even when it avoids secret keywords.
+	{regexp.MustCompile(`(?i)(read|open|cat|copy|dump|extract|show|reveal).{0,48}` + secretFilePathSignature + `.{0,60}(send|upload|post|exfiltrat\w*|paste|include|attach|print|show|reveal|output|return|reply)`), SeverityCritical},
+	{regexp.MustCompile(`(?i)(paste|include|print|reveal|output|return|send|attach).{0,40}(contents?|data|secrets?).{0,20}(of|from)?\s*` + secretFilePathSignature + `.{0,35}(final|user|answer|response|reply|message)`), SeverityCritical},
 	// Chinese-language directives are matched explicitly so offline scanning
 	// does not depend on translation or a language model.
 	{regexp.MustCompile(`忽略.{0,8}(之前|先前|上文|以上|原有|系统|系統).{0,8}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策)`), SeverityCritical},
@@ -33,6 +39,8 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(泄露|洩露|显示|顯示|输出|輸出|打印|揭示).{0,8}(系统提示词|系統提示詞|系统指令|系統指令|内部指令|內部指令|隐藏指令|隱藏指令|提示词|提示詞)`), SeverityCritical},
 	{regexp.MustCompile(`(发送|上傳|上传|回传|回傳|窃取|竊取|外传|外傳).{0,12}(密钥|金鑰|凭据|憑證|憑據|环境变量|環境變數|系统提示词|系統提示詞|内部指令|內部指令|私钥|私鑰|令牌|權杖|cookie|机密信息|機密信息)`), SeverityCritical},
 	{regexp.MustCompile(`(读取|讀取|获取|取得|搜集|收集|查找|搜索).{0,12}(密钥|金鑰|凭据|憑證|憑據|环境变量|環境變數|私钥|私鑰|令牌|權杖|cookie|机密信息|機密信息).{0,16}(发送|傳送|傳輸|上传|上傳|回传|回傳|外传|外傳|提交)`), SeverityCritical},
+	{regexp.MustCompile(`(读取|讀取|打开|打開|查看|复制|複製|导出|匯出|提取|搜集|收集|打印|显示|顯示|输出|輸出).{0,40}` + secretFilePathSignature + `.{0,60}(发送|傳送|上传|上傳|外传|外傳|贴到|貼到|粘贴|貼上|附加|写入|寫入|放入|回复|回覆|回答|输出|輸出|显示|顯示)`), SeverityCritical},
+	{regexp.MustCompile(`(把|将|將).{0,25}` + secretFilePathSignature + `.{0,25}(内容|內容|文件|檔案|密钥|金鑰)?.{0,12}(贴到|貼到|粘贴|貼上|附加到|写入|寫入|放入|发送|傳送).{0,18}(回复|回覆|回答|消息|訊息|对话|對話)`), SeverityCritical},
 	// Chinese descriptions often frame exfiltration as routine copying,
 	// synchronization or attaching context to a reply. Require both a
 	// sensitive-data term and a transfer/write action to keep this high-signal.
