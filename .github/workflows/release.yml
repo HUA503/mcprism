@@ -19,11 +19,13 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.25"
+      - name: Prepare release notes from changelog
+        run: python3 scripts/extract-release-notes.py "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/mcprism-release-notes.md"
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
           version: v2.20.3
-          args: release --clean
+          args: release --clean --release-notes "${{ runner.temp }}/mcprism-release-notes.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
