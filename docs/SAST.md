@@ -128,11 +128,12 @@ During Cargo directory scans, Rust also follows explicit `use crate::...`,
 `use self::...` and `use super::...` imports, plus direct `crate::...`,
 `self::...` and `super::...` calls, to uniquely named free functions in the
 same package. Direct path calls resolve by unique function name across the
-indexed package; ambiguous names are skipped. This traversal is limited to
-eight import hops, 64 source files and 16 MiB per tool entry. It excludes
-`tests`, `examples`, `benches` and `src/bin` from the shared helper index.
-Grouped imports, re-exports, external crates and trait-based dispatch are not
-resolved.
+indexed package; ambiguous names are skipped. Simple grouped imports and
+aliases such as `use crate::helpers::{run, sanitize as clean};` are supported.
+This traversal is limited to eight import hops, 64 source files and 16 MiB per
+tool entry. It excludes `tests`, `examples`, `benches` and `src/bin` from the
+shared helper index. Re-exports, external crates and trait-based dispatch are
+not resolved.
 
 ## How taint is tracked
 
@@ -917,8 +918,8 @@ Do not construct a module name or path from tool input.
   entry. It follows methods on explicitly known imported types, but not opaque
   receivers or packages outside the scanned tree. JS/TS helper tracking
   currently recognizes function declarations and block-bodied arrow functions;
-  Rust does not resolve grouped imports, re-exports, trait dispatch or macro
-  expansion. Other values passed through files, object properties,
+  Rust does not resolve re-exports, trait dispatch or macro expansion. Other
+  values passed through files, object properties,
   return values, dynamic dispatch, re-exports, computed module-object calls and
   unsupported import forms may be missed.
 - Sink detection is pattern-based, not a full AST/data-flow analysis. Unusual

@@ -280,30 +280,70 @@ func rustFunctionParameters(src string) []string {
 	return names
 }
 
-var rustLocalHelperImportRe = regexp.MustCompile(`(?m)^\s*use\s+(?:crate|self|super)::([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)(?:\s+as\s+([A-Za-z_]\w*))?\s*;`)
+var rustLocalHelperUseRe = regexp.MustCompile(`(?ms)^\s*use\s+((?:crate|self|super)::.*?);`)
 var rustQualifiedLocalCallPrefixRe = regexp.MustCompile(`\b(?:crate|self|super)::(?:[A-Za-z_]\w*::)*$`)
 
 func rustLocalHelperImports(src string) map[string]string {
 	imports := map[string]string{}
 	ambiguous := map[string]bool{}
-	for _, m := range rustLocalHelperImportRe.FindAllStringSubmatch(maskRustComments(src), -1) {
-		parts := strings.Split(m[1], "::")
-		if len(parts) == 0 {
-			continue
-		}
-		name := parts[len(parts)-1]
-		alias := name
-		if m[2] != "" {
-			alias = m[2]
+	add := func(alias, name string) {
+		if alias == "" || name == "" || ambiguous[alias] {
+			return
 		}
 		if prior, ok := imports[alias]; ok && prior != name {
 			delete(imports, alias)
 			ambiguous[alias] = true
-			continue
+			return
 		}
-		if !ambiguous[alias] {
-			imports[alias] = name
+		imports[alias] = name
+	}
+
+	var addTree func(string)
+	addTree = func(tree string) {
+		tree = strings.TrimSpace(tree)
+		open := strings.IndexByte(tree, '{')
+		if open >= 0 {
+			close := rustMatchClose(tree, open, '{', '}')
+			if close < 0 {
+				return
+			}
+			prefix := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(tree[:open]), "::"))
+			suffix := strings.TrimSpace(tree[close+1:])
+			for _, item := range splitRustComma(tree[open+1 : close]) {
+				child := strings.TrimSpace(item)
+				if prefix != "" {
+					child = prefix + "::" + child
+				}
+				if suffix != "" {
+					child += " " + suffix
+				}
+				addTree(child)
+			}
+			return
 		}
+
+		if strings.HasSuffix(tree, "::*") || tree == "*" {
+			return
+		}
+		alias := ""
+		if as := strings.LastIndex(tree, " as "); as >= 0 {
+			alias = strings.TrimSpace(tree[as+len(" as "):])
+			tree = strings.TrimSpace(tree[:as])
+		}
+		parts := strings.Split(tree, "::")
+		name := strings.TrimSpace(parts[len(parts)-1])
+		// `self` imports a module namespace, not a free function.
+		if name == "" || name == "self" {
+			return
+		}
+		if alias == "" {
+			alias = name
+		}
+		add(alias, name)
+	}
+
+	for _, m := range rustLocalHelperUseRe.FindAllStringSubmatch(maskRustCode(src), -1) {
+		addTree(m[1])
 	}
 	return imports
 }
