@@ -83,6 +83,7 @@ function activate(context) {
     let failedRoots = 0;
     let completedRoots = 0;
     let cancelled = false;
+    let missingCli = false;
     const documents = new Map();
 
     try {
@@ -153,6 +154,10 @@ function activate(context) {
           } catch (error) {
             failedRoots++;
             output.appendLine(`Failed to scan ${root}: ${error.message || error}`);
+            if (error.code === 'ENOENT') {
+              missingCli = true;
+              break;
+            }
           }
         }
       });
@@ -160,7 +165,18 @@ function activate(context) {
       output.appendLine(cancelled
         ? `Cancelled: ${totalFindings} finding(s) across ${completedRoots}/${folders.length} completed folder(s).`
         : `Finished: ${totalFindings} finding(s) across ${completedRoots}/${folders.length} completed folder(s).`);
-      if (cancelled) {
+      if (missingCli) {
+        const action = await vscode.window.showErrorMessage(
+          `Could not find mcprism at "${executable}". Install the CLI or set mcprism.executablePath to its full path.`,
+          'Open install guide',
+          'Open extension settings',
+        );
+        if (action === 'Open install guide') {
+          await vscode.env.openExternal(vscode.Uri.parse('https://github.com/HUA503/mcprism#install'));
+        } else if (action === 'Open extension settings') {
+          await vscode.commands.executeCommand('workbench.action.openSettings', '@id:mcprism.executablePath');
+        }
+      } else if (cancelled) {
         vscode.window.showInformationMessage(`mcprism scan cancelled; ${totalFindings} finding(s) from ${completedRoots} completed folder(s) are shown in Problems.`);
       } else if (failedRoots > 0) {
         vscode.window.showWarningMessage(`mcprism scanned ${completedRoots}/${folders.length} workspace folder(s); ${totalFindings} finding(s), ${sourceFindings} shown in Problems.`);

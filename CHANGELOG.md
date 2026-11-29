@@ -12,6 +12,8 @@ semantic versioning.
 
 - Expand C# SSRF sink coverage to common `HttpClient` JSON request extensions,
   and check the request URI argument rather than unrelated request-body data.
+- Make the VS Code extension explain when the CLI is missing and offer direct
+  links to installation instructions and its executable-path setting.
 
 ## [0.43.19] - 2026-11-29
 
