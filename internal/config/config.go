@@ -41,6 +41,9 @@ type Server struct {
 	// When set, mcprism runs source-code review over it in addition to the
 	// configuration checks.
 	ProjectDir string `json:"projectDir,omitempty"`
+	// ProjectURL identifies a remote source repository scanned into ProjectDir.
+	// It is internal provenance and must not be serialized as MCP configuration.
+	ProjectURL string `json:"-"`
 	// ProjectFiles limits source review to specific files. When empty, the
 	// whole ProjectDir is reviewed.
 	ProjectFiles []string `json:"projectFiles,omitempty"`
@@ -59,6 +62,8 @@ type Server struct {
 // Target 返回该 server 的人类可读目标描述。
 func (s *Server) Target() string {
 	switch {
+	case s.ProjectURL != "":
+		return "source repository: " + s.ProjectURL
 	case s.Transport == TransportStdio && s.Command != "":
 		return strings.TrimSpace(s.Command + " " + strings.Join(s.Args, " "))
 	case s.URL != "":

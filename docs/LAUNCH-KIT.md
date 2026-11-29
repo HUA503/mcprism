@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.11](https://github.com/HUA503/mcprism/releases/tag/v0.43.11).**
+**Current release: [v0.43.12](https://github.com/HUA503/mcprism/releases/tag/v0.43.12).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** SAST secret detection now recognizes plausible credential shapes, respects common allowlist markers, and filters test fixtures and AWS Secrets Manager ARNs. See the [v0.43.11 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.11).
+**Latest improvement:** Reports from `vet --repo` now identify the GitHub repository and ref without exposing the machine-specific temporary download path. See the [v0.43.12 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.12).
 
 ## The hook
 

@@ -55,6 +55,13 @@ func reportTarget(s *config.Server) string {
 	return redactSecrets(s.Target())
 }
 
+func reportProjectDir(s *config.Server) string {
+	if s.ProjectURL != "" {
+		return ""
+	}
+	return s.ProjectDir
+}
+
 // Input 是单个 server 的审查输入。动态字段可能为零值（离线 / 连接失败）。
 type Input struct {
 	Server           *config.Server             `json:"server"`
@@ -119,7 +126,7 @@ func Analyze(in Input) *Result {
 		Target:           reportTarget(in.Server),
 		Source:           in.Server.Source,
 		Client:           in.Server.Client,
-		ProjectDir:       in.Server.ProjectDir,
+		ProjectDir:       reportProjectDir(in.Server),
 		ToolCount:        len(in.Tools),
 		ResourceCount:    len(in.Resources),
 		PromptCount:      len(in.Prompts),

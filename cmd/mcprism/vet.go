@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -56,7 +57,7 @@ prompts. Required prompt arguments are skipped rather than guessed.`,
 				if !sast.IsSourceProject(dir) {
 					return fmt.Errorf("GitHub repository contains no supported source project (JS/TS, Python, Go, Rust, Java or C#)")
 				}
-				return audit([]*config.Server{projectServer(dir)}, nil, false, o)
+				return audit([]*config.Server{githubProjectServer(dir, repoURL, repoRef)}, nil, false, o)
 			}
 			if repoRef != "" {
 				return fmt.Errorf("--ref requires --repo")
@@ -160,6 +161,22 @@ func projectServer(dir string) *config.Server {
 		Client:     "vet",
 		Scope:      "ad-hoc",
 	}
+}
+
+func githubProjectServer(dir, repoURL, ref string) *config.Server {
+	server := projectServer(dir)
+	u, _ := url.Parse(repoURL) // fetchGitHubSource validates the URL first.
+	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+	owner, repo := parts[0], strings.TrimSuffix(parts[1], ".git")
+	server.Name = repo
+	server.Source = "vet (GitHub repository)"
+	server.ProjectURL = "https://github.com/" + owner + "/" + repo
+	if ref != "" {
+		server.ProjectURL += " @ " + ref
+	} else {
+		server.ProjectURL += " @ default branch"
+	}
+	return server
 }
 
 // fileServer builds a server limited to a single source file.
