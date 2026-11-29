@@ -23,8 +23,8 @@ Trusted Publishing setup is documented by
 [VS Code](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing).
 Create a policy for GitHub owner `HUA503`, repository `mcprism`, workflow
 `release.yml`, with no environment, then set the repository Actions variable
-under **Settings → Secrets and variables → Actions → Variables**. The first
-The `hua503` Marketplace publisher must exist and be managed by the project
+under **Settings → Secrets and variables → Actions → Variables**. The
+`hua503` Marketplace publisher must exist and be managed by the project
 owner before turning on the variable; tagged releases then publish the matching
 version.
 
@@ -37,7 +37,8 @@ For local development, package the extension from this directory with
 Open an MCP server source workspace, then run **mcprism: Scan Workspace** from
 the Command Palette. In a multi-root workspace, each folder is scanned in turn.
 Findings with source locations appear in Problems; other findings and scan
-details appear in the mcprism output channel.
+details appear in the mcprism output channel. The progress notification can
+cancel a running scan; findings from completed folders remain in Problems.
 
 If the CLI is not on `PATH`, set `mcprism.executablePath` in VS Code settings to
 its full path. Static findings are best-effort security signals, not proof that
