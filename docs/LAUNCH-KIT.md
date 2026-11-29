@@ -249,7 +249,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open (checked Nov 29, 2026; last updated Nov 27) | Listing is awaiting review; its language list currently omits Java, Kotlin, Swift and C# | MCP Scanners |
-| [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Open (checked Nov 29, 2026; last updated Nov 27) | Listing is awaiting review; its language list currently omits Java, Kotlin, Swift and C# | Tools and code |
+| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open (checked Nov 29, 2026; updated Nov 29) | Synced with current main; refreshed all eight languages and clarified static-default / opt-in live behavior per maintainer feedback; awaiting review | MCP Scanners |
+| [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Open (checked Nov 29, 2026; updated Nov 29) | Synced with current main; refreshed all eight languages and static-default / opt-in live behavior; awaiting review | Tools and code |
 | [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Nov 29, 2026; last updated Sep 30) | Wait for `approved-for-pr`; proposal evidence still points to v0.2.0 | Emerging list |
 | mcp.so / Glama |  |  | These catalog servers; list only if a tools section applies |
