@@ -152,7 +152,7 @@ mcprism vet server.py            # 审查单个文件
 - 单个二进制。不用装 Python 或 Node，不需要 LLM API key，也不用注册账号。
 - 默认静态。它读取配置，在有本地代码时审查 JS/TS/Python/Go/Rust/Kotlin/Swift/C# 源码，并检查官方 Java SDK 的直接回调；加 `--dynamic` 才会自动协商新旧 MCP 协议并列出 tools/resources/prompts，但不会调用任何工具。
 - 看 schema。对于没有源码的在线 server，如果名为 command、url、path 之类的字符串参数接受任意值，会按命令执行、SSRF、路径风险报出；用 enum、const、pattern 约束过的参数不报。
-- 工具投毒检测。离线、确定性的特征规则会检查工具元数据和 server instructions，覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号提示注入表达，也识别常见的中英混合技术指令，例如忽略 system prompt、输出 chain of thought、外传 API key。它依赖已知短语，不能理解所有改写或证明元数据安全。
+- 工具投毒检测。离线、确定性的特征规则会检查工具元数据和 server instructions，覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号提示注入表达，也识别常见的中英混合技术指令，例如忽略 system prompt、输出 chain of thought、外传 API key，以及读取 `.env`、SSH 私钥或云凭据文件后泄露内容的指令。它依赖已知特征，不能理解所有改写或证明元数据安全。
 - 策略即代码。开关规则、调整严重级、允许或拒绝包·命令·域名、要求网络隔离。内置 `default`、`strict`、`ci` 三套配置。
 - 风险接受清单。可以带理由和到期时间抑制发现，也可以用 `--baseline` 接受整份旧报告，只让新问题卡住构建；被抑制项仍显示在报告里，过期后自动重新出现。
 - 工具清单锁。保存工具名称和 SHA-256 指纹；之后若 server 新增、删除或修改工具定义，命令会报出差异并返回失败。锁文件不保存工具描述或 schema。保存和验证时会连接 server 来枚举工具，但不会调用工具。

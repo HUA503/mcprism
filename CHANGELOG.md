@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Improved
+
+- Detect prompt-injection instructions that read common secret files such as
+  `.env`, SSH keys, cloud credentials, `.npmrc` and `.netrc`, then disclose or
+  transfer their contents. Added English and Simplified/Traditional Chinese
+  signatures; coverage remains pattern based.
+
 ## [0.43.23] - 2026-11-29
 
 ### Improved
