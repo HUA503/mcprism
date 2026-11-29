@@ -1,9 +1,18 @@
 # mcprism for VS Code
 
-Run mcprism's static source scan from VS Code and review file findings in the
-Problems panel. The extension requires the `mcprism` CLI to be installed; it
-does not bundle the scanner. Scans use `mcprism vet --format json` and never
-launch the workspace's MCP server.
+Run a static MCP server source scan from VS Code and review file findings in
+the Problems panel. mcprism detects tool-controlled input reaching supported
+command, network and filesystem sinks, and checks source files for hardcoded
+secrets. Findings link back to the relevant code.
+
+- Scans run only when you invoke **mcprism: Scan Workspace**.
+- The extension calls the locally installed `mcprism` CLI; it does not bundle
+  the scanner, launch MCP servers, or upload workspace source.
+- Multi-root workspaces are scanned folder by folder. Long scans can be
+  cancelled, and results from completed folders remain visible.
+
+Requires VS Code 1.85 or later and the `mcprism` CLI. Install the CLI using the
+[main installation guide](../../README.md#install) before running a scan.
 
 ## Install from GitHub Releases
 
@@ -28,7 +37,6 @@ under **Settings → Secrets and variables → Actions → Variables**. The
 owner before turning on the variable; tagged releases then publish the matching
 version.
 
-Build or download the `mcprism` CLI using the [main installation instructions](../../README.md#install).
 For local development, package the extension from this directory with
 `npx @vscode/vsce package`.
 

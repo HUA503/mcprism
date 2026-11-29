@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Improved
+
+- Improve VS Code Marketplace readiness with a branded icon, searchable
+  extension metadata and clearer local-scan and installation guidance.
+
 ## [0.43.26] - 2026-11-29
 
 ### Improved
