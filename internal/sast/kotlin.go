@@ -50,6 +50,7 @@ type kotlinProjectIndex struct {
 	files     map[string]kotlinFileIndex
 	functions map[string]kotlinFunction
 	ambiguous map[string]bool
+	limited   []string
 }
 
 type kotlinFunctionMatch struct {
@@ -85,11 +86,18 @@ func buildKotlinProjectIndex(paths []string) *kotlinProjectIndex {
 	idx := &kotlinProjectIndex{files: map[string]kotlinFileIndex{}, functions: map[string]kotlinFunction{}, ambiguous: map[string]bool{}}
 	files, bytes := 0, int64(0)
 	for _, path := range paths {
-		if (!strings.EqualFold(filepath.Ext(path), ".kt") && !strings.EqualFold(filepath.Ext(path), ".kts")) || files >= maxKotlinProjectFiles {
+		if !strings.EqualFold(filepath.Ext(path), ".kt") && !strings.EqualFold(filepath.Ext(path), ".kts") {
+			continue
+		}
+		if files >= maxKotlinProjectFiles {
+			idx.limited = append(idx.limited, path)
 			continue
 		}
 		info, err := os.Stat(path)
 		if err != nil || info.Size() > maxSourceFileSize || bytes+info.Size() > maxKotlinProjectBytes {
+			if info != nil && info.Size() <= maxSourceFileSize && bytes+info.Size() > maxKotlinProjectBytes {
+				idx.limited = append(idx.limited, path)
+			}
 			continue
 		}
 		lines, src := readLines(path)

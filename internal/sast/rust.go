@@ -15,10 +15,12 @@ const (
 )
 
 type rustHelperIndex struct {
-	byPackage map[string]map[string]handlerBlock
-	byFile    map[string]map[string]handlerBlock
-	sources   map[string]string
-	roots     map[string]string
+	byPackage      map[string]map[string]handlerBlock
+	byFile         map[string]map[string]handlerBlock
+	sources        map[string]string
+	roots          map[string]string
+	limited        []string
+	limitedEntries map[string]bool
 }
 
 // analyzeRust supports the official rmcp #[tool] macro and bounded taint flow
@@ -54,7 +56,11 @@ func analyzeRustWithIndex(path string, index *rustHelperIndex) []Issue {
 		}
 		for _, block := range extractRustHandlers(src, code) {
 			block.path = filepath.Clean(path)
-			out = append(out, scanReachableRust(path, src, block, functions, packageFunctions, sources, functionsByPath)...)
+			var limitedEntries map[string]bool
+			if index != nil {
+				limitedEntries = index.limitedEntries
+			}
+			out = append(out, scanReachableRust(path, src, block, functions, packageFunctions, sources, functionsByPath, limitedEntries)...)
 		}
 	}
 	for _, line := range maskedLines(lines, maskRustComments) {
@@ -69,10 +75,11 @@ func analyzeRustWithIndex(path string, index *rustHelperIndex) []Issue {
 // imports; ambiguous names and files outside Cargo packages stay unresolved.
 func buildRustHelperIndex(paths []string, scanRoot string) *rustHelperIndex {
 	index := &rustHelperIndex{
-		byPackage: map[string]map[string]handlerBlock{},
-		byFile:    map[string]map[string]handlerBlock{},
-		sources:   map[string]string{},
-		roots:     map[string]string{},
+		byPackage:      map[string]map[string]handlerBlock{},
+		byFile:         map[string]map[string]handlerBlock{},
+		sources:        map[string]string{},
+		roots:          map[string]string{},
+		limitedEntries: map[string]bool{},
 	}
 	bytesByRoot := map[string]int64{}
 	filesByRoot := map[string]int{}
@@ -91,9 +98,16 @@ func buildRustHelperIndex(paths []string, scanRoot string) *rustHelperIndex {
 		if !rustCrossFileEligible(path, root) {
 			continue
 		}
+		if filesByRoot[root] >= maxRustModuleFiles {
+			index.limited = append(index.limited, path)
+			continue
+		}
 		info, err := os.Stat(path)
-		if err != nil || info.Size() > maxSourceFileSize ||
-			filesByRoot[root] >= maxRustModuleFiles || bytesByRoot[root]+info.Size() > maxRustModuleBytes {
+		if err != nil || info.Size() > maxSourceFileSize {
+			continue
+		}
+		if bytesByRoot[root]+info.Size() > maxRustModuleBytes {
+			index.limited = append(index.limited, path)
 			continue
 		}
 		_, src := readLines(path)
@@ -348,11 +362,12 @@ func rustLocalHelperImports(src string) map[string]string {
 	return imports
 }
 
-func scanReachableRust(path, src string, entry handlerBlock, functions, packageFunctions map[string]handlerBlock, sources map[string]string, functionsByPath map[string]map[string]handlerBlock) []Issue {
+func scanReachableRust(path, src string, entry handlerBlock, functions, packageFunctions map[string]handlerBlock, sources map[string]string, functionsByPath map[string]map[string]handlerBlock, limitedEntries map[string]bool) []Issue {
 	taintedByName := map[string]map[string]bool{}
 	processedByName := map[string]map[string]bool{}
 	queue := []handlerBlock{entry}
 	seenFiles := map[string]bool{filepath.Clean(entry.path): true}
+	entryPath := filepath.Clean(entry.path)
 	seenBytes := int64(len(src))
 	callRe := regexp.MustCompile(`\b([A-Za-z_]\w*)\s*\(`)
 	var out []Issue
@@ -466,14 +481,26 @@ func scanReachableRust(path, src string, entry handlerBlock, functions, packageF
 				if crossFile {
 					helperPath := filepath.Clean(helper.path)
 					if block.rustModuleDepth >= maxRustModuleDepth {
+						if limitedEntries != nil {
+							limitedEntries[entryPath] = true
+						}
 						continue
 					}
 					if !seenFiles[helperPath] {
 						if len(seenFiles) >= maxRustModuleFiles {
+							if limitedEntries != nil {
+								limitedEntries[entryPath] = true
+							}
 							continue
 						}
 						sourceBytes := int64(len(sources[helperPath]))
-						if sourceBytes == 0 || seenBytes+sourceBytes > maxRustModuleBytes {
+						if sourceBytes == 0 {
+							continue
+						}
+						if seenBytes+sourceBytes > maxRustModuleBytes {
+							if limitedEntries != nil {
+								limitedEntries[entryPath] = true
+							}
 							continue
 						}
 						seenFiles[helperPath] = true

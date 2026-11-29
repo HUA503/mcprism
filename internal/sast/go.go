@@ -205,6 +205,7 @@ type goHelperIndex struct {
 	packages          map[string]map[string]handlerBlock
 	packageByFile     map[string]string
 	importedFunctions map[string]map[string]handlerBlock
+	limitedEntries    map[string]bool
 }
 
 func goPackageKey(dir, pkg string) string { return filepath.Clean(dir) + "|" + pkg }
@@ -217,6 +218,7 @@ func buildGoHelperIndex(sourcePaths []string) *goHelperIndex {
 		packages:          map[string]map[string]handlerBlock{},
 		packageByFile:     map[string]string{},
 		importedFunctions: map[string]map[string]handlerBlock{},
+		limitedEntries:    map[string]bool{},
 	}
 	type packageInfo struct {
 		dir, name, importPath string
@@ -1243,6 +1245,9 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 				child := helper
 				if importedCall {
 					if block.goImportDepth >= maxGoImportDepth {
+						if index != nil {
+							index.limitedEntries[entryFile] = true
+						}
 						continue
 					}
 					child.goImportDepth = block.goImportDepth + 1
@@ -1252,6 +1257,9 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 				fileKey := filepath.Clean(child.path)
 				if fileKey != entryFile && !importedFiles[fileKey] {
 					if len(importedFiles) >= maxGoImportFiles || importedBytes+child.goSourceBytes > maxGoImportBytes {
+						if index != nil {
+							index.limitedEntries[entryFile] = true
+						}
 						continue
 					}
 					importedFiles[fileKey] = true

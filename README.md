@@ -638,8 +638,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   matching is pattern-based, so unusual formatting and generated code can still
   be missed or misclassified.
 - Source scans stop at 2 MiB per file, 64 MiB of supported source per tree, or
-  12 directory levels. Python and JS/TS cross-file helper traversal also emits
-  coverage warnings when its depth, file-count or byte limit is reached.
+  12 directory levels. Cross-file helper analysis also emits coverage warnings
+  when its language-specific depth, file-count or byte limit is reached.
   Skipped files, directories, empty supported-source scans and filesystem
   errors appear in the report; check warnings before treating a clean result as
   complete.
