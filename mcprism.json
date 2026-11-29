@@ -1,19 +1,19 @@
 {
-    "version": "0.43.20",
+    "version": "0.43.21",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/HUA503/mcprism/releases/download/v0.43.20/mcprism_windows_amd64.zip",
+            "url": "https://github.com/HUA503/mcprism/releases/download/v0.43.21/mcprism_windows_amd64.zip",
             "bin": [
                 "mcprism.exe"
             ],
-            "hash": "945e0f99605c00c2360064cf5d2b8c44751c350cc9fa68d73b38046e052cbe70"
+            "hash": "d3f2364c205095b5cca9f3eb1251860f049c264ce82fb0a51155de1bbcaaec6a"
         },
         "arm64": {
-            "url": "https://github.com/HUA503/mcprism/releases/download/v0.43.20/mcprism_windows_arm64.zip",
+            "url": "https://github.com/HUA503/mcprism/releases/download/v0.43.21/mcprism_windows_arm64.zip",
             "bin": [
                 "mcprism.exe"
             ],
-            "hash": "b401978a2cef9175e6ead3f90482c795837bd14661d85d1fae7adf391d32eb4c"
+            "hash": "6a20355149eff048fb717914fe2e26e3c5788c684dfe9c5f4ae76b89f851d040"
         }
     },
     "homepage": "https://github.com/HUA503/mcprism",
