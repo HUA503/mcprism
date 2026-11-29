@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.23](https://github.com/HUA503/mcprism/releases/tag/v0.43.23).**
+**Current release: [v0.43.24](https://github.com/HUA503/mcprism/releases/tag/v0.43.24).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** Swift source scans now follow tool-controlled input through uniquely named top-level helpers across files in the same Swift Package Manager target, with file, size and depth limits. See the [v0.43.23 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.23).
+**Latest improvement:** Offline prompt-injection signatures now catch instructions to read common secret files such as `.env`, SSH keys and cloud credentials, then disclose or transfer their contents. See the [v0.43.24 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.24).
 
 ## The hook
 
