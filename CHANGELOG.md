@@ -31,8 +31,6 @@ semantic versioning.
   callback passes MCP tool arguments directly to them.
 - Follow typed, uniquely resolved Java helper calls across source files, with
   a bounded project index and sink locations reported in the helper file.
-- Treat unmodified local Go map literals as allow-lists when tool input selects
-  a fixed value, reducing false positives for command and URL dispatch tables.
 
 ### Added
 
@@ -62,6 +60,13 @@ semantic versioning.
 
 - Add bilingual guidance to issue forms so English- and Chinese-speaking users
   can ask questions, report bugs and suggest features with safer examples.
+
+## [0.43.8] - 2026-11-29
+
+### Improved
+
+- Treat unmodified local Go map literals as allow-lists when tool input selects
+  a fixed value, reducing false positives for command and URL dispatch tables.
 
 ## [0.43.7] - 2026-11-28
 
@@ -853,6 +858,7 @@ secrets on a command line no longer appear in reports.
 [0.38.0]: https://github.com/HUA503/mcprism/compare/v0.37.0...v0.38.0
 [0.39.0]: https://github.com/HUA503/mcprism/compare/v0.38.0...v0.39.0
 [0.41.0]: https://github.com/HUA503/mcprism/compare/v0.40.0...v0.41.0
+[0.43.8]: https://github.com/HUA503/mcprism/compare/v0.43.7...v0.43.8
 [0.43.7]: https://github.com/HUA503/mcprism/compare/v0.43.6...v0.43.7
 [0.43.6]: https://github.com/HUA503/mcprism/compare/v0.43.5...v0.43.6
 [0.43.5]: https://github.com/HUA503/mcprism/compare/v0.43.4...v0.43.5
