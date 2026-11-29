@@ -61,6 +61,13 @@ semantic versioning.
 - Add bilingual guidance to issue forms so English- and Chinese-speaking users
   can ask questions, report bugs and suggest features with safer examples.
 
+## [0.43.12] - 2026-11-29
+
+### Fixed
+
+- Keep temporary download paths out of public GitHub source scan reports; report
+  the repository URL and ref instead.
+
 ## [0.43.11] - 2026-11-29
 
 ### Improved
@@ -882,6 +889,7 @@ secrets on a command line no longer appear in reports.
 [0.43.8]: https://github.com/HUA503/mcprism/compare/v0.43.7...v0.43.8
 [0.43.9]: https://github.com/HUA503/mcprism/compare/v0.43.8...v0.43.9
 [0.43.11]: https://github.com/HUA503/mcprism/compare/v0.43.10...v0.43.11
+[0.43.12]: https://github.com/HUA503/mcprism/compare/v0.43.11...v0.43.12
 [0.43.10]: https://github.com/HUA503/mcprism/compare/v0.43.9...v0.43.10
 [0.43.7]: https://github.com/HUA503/mcprism/compare/v0.43.6...v0.43.7
 [0.43.6]: https://github.com/HUA503/mcprism/compare/v0.43.5...v0.43.6

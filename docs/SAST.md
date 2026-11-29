@@ -28,6 +28,9 @@ not check out submodules, fetch dependencies or execute repository code. The
 archive is size-bounded and extracted to a temporary directory that is removed
 when the scan exits. Omit `--ref` to use the default branch. Since this option
 downloads source, it is the one `vet` source mode that needs network access.
+Reports identify the repository URL and selected ref instead of the temporary
+download path, so shared JSON and HTML reports do not expose the scanner's
+local username or temp-directory layout.
 
 ## Languages and frameworks
 
