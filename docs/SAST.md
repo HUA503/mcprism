@@ -73,6 +73,12 @@ limited to eight imported-package hops, 64 source files and 16 MiB per tool
 entry. Opaque receivers, external modules, workspaces without a matching local
 module, and packages outside the scanned tree are not resolved.
 
+Within a handler or helper, a local map literal whose values do not depend on
+tool input is treated as an allow-list when the input selects a value, such as
+`approvedURLs[target]`. The exception is dropped if the map is reassigned,
+updated by key, deleted from, aliased to another variable or itself depends on
+tool input. Package-level maps are not summarized.
+
 Python sink checks follow explicit import aliases for `os`, `subprocess`,
 `requests`, `httpx`, `urllib`, `socket`, `pathlib`, `pickle`, `marshal` and `yaml`,
 including both `import module as alias` and `from module import function as

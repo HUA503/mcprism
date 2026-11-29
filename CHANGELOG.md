@@ -31,6 +31,8 @@ semantic versioning.
   callback passes MCP tool arguments directly to them.
 - Follow typed, uniquely resolved Java helper calls across source files, with
   a bounded project index and sink locations reported in the helper file.
+- Treat unmodified local Go map literals as allow-lists when tool input selects
+  a fixed value, reducing false positives for command and URL dispatch tables.
 
 ### Added
 
