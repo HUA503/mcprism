@@ -41,15 +41,29 @@ local username or temp-directory layout.
 | Go | mcp-go `server.AddTool(...)` / `mcp.AddTool(...)` inline callbacks, directly named handlers, method values, and simple local aliases or function literals assigned before registration; directory scans also resolve exported handlers from local packages in the scan tree |
 | Rust | official `rmcp` SDK methods marked with `#[tool]` |
 | Kotlin | Official Kotlin SDK `server.addTool(...) { request -> ... }` callbacks |
+| Swift | Official Swift SDK `server.withMethodHandler(CallTool.self) { params in ... }` callbacks |
 | Java | Official Java SDK `.callHandler(...)` / `.toolCall(...)` lambda handlers; Spring AI `@McpTool` methods |
 | C# | Official C# SDK methods marked `[McpServerTool]` inside `[McpServerToolType]` classes |
 
 Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
-`.rs`, `.java`, `.cs`, `.kt` and `.kts` are reviewed. Cargo projects are recognized through
+`.rs`, `.java`, `.cs`, `.kt`, `.kts` and `.swift` are reviewed. Cargo projects are recognized through
 `Cargo.toml`; Java projects through Maven or Gradle manifests; C# projects
-through `.csproj` or `.sln` files. Build output such as `target/`, `build/`,
+through `.csproj` or `.sln` files; Swift projects through `Package.swift` or
+their `.swift` source files. Build output such as `target/`, `build/`,
 `bin/`, `obj/`, `.gradle/` and `out/` is skipped, as are dependency and
 virtual-environment directories.
+
+### Swift
+
+Swift scanning recognizes direct tool-call closures registered through the
+official SDK's `withMethodHandler(CallTool.self)` API. It follows simple local
+`let` / `var` assignments from `params.arguments` into Foundation process,
+network-request and filesystem APIs, and reports hardcoded credentials. For
+example, `URLSession.shared.data(from: URL(string: params.arguments?["url"]?.stringValue ?? "")!)`
+is reported as MCP802. The scanner does not compile Swift, resolve helper
+functions, or follow flows across files; indirect wrappers and complex
+interpolation can be missed. As with the other lightweight language passes, a
+clean result is not proof that the handler is safe.
 
 For Go, tool arguments are read through `req.RequireString`, `req.GetString` or
 `req.Params.Arguments[...]`. Go has no `eval` and no standard-library

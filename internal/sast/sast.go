@@ -89,6 +89,10 @@ func Analyze(root string) ([]Issue, error) {
 			issues = append(issues, analyzeKotlinWithIndex(p, kotlinIndex)...)
 			continue
 		}
+		if strings.EqualFold(filepath.Ext(p), ".swift") {
+			issues = append(issues, analyzeSwift(p)...)
+			continue
+		}
 		if isJSSourceExt(filepath.Ext(p)) {
 			issues = append(issues, analyzeJSWithPathAliases(p, root, jsPathAliases)...)
 			continue
@@ -108,7 +112,7 @@ func depthOf(rel string) int {
 
 func sourceExtSupported(name string) bool {
 	switch strings.ToLower(filepath.Ext(name)) {
-	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts":
+	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
 		return true
 	}
 	return false
@@ -138,6 +142,8 @@ func AnalyzeFile(path string) []Issue {
 		return analyzeCSharp(path)
 	case ".kt", ".kts":
 		return analyzeKotlin(path)
+	case ".swift":
+		return analyzeSwift(path)
 	}
 	return nil
 }
@@ -145,7 +151,7 @@ func AnalyzeFile(path string) []Issue {
 // IsSourceProject reports whether a directory looks like an MCP server source
 // tree: it contains a supported project manifest or at least one source file.
 func IsSourceProject(dir string) bool {
-	if hasFile(dir, "package.json") || hasFile(dir, "pyproject.toml") || hasFile(dir, "Cargo.toml") ||
+	if hasFile(dir, "package.json") || hasFile(dir, "pyproject.toml") || hasFile(dir, "Cargo.toml") || hasFile(dir, "Package.swift") ||
 		hasFile(dir, "setup.py") || hasFile(dir, "go.mod") || hasFile(dir, "pom.xml") ||
 		hasFile(dir, "build.gradle") || hasFile(dir, "build.gradle.kts") || hasFileGlob(dir, "*.csproj") || hasFileGlob(dir, "*.sln") {
 		return true
@@ -162,7 +168,7 @@ func IsSourceProject(dir string) bool {
 			return nil
 		}
 		switch strings.ToLower(filepath.Ext(d.Name())) {
-		case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts":
+		case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
 			found = true
 		}
 		return nil

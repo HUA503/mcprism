@@ -27,9 +27,10 @@ servers. It looks at a server from three angles:
    cleartext transport, credentials in config, cloud metadata and private
    network targets.
 2. **Source code** — when the implementation is on disk, it reads the
-   JS/TS/Python/Go/Rust/Java/Kotlin/C# tool handlers and traces arguments an agent can control into
-   dangerous sinks: process execution, outbound requests (SSRF) and filesystem
-   paths, along with eval, unsafe deserialization and hardcoded secrets.
+   JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# tool handlers and traces arguments an agent can control into
+   language-supported dangerous sinks: process execution, outbound requests
+   (SSRF) and filesystem paths, plus checks for hardcoded secrets. Eval and
+   unsafe deserialization checks apply to languages with those sinks.
 3. **Runtime** — it negotiates the current stateless MCP protocol or the legacy
    handshake, then lists tools, resources and prompts and checks their
    metadata for poisoning. `--read-content` also requests bounded resource and
@@ -179,7 +180,7 @@ cancel a long scan; findings from completed folders remain in Problems.
 ## What it does
 
 - One binary. No Python or Node setup, no LLM API key, no account.
-- Static by default. It reads the config and reviews JS/TS/Python/Go/Rust/Kotlin/C# source,
+- Static by default. It reads the config and reviews JS/TS/Python/Go/Rust/Kotlin/Swift/C# source,
   plus direct callback handlers in the official Java MCP SDK.
   Pass `--dynamic` to negotiate with current or legacy MCP servers and list
   tools, resources and prompts. It never calls a tool.
@@ -674,10 +675,11 @@ analyzer and manual review. Rule details and more examples are in
 - Supply-chain risk: unpinned packages, typosquat look-alikes, and code run
   straight from a remote URL.
 - Policy violations: denied packages/commands/domains and broken network isolation.
-- Source-code flaws: JS/TS/Python/Go/Java/Kotlin/C# handlers are checked for command, network,
-  file, dynamic-code and deserialization risks; Rust `rmcp #[tool]` handlers
-  are checked for process, `reqwest` URL, `TcpStream` destination, filesystem
-  and hardcoded-secret risks.
+- Source-code flaws: supported handlers are checked for command, network and
+  file risks, with dynamic-code and deserialization checks where applicable.
+  Swift recognizes official SDK `CallTool` handlers and checks process,
+  URLSession and filesystem flows. Rust `rmcp #[tool]` handlers are checked for
+  process, `reqwest` URL, `TcpStream` destination, filesystem and hardcoded-secret risks.
   C# directory scans follow uniquely resolved helpers across files when calls
   use a concrete type or a receiver with a known concrete type. Kotlin directory
   scans follow explicitly imported, uniquely resolved top-level helpers and
@@ -965,6 +967,7 @@ so only run servers you trust.
 - [x] Initial C# SAST for official SDK `[McpServerTool]` methods
 - [x] Follow uniquely resolved C# helpers across files through concrete-type calls
 - [x] Kotlin SDK `server.addTool` callbacks and bounded same-file/imported helper chains
+- [x] Initial Swift SDK `withMethodHandler(CallTool.self)` tool-handler SAST
 - [ ] Broader data-flow coverage for dynamic dispatch, returned values and
   complex object graphs; current cross-file and helper tracking is bounded and
   language-specific ([details](docs/SAST.md)).
