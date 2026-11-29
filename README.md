@@ -909,6 +909,9 @@ connects to the server to enumerate tools and may launch a stdio process; use a
 dedicated runner without secrets.
 The composite action supports Linux, macOS, and Windows GitHub-hosted runners.
 For Jenkins, GitLab, or other CI systems, use the CLI examples above.
+For a complete GitLab job that installs a pinned release and publishes a JUnit
+report even when the scan fails, copy [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml)
+and set `MCPRISM_TARGET` to your config file or directory.
 
 JUnit output works with the test report steps in Jenkins and GitLab, and
 CycloneDX output can be handed to an SBOM or vulnerability tracker.

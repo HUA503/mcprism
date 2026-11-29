@@ -53,7 +53,9 @@ Each finding is a test case; medium and above are marked as failures. Jenkins,
 GitLab and the GitHub test reporter can publish the file directly, so a policy
 failure appears alongside test results.
 
-GitLab example:
+For a complete GitLab pipeline that installs a pinned release and retains the
+JUnit report even when the scan fails, see
+[`examples/gitlab-ci.yml`](../examples/gitlab-ci.yml). The minimal job shape is:
 
 ```yaml
 audit:
