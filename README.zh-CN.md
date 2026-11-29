@@ -616,6 +616,8 @@ jobs:
 `sarif-file` 和 `source-sarif-file` 输出可分别上传，并使用不同的 category。
 上传结果需要 workflow 有 `security-events: write` 权限。该 Action 支持 Linux、macOS 和 Windows runner；
 Jenkins、GitLab 等其他 CI 请使用上面的 CLI 示例。
+完整的 GitLab CI 示例会安装固定版本，并在扫描失败时仍上传 JUnit 报告，见
+[`examples/gitlab-ci.yml`](examples/gitlab-ci.yml)；把 `MCPRISM_TARGET` 改成项目的配置文件或目录。
 Action 会在 workflow 摘要中显示 SARIF 严重级别统计；源码扫描不完整时还会列出跳过的路径，并提供
 `findings-count`、`source-findings-count` 与 `coverage-warning-count` 输出，供后续步骤使用。
 覆盖警告默认只展示，不会让构建失败。设置 `fail-on-coverage-warning: true` 可将不完整的源码扫描作为失败条件；
