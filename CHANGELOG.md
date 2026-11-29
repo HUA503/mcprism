@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.28] - 2026-11-29
+
+### Improved
+
+- Add severity counts to GitHub Actions job summaries and expose finding totals for downstream workflow steps.
+
 ## [0.43.27] - 2026-11-29
 
 ### Improved
