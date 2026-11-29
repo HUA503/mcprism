@@ -96,6 +96,8 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseCodexTOML(data)
 	} else if client == "zed" || (filepath.Base(path) == "settings.json" && filepath.Base(filepath.Dir(path)) == "zed") {
 		servers, err = ParseZedBytes(data)
+	} else if client == "antigravity" {
+		servers, err = ParseAntigravityBytes(data)
 	} else if client == "github-copilot-cli" || filepath.Base(path) == ".mcp.json" {
 		servers, err = ParseCopilotBytes(data)
 	} else if strings.EqualFold(filepath.Base(path), "opencode.json") || strings.EqualFold(filepath.Base(path), "opencode.jsonc") {
@@ -112,6 +114,21 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		s.Scope = scope
 	}
 	return &ClientFile{Path: path, Client: client, Scope: scope, Servers: servers}, nil
+}
+
+// ParseAntigravityBytes treats remote url aliases as Streamable HTTP, as
+// Antigravity does not support the legacy HTTP+SSE transport.
+func ParseAntigravityBytes(data []byte) ([]*Server, error) {
+	servers, err := ParseBytes(data)
+	if err != nil {
+		return nil, err
+	}
+	for _, server := range servers {
+		if server.Command == "" && server.URL != "" {
+			server.Transport = TransportHTTP
+		}
+	}
+	return servers, nil
 }
 
 // ParseZedBytes reads Zed's top-level context_servers and profile-specific
@@ -350,6 +367,7 @@ type serverDTO struct {
 	Env          map[string]string `json:"env"`
 	URL          string            `json:"url"`
 	HTTPURL      string            `json:"httpUrl"`
+	ServerURL    string            `json:"serverUrl"`
 	Type         string            `json:"type"`
 	Headers      map[string]string `json:"headers"`
 	Cwd          string            `json:"cwd"`
@@ -389,7 +407,9 @@ func decodeServer(name string, raw json.RawMessage) (*Server, error) {
 	if dto.Name != "" {
 		s.Name = dto.Name
 	}
-	if dto.HTTPURL != "" {
+	if dto.ServerURL != "" {
+		s.URL = dto.ServerURL
+	} else if dto.HTTPURL != "" {
 		s.URL = dto.HTTPURL
 	}
 
@@ -399,7 +419,7 @@ func decodeServer(name string, raw json.RawMessage) (*Server, error) {
 	case "http", "streamable-http", "streamablehttp":
 		s.Transport = TransportHTTP
 	default:
-		if dto.HTTPURL != "" {
+		if dto.ServerURL != "" || dto.HTTPURL != "" {
 			s.Transport = TransportHTTP
 		} else if dto.URL != "" {
 			if strings.Contains(dto.URL, "/sse") {

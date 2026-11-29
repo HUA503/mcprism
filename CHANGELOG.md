@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Improved
+
+- Discover Antigravity global, workspace and plugin MCP configs, including
+  remote endpoints configured with `serverUrl`.
+
 ## [0.43.16] - 2026-11-29
 
 ### Improved

@@ -52,6 +52,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			(filepath.Base(filepath.Dir(p)) == ".gemini" ||
 				(filepath.Base(root) == ".gemini" && filepath.Clean(filepath.Dir(p)) == filepath.Clean(root)))
 		isQwenConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".qwen"
+		isAntigravityConfig := d.Name() == "mcp_config.json" && isAntigravityConfigPath(p)
 		isOpenCodeConfig := d.Name() == "opencode.json" || d.Name() == "opencode.jsonc"
 		isJunieConfig := d.Name() == "mcp.json" &&
 			filepath.Base(filepath.Dir(p)) == "mcp" &&
@@ -60,7 +61,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isRooCodeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".roo"
 		isCopilotProjectConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".github"
 		isZedConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".zed"
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig {
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig {
 			return nil
 		}
 		client := "walk"
@@ -70,6 +71,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "gemini-cli"
 		} else if isQwenConfig {
 			client = "qwen-code"
+		} else if isAntigravityConfig {
+			client = "antigravity"
 		} else if isOpenCodeConfig {
 			client = "opencode"
 		} else if isJunieConfig {
@@ -98,4 +101,21 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		return nil
 	})
 	return out, err
+}
+
+func isAntigravityConfigPath(filePath string) bool {
+	parent := filepath.Dir(filePath)
+	grandparent := filepath.Dir(parent)
+	greatGrandparent := filepath.Dir(grandparent)
+	if filepath.Base(parent) == ".agents" {
+		return true
+	}
+	if filepath.Base(grandparent) == "plugins" && filepath.Base(greatGrandparent) == ".agents" {
+		return true
+	}
+	if filepath.Base(parent) == "config" && filepath.Base(grandparent) == ".gemini" {
+		return true
+	}
+	return filepath.Base(grandparent) == "plugins" && filepath.Base(greatGrandparent) == "config" &&
+		filepath.Base(filepath.Dir(greatGrandparent)) == ".gemini"
 }
