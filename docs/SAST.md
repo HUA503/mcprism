@@ -806,6 +806,13 @@ api_token = os.environ["API_TOKEN"]
 Values read from `process.env` or `os.environ`, and obvious placeholders, are
 not flagged.
 
+Known credential prefixes are checked against minimum token lengths so short
+mock labels are not treated as live credentials. The entropy fallback filters
+common fixture values and AWS Secrets Manager ARNs. If a test intentionally
+contains a secret-shaped fixture, mark it with the standard comment
+`# pragma: allowlist secret` (Python) or `// gitleaks:allow` (C-style). The
+marker also applies to the following nonblank code block.
+
 ## MCP807 — Agent-controlled module or type loading
 
 Severity: medium. CWE-829.

@@ -210,8 +210,20 @@ func readLines(path string) ([]srcLine, string) {
 	raw := strings.ReplaceAll(string(data), "\r\n", "\n")
 	parts := strings.Split(raw, "\n")
 	out := make([]srcLine, len(parts))
+	allowlistedBlock := false
 	for i, p := range parts {
-		out[i] = srcLine{num: i + 1, text: p}
+		previous := ""
+		if allowlistedBlock {
+			previous = "pragma: allowlist secret"
+		} else if i > 0 {
+			previous = parts[i-1]
+		}
+		out[i] = srcLine{num: i + 1, text: p, original: p, previous: previous}
+		if strings.TrimSpace(p) == "" {
+			allowlistedBlock = false
+		} else if isSecretAllowlistMarker(p) {
+			allowlistedBlock = true
+		}
 	}
 	return out, raw
 }
@@ -230,10 +242,14 @@ var knownSecretPrefixes = []string{
 var secretFixtureWords = []string{
 	"the", "and", "with", "from", "inside", "outside", "allowed", "directory",
 	"example", "test", "sample", "dummy", "fake", "placeholder", "redacted",
+	"comprehensive", "fixture", "mock", "expected", "invalid",
 }
 
 func lineSecretIssues(path string, l srcLine) []Issue {
 	text := l.text
+	if isSecretAllowlisted(l) {
+		return nil
+	}
 	if strings.Contains(text, "process.env") || strings.Contains(text, "os.environ") ||
 		strings.Contains(text, "getenv(") {
 		return nil
@@ -246,13 +262,7 @@ func lineSecretIssues(path string, l srcLine) []Issue {
 	if isPlaceholderVal(val) {
 		return nil
 	}
-	known := false
-	for _, p := range knownSecretPrefixes {
-		if strings.HasPrefix(val, p) {
-			known = true
-			break
-		}
-	}
+	known := isKnownSecretValue(val)
 	switch {
 	case known:
 		return []Issue{{
@@ -270,11 +280,64 @@ func lineSecretIssues(path string, l srcLine) []Issue {
 	return nil
 }
 
+func isSecretAllowlisted(l srcLine) bool {
+	for _, text := range []string{l.original, l.previous} {
+		if isSecretAllowlistMarker(text) {
+			return true
+		}
+	}
+	return false
+}
+
+func isSecretAllowlistMarker(text string) bool {
+	lower := strings.ToLower(text)
+	return strings.Contains(lower, "pragma: allowlist secret") || strings.Contains(lower, "gitleaks:allow")
+}
+
 func isPlaceholderVal(v string) bool {
-	l := strings.ToLower(v)
-	for _, p := range []string{"example", "changeme", "your-", "xxxx", "todo", "replace", "<", "dummy", "sample", "placeholder", "redacted", "fake"} {
+	l := strings.ToLower(strings.NewReplacer("_", " ", "-", " ").Replace(v))
+	for _, p := range []string{"example", "changeme", "your ", "xxxx", "todo", "replace", "<", "dummy", "sample", "placeholder", "redacted", "fake", "device token", "test token", "mock token", "next token", "new key", "fixed value", "unsupported", "not valid base64", "input service op"} {
 		if strings.Contains(l, p) {
 			return true
+		}
+	}
+	// This is the public jwt.io example token, commonly copied into tests.
+	if strings.Contains(v, "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c") {
+		return true
+	}
+	parts := strings.Split(v, ".")
+	if len(parts) == 3 && strings.HasPrefix(parts[0], "eyJ") && len(parts[2]) < 20 {
+		// Malformed, short-signature JWT-shaped values are common parser-test
+		// inputs and cannot be valid signed bearer tokens.
+		return true
+	}
+	return false
+}
+
+// isKnownSecretValue requires a plausible token shape for prefixes that are
+// commonly copied into tests as short labels (for example gho_device_token,
+// sk-new-key, and AKIATEST). Prefix-only matching made those fixtures look like
+// live credentials in public MCP repositories.
+func isKnownSecretValue(v string) bool {
+	for _, prefix := range knownSecretPrefixes {
+		if !strings.HasPrefix(v, prefix) {
+			continue
+		}
+		switch prefix {
+		case "AKIA":
+			return len(v) == 20
+		case "AIza":
+			return len(v) >= 30
+		case "sk-":
+			return len(v) >= 24
+		case "ghp_", "github_pat_", "gho_":
+			return len(v) >= 36
+		case "xoxb", "xoxp", "xoxa":
+			return len(v) >= 24
+		case "glpat-", "RKM-":
+			return len(v) >= 20
+		case "nvapi-", "SG.":
+			return len(v) >= 30
 		}
 	}
 	return false
@@ -285,6 +348,7 @@ func isPlaceholderVal(v string) bool {
 // above and remain reportable even when they contain punctuation.
 func isOpaqueSecretCandidate(v string) bool {
 	if strings.ContainsAny(v, " \t\r\n") || strings.Contains(v, "://") ||
+		strings.Contains(strings.ToLower(v), "arn:aws:secretsmanager:") ||
 		strings.ContainsAny(v, "`${}<>%") {
 		return false
 	}

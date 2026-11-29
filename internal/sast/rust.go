@@ -880,13 +880,7 @@ func rustSecretIssues(path, src string) []Issue {
 		if m == nil || isPlaceholderVal(m[2]) {
 			continue
 		}
-		known := false
-		for _, prefix := range knownSecretPrefixes {
-			if strings.HasPrefix(m[2], prefix) {
-				known = true
-				break
-			}
-		}
+		known := isKnownSecretValue(m[2])
 		if known || secretNameRe.MatchString(m[1]) && len(m[2]) >= 14 && shannon(m[2]) >= 3.8 {
 			if i < len(original) {
 				severity, title := SeverityMedium, "Possible hardcoded secret in Rust source"
