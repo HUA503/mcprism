@@ -221,8 +221,9 @@ modules under the scan root. It continues through helper calls in those modules.
 Single-file scans use the file's parent directory as the root. Python and JS/TS
 cross-module traversal is bounded by eight imports deep, 64 source files and
 16 MiB of source per analyzed entry file. Rust recognizes the official `rmcp` `#[tool]` macro and
-follows local aliases through same-file helpers and explicitly imported,
-uniquely named free functions in the scanned Cargo package, within the bounds
+follows local aliases through same-file helpers, explicitly imported uniquely
+named free functions, and direct `crate::`, `self::` and `super::` calls when
+the target name is unique in the scanned Cargo package, within the bounds
 above. Rust does not expand macros or resolve trait-based dispatch.
 Sink recognition remains pattern-based. Common safe patterns are recognized
 where implemented.
@@ -236,7 +237,7 @@ This is not a full-program data-flow analyzer. Cross-file tracking is limited to
 bounded Go same-package free-function calls, methods with an inferable receiver
 type, and exported functions and methods on known types in local module
 packages; explicitly imported Python and JS/TS helpers; and explicitly imported
-Rust helpers from the same Cargo package. Go leaves calls on opaque or
+or directly qualified Rust helpers from the same Cargo package. Go leaves calls on opaque or
 ambiguous receivers unresolved. Captured receivers are followed when their
 type has a unique same-file declaration or constructor.
 Python supports
