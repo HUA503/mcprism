@@ -187,6 +187,12 @@ delegates, reflection, dependency-injection wiring, returned values, unqualified
 cross-file calls or interface dispatch through injected services; ambiguous
 type/method names are skipped. C# parsing is lexical and may miss syntax hidden
 by complex attributes or newer language constructs.
+Network-target checks include `HttpClient` verbs such as `GetAsync`,
+`PatchAsync` and `GetFromJsonAsync`, plus the `PostAsJsonAsync`,
+`PutAsJsonAsync` and `PatchAsJsonAsync` JSON extensions. For these calls the
+scanner checks the first argument as the request URI; for
+`HttpRequestMessage(method, requestUri)` it checks the second argument, so a
+tool-controlled request body alone is not reported as SSRF.
 Kotlin recognizes trailing-lambda callbacks registered through the official
 SDK's `server.addTool(...) { request -> ... }` API. It follows direct reads of
 `request.arguments` through simple `val`/`var` assignments into process,
