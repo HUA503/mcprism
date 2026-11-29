@@ -177,6 +177,39 @@ func globalCandidates() []candPath {
 	add("gemini-cli", "system-defaults", geminiDefaults)
 	add("gemini-cli", "system", geminiSettings)
 
+	// Qwen Code stores MCP servers in settings.json at user, project and
+	// system scope. Its system paths and overrides follow the official docs.
+	add("qwen-code", "global", filepath.Join(home, ".qwen", "settings.json"))
+	qwenDefaults := os.Getenv("QWEN_CODE_SYSTEM_DEFAULTS_PATH")
+	qwenSettings := os.Getenv("QWEN_CODE_SYSTEM_SETTINGS_PATH")
+	if qwenDefaults == "" || qwenSettings == "" {
+		var qwenSystemDir string
+		switch runtime.GOOS {
+		case "darwin":
+			qwenSystemDir = filepath.Join(string(filepath.Separator), "Library", "Application Support", "QwenCode")
+		case "windows":
+			programData := os.Getenv("ProgramData")
+			if programData == "" {
+				systemDrive := os.Getenv("SystemDrive")
+				if systemDrive == "" {
+					systemDrive = `C:`
+				}
+				programData = filepath.Join(systemDrive+string(filepath.Separator), "ProgramData")
+			}
+			qwenSystemDir = filepath.Join(programData, "qwen-code")
+		default:
+			qwenSystemDir = filepath.Join(string(filepath.Separator), "etc", "qwen-code")
+		}
+		if qwenDefaults == "" {
+			qwenDefaults = filepath.Join(qwenSystemDir, "system-defaults.json")
+		}
+		if qwenSettings == "" {
+			qwenSettings = filepath.Join(qwenSystemDir, "settings.json")
+		}
+	}
+	add("qwen-code", "system-defaults", qwenDefaults)
+	add("qwen-code", "system", qwenSettings)
+
 	// Codex CLI / IDE use TOML, with CODEX_HOME allowing a custom config dir.
 	codexHome := os.Getenv("CODEX_HOME")
 	if codexHome == "" {
@@ -241,6 +274,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".amazonq", "mcp.json"), "amazon-q", "project"},
 			candPath{filepath.Join(d, ".kiro", "settings", "mcp.json"), "kiro", "project"},
 			candPath{filepath.Join(d, ".gemini", "settings.json"), "gemini-cli", "project"},
+			candPath{filepath.Join(d, ".qwen", "settings.json"), "qwen-code", "project"},
 			candPath{filepath.Join(d, "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},

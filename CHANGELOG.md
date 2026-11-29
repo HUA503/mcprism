@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Improved
 
+- Discover Qwen Code's user, project and system MCP settings, including
+  Streamable HTTP endpoints configured with `httpUrl`.
 - Detect Rust MCP tool input passed to standard-library and Tokio
   `TcpStream::connect`, plus standard-library `connect_timeout` destinations.
 - Detect tool-controlled destinations passed to Node.js `net.connect`,

@@ -230,7 +230,7 @@ GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。H
 ## 快速开始
 
 ```sh
-# 自动发现 Claude、Codex、Kiro、Amazon Q、GitHub Copilot CLI、Zed、Gemini CLI、OpenCode、Roo Code 等客户端的配置
+# 自动发现 Claude、Codex、Qwen Code、Kiro、Amazon Q、GitHub Copilot CLI、Zed、Gemini CLI、OpenCode、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -512,7 +512,7 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 
 ## 支持的客户端与传输
 
-mcprism 能读取 Claude Desktop、Claude Code、Junie、JetBrains Air、Kiro、Amazon Q Developer、GitHub Copilot CLI、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Roo Code、Continue 等工具使用的 JSON/JSONC MCP 配置，也支持 Gemini CLI 的 `~/.gemini/settings.json`、项目级 `.gemini/settings.json` 和 Codex 的 TOML 配置。Kiro IDE 和 CLI 共用全局 `~/.kiro/settings/mcp.json`，项目配置为 `.kiro/settings/mcp.json`；可用 `KIRO_HOME` 修改全局目录。Amazon Q Developer 检查全局 `~/.aws/amazonq/agents/default.json`、项目 `.amazonq/default.json` 和旧版 `mcp.json` 路径。Zed 使用 `context_servers`，支持用户级 `~/.config/zed/settings.json`（macOS 也检查 `~/.zed/settings.json`）、项目级 `.zed/settings.json` 以及 Agent Profile 内的 server。Copilot CLI 的用户级 server 位于 `~/.copilot/mcp-config.json`（也可通过 `$COPILOT_HOME` 自定义），项目级配置位于 `.mcp.json` 和 `.github/mcp.json`，支持 `mcpServers` 对象和项目配置的顶层 server map。OpenCode 使用 `opencode.json(c)` 中的 `mcp.servers`，本地命令数组、环境变量和远程 URL 也会转换成统一格式进行检查。它支持 `mcpServers` / `servers` 对象和数组，以及 Codex 的 `[mcp_servers.<name>]` 表。传输层支持 stdio、Streamable HTTP 和旧版 HTTP+SSE。
+mcprism 能读取 Claude Desktop、Claude Code、Junie、JetBrains Air、Kiro、Amazon Q Developer、GitHub Copilot CLI、Qwen Code、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Roo Code、Continue 等工具使用的 JSON/JSONC MCP 配置，也支持 Gemini CLI 的 `~/.gemini/settings.json`、项目级 `.gemini/settings.json` 和 Codex 的 TOML 配置。Qwen Code 支持用户级 `~/.qwen/settings.json`、项目级 `.qwen/settings.json` 及系统配置；`httpUrl` 会按 Streamable HTTP 端点检查。Kiro IDE 和 CLI 共用全局 `~/.kiro/settings/mcp.json`，项目配置为 `.kiro/settings/mcp.json`；可用 `KIRO_HOME` 修改全局目录。Amazon Q Developer 检查全局 `~/.aws/amazonq/agents/default.json`、项目 `.amazonq/default.json` 和旧版 `mcp.json` 路径。Zed 使用 `context_servers`，支持用户级 `~/.config/zed/settings.json`（macOS 也检查 `~/.zed/settings.json`）、项目级 `.zed/settings.json` 以及 Agent Profile 内的 server。Copilot CLI 的用户级 server 位于 `~/.copilot/mcp-config.json`（也可通过 `$COPILOT_HOME` 自定义），项目级配置位于 `.mcp.json` 和 `.github/mcp.json`，支持 `mcpServers` 对象和项目配置的顶层 server map。OpenCode 使用 `opencode.json(c)` 中的 `mcp.servers`，本地命令数组、环境变量和远程 URL 也会转换成统一格式进行检查。它支持 `mcpServers` / `servers` 对象和数组，以及 Codex 的 `[mcp_servers.<name>]` 表。传输层支持 stdio、Streamable HTTP 和旧版 HTTP+SSE。
 
 Junie CLI 和 JetBrains IDE 插件的用户级配置位于 `~/.junie/mcp/mcp.json`，
 项目级配置位于 `.junie/mcp/mcp.json`。可设置 `JUNIE_HOME` 修改全局目录。
@@ -524,6 +524,8 @@ JetBrains Air 配置。
 Codex 自动发现会检查系统配置（Unix 上为 `/etc/codex/config.toml`，Windows 上为 `%ProgramData%/OpenAI/Codex/config.toml`）、用户配置（`$CODEX_HOME/config.toml`，未设置时为 `~/.codex/config.toml`），以及项目配置（`.codex/config.toml` 和 `config.toml`）。`bearer_token_env_var` 引用的环境变量仅在显式使用 `--dynamic` 动态探测时读取。
 
 Gemini CLI 还会自动发现系统默认配置和系统设置：Linux 路径为 `/etc/gemini-cli/system-defaults.json` 与 `/etc/gemini-cli/settings.json`，macOS 路径为 `/Library/Application Support/GeminiCli/system-defaults.json` 与 `/Library/Application Support/GeminiCli/settings.json`，Windows 路径为 `%ProgramData%/gemini-cli/system-defaults.json` 与 `%ProgramData%/gemini-cli/settings.json`。可用 `GEMINI_CLI_SYSTEM_DEFAULTS_PATH` 和 `GEMINI_CLI_SYSTEM_SETTINGS_PATH` 分别覆盖系统路径。
+
+Qwen Code 也会读取系统默认配置和系统设置：Linux 路径为 `/etc/qwen-code/system-defaults.json` 与 `/etc/qwen-code/settings.json`，macOS 路径为 `/Library/Application Support/QwenCode/system-defaults.json` 与 `/Library/Application Support/QwenCode/settings.json`，Windows 路径为 `%ProgramData%/qwen-code/system-defaults.json` 与 `%ProgramData%/qwen-code/settings.json`。可用 `QWEN_CODE_SYSTEM_DEFAULTS_PATH` 和 `QWEN_CODE_SYSTEM_SETTINGS_PATH` 分别覆盖系统路径。
 
 OpenCode 自动发现用户配置 `~/.config/opencode/opencode.json(c)`、项目配置 `opencode.json(c)` 与 `.opencode/opencode.json(c)`，以及 Linux `/etc/opencode/`、macOS `/Library/Application Support/opencode/`、Windows `%ProgramData%/opencode/` 下的系统配置。
 

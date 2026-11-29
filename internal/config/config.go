@@ -349,6 +349,7 @@ type serverDTO struct {
 	Args         []string          `json:"args"`
 	Env          map[string]string `json:"env"`
 	URL          string            `json:"url"`
+	HTTPURL      string            `json:"httpUrl"`
 	Type         string            `json:"type"`
 	Headers      map[string]string `json:"headers"`
 	Cwd          string            `json:"cwd"`
@@ -388,6 +389,9 @@ func decodeServer(name string, raw json.RawMessage) (*Server, error) {
 	if dto.Name != "" {
 		s.Name = dto.Name
 	}
+	if dto.HTTPURL != "" {
+		s.URL = dto.HTTPURL
+	}
 
 	switch strings.ToLower(dto.Type) {
 	case "sse":
@@ -395,15 +399,17 @@ func decodeServer(name string, raw json.RawMessage) (*Server, error) {
 	case "http", "streamable-http", "streamablehttp":
 		s.Transport = TransportHTTP
 	default:
-		if dto.Command != "" {
-			s.Transport = TransportStdio
-			s.Command = dto.Command
+		if dto.HTTPURL != "" {
+			s.Transport = TransportHTTP
 		} else if dto.URL != "" {
 			if strings.Contains(dto.URL, "/sse") {
 				s.Transport = TransportSSE
 			} else {
 				s.Transport = TransportHTTP
 			}
+		} else if dto.Command != "" {
+			s.Transport = TransportStdio
+			s.Command = dto.Command
 		}
 	}
 	return s, nil
