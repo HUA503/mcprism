@@ -612,6 +612,9 @@ jobs:
 `sarif-file` 和 `source-sarif-file` 输出可分别上传，并使用不同的 category。
 上传结果需要 workflow 有 `security-events: write` 权限。该 Action 支持 Linux、macOS 和 Windows runner；
 Jenkins、GitLab 等其他 CI 请使用上面的 CLI 示例。
+Action 会在 workflow 摘要中显示 SARIF 严重级别统计，并提供
+`findings-count` 与 `source-findings-count` 输出，供后续步骤使用。
+GitHub-hosted Linux/macOS runner 使用预装的 `jq` 统计 SARIF；Windows 使用 PowerShell 内置 JSON 解析。
 Action 固定到 release tag 时会自动使用同版本二进制。需要更强的供应链保护时，可将 Action 固定到完整 commit SHA。
 
 要在 CI 中发现单个 server 的工具定义变化，先运行

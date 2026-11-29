@@ -881,6 +881,10 @@ false` to run source review alone. Set `policy`,
 passed to the config upload step; `source-sarif-file` is available when
 `source-target` is set. Upload the reports with separate categories. The
 workflow needs `security-events: write` to publish findings.
+The action also adds a severity-count summary to the workflow run and exposes
+`findings-count` and `source-findings-count` outputs for downstream steps.
+GitHub-hosted Linux and macOS runners include `jq` for SARIF summary counts;
+Windows uses PowerShell's built-in JSON support.
 When the action is pinned to a release tag, it uses that matching binary
 version automatically. Pin to a full commit SHA for stricter supply-chain
 protection.
