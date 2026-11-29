@@ -1,13 +1,17 @@
 {
   "name": "mcprism",
-  "displayName": "mcprism",
-  "description": "Find security risks in MCP server source code from VS Code.",
+  "displayName": "mcprism MCP Security Scanner",
+  "description": "Static MCP server source scans for command injection, SSRF, unsafe paths and hardcoded secrets.",
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "security",
     "ai-agent",
+    "security-scanner",
+    "code-security",
     "sast",
+    "command-injection",
+    "ssrf",
+    "directory-traversal",
     "prompt-injection",
     "static-analysis"
   ],
@@ -18,14 +22,23 @@
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Linters",
-    "Other"
+    "AI",
+    "Linters"
   ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#181825",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/HUA503/mcprism.git",
     "directory": "editors/vscode"
   },
+  "bugs": {
+    "url": "https://github.com/HUA503/mcprism/issues"
+  },
+  "homepage": "https://github.com/HUA503/mcprism/tree/main/editors/vscode#readme",
   "main": "./extension.js",
   "activationEvents": [
     "onCommand:mcprism.scanWorkspace"
