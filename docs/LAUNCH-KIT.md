@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.25](https://github.com/HUA503/mcprism/releases/tag/v0.43.25).**
+**Current release: [v0.43.26](https://github.com/HUA503/mcprism/releases/tag/v0.43.26).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** Rust source scans now follow direct `crate::`, `self::` and `super::` helper calls in a Cargo package when the free function name is unique, so tool-controlled arguments can be traced across module paths. See the [v0.43.25 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.25).
+**Latest improvement:** Rust source scans follow tool-controlled arguments through direct module paths and common grouped imports such as `use crate::helpers::{run, sanitize as clean};` when the free function name is unique. See the [v0.43.26 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.26).
 
 ## The hook
 

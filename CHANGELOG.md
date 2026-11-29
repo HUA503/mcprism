@@ -4,12 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
-## [Unreleased]
+## [0.43.26] - 2026-11-29
 
 ### Improved
 
 - Follow simple grouped Rust imports and aliases to uniquely named helpers
-  during bounded Cargo package scans.
+  during bounded Cargo package scans. Together with v0.43.25, Rust source
+  scans now also follow direct `crate::`, `self::` and `super::` helper paths.
 
 ## [0.43.25] - 2026-11-29
 
@@ -998,6 +999,7 @@ secrets on a command line no longer appear in reports.
 [0.43.18]: https://github.com/HUA503/mcprism/compare/v0.43.17...v0.43.18
 [0.43.19]: https://github.com/HUA503/mcprism/compare/v0.43.18...v0.43.19
 [0.43.20]: https://github.com/HUA503/mcprism/compare/v0.43.19...v0.43.20
+[0.43.26]: https://github.com/HUA503/mcprism/compare/v0.43.25...v0.43.26
 [0.43.25]: https://github.com/HUA503/mcprism/compare/v0.43.24...v0.43.25
 [0.43.24]: https://github.com/HUA503/mcprism/compare/v0.43.23...v0.43.24
 [0.43.23]: https://github.com/HUA503/mcprism/compare/v0.43.22...v0.43.23
