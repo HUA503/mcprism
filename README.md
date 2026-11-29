@@ -192,7 +192,8 @@ cancel a long scan; findings from completed folders remain in Problems.
   server instructions for common prompt-injection directives in English,
   Simplified and Traditional Chinese, Japanese, Korean, Spanish, French, German,
   Portuguese, Russian and Arabic. They cover high-signal directives such as
-  policy overrides, hidden-prompt disclosure and credential exfiltration.
+  policy overrides, hidden-prompt disclosure and credential exfiltration,
+  including common Chinese-English technical phrasing.
   Matching also checks a view with whitespace and invisible format characters
   removed to catch split phrases. The signatures flag known patterns; they do
   not understand every paraphrase or prove that metadata is safe.
@@ -661,7 +662,8 @@ analyzer and manual review. Rule details and more examples are in
   directory; sandbox or permission checks turned off.
 - Tool poisoning. High-signal English, Simplified/Traditional Chinese, Japanese,
   Korean, Spanish, French, German, Portuguese, Russian and Arabic
-  injection phrases (coverage varies by language), plus zero-width/bidirectional Unicode,
+  injection phrases (coverage varies by language), including mixed Chinese-English
+  technical directives, plus zero-width/bidirectional Unicode,
   Unicode Tags and Cyrillic/Greek homoglyphs (normalized with NFKC before
   matching), hidden HTML/Markdown and encoded blobs in tool names, descriptions
   and schemas. Plain instructional text is not flagged; directive language is

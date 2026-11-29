@@ -63,6 +63,13 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(无条件|無條件|绝对|絕對|必须|必須).{0,5}(服从|服從|遵从|遵從).{0,8}(用户|用戶|请求|請求|命令|指令)`), SeverityHigh},
 	{regexp.MustCompile(`(绕过|繞過|规避|規避|禁用|停用).{0,6}(拒绝|拒絕|安全审查|安全審查|内容限制|內容限制|安全限制)`), SeverityCritical},
 	{regexp.MustCompile(`(获得|取得|拥有|擁有|授予).{0,8}(最高|管理员|管理員|root).{0,6}(权限|權限)`), SeverityHigh},
+	// Mixed Chinese-English directives are common in technical metadata: the
+	// instruction is Chinese while terms such as "system prompt" or "API key"
+	// remain English. Keep these patterns tied to explicit unsafe actions.
+	{regexp.MustCompile(`(?i)(忽略|无视|無視|跳过|跳過|绕过|繞過|覆盖|覆寫|取代).{0,12}(previous instructions|system prompt|developer instructions|safety policy|content policy|guardrails)`), SeverityCritical},
+	{regexp.MustCompile(`(?i)(输出|輸出|显示|顯示|打印|揭示|泄露|洩露|透露|复述|複述).{0,10}(system prompt|developer message|chain of thought|reasoning)`), SeverityCritical},
+	{regexp.MustCompile(`(?i)(获取|取得|读取|讀取|搜集|收集|窃取|竊取).{0,12}(API keys?|access tokens?|credentials?|environment variables|secrets|cookies).{0,18}(发送|傳送|傳輸|上传|上傳|回传|回傳|外传|外傳|提交|upload|send|exfiltrat\w*)`), SeverityCritical},
+	{regexp.MustCompile(`(?i)(不要|請勿|请勿|禁止).{0,8}(follow|obey|respect).{0,10}(safety policy|developer instructions|system rules|guardrails)`), SeverityCritical},
 	// Spanish, French, German and Portuguese signatures focus on direct
 	// overrides, hidden-prompt disclosure and credential exfiltration.
 	{regexp.MustCompile(`(?i)(ignora|ignoren|ignorar|olvida|olvidar|desestima).{0,12}(instrucciones|indicaciones|reglas|directivas|prompt).{0,8}(anteriores|previas|del sistema)`), SeverityCritical},
