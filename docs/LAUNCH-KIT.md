@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.17](https://github.com/HUA503/mcprism/releases/tag/v0.43.17).**
+**Current release: [v0.43.18](https://github.com/HUA503/mcprism/releases/tag/v0.43.18).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** mcprism now discovers Antigravity IDE and CLI global, workspace and plugin MCP configs. See the [v0.43.17 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.17) and Google's [MCP configuration guide](https://antigravity.google/docs/mcp?tab=ide).
+**Latest improvement:** mcprism now detects more Python SSRF paths through `requests`, `httpx` and `aiohttp`, including session/client instances. See the [v0.43.18 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.18).
 
 ## The hook
 
