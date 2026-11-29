@@ -1,6 +1,7 @@
 package sast
 
 import (
+	"fmt"
 	"io/fs"
 	"math"
 	"os"
@@ -18,14 +19,33 @@ const (
 	maxWalkDepth        = 12       // do not descend more than 12 directories deep
 )
 
+// Analysis contains source findings and coverage warnings. A warning means
+// that one or more supported source files or directories were not analyzed.
+type Analysis struct {
+	Issues   []Issue
+	Warnings []string
+}
+
 // Analyze walks a source tree and returns issues found in supported files.
 // Dependency and build directories are skipped, and oversized files / trees
 // are bounded to avoid denial-of-service via disk or memory.
 func Analyze(root string) ([]Issue, error) {
+	analysis, err := AnalyzeDetailed(root)
+	return analysis.Issues, err
+}
+
+// AnalyzeDetailed reports when safety limits or filesystem errors leave part
+// of a source tree outside the analysis scope.
+func AnalyzeDetailed(root string) (Analysis, error) {
+	var analysis Analysis
 	var sourcePaths []string
+	var oversizedFiles, inaccessibleEntries, deepDirectories []string
 	var totalBytes int64
+	byteLimitReached := false
+	byteLimitPath := ""
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
+			inaccessibleEntries = append(inaccessibleEntries, p)
 			return nil
 		}
 		if d.IsDir() {
@@ -34,6 +54,7 @@ func Analyze(root string) ([]Issue, error) {
 					return filepath.SkipDir
 				}
 				if rel, e := filepath.Rel(root, p); e == nil && depthOf(rel) > maxWalkDepth {
+					deepDirectories = append(deepDirectories, rel)
 					return filepath.SkipDir
 				}
 			}
@@ -44,18 +65,24 @@ func Analyze(root string) ([]Issue, error) {
 		}
 		if info, e := d.Info(); e == nil {
 			if info.Size() > maxSourceFileSize {
+				oversizedFiles = append(oversizedFiles, p)
 				return nil
 			}
 			if totalBytes+info.Size() > maxTotalSourceBytes {
+				byteLimitReached = true
+				byteLimitPath = p
 				return filepath.SkipAll
 			}
 			totalBytes += info.Size()
+		} else {
+			inaccessibleEntries = append(inaccessibleEntries, p)
+			return nil
 		}
 		sourcePaths = append(sourcePaths, p)
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return analysis, err
 	}
 	goIndex := buildGoHelperIndex(sourcePaths)
 	rustIndex := buildRustHelperIndex(sourcePaths, root)
@@ -66,6 +93,12 @@ func Analyze(root string) ([]Issue, error) {
 	jsPathAliases := loadJSPathAliases(root)
 	var issues []Issue
 	for _, p := range sourcePaths {
+		file, openErr := os.Open(p)
+		if openErr != nil {
+			inaccessibleEntries = append(inaccessibleEntries, p)
+			continue
+		}
+		_ = file.Close()
 		if strings.EqualFold(filepath.Ext(p), ".go") {
 			pkg, ok := goPackageName(p)
 			if ok {
@@ -100,7 +133,53 @@ func Analyze(root string) ([]Issue, error) {
 		}
 		issues = append(issues, AnalyzeFile(p)...)
 	}
-	return issues, nil
+	if len(oversizedFiles) > 0 {
+		analysis.Warnings = append(analysis.Warnings, fmt.Sprintf("SAST skipped %d supported source file(s) above the 2 MiB per-file limit (not analyzed): %s.", len(oversizedFiles), coverageSamples(root, oversizedFiles)))
+	}
+	if byteLimitReached {
+		analysis.Warnings = append(analysis.Warnings, fmt.Sprintf("SAST reached the 64 MiB source-tree limit; remaining supported files were not analyzed. First skipped path: %s.", coveragePath(root, byteLimitPath)))
+	}
+	if len(deepDirectories) > 0 {
+		analysis.Warnings = append(analysis.Warnings, fmt.Sprintf("SAST skipped %d source-tree directory branch(es) deeper than 12 levels; their contents were not analyzed: %s.", len(deepDirectories), coverageSamples(root, deepDirectories)))
+	}
+	if len(inaccessibleEntries) > 0 {
+		analysis.Warnings = append(analysis.Warnings, fmt.Sprintf("SAST could not inspect %d filesystem entry/entries; analysis may be incomplete: %s.", len(inaccessibleEntries), coverageSamples(root, inaccessibleEntries)))
+	}
+	analysis.Issues = issues
+	if len(sourcePaths) == 0 {
+		analysis.Warnings = append(analysis.Warnings, "SAST found no supported source files; no source handlers were analyzed.")
+	}
+	return analysis, nil
+}
+
+func coveragePath(root, path string) string {
+	rel, err := filepath.Rel(root, path)
+	if err == nil {
+		if rel == "." {
+			path = filepath.Base(path)
+		} else {
+			path = rel
+		}
+	}
+	path = filepath.ToSlash(path)
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, path)
+}
+
+func coverageSamples(root string, paths []string) string {
+	limit := min(len(paths), 5)
+	samples := make([]string, 0, limit+1)
+	for _, path := range paths[:limit] {
+		samples = append(samples, coveragePath(root, path))
+	}
+	if len(paths) > limit {
+		samples = append(samples, fmt.Sprintf("and %d more", len(paths)-limit))
+	}
+	return strings.Join(samples, ", ")
 }
 
 func depthOf(rel string) int {
@@ -122,31 +201,46 @@ func sourceExtSupported(name string) bool {
 // AnalyzeFile reviews a single source file. Unsupported or oversized files
 // return nothing.
 func AnalyzeFile(path string) []Issue {
+	issues, _ := AnalyzeFileDetailed(path)
+	return issues
+}
+
+// AnalyzeFileDetailed reports when a supported file cannot be analyzed.
+func AnalyzeFileDetailed(path string) ([]Issue, []string) {
 	if !sourceExtSupported(path) {
-		return nil
+		return nil, nil
 	}
-	if info, err := os.Stat(path); err != nil || info.Size() > maxSourceFileSize {
-		return nil
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, []string{fmt.Sprintf("SAST could not inspect source file %s; analysis may be incomplete.", coveragePath(filepath.Dir(path), path))}
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, []string{fmt.Sprintf("SAST could not read source file %s; analysis may be incomplete.", coveragePath(filepath.Dir(path), path))}
+	}
+	_ = file.Close()
+	if info.Size() > maxSourceFileSize {
+		return nil, []string{fmt.Sprintf("SAST skipped supported source file %s above the 2 MiB per-file limit (not analyzed).", coveragePath(filepath.Dir(path), path))}
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs":
-		return analyzeJSWithRoot(path, filepath.Dir(path))
+		return analyzeJSWithRoot(path, filepath.Dir(path)), nil
 	case ".py":
-		return analyzePython(path)
+		return analyzePython(path), nil
 	case ".go":
-		return analyzeGo(path)
+		return analyzeGo(path), nil
 	case ".rs":
-		return analyzeRust(path)
+		return analyzeRust(path), nil
 	case ".java":
-		return analyzeJava(path)
+		return analyzeJava(path), nil
 	case ".cs":
-		return analyzeCSharp(path)
+		return analyzeCSharp(path), nil
 	case ".kt", ".kts":
-		return analyzeKotlin(path)
+		return analyzeKotlin(path), nil
 	case ".swift":
-		return analyzeSwift(path)
+		return analyzeSwift(path), nil
 	}
-	return nil
+	return nil, nil
 }
 
 // IsSourceProject reports whether a directory looks like an MCP server source

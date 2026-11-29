@@ -17,15 +17,16 @@ type Report struct {
 
 // Summary 是全报告的计数汇总。
 type Summary struct {
-	Servers    int `json:"servers"`
-	Connected  int `json:"connected"`
-	Tools      int `json:"tools"`
-	Findings   int `json:"findings"`
-	Critical   int `json:"critical"`
-	High       int `json:"high"`
-	Medium     int `json:"medium"`
-	Low        int `json:"low"`
-	Suppressed int `json:"suppressed"`
+	Servers          int `json:"servers"`
+	Connected        int `json:"connected"`
+	Tools            int `json:"tools"`
+	Findings         int `json:"findings"`
+	CoverageWarnings int `json:"coverageWarnings"`
+	Critical         int `json:"critical"`
+	High             int `json:"high"`
+	Medium           int `json:"medium"`
+	Low              int `json:"low"`
+	Suppressed       int `json:"suppressed"`
 }
 
 // Build 由引擎结果构造报告并计算汇总。
@@ -41,6 +42,7 @@ func Build(results []*rules.Result, files []string, version, generatedAt string)
 		}
 		r.Summary.Tools += res.ToolCount
 		r.Summary.Suppressed += len(res.Suppressed)
+		r.Summary.CoverageWarnings += len(res.CoverageWarnings)
 		for _, fnd := range res.Findings {
 			r.Summary.Findings++
 			switch fnd.Severity {

@@ -17,8 +17,16 @@ type sarifReport struct {
 	Runs    []sarifRun `json:"runs"`
 }
 type sarifRun struct {
-	Tool    sarifTool     `json:"tool"`
-	Results []sarifResult `json:"results"`
+	Tool        sarifTool         `json:"tool"`
+	Results     []sarifResult     `json:"results"`
+	Invocations []sarifInvocation `json:"invocations,omitempty"`
+}
+type sarifInvocation struct {
+	ToolExecutionNotifications []sarifNotification `json:"toolExecutionNotifications,omitempty"`
+}
+type sarifNotification struct {
+	Level   string       `json:"level"`
+	Message sarifMessage `json:"message"`
 }
 type sarifTool struct {
 	Driver sarifDriver `json:"driver"`
@@ -75,8 +83,15 @@ func sarifLevel(s rules.Severity) string {
 func RenderSARIF(r *Report) ([]byte, error) {
 	ruleDefs := map[string]sarifRule{}
 	var results []sarifResult
+	var coverageWarnings []sarifNotification
 
 	for _, res := range r.Results {
+		for _, warning := range res.CoverageWarnings {
+			coverageWarnings = append(coverageWarnings, sarifNotification{
+				Level:   "warning",
+				Message: sarifMessage{Text: res.ServerName + ": " + warning},
+			})
+		}
 		for _, f := range res.Findings {
 			if _, ok := ruleDefs[f.RuleID]; !ok {
 				help := ""
@@ -116,18 +131,22 @@ func RenderSARIF(r *Report) ([]byte, error) {
 		return ruleIDLess(rulesList[i].ID, rulesList[j].ID)
 	})
 
+	run := sarifRun{
+		Tool: sarifTool{Driver: sarifDriver{
+			Name:           "mcprism",
+			Version:        r.Version,
+			InformationURI: "https://github.com/HUA503/mcprism",
+			Rules:          rulesList,
+		}},
+		Results: results,
+	}
+	if len(coverageWarnings) > 0 {
+		run.Invocations = []sarifInvocation{{ToolExecutionNotifications: coverageWarnings}}
+	}
 	out := sarifReport{
 		Schema:  "https://json.schemastore.org/sarif-2.1.0.json",
 		Version: "2.1.0",
-		Runs: []sarifRun{{
-			Tool: sarifTool{Driver: sarifDriver{
-				Name:           "mcprism",
-				Version:        r.Version,
-				InformationURI: "https://github.com/HUA503/mcprism",
-				Rules:          rulesList,
-			}},
-			Results: results,
-		}},
+		Runs:    []sarifRun{run},
 	}
 	return json.MarshalIndent(out, "", "  ")
 }

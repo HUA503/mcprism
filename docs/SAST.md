@@ -898,6 +898,15 @@ Do not construct a module name or path from tool input.
 
 ## Limits
 
+Directory scans are bounded to 2 MiB per supported source file, 64 MiB of
+supported source per tree, and 12 directory levels. Files and directory
+branches skipped by these limits, along with filesystem entries the scanner
+cannot inspect, are reported as coverage warnings in terminal, JSON, Markdown
+and HTML reports. A source-tree scan with no supported source files also warns
+that no handlers were analyzed. SARIF carries these as invocation warnings,
+separate from security findings. A warning does not change the score or policy
+gate; review the skipped paths before treating a clean result as complete.
+
 - JavaScript/TypeScript and Rust taint follows simple aliases and arguments
   passed to unambiguous same-file helpers. Rust also follows direct `crate`,
   `self` and `super` imports of uniquely named functions during Cargo directory

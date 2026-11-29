@@ -90,6 +90,7 @@ tr.sev td:first-child{font-weight:700}
 .advice{color:var(--advice)}
 .evidence{color:var(--evidence);font-size:12.5px}
 .ok{color:var(--ok)}
+.coverage{margin:10px 0;padding:9px 12px;border-left:3px solid var(--sev-med);background:var(--card);color:var(--text);font-size:13px;overflow-wrap:anywhere}
 .gate-pass{color:var(--ok)}.gate-fail{color:var(--sev-crit)}
 .card.gate .num{font-size:20px;padding-top:3px}
 .loc-line{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:6px;background:var(--ink);color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
@@ -141,8 +142,12 @@ main{max-width:none;padding:0}
 		overallScore, gradeHex(overallGrade), overallGrade, overallScore))
 	b.WriteString(fmt.Sprintf(`<div class="ov-body"><div class="ov-label">OVERALL RISK</div>
 <div class="ov-line">%d servers · %d reachable · %d tools</div>
-<div class="ov-line">%d findings · %d critical · %d high · %d medium · %d low</div></div>`,
+<div class="ov-line">%d findings · %d critical · %d high · %d medium · %d low</div>`,
 		s.Servers, s.Connected, s.Tools, s.Findings, s.Critical, s.High, s.Medium, s.Low))
+	if s.CoverageWarnings > 0 {
+		b.WriteString(fmt.Sprintf(`<div class="ov-line">%d SAST coverage warnings</div>`, s.CoverageWarnings))
+	}
+	b.WriteString(`</div>`)
 	if r.Compliance != nil {
 		pass, word := "pass", "PASS"
 		if !r.Compliance.Pass {
@@ -164,6 +169,9 @@ main{max-width:none;padding:0}
 	stat("high", fmt.Sprint(s.High), "high")
 	stat("med", fmt.Sprint(s.Medium), "medium")
 	stat("low", fmt.Sprint(s.Low), "low")
+	if s.CoverageWarnings > 0 {
+		stat("med", fmt.Sprint(s.CoverageWarnings), "coverage warnings")
+	}
 	if s.Suppressed > 0 {
 		stat("", fmt.Sprint(s.Suppressed), "suppressed")
 	}
@@ -217,9 +225,16 @@ main{max-width:none;padding:0}
 			addChip("EMAIL", "var(--sev-high)")
 		}
 		b.WriteString(`</div>`)
+		for _, warning := range res.CoverageWarnings {
+			b.WriteString(fmt.Sprintf(`<div class="coverage"><strong>Scan coverage warning:</strong> %s</div>`, esc(warning)))
+		}
 
 		if len(res.Findings) == 0 {
-			b.WriteString(`<p class="ok">✓ No issues detected</p>`)
+			if len(res.CoverageWarnings) > 0 {
+				b.WriteString(`<p class="dim">No findings in the analyzed source; scan coverage was incomplete.</p>`)
+			} else {
+				b.WriteString(`<p class="ok">✓ No issues detected</p>`)
+			}
 		} else {
 			b.WriteString(`<table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody>`)
 			for i, f := range res.Findings {

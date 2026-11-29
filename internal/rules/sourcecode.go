@@ -10,25 +10,29 @@ import (
 // sourceCodeRules reviews the server's own implementation when a source tree
 // is present (in.Server.ProjectDir). It converts sast issues into findings so
 // they flow through the same scoring, policy and reporting pipeline.
-func sourceCodeRules(in Input) []Finding {
+func sourceCodeRules(in Input) ([]Finding, []string) {
 	dir := in.Server.ProjectDir
 	if dir == "" {
-		return nil
+		return nil, nil
 	}
 	var issues []sast.Issue
+	var warnings []string
 	if len(in.Server.ProjectFiles) > 0 {
 		for _, f := range in.Server.ProjectFiles {
-			issues = append(issues, sast.AnalyzeFile(f)...)
+			found, skipped := sast.AnalyzeFileDetailed(f)
+			issues = append(issues, found...)
+			warnings = append(warnings, skipped...)
 		}
 	} else {
-		var err error
-		issues, err = sast.Analyze(dir)
+		analysis, err := sast.AnalyzeDetailed(dir)
 		if err != nil {
-			return nil
+			return nil, []string{"SAST could not walk the source tree; analysis may be incomplete."}
 		}
+		issues = analysis.Issues
+		warnings = append(warnings, analysis.Warnings...)
 	}
 	if len(issues) == 0 {
-		return nil
+		return nil, warnings
 	}
 	out := make([]Finding, 0, len(issues))
 	for _, x := range issues {
@@ -49,7 +53,7 @@ func sourceCodeRules(in Input) []Finding {
 			References:  srcReferences[x.RuleID],
 		})
 	}
-	return out
+	return out, warnings
 }
 
 var srcOWASP = map[string]string{

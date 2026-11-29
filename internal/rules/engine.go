@@ -107,6 +107,7 @@ type Result struct {
 	PromptCount      int                 `json:"promptCount"`
 	ContentScanned   bool                `json:"contentScanned,omitempty"`
 	ContentTextCount int                 `json:"contentTextCount"`
+	CoverageWarnings []string            `json:"coverageWarnings,omitempty"`
 	Score            int                 `json:"score"`
 	Grade            string              `json:"grade"`
 	Suppressed       []SuppressedFinding `json:"suppressed,omitempty"`
@@ -145,7 +146,9 @@ func Analyze(in Input) *Result {
 	r.Findings = append(r.Findings, capabilityRules(in, r.Capabilities)...)
 	r.Findings = append(r.Findings, supplyChainRules(in)...)
 	r.Findings = append(r.Findings, networkTargetRules(in)...)
-	r.Findings = append(r.Findings, sourceCodeRules(in)...)
+	sourceFindings, coverageWarnings := sourceCodeRules(in)
+	r.Findings = append(r.Findings, sourceFindings...)
+	r.CoverageWarnings = append(r.CoverageWarnings, coverageWarnings...)
 	// Schema heuristics only when the server's own code is unavailable; when a
 	// source tree exists, the SAST rules (MCP801–MCP807) are more precise.
 	if in.Server.ProjectDir == "" {

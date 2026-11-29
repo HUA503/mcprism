@@ -481,6 +481,7 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 - Python/Go 会保守地把包含受控变量的局部赋值结果也视为受控，不会分析 helper 实际返回什么；简单的 tuple/list 解包赋值也会传播 taint，Python 支持 `*rest` 目标，Go 同时支持 `var` 声明。Go 的多个 RHS 表达式会按位置追踪；若单个 helper 调用返回多个值，只要调用参数受控，就会保守地将所有目标都标记为受控。因此，即使 helper 总是返回固定白名单值，调用处仍可能报风险。报告需要结合 helper 实现复核。
 - Rust 跨文件追踪只在目录扫描时启用，且仅解析 Cargo 同包内简单 `crate`/`self`/`super` 导入（含分组导入和别名）及直接限定调用的唯一自由函数；重导出和 `tests`、`examples`、`benches`、`src/bin` 文件不会纳入共享 helper 分析。
 - Go 使用标准库 `go/parser` 定位 helper 函数边界，并会跟踪 `run := exec.Command` 这类简单的本地进程执行函数别名；动态表达式和被赋予不同值的变量不会跟踪，且尚未构建全程序数据流图。JS/Python 没有使用 tree-sitter。
+- 源码扫描对单个文件限制为 2 MiB、每棵目录树限制为 64 MiB、最多进入 12 层目录。被跳过的文件、目录、没有可分析源码的目录和文件系统错误会作为覆盖范围警告显示；判断扫描结果前请先检查这些警告。
 - Rust 识别 `rmcp` 的 `#[tool]` 宏，以及常见进程、`reqwest`、`TcpStream` 网络连接、文件系统和密钥模式；进程与文件规则支持 `std::process::Command`、`std::fs::File` 的直接及分组 `use` 别名。
 - JavaScript/TypeScript、Python、Go、Rust 会执行各自文档描述的源码分析；Java 当前覆盖官方 SDK 显式 lambda 回调、Spring AI `@McpTool` 方法、同文件 helper，以及接收者类型明确的跨文件 helper（最多 8 层）。它不会解析反射、接口动态分派或任意 Spring Bean 装配。其他语言写的 server 只做配置和元数据层面的检查。
 
@@ -612,8 +613,8 @@ jobs:
 `sarif-file` 和 `source-sarif-file` 输出可分别上传，并使用不同的 category。
 上传结果需要 workflow 有 `security-events: write` 权限。该 Action 支持 Linux、macOS 和 Windows runner；
 Jenkins、GitLab 等其他 CI 请使用上面的 CLI 示例。
-Action 会在 workflow 摘要中显示 SARIF 严重级别统计，并提供
-`findings-count` 与 `source-findings-count` 输出，供后续步骤使用。
+Action 会在 workflow 摘要中显示 SARIF 严重级别统计；源码扫描不完整时还会列出跳过的路径，并提供
+`findings-count`、`source-findings-count` 与 `coverage-warning-count` 输出，供后续步骤使用。
 GitHub-hosted Linux/macOS runner 使用预装的 `jq` 统计 SARIF；Windows 使用 PowerShell 内置 JSON 解析。
 Action 固定到 release tag 时会自动使用同版本二进制。需要更强的供应链保护时，可将 Action 固定到完整 commit SHA。
 

@@ -45,9 +45,17 @@ func RenderTable(r *Report) string {
 		if res.ContentScanned {
 			b.WriteString(fmt.Sprintf("  prompt/resource text inspected: %d block(s)\n", res.ContentTextCount))
 		}
+		for _, warning := range res.CoverageWarnings {
+			label := lipgloss.NewStyle().Foreground(ui.Med).Bold(true).Render("! scan coverage")
+			b.WriteString(fmt.Sprintf("  %s: %s\n", label, ui.TruncWords(warning, width-18)))
+		}
 
-		if len(res.Findings) == 0 {
+		if len(res.Findings) == 0 && len(res.CoverageWarnings) == 0 {
 			b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Green).Render(ui.Sym("check")+" No issues detected") + "\n\n")
+			continue
+		}
+		if len(res.Findings) == 0 {
+			b.WriteString("  No findings in the analyzed source.\n\n")
 			continue
 		}
 
@@ -82,6 +90,9 @@ func RenderTable(r *Report) string {
 		ui.Sym("middot"),
 		lipgloss.NewStyle().Foreground(ui.Text).Render(fmt.Sprintf("%d findings", sum.Findings)),
 		""))
+	if sum.CoverageWarnings > 0 {
+		b.WriteString(lipgloss.NewStyle().Foreground(ui.Med).Bold(true).Render(fmt.Sprintf("%d SAST coverage warning(s); results may be incomplete", sum.CoverageWarnings)) + "\n")
+	}
 	b.WriteString(coloredCounts + "\n")
 	return b.String()
 }
