@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Improved
+
+- Extend offline prompt-injection signatures to high-signal mixed Chinese and
+  English directives, including hidden-prompt disclosure and credential theft.
+
 ## [0.43.18] - 2026-11-29
 
 ### Improved
