@@ -638,9 +638,11 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   matching is pattern-based, so unusual formatting and generated code can still
   be missed or misclassified.
 - Source scans stop at 2 MiB per file, 64 MiB of supported source per tree, or
-  12 directory levels. Skipped files, directories, empty supported-source
-  scans and filesystem errors appear as coverage warnings in the report; check
-  them before treating a clean result as complete.
+  12 directory levels. Python and JS/TS cross-file helper traversal also emits
+  coverage warnings when its depth, file-count or byte limit is reached.
+  Skipped files, directories, empty supported-source scans and filesystem
+  errors appear in the report; check warnings before treating a clean result as
+  complete.
 - Go uses the standard-library `go/parser` to locate helper function boundaries
   and recognize inline, directly named, or uniquely resolved method-value
   mcp-go callbacks; it does not

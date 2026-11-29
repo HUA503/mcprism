@@ -176,7 +176,10 @@ explicit relative imports. Parent traversal requires an `__init__.py` marker
 at each package level, so a crafted import cannot expand a single-file scan
 into unrelated parent directories. Parenthesized and backslash-continued
 `import` statements are handled as one statement, including multiline named
-helper imports.
+helper imports. When Python or JS/TS helper traversal actually reaches its
+eight-import, 64-file, 16 MiB per-entry or 2 MiB per-imported-file limit, the
+scan reports a coverage warning with sample entry files; flows beyond the
+limit may be untracked.
 
 C# analysis recognizes `[McpServerTool]` methods inside `[McpServerToolType]`
 classes, tracks direct argument reads, simple local assignments and arguments
@@ -906,6 +909,8 @@ and HTML reports. A source-tree scan with no supported source files also warns
 that no handlers were analyzed. SARIF carries these as invocation warnings,
 separate from security findings. A warning does not change the score or policy
 gate; review the skipped paths before treating a clean result as complete.
+Python and JS/TS cross-file helper traversal also warns when its per-entry
+import-depth, file-count or byte limit is reached.
 
 - JavaScript/TypeScript and Rust taint follows simple aliases and arguments
   passed to unambiguous same-file helpers. Rust also follows direct `crate`,

@@ -26,6 +26,7 @@ type jsFunctionScopes struct {
 	pathAliases []jsPathAlias
 	bytes       int64
 	files       int
+	limited     bool
 }
 
 type jsPathAlias struct {
@@ -50,9 +51,14 @@ func analyzeJSWithRoot(path, root string) []Issue {
 }
 
 func analyzeJSWithPathAliases(path, root string, pathAliases []jsPathAlias) []Issue {
+	issues, _ := analyzeJSWithPathAliasesDetailed(path, root, pathAliases)
+	return issues
+}
+
+func analyzeJSWithPathAliasesDetailed(path, root string, pathAliases []jsPathAlias) ([]Issue, bool) {
 	lines, src := readLines(path)
 	if src == "" {
-		return nil
+		return nil, false
 	}
 	var out []Issue
 	scopes := &jsFunctionScopes{
@@ -73,7 +79,7 @@ func analyzeJSWithPathAliases(path, root string, pathAliases []jsPathAlias) []Is
 	for _, l := range maskedLines(lines, maskJSComments) {
 		out = append(out, lineSecretIssues(path, l)...)
 	}
-	return dedupIssues(out)
+	return dedupIssues(out), scopes.limited
 }
 
 // ---------- handler extraction ----------
@@ -353,9 +359,7 @@ func buildJSFunctionScope(path, src string, depth int, scopes *jsFunctionScopes)
 	for _, m := range declared.FindAllStringSubmatch(maskJSCode(src), -1) {
 		localNames[m[1]] = true
 	}
-	if depth < maxJSModuleDepth {
-		mergeJSImportedFunctions(path, src, functions, localNames, depth, scopes)
-	}
+	mergeJSImportedFunctions(path, src, functions, localNames, depth, scopes)
 	return functions
 }
 
@@ -384,13 +388,19 @@ func mergeJSImportedFunctions(path, src string, functions map[string]handlerBloc
 		moduleFunctions, ok := scopes.functions[moduleKey]
 		if !ok {
 			if scopes.files >= maxJSModuleFiles || depth >= maxJSModuleDepth {
+				scopes.limited = true
 				return nil, nil
 			}
 			info, err := os.Lstat(modulePath)
-			if err != nil || !info.Mode().IsRegular() || info.Size() > maxSourceFileSize {
+			if err != nil || !info.Mode().IsRegular() {
+				return nil, nil
+			}
+			if info.Size() > maxSourceFileSize {
+				scopes.limited = true
 				return nil, nil
 			}
 			if scopes.bytes+info.Size() > maxJSModuleBytes {
+				scopes.limited = true
 				return nil, nil
 			}
 			moduleBytes, err := os.ReadFile(modulePath)
