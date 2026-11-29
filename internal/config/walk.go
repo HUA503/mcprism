@@ -51,6 +51,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isGeminiConfig := d.Name() == "settings.json" &&
 			(filepath.Base(filepath.Dir(p)) == ".gemini" ||
 				(filepath.Base(root) == ".gemini" && filepath.Clean(filepath.Dir(p)) == filepath.Clean(root)))
+		isQwenConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".qwen"
 		isOpenCodeConfig := d.Name() == "opencode.json" || d.Name() == "opencode.jsonc"
 		isJunieConfig := d.Name() == "mcp.json" &&
 			filepath.Base(filepath.Dir(p)) == "mcp" &&
@@ -59,7 +60,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isRooCodeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".roo"
 		isCopilotProjectConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".github"
 		isZedConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".zed"
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig {
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig {
 			return nil
 		}
 		client := "walk"
@@ -67,6 +68,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "codex"
 		} else if isGeminiConfig {
 			client = "gemini-cli"
+		} else if isQwenConfig {
+			client = "qwen-code"
 		} else if isOpenCodeConfig {
 			client = "opencode"
 		} else if isJunieConfig {

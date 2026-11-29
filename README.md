@@ -311,7 +311,7 @@ Release archives from v0.8.4 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Kiro, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
+# Auto-discover configs for Claude, Codex, Qwen Code, Kiro, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -708,12 +708,13 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 ## Supported clients & transports
 
 mcprism reads the JSON/JSONC MCP config used by Claude Desktop, Claude Code,
-GitHub Copilot CLI, Junie, JetBrains Air, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf,
+GitHub Copilot CLI, Qwen Code, Junie, JetBrains Air, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global
 `~/.aws/amazonq/agents/default.json` and project `.amazonq/default.json`
 config (plus the legacy `mcp.json` locations), Gemini CLI's
-`~/.gemini/settings.json` and `.gemini/settings.json`, plus Codex's TOML config.
+`~/.gemini/settings.json` and `.gemini/settings.json`, Qwen Code's
+`~/.qwen/settings.json` and `.qwen/settings.json`, plus Codex's TOML config.
 Zed uses `context_servers`
 in `~/.config/zed/settings.json` (or `~/.zed/settings.json` on macOS) and
 `.zed/settings.json` for projects, including profile-specific server maps.
@@ -739,6 +740,16 @@ Linux, `/Library/Application Support/GeminiCli/system-defaults.json` and
 `%ProgramData%/gemini-cli/settings.json` on Windows. Set
 `GEMINI_CLI_SYSTEM_DEFAULTS_PATH` or `GEMINI_CLI_SYSTEM_SETTINGS_PATH` to
 override either system path.
+
+Qwen Code discovery also checks system defaults and settings:
+`/etc/qwen-code/system-defaults.json` and `/etc/qwen-code/settings.json` on
+Linux, `/Library/Application Support/QwenCode/system-defaults.json` and
+`/Library/Application Support/QwenCode/settings.json` on macOS, and
+`%ProgramData%/qwen-code/system-defaults.json` and
+`%ProgramData%/qwen-code/settings.json` on Windows. Set
+`QWEN_CODE_SYSTEM_DEFAULTS_PATH` or `QWEN_CODE_SYSTEM_SETTINGS_PATH` to
+override either system path. Qwen Code's `httpUrl` setting is treated as a
+Streamable HTTP endpoint.
 
 OpenCode discovery checks user configs in `~/.config/opencode/`, project
 configs named `opencode.json(c)` or `.opencode/opencode.json(c)`, and system
