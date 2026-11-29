@@ -135,6 +135,41 @@ fi
 set -e
 
 echo "inventory-status=${inventory_status}" >> "$GITHUB_OUTPUT"
+
+sarif_count() {
+  local path="$1"
+  if [[ -z "$path" || ! -f "$path" ]] || ! command -v jq >/dev/null 2>&1; then
+    printf '\t\t\t'
+    return
+  fi
+  jq -r '[.runs[]?.results[]?] as $r | [($r|length),([$r[]|select(.level=="error")]|length),([$r[]|select(.level=="warning")]|length),([$r[]|select(.level=="note")]|length)] | @tsv' "$path" 2>/dev/null || printf '\t\t\t'
+}
+
+IFS=$'\t' read -r config_total config_errors config_warnings config_notes < <(sarif_count "$sarif_path")
+IFS=$'\t' read -r source_total source_errors source_warnings source_notes < <(sarif_count "$source_sarif_path")
+echo "findings-count=${config_total}" >> "$GITHUB_OUTPUT"
+echo "source-findings-count=${source_total}" >> "$GITHUB_OUTPUT"
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  {
+    echo '## mcprism security scan'
+    if [[ "$scan_config" == true ]]; then
+      if [[ -n "$config_total" ]]; then
+        echo "- MCP config: **${config_total}** findings (${config_errors} high/critical, ${config_warnings} medium, ${config_notes} low/info)"
+      else
+        echo '- MCP config: Finding counts are unavailable; see the action logs and SARIF report.'
+      fi
+    fi
+    if [[ -n "$source_target" ]]; then
+      if [[ -n "$source_total" ]]; then
+        echo "- Source code: **${source_total}** findings (${source_errors} high/critical, ${source_warnings} medium, ${source_notes} low/info)"
+      else
+        echo '- Source code: Finding counts are unavailable; see the action logs and SARIF report.'
+      fi
+    fi
+    echo
+    echo 'Upload the SARIF files with `github/codeql-action/upload-sarif` to view findings inline in code scanning.'
+  } >> "$GITHUB_STEP_SUMMARY"
+fi
 if [[ "$status" -eq 2 || "$source_status" -eq 2 || "$inventory_exit" -eq 2 ]]; then
   exit 2
 fi

@@ -64,6 +64,12 @@ outputs:
   inventory-status:
     description: Tool inventory verification result: passed, drift, error, or skipped.
     value: ${{ steps.scan.outputs.inventory-status || steps.scan-windows.outputs.inventory-status }}
+  findings-count:
+    description: Number of findings in the MCP config SARIF report.
+    value: ${{ steps.scan.outputs.findings-count || steps.scan-windows.outputs.findings-count }}
+  source-findings-count:
+    description: Number of findings in the source-code SARIF report, or empty when source-target is unset.
+    value: ${{ steps.scan.outputs.source-findings-count || steps.scan-windows.outputs.source-findings-count }}
 
 runs:
   using: composite

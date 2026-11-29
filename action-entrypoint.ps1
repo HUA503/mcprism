@@ -166,6 +166,54 @@ try {
     }
     [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "inventory-status=$inventoryStatus`n", $utf8NoBom)
 
+    function Get-SarifCounts([string]$Path) {
+        if ([string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            return $null
+        }
+        try {
+            $document = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+            $results = @()
+            foreach ($run in $document.runs) {
+                foreach ($finding in $run.results) { $results += $finding }
+            }
+            return [pscustomobject]@{
+                Total = $results.Count
+                Errors = @($results | Where-Object { $_.level -eq 'error' }).Count
+                Warnings = @($results | Where-Object { $_.level -eq 'warning' }).Count
+                Notes = @($results | Where-Object { $_.level -eq 'note' }).Count
+            }
+        }
+        catch { return $null }
+    }
+
+    $configCounts = Get-SarifCounts $sarifPath
+    $sourceCounts = Get-SarifCounts $sourceSarifPath
+    $configTotal = if ($configCounts) { [string]$configCounts.Total } else { '' }
+    $sourceTotal = if ($sourceCounts) { [string]$sourceCounts.Total } else { '' }
+    [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "findings-count=$configTotal`nsource-findings-count=$sourceTotal`n", $utf8NoBom)
+
+    if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_STEP_SUMMARY)) {
+        $summary = [System.Text.StringBuilder]::new()
+        [void]$summary.AppendLine('## mcprism security scan')
+        if ($scanConfig -eq 'true') {
+            if ($configCounts) {
+                [void]$summary.AppendLine("- MCP config: **$($configCounts.Total)** findings ($($configCounts.Errors) high/critical, $($configCounts.Warnings) medium, $($configCounts.Notes) low/info)")
+            } else {
+                [void]$summary.AppendLine('- MCP config: Finding counts are unavailable; see the action logs and SARIF report.')
+            }
+        }
+        if (-not [string]::IsNullOrWhiteSpace($sourceTarget)) {
+            if ($sourceCounts) {
+                [void]$summary.AppendLine("- Source code: **$($sourceCounts.Total)** findings ($($sourceCounts.Errors) high/critical, $($sourceCounts.Warnings) medium, $($sourceCounts.Notes) low/info)")
+            } else {
+                [void]$summary.AppendLine('- Source code: Finding counts are unavailable; see the action logs and SARIF report.')
+            }
+        }
+        [void]$summary.AppendLine()
+        [void]$summary.AppendLine('Upload the SARIF files with `github/codeql-action/upload-sarif` to view findings inline in code scanning.')
+        [System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, $summary.ToString(), $utf8NoBom)
+    }
+
     if ($scanStatus -eq 2 -or $sourceStatus -eq 2 -or $inventoryExit -eq 2) {
         exit 2
     }
