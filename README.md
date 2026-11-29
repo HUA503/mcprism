@@ -54,7 +54,7 @@ probing is strictly opt-in (`--dynamic` / `--probe`).
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.17" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
+  <img src="assets/demo.gif?v=0.43.18" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
 </p>
 
 <p align="center">
@@ -140,7 +140,7 @@ for static review; it never runs the downloaded code. Omit `--ref` to use the
 repository's default branch.
 
 <p align="center">
-  <img src="assets/vet.png?v=0.43.17" alt="mcprism vet catching a curl|sh launch command" width="94%">
+  <img src="assets/vet.png?v=0.43.18" alt="mcprism vet catching a curl|sh launch command" width="94%">
 </p>
 
 ## VS Code
@@ -234,13 +234,13 @@ cancel a long scan; findings from completed folders remain in Problems.
 ## Report
 
 <p align="center">
-  <img src="assets/screenshot-dynamic.png?v=0.43.17-zh-demo" alt="mcprism HTML report for a live server" width="86%">
+  <img src="assets/screenshot-dynamic.png?v=0.43.18-zh-demo" alt="mcprism HTML report for a live server" width="86%">
 </p>
 
 Batch review across many servers (static mode):
 
 <p align="center">
-  <img src="assets/screenshot-static.png?v=0.43.17" alt="mcprism HTML report across many servers" width="70%">
+  <img src="assets/screenshot-static.png?v=0.43.18" alt="mcprism HTML report across many servers" width="70%">
 </p>
 
 ## Install
@@ -250,7 +250,7 @@ Batch review across many servers (static mode):
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # Pin a release instead of installing the latest one
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.17 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.18 sh
 ```
 
 ```powershell
@@ -258,7 +258,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Pin a release instead of installing the latest one
-$env:MC_PRISM_VERSION = "v0.43.17"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.18"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -433,7 +433,7 @@ from command errors.
 Scanning two local servers in static mode:
 
 ```text
-◆ mcprism   v0.43.17 · 2026-11-29
+◆ mcprism   v0.43.18 · 2026-11-29
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -646,7 +646,7 @@ analyzer and manual review. Rule details and more examples are in
 [docs/SAST.md](docs/SAST.md).
 
 <p align="center">
-  <img src="assets/sast.png?v=0.43.17" alt="mcprism source-code review findings" width="94%">
+  <img src="assets/sast.png?v=0.43.18" alt="mcprism source-code review findings" width="94%">
 </p>
 
 ## What it detects
@@ -796,7 +796,7 @@ configs are checked before they are committed:
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.17
+  rev: v0.43.18
   hooks:
     - id: mcprism
 ```
@@ -831,7 +831,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.17
+        uses: HUA503/mcprism@v0.43.18
         with:
           target: mcp.json
           source-target: ./server

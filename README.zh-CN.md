@@ -33,7 +33,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.17" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
+  <img src="assets/demo.gif?v=0.43.18" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ mcprism vet server.py            # 审查单个文件
 `vet` 默认只做静态分析，不会运行目标。加 `--probe` 才会启动它并枚举 tools、resources 和 prompts。源码目录或文件会走下面的源码分析引擎，不需要联网。`--repo` 会下载公开 GitHub 仓库的源码归档进行静态检查，不会运行下载的代码；省略 `--ref` 时使用仓库默认分支。
 
 <p align="center">
-  <img src="assets/vet.png?v=0.43.17" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">
+  <img src="assets/vet.png?v=0.43.18" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">
 </p>
 
 ## VS Code 编辑器
@@ -161,13 +161,13 @@ mcprism vet server.py            # 审查单个文件
 ## 报告
 
 <p align="center">
-  <img src="assets/screenshot-dynamic.png?v=0.43.17-zh-demo" alt="mcprism 对在线 server 的 HTML 报告" width="86%">
+  <img src="assets/screenshot-dynamic.png?v=0.43.18-zh-demo" alt="mcprism 对在线 server 的 HTML 报告" width="86%">
 </p>
 
 跨多个 server 的批量审查（静态模式）：
 
 <p align="center">
-  <img src="assets/screenshot-static.png?v=0.43.17" alt="mcprism 跨多个 server 的 HTML 报告" width="70%">
+  <img src="assets/screenshot-static.png?v=0.43.18" alt="mcprism 跨多个 server 的 HTML 报告" width="70%">
 </p>
 
 ## 安装
@@ -177,7 +177,7 @@ mcprism vet server.py            # 审查单个文件
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # 固定安装版本，不使用 latest
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.17 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.18 sh
 ```
 
 ```powershell
@@ -185,7 +185,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
-$env:MC_PRISM_VERSION = "v0.43.17"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.18"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -347,7 +347,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 以静态模式扫描两个本地 server：
 
 ```text
-◆ mcprism   v0.43.17 · 2026-11-29
+◆ mcprism   v0.43.18 · 2026-11-29
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -478,7 +478,7 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 对高风险 server，请配合完整数据流分析工具和人工复核一起使用。规则细节和更多示例见 [docs/SAST.md](docs/SAST.md)。
 
 <p align="center">
-  <img src="assets/sast.png?v=0.43.17" alt="mcprism 源码分析发现" width="94%">
+  <img src="assets/sast.png?v=0.43.18" alt="mcprism 源码分析发现" width="94%">
 </p>
 
 ## 检测内容
@@ -542,7 +542,7 @@ Roo Code 配置。全局扩展配置也会从 VS Code 兼容编辑器的存储�
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.17
+  rev: v0.43.18
   hooks:
     - id: mcprism
 ```
@@ -575,7 +575,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.17
+        uses: HUA503/mcprism@v0.43.18
         with:
           target: mcp.json
           source-target: ./server
