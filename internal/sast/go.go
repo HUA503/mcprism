@@ -1169,6 +1169,7 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 
 		text := maskGoComments(joinLines(block.lines))
 		ctrl := goTaintedNames(block.lines, params)
+		staticMaps := goStaticMapNames(block.lines, ctrl)
 		knownTypes := make(map[string]string, len(block.receiverTypes)+8)
 		for name, typ := range block.receiverTypes {
 			knownTypes[name] = typ
@@ -1236,7 +1237,7 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 			}
 			args := splitCallArgs(text[open+1 : close])
 			for i, arg := range args {
-				if i >= len(helper.params) || helper.params[i] == "" || !goExprControllable(arg, ctrl) {
+				if i >= len(helper.params) || helper.params[i] == "" || !goExprControllable(arg, ctrl, staticMaps) {
 					continue
 				}
 				child := helper
@@ -1289,6 +1290,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 	off2line := func(off int) int { return baseLine + strings.Count(text[:off], "\n") }
 
 	ctrl := goTaintedNames(b.lines, seeds)
+	staticMaps := goStaticMapNames(b.lines, ctrl)
 
 	// 1. process execution (MCP801)
 	var cmdTargets []string
@@ -1314,13 +1316,13 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 		line := off2line(open)
 		code := lineText(b, line)
 		switch {
-		case goExprControllable(first, ctrl):
+		case goExprControllable(first, ctrl, staticMaps):
 			out = append(out, issue(path, "MCP801", "Tool argument used as the command to run", SeverityCritical, line, code,
 				"Don't let agent input choose the command. Use a fixed allow-list and pass arguments without a shell."))
-		case goHasShellConst(arg) && goExprControllable(rest, ctrl):
+		case goHasShellConst(arg) && goExprControllable(rest, ctrl, staticMaps):
 			out = append(out, issue(path, "MCP801", "Tool argument passed to an OS shell", SeverityCritical, line, code,
 				"Avoid running a shell over agent input. Call exec.Command with a fixed program and validated arguments, no sh -c."))
-		case goExprControllable(rest, ctrl):
+		case goExprControllable(rest, ctrl, staticMaps):
 			out = append(out, issue(path, "MCP801", "Tool argument passed to a fixed command", SeverityMedium, line, code,
 				"Validate arguments against an allow-list. A fixed command with unvalidated args can still allow argument injection."))
 		}
@@ -1338,7 +1340,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 		first, _ := splitTopComma(text[open+1 : close])
 		line := off2line(open)
 		code := lineText(b, line)
-		if goExprControllable(first, ctrl) && !isConstURLArg(first) {
+		if goExprControllable(first, ctrl, staticMaps) && !isConstURLArg(first) {
 			out = append(out, issue(path, "MCP802", "Tool argument controls a request URL (SSRF)", SeverityHigh, line, code,
 				"Do not let agent input choose the host. Pin a constant base URL or allow-list hosts, and block metadata and private ranges."))
 		}
@@ -1355,7 +1357,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 		urlArg, _ := splitTopComma(afterMethod)
 		line := off2line(open)
 		code := lineText(b, line)
-		if goExprControllable(urlArg, ctrl) && !isConstURLArg(urlArg) {
+		if goExprControllable(urlArg, ctrl, staticMaps) && !isConstURLArg(urlArg) {
 			out = append(out, issue(path, "MCP802", "Tool argument controls a request URL (SSRF)", SeverityHigh, line, code,
 				"NewRequest takes the URL as its second argument. Pin a constant base URL or allow-list hosts, and block metadata and private ranges."))
 		}
@@ -1372,7 +1374,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 			continue
 		}
 		args := splitCallArgs(text[open+1 : close])
-		if len(args) < 2 || !goExprControllable(args[1], ctrl) {
+		if len(args) < 2 || !goExprControllable(args[1], ctrl, staticMaps) {
 			continue
 		}
 		line := off2line(open)
@@ -1401,7 +1403,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 				continue
 			}
 			args := splitCallArgs(text[open+1 : close])
-			if len(args) < 3 || !goExprControllable(args[2], ctrl) {
+			if len(args) < 3 || !goExprControllable(args[2], ctrl, staticMaps) {
 				continue
 			}
 			line := off2line(open)
@@ -1433,10 +1435,10 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 		switch {
 		case isGoPathConfined(first, guarded):
 			continue
-		case goExprControllable(first, ctrl) && !pathJoined:
+		case goExprControllable(first, ctrl, staticMaps) && !pathJoined:
 			out = append(out, issue(path, "MCP803", "Tool argument used as a file path", SeverityHigh, line, code,
 				"Resolve the path, confirm it stays inside one base directory with HasPrefix, and reject traversal sequences. filepath.Clean alone is not a boundary check."))
-		case goExprControllable(first, ctrl):
+		case goExprControllable(first, ctrl, staticMaps):
 			out = append(out, issue(path, "MCP803", "Joined path without a base-directory check", SeverityMedium, line, code,
 				"filepath.Join does not stop ../ traversal. Add a HasPrefix check against the resolved base directory."))
 		}
@@ -1480,6 +1482,7 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 	}
 	for changed := true; changed; {
 		changed = false
+		staticMaps := goStaticMapNames(ls, set)
 		for _, line := range maskedGoLines(ls) {
 			t := strings.TrimSpace(line.text)
 			i := strings.Index(t, ":=")
@@ -1497,12 +1500,12 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 			rhsValues := splitCallArgs(rhs)
 			if len(targets) > 1 && len(rhsValues) == len(targets) {
 				for i, target := range targets {
-					if goExprControllable(rhsValues[i], set) && !set[target] {
+					if goExprControllable(rhsValues[i], set, staticMaps) && !set[target] {
 						set[target] = true
 						changed = true
 					}
 				}
-			} else if goExprControllable(rhs, set) {
+			} else if goExprControllable(rhs, set, staticMaps) {
 				if goDirectInputSource(rhs) && len(targets) > 1 {
 					targets = targets[:1]
 				}
@@ -1515,7 +1518,7 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 			}
 			if m := fieldAssign.FindStringSubmatch(t); m != nil {
 				target := normalizeTaintTarget(m[1])
-				if !set[target] && goExprControllable(m[2], set) {
+				if !set[target] && goExprControllable(m[2], set, staticMaps) {
 					set[target] = true
 					changed = true
 				}
@@ -1547,7 +1550,66 @@ func goAssignmentTargets(lhs string) []string {
 	return targets
 }
 
-func goExprControllable(expr string, ctrl map[string]bool) bool {
+var goMapLiteralStartRe = regexp.MustCompile(`(?m)^\s*(?:var\s+)?([A-Za-z_]\w*)\s*(?::=|=)\s*map\s*\[[^\]]+\]\s*[^\n{}]*\{`)
+var goMapLookupRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\[[^\]]+\]\s*$`)
+
+// goStaticMapNames recognizes local map literals whose values do not depend on
+// tool input. Selecting one of these fixed values by a tool argument is an
+// allow-list choice, not taint flowing into the selected string. Maps that are
+// reassigned, edited by key, deleted from, or themselves tainted are excluded.
+func goStaticMapNames(ls []srcLine, tainted map[string]bool) map[string]bool {
+	text := maskGoComments(joinLines(ls))
+	static := map[string]bool{}
+	for _, match := range goMapLiteralStartRe.FindAllStringSubmatchIndex(text, -1) {
+		name := text[match[2]:match[3]]
+		if tainted[name] {
+			continue
+		}
+		open := match[1] - 1
+		close := matchClose(text, open, '{', '}')
+		if close < 0 {
+			continue
+		}
+		body := text[open+1 : close]
+		dependsOnInput := false
+		for input := range tainted {
+			if containsWord(body, input) {
+				dependsOnInput = true
+				break
+			}
+		}
+		if dependsOnInput {
+			continue
+		}
+		quoted := regexp.QuoteMeta(name)
+		mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*=(?!=)`)
+		mapDelete := regexp.MustCompile(`\bdelete\s*\(\s*` + quoted + `\s*,`)
+		mapReassign := regexp.MustCompile(`\b` + quoted + `\s*=(?!=)`)
+		mapAlias := regexp.MustCompile(`(?m)^\s*[A-Za-z_]\w*\s*(?::=|=)\s*` + quoted + `\s*$`)
+		declarationStart := match[0]
+		mutated := mapWrite.MatchString(text) || mapDelete.MatchString(text) || mapAlias.MatchString(text)
+		for _, assignment := range mapReassign.FindAllStringIndex(text, -1) {
+			if assignment[0] > declarationStart && assignment[0] >= close {
+				mutated = true
+				break
+			}
+		}
+		if !mutated {
+			static[name] = true
+		}
+	}
+	return static
+}
+
+func goStaticMapLookup(expr string, staticMaps map[string]bool) bool {
+	match := goMapLookupRe.FindStringSubmatch(expr)
+	return match != nil && staticMaps[match[1]]
+}
+
+func goExprControllable(expr string, ctrl map[string]bool, staticMapSets ...map[string]bool) bool {
+	if len(staticMapSets) > 0 && goStaticMapLookup(expr, staticMapSets[0]) {
+		return false
+	}
 	if goDirectInputSource(expr) {
 		return true
 	}
