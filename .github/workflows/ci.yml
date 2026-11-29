@@ -45,8 +45,10 @@ jobs:
           check-latest: true
       - name: Verify modules
         run: go mod verify
-      - name: Check installer syntax
-        run: sh -n install.sh
+      - name: Check shell script syntax
+        run: |
+          sh -n install.sh
+          bash -n scripts/update-scoop-manifest.sh
       - name: gofmt
         run: |
           out=$(gofmt -l internal cmd)
