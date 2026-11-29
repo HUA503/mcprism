@@ -1715,7 +1715,7 @@ func goLineSecretIssues(path string, l srcLine) []Issue {
 			Severity: SeverityHigh, File: path, Line: l.num, Code: trimCode(t),
 			Advice: "Load the secret from an environment variable or secret store and rotate the exposed value.",
 		}}
-	case secretNameRe.MatchString(name) && len(val) >= 14 && shannon(val) >= 3.8:
+	case secretNameRe.MatchString(name) && isOpaqueSecretCandidate(val) && len(val) >= 14 && shannon(val) >= 3.8:
 		return []Issue{{
 			RuleID: "MCP806", Title: "Possible hardcoded secret in server source",
 			Severity: SeverityMedium, File: path, Line: l.num, Code: trimCode(t),

@@ -16,6 +16,8 @@ semantic versioning.
   `.connect()` / `.connect_ex()` on recognized socket instances.
 - Detect Go MCP tool input passed to `net.Dial`, `net.DialTimeout` and
   `net.Dialer.DialContext` as an outbound network-target risk.
+- Reduce entropy-only secret warnings for prose, URLs, interpolated templates
+  and common placeholder values while retaining known credential-prefix checks.
 - Follow exported methods on explicitly known types from local Go module imports,
   including receiver types inferred from imported constructors.
 - Trace tainted receivers through uniquely resolved same-file and explicitly
