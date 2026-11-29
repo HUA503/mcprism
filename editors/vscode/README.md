@@ -41,8 +41,9 @@ details appear in the mcprism output channel. The progress notification can
 cancel a running scan; findings from completed folders remain in Problems.
 
 If the CLI is not on `PATH`, set `mcprism.executablePath` in VS Code settings to
-its full path. Static findings are best-effort security signals, not proof that
-a server is safe.
+its full path. If a scan cannot find the CLI, the extension offers shortcuts to
+the install guide and this setting. Static findings are best-effort security
+signals, not proof that a server is safe.
 
 ## Develop
 
