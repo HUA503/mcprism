@@ -98,11 +98,16 @@ updated by key, deleted from, aliased to another variable or itself depends on
 tool input. Package-level maps are not summarized.
 
 Python sink checks follow explicit import aliases for `os`, `subprocess`,
-`requests`, `httpx`, `urllib`, `socket`, `pathlib`, `pickle`, `marshal` and `yaml`,
-including both `import module as alias` and `from module import function as
-alias` forms. They also follow simple local callable assignments such as
-`run = subprocess.run` and chains of those assignments; reassignments and
-dynamic callable expressions are not resolved.
+`requests`, `httpx`, `aiohttp`, `urllib`, `socket`, `pathlib`, `pickle`,
+`marshal` and `yaml`. They follow both `import module as alias` and
+`from module import function as alias` forms, plus simple local callable
+assignments such as `run = subprocess.run` and chains of those assignments; reassignments and
+dynamic callable expressions are not resolved. SSRF checks include `requests`
+and `httpx` convenience methods, `aiohttp.request`, and direct
+`requests.Session`, `httpx.Client` / `AsyncClient`, and `aiohttp.ClientSession`
+receivers, including methods called inside their `with` blocks. Generic
+`request(method, url)` and `stream(method, url)` calls are checked at the URL
+argument.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,
@@ -598,7 +603,18 @@ server.tool("fetch_page", { url: z.string() }, async ({ url }) => {
 ```python
 @mcp.tool()
 def fetch_page(url: str):
-    return requests.get(url).text
+    response = requests.request("GET", url)
+    return response.text
+```
+
+Client instances are also followed:
+
+```python
+@mcp.tool()
+async def fetch_page(url: str):
+    async with httpx.AsyncClient() as client:
+        response = await client.get(url)
+        return response.text
 ```
 
 ```go
