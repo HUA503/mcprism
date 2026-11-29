@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.19] - 2026-11-29
+
 ### Improved
 
 - Extend offline prompt-injection signatures to high-signal mixed Chinese and
@@ -939,6 +941,7 @@ secrets on a command line no longer appear in reports.
 [0.43.16]: https://github.com/HUA503/mcprism/compare/v0.43.15...v0.43.16
 [0.43.17]: https://github.com/HUA503/mcprism/compare/v0.43.16...v0.43.17
 [0.43.18]: https://github.com/HUA503/mcprism/compare/v0.43.17...v0.43.18
+[0.43.19]: https://github.com/HUA503/mcprism/compare/v0.43.18...v0.43.19
 [0.43.14]: https://github.com/HUA503/mcprism/compare/v0.43.13...v0.43.14
 [0.43.13]: https://github.com/HUA503/mcprism/compare/v0.43.12...v0.43.13
 [0.43.10]: https://github.com/HUA503/mcprism/compare/v0.43.9...v0.43.10
