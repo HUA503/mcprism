@@ -376,7 +376,7 @@ func scanReachableRust(path, src string, entry handlerBlock, functions, packageF
 				// function name is unique in the Cargo package. A same-file
 				// fallback preserves bounded single-file analysis.
 				helper, ok = packageFunctions[name]
-				if !ok {
+				if !ok && packageFunctions == nil {
 					helper, ok = blockFunctions[name]
 					ok = ok && filepath.Clean(helper.path) == blockPath
 				}
