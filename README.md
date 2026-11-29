@@ -172,7 +172,7 @@ cancel a long scan; findings from completed folders remain in Problems.
 - [Supported clients & transports](#supported-clients--transports)
 - [CI/CD](#cicd)
 - [How it works](#how-it-works)
-- [Comparison](#comparison)
+- [When mcprism fits](#when-mcprism-fits)
 - [FAQ](#faq)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -907,25 +907,22 @@ masked in every report format. The bundled demo server (`examples/testserver`)
 simulates risky behavior without performing any of it. The package layout and
 data flow are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Comparison
+## When mcprism fits
 
-Based on public project descriptions (features may change):
+mcprism is for teams that want one local, CI-friendly review of MCP
+configuration, supported server source code and server-provided metadata:
 
-| | **mcprism** | mcp-scan | mcp-audit | manual review |
-|---|---|---|---|---|
-| Language / runtime | Go, single binary | Python | Python/Node | — |
-| Zero install / runtime deps | ✅ | ❌ | ❌ | — |
-| Static config review | ✅ | ✅ | partial | ❌ |
-| Live capability enumeration | ✅ | partial | partial | ❌ |
-| Source-code SAST (handler-to-sink taint) | ✅ | ❌ | ❌ | ❌ |
-| Tool-poisoning detection | ✅ | ✅ | partial | ❌ |
-| Capability-combination modeling | ✅ | ❌ | ❌ | ❌ |
-| Policy as code (allow/deny/isolation) | ✅ | ❌ | ❌ | ❌ |
-| JUnit / CycloneDX / CSV output | ✅ | ❌ | ❌ | ❌ |
-| Recursive, multi-target scan | ✅ | partial | ❌ | ❌ |
-| SARIF + CI exit codes | ✅ | ✅ | ❌ | ❌ |
-| Offline local scans, no LLM | ✅ | ✅ | partial | ✅ |
-| Cross-platform | ✅ | partial | partial | — |
+- Use the single Go binary on macOS, Linux or Windows without a Python or Node
+  runtime dependency.
+- Review local configuration and source fully offline. Live probing is opt-in;
+  it lists capabilities but never calls tools.
+- Apply policy, baselines and severity gates in CI, with SARIF, JUnit,
+  CycloneDX and other machine-readable reports.
+
+The source analyzer uses bounded, language-specific pattern and flow tracking.
+For assurance that depends on full-program data flow, runtime fuzzing or
+observing tool calls, pair mcprism with a tool built for that analysis. A clean
+mcprism report is not a safety certification.
 
 ## FAQ
 
@@ -960,10 +957,15 @@ finding evidence across all output formats. Detection still runs on the
 original values; only the rendered report is redacted.
 
 **How is this different from mcp-scan or mcp-audit?**
-Those run on Python or Node and focus on config or poisoning. mcprism is a Go
-single binary, models capability combinations, enforces policy as code, and
-emits JUnit, CycloneDX and CSV in addition to SARIF. See the
-[comparison table](#comparison).
+There are several unrelated projects using names such as “mcp-scan” and
+“mcp-audit” (for example, [withaxiom/mcp-scan](https://github.com/withaxiom/mcp-scan),
+[anirudh-mehra/mcp-audit](https://github.com/anirudh-mehra/mcp-audit) and
+[veloxlabsio/mcp-audit](https://github.com/veloxlabsio/mcp-audit)), and their
+features change over time, so this README avoids a fixed competitor checklist.
+mcprism focuses on an offline-first single CLI that combines config review,
+supported-language source analysis, optional metadata probing and CI
+policy/reporting. See [when mcprism fits](#when-mcprism-fits) and the
+[analysis limits](#source-code-review-sast).
 
 **A finding is a false positive for my setup. What do I do?**
 Fix the underlying issue if you can, or suppress it with a reason and an

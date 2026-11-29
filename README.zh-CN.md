@@ -133,7 +133,7 @@ mcprism vet server.py            # 审查单个文件
 - [支持的客户端与传输](#支持的客户端与传输)
 - [CI/CD](#cicd)
 - [工作原理](#工作原理)
-- [对比](#对比)
+- [适合什么场景](#适合什么场景)
 - [常见问题](#常见问题)
 - [路线图](#路线图)
 - [贡献](#贡献)
@@ -630,25 +630,16 @@ flowchart TD
 
 静态分析（默认）只读本地配置和源码文件，没有副作用，也不需要联网。动态探测需要显式开启：传入 `--dynamic` 或 `--probe` 时才会启动或连接目标 server。该模式下，被拉起的进程默认只拿到一份受限的环境变量白名单（而不是整个 shell，可用 `--inherit-env` 覆盖），并且出站防护会拒绝重定向、拒绝拨向云元数据和 link-local 地址（169.254.0.0/16、100.100.100.200、fe80::/10）。即便有这些保护，仍应把不可信 server 当作不可信，在沙箱或虚拟机里探测。命令行、URL、证据里出现的密钥在所有报告格式中都会被掩码。自带的演示 server（`examples/testserver`）只模拟风险行为，不会真的执行。代码结构和数据流见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
-## 对比
+## 适合什么场景
 
-依据各项目公开描述（功能可能变化）：
+如果团队希望用一个本地、适合接入 CI 的工具，一起检查 MCP 配置、受支持语言的 server 源码和 server 返回的元数据，mcprism 就适合这个场景：
 
-| | **mcprism** | mcp-scan | mcp-audit | 人工审查 |
-|---|---|---|---|---|
-| 语言 / 运行时 | Go，单二进制 | Python | Python/Node | — |
-| 零安装 / 无运行时依赖 | ✅ | ❌ | ❌ | — |
-| 静态配置检查 | ✅ | ✅ | 部分 | ❌ |
-| 实时能力枚举 | ✅ | 部分 | 部分 | ❌ |
-| 源码 SAST（handler 到 sink 的 taint） | ✅ | ❌ | ❌ | ❌ |
-| 工具投毒检测 | ✅ | ✅ | 部分 | ❌ |
-| 能力组合建模 | ✅ | ❌ | ❌ | ❌ |
-| 策略即代码（allow/deny/隔离） | ✅ | ❌ | ❌ | ❌ |
-| JUnit / CycloneDX / CSV 输出 | ✅ | ❌ | ❌ | ❌ |
-| 递归、多目标扫描 | ✅ | 部分 | ❌ | ❌ |
-| SARIF + CI 退出码 | ✅ | ✅ | ❌ | ❌ |
-| 本地扫描离线、不用 LLM | ✅ | ✅ | 部分 | ✅ |
-| 跨平台 | ✅ | 部分 | 部分 | — |
+- macOS、Linux 和 Windows 都可运行单个 Go 二进制，不需要 Python 或 Node 运行时。
+- 本地配置和源码检查完全离线；动态探测需显式开启，只枚举能力，不调用工具。
+- 可在 CI 中应用策略、基线和严重级门槛，并输出 SARIF、JUnit、CycloneDX
+  等机器可读报告。
+
+源码分析使用有范围限制、按语言实现的模式和数据流追踪。如果需要完整程序级数据流、运行时模糊测试或观察工具调用，应搭配专门覆盖这些分析方式的工具。mcprism 报告干净不等于安全认证。
 
 ## 常见问题
 
@@ -665,7 +656,13 @@ flowchart TD
 不会。URL 里的账号密码、`--api-key`/`--token` 一类参数、`key=value`、`Bearer` 头，以及已知 token 前缀（AWS、GitHub、Slack、GitLab、OpenAI、JWT）都会在目标字符串和证据里被掩码成 `***`，所有输出格式一致。检测仍基于原始值进行，因此脱敏不会造成漏报。
 
 **它和 mcp-scan、mcp-audit 有什么区别？**
-后两者基于 Python 或 Node，主要关注配置或投毒。mcprism 是 Go 单二进制，会对能力组合建模、执行策略即代码，除 SARIF 外还输出 JUnit、CycloneDX 和 CSV。详见[对比表](#对比)。
+目前有多个互不相关的项目使用 “mcp-scan” 和 “mcp-audit” 这类名称，例如
+[withaxiom/mcp-scan](https://github.com/withaxiom/mcp-scan)、
+[anirudh-mehra/mcp-audit](https://github.com/anirudh-mehra/mcp-audit) 和
+[veloxlabsio/mcp-audit](https://github.com/veloxlabsio/mcp-audit)，功能范围也会变化，
+因此这里不维护容易过时的竞品功能表。mcprism 专注于离线优先的单个 CLI：结合配置检查、
+受支持语言的源码分析、可选的元数据探测，以及 CI 策略和报告。详见
+[适合什么场景](#适合什么场景)和[源码分析边界](#源码分析sast)。
 
 **某个发现在我的环境里是误报，怎么办？**
 能修就修底层问题；否则可以在抑制清单里带理由和到期时间把它抑制掉。被抑制项仍然可见，到期后自动失效。见 [docs/POLICIES.md](docs/POLICIES.md)。

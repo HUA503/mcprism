@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Replace the stale competitor feature matrix with a product-fit guide and
+  clearer analysis boundaries in the English and Chinese READMEs.
+
 ## [0.43.21] - 2026-11-29
 
 ### Improved
