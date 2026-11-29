@@ -144,11 +144,46 @@ sarif_count() {
   fi
   jq -r '[.runs[]?.results[]?] as $r | [($r|length),([$r[]|select(.level=="error")]|length),([$r[]|select(.level=="warning")]|length),([$r[]|select(.level=="note")]|length)] | @tsv' "$path" 2>/dev/null || printf '\t\t\t'
 }
+sarif_coverage_count() {
+  local path="$1"
+  if [[ -z "$path" || ! -f "$path" ]] || ! command -v jq >/dev/null 2>&1; then
+    printf '\n'
+    return
+  fi
+  jq -r '[.runs[]?.invocations[]?.toolExecutionNotifications[]? | select(.level=="warning")] | length' "$path" 2>/dev/null || printf '\n'
+}
+sarif_coverage_messages() {
+  local path="$1"
+  if [[ -z "$path" || ! -f "$path" ]] || ! command -v jq >/dev/null 2>&1; then
+    return
+  fi
+  jq -r '.runs[]?.invocations[]?.toolExecutionNotifications[]? | select(.level=="warning") | .message.text? // empty | @html' "$path" 2>/dev/null || true
+}
 
 IFS=$'\t' read -r config_total config_errors config_warnings config_notes < <(sarif_count "$sarif_path")
 IFS=$'\t' read -r source_total source_errors source_warnings source_notes < <(sarif_count "$source_sarif_path")
+config_coverage_warnings="$(sarif_coverage_count "$sarif_path")"
+source_coverage_warnings="$(sarif_coverage_count "$source_sarif_path")"
+config_coverage_messages="$(sarif_coverage_messages "$sarif_path")"
+source_coverage_messages="$(sarif_coverage_messages "$source_sarif_path")"
+coverage_warning_messages="${config_coverage_messages}"
+if [[ -n "$source_coverage_messages" ]]; then
+  if [[ -n "$coverage_warning_messages" ]]; then
+    coverage_warning_messages+=$'\n'
+  fi
+  coverage_warning_messages+="${source_coverage_messages}"
+fi
+coverage_warning_count=""
+if [[ -n "$config_coverage_warnings" && -n "$source_coverage_warnings" ]]; then
+  coverage_warning_count=$((config_coverage_warnings + source_coverage_warnings))
+elif [[ -n "$config_coverage_warnings" ]]; then
+  coverage_warning_count="$config_coverage_warnings"
+elif [[ -n "$source_coverage_warnings" ]]; then
+  coverage_warning_count="$source_coverage_warnings"
+fi
 echo "findings-count=${config_total}" >> "$GITHUB_OUTPUT"
 echo "source-findings-count=${source_total}" >> "$GITHUB_OUTPUT"
+echo "coverage-warning-count=${coverage_warning_count}" >> "$GITHUB_OUTPUT"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   {
     echo '## mcprism security scan'
@@ -164,6 +199,18 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
         echo "- Source code: **${source_total}** findings (${source_errors} high/critical, ${source_warnings} medium, ${source_notes} low/info)"
       else
         echo '- Source code: Finding counts are unavailable; see the action logs and SARIF report.'
+      fi
+    fi
+    if [[ -n "$coverage_warning_count" && "$coverage_warning_count" -gt 0 ]]; then
+      echo "- **${coverage_warning_count} SAST coverage warning(s):** some source files or directories were skipped; review the SARIF invocation warnings."
+      if [[ -n "$coverage_warning_messages" ]]; then
+        echo
+        echo '<details><summary>Skipped source paths</summary>'
+        echo
+        echo '<pre>'
+        echo "$coverage_warning_messages"
+        echo '</pre>'
+        echo '</details>'
       fi
     fi
     echo

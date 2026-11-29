@@ -176,11 +176,24 @@ try {
             foreach ($run in $document.runs) {
                 foreach ($finding in $run.results) { $results += $finding }
             }
+            $coverageMessages = @(
+                foreach ($run in $document.runs) {
+                    foreach ($invocation in $run.invocations) {
+                        foreach ($notification in $invocation.toolExecutionNotifications) {
+                            if ($notification.level -eq 'warning') {
+                                [System.Net.WebUtility]::HtmlEncode([string]$notification.message.text)
+                            }
+                        }
+                    }
+                }
+            )
             return [pscustomobject]@{
                 Total = $results.Count
                 Errors = @($results | Where-Object { $_.level -eq 'error' }).Count
                 Warnings = @($results | Where-Object { $_.level -eq 'warning' }).Count
                 Notes = @($results | Where-Object { $_.level -eq 'note' }).Count
+                CoverageWarnings = $coverageMessages.Count
+                CoverageMessages = $coverageMessages
             }
         }
         catch { return $null }
@@ -188,9 +201,19 @@ try {
 
     $configCounts = Get-SarifCounts $sarifPath
     $sourceCounts = Get-SarifCounts $sourceSarifPath
+    $coverageWarningCount = 0
+    $coverageWarningMessages = @()
+    if ($configCounts) {
+        $coverageWarningCount += $configCounts.CoverageWarnings
+        $coverageWarningMessages += $configCounts.CoverageMessages
+    }
+    if ($sourceCounts) {
+        $coverageWarningCount += $sourceCounts.CoverageWarnings
+        $coverageWarningMessages += $sourceCounts.CoverageMessages
+    }
     $configTotal = if ($configCounts) { [string]$configCounts.Total } else { '' }
     $sourceTotal = if ($sourceCounts) { [string]$sourceCounts.Total } else { '' }
-    [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "findings-count=$configTotal`nsource-findings-count=$sourceTotal`n", $utf8NoBom)
+    [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "findings-count=$configTotal`nsource-findings-count=$sourceTotal`ncoverage-warning-count=$coverageWarningCount`n", $utf8NoBom)
 
     if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_STEP_SUMMARY)) {
         $summary = [System.Text.StringBuilder]::new()
@@ -207,6 +230,18 @@ try {
                 [void]$summary.AppendLine("- Source code: **$($sourceCounts.Total)** findings ($($sourceCounts.Errors) high/critical, $($sourceCounts.Warnings) medium, $($sourceCounts.Notes) low/info)")
             } else {
                 [void]$summary.AppendLine('- Source code: Finding counts are unavailable; see the action logs and SARIF report.')
+            }
+        }
+        if ($coverageWarningCount -gt 0) {
+            [void]$summary.AppendLine("- **$coverageWarningCount SAST coverage warning(s):** some source files or directories were skipped; review the SARIF invocation warnings.")
+            if ($coverageWarningMessages.Count -gt 0) {
+                [void]$summary.AppendLine()
+                [void]$summary.AppendLine('<details><summary>Skipped source paths</summary>')
+                [void]$summary.AppendLine()
+                [void]$summary.AppendLine('<pre>')
+                foreach ($message in $coverageWarningMessages) { [void]$summary.AppendLine($message) }
+                [void]$summary.AppendLine('</pre>')
+                [void]$summary.AppendLine('</details>')
             }
         }
         [void]$summary.AppendLine()

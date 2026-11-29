@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.29] - 2026-11-29
+
+### Improved
+
+- Surface skipped source files and directories, empty source scans and
+  inaccessible entries as coverage warnings in reports, including SARIF
+  invocation notifications, so partial scans are not mistaken for complete
+  scans.
+- Add coverage-warning totals to GitHub Actions summaries and outputs.
+
 ## [0.43.28] - 2026-11-29
 
 ### Improved

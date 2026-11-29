@@ -54,10 +54,10 @@ func RenderMarkdown(r *Report) string {
 
 	s := r.Summary
 	b.WriteString("## Summary\n\n")
-	b.WriteString("| Servers | Reachable | Tools | Findings | CRIT | HIGH | MED | LOW |\n")
-	b.WriteString("|---|---|---|---|---|---|---|---|\n")
-	b.WriteString(fmt.Sprintf("| %d | %d | %d | %d | %d | %d | %d | %d |\n\n",
-		s.Servers, s.Connected, s.Tools, s.Findings, s.Critical, s.High, s.Medium, s.Low))
+	b.WriteString("| Servers | Reachable | Tools | Findings | Coverage warnings | CRIT | HIGH | MED | LOW |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString(fmt.Sprintf("| %d | %d | %d | %d | %d | %d | %d | %d | %d |\n\n",
+		s.Servers, s.Connected, s.Tools, s.Findings, s.CoverageWarnings, s.Critical, s.High, s.Medium, s.Low))
 
 	for _, res := range r.Results {
 		srv := res.Server
@@ -70,10 +70,18 @@ func RenderMarkdown(r *Report) string {
 		if res.ContentScanned {
 			b.WriteString(fmt.Sprintf("- **Prompt/resource text inspected:** %d block(s)\n", res.ContentTextCount))
 		}
-		b.WriteString(fmt.Sprintf("- **Capabilities:** %s\n\n", capList(res.Capabilities)))
+		b.WriteString(fmt.Sprintf("- **Capabilities:** %s\n", capList(res.Capabilities)))
+		for _, warning := range res.CoverageWarnings {
+			b.WriteString(fmt.Sprintf("- **Scan coverage warning:** %s\n", mdCell(warning)))
+		}
+		b.WriteString("\n")
 
 		if len(res.Findings) == 0 {
-			b.WriteString("No issues detected.\n\n")
+			if len(res.CoverageWarnings) > 0 {
+				b.WriteString("No findings in the analyzed source; scan coverage was incomplete.\n\n")
+			} else {
+				b.WriteString("No issues detected.\n\n")
+			}
 			continue
 		}
 		b.WriteString("| Severity | Rule | Title | Location | Evidence | Advice |\n")

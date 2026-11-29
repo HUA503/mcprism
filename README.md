@@ -637,6 +637,10 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   exports, computed module-object calls, or npm package imports. Sink
   matching is pattern-based, so unusual formatting and generated code can still
   be missed or misclassified.
+- Source scans stop at 2 MiB per file, 64 MiB of supported source per tree, or
+  12 directory levels. Skipped files, directories, empty supported-source
+  scans and filesystem errors appear as coverage warnings in the report; check
+  them before treating a clean result as complete.
 - Go uses the standard-library `go/parser` to locate helper function boundaries
   and recognize inline, directly named, or uniquely resolved method-value
   mcp-go callbacks; it does not
@@ -881,8 +885,9 @@ false` to run source review alone. Set `policy`,
 passed to the config upload step; `source-sarif-file` is available when
 `source-target` is set. Upload the reports with separate categories. The
 workflow needs `security-events: write` to publish findings.
-The action also adds a severity-count summary to the workflow run and exposes
-`findings-count` and `source-findings-count` outputs for downstream steps.
+The action also adds severity counts and skipped source paths to the workflow
+summary when SAST coverage is incomplete. It exposes `findings-count`, `source-findings-count` and
+`coverage-warning-count` outputs for downstream steps.
 GitHub-hosted Linux and macOS runners include `jq` for SARIF summary counts;
 Windows uses PowerShell's built-in JSON support.
 When the action is pinned to a release tag, it uses that matching binary
