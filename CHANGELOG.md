@@ -8,8 +8,6 @@ semantic versioning.
 
 ### Improved
 
-- Follow tainted arguments through uniquely named, same-file Swift helper
-  functions from official MCP `CallTool` handlers, up to eight calls deep.
 - Detect Rust MCP tool input passed to standard-library and Tokio
   `TcpStream::connect`, plus standard-library `connect_timeout` destinations.
 - Detect tool-controlled destinations passed to Node.js `net.connect`,
@@ -61,6 +59,13 @@ semantic versioning.
 
 - Add bilingual guidance to issue forms so English- and Chinese-speaking users
   can ask questions, report bugs and suggest features with safer examples.
+
+## [0.43.15] - 2026-11-29
+
+### Improved
+
+- Follow tainted arguments through uniquely named, same-file Swift helper
+  functions from official MCP `CallTool` handlers, up to eight calls deep.
 
 ## [0.43.14] - 2026-11-29
 
@@ -906,6 +911,7 @@ secrets on a command line no longer appear in reports.
 [0.43.9]: https://github.com/HUA503/mcprism/compare/v0.43.8...v0.43.9
 [0.43.11]: https://github.com/HUA503/mcprism/compare/v0.43.10...v0.43.11
 [0.43.12]: https://github.com/HUA503/mcprism/compare/v0.43.11...v0.43.12
+[0.43.15]: https://github.com/HUA503/mcprism/compare/v0.43.14...v0.43.15
 [0.43.14]: https://github.com/HUA503/mcprism/compare/v0.43.13...v0.43.14
 [0.43.13]: https://github.com/HUA503/mcprism/compare/v0.43.12...v0.43.13
 [0.43.10]: https://github.com/HUA503/mcprism/compare/v0.43.9...v0.43.10
