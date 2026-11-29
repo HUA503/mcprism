@@ -1686,6 +1686,9 @@ var goSecretRe = regexp.MustCompile(
 
 func goLineSecretIssues(path string, l srcLine) []Issue {
 	t := l.text
+	if isSecretAllowlisted(l) {
+		return nil
+	}
 	if strings.Contains(t, "Getenv(") || strings.Contains(t, "LookupEnv(") {
 		return nil
 	}
@@ -1701,13 +1704,7 @@ func goLineSecretIssues(path string, l srcLine) []Issue {
 	if isPlaceholderVal(val) {
 		return nil
 	}
-	known := false
-	for _, p := range knownSecretPrefixes {
-		if strings.HasPrefix(val, p) {
-			known = true
-			break
-		}
-	}
+	known := isKnownSecretValue(val)
 	switch {
 	case known:
 		return []Issue{{

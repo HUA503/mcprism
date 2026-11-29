@@ -31,6 +31,8 @@ type Issue struct {
 
 // srcLine is a numbered source line.
 type srcLine struct {
-	num  int
-	text string
+	num      int
+	text     string
+	original string
+	previous string
 }
