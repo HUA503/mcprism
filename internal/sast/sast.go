@@ -220,11 +220,16 @@ func readLines(path string) ([]srcLine, string) {
 
 var secretAssignRe = regexp.MustCompile(`(?:const|let|var|private|readonly)?\s*([A-Za-z_][A-Za-z0-9_]*)\s*[:=]\s*["'` + "`" + `]([^"'` + "`" + `]{8,})["'` + "`" + `]`)
 
-var secretNameRe = regexp.MustCompile(`(?i)(token|secret|password|passwd|api[_-]?key|private[_-]?key|credential|auth)`)
+var secretNameRe = regexp.MustCompile(`(?i)(token|secret|password|passwd|api[_-]?key|private[_-]?key|credential|(?:^|[^a-z0-9])auth(?:orization)?(?:[^a-z0-9]|$))`)
 
 var knownSecretPrefixes = []string{
 	"sk-", "ghp_", "github_pat_", "xoxb", "xoxp", "xoxa", "AKIA", "AIza",
 	"glpat-", "gho_", "nvapi-", "SG.", "RKM-",
+}
+
+var secretFixtureWords = []string{
+	"the", "and", "with", "from", "inside", "outside", "allowed", "directory",
+	"example", "test", "sample", "dummy", "fake", "placeholder", "redacted",
 }
 
 func lineSecretIssues(path string, l srcLine) []Issue {
@@ -255,7 +260,7 @@ func lineSecretIssues(path string, l srcLine) []Issue {
 			Severity: SeverityHigh, File: path, Line: l.num, Code: trimCode(text),
 			Advice: "Load the secret from an environment variable or secret store and rotate the exposed value.",
 		}}
-	case secretNameRe.MatchString(name) && len(val) >= 14 && shannon(val) >= 3.8:
+	case secretNameRe.MatchString(name) && isOpaqueSecretCandidate(val) && len(val) >= 14 && shannon(val) >= 3.8:
 		return []Issue{{
 			RuleID: "MCP806", Title: "Possible hardcoded secret in server source",
 			Severity: SeverityMedium, File: path, Line: l.num, Code: trimCode(text),
@@ -267,12 +272,29 @@ func lineSecretIssues(path string, l srcLine) []Issue {
 
 func isPlaceholderVal(v string) bool {
 	l := strings.ToLower(v)
-	for _, p := range []string{"example", "changeme", "your-", "xxxx", "todo", "replace", "<", "dummy", "sample"} {
+	for _, p := range []string{"example", "changeme", "your-", "xxxx", "todo", "replace", "<", "dummy", "sample", "placeholder", "redacted", "fake"} {
 		if strings.Contains(l, p) {
 			return true
 		}
 	}
 	return false
+}
+
+// isOpaqueSecretCandidate rejects prose, URLs, and interpolated templates from
+// the entropy-only fallback. Known credential prefixes are checked separately
+// above and remain reportable even when they contain punctuation.
+func isOpaqueSecretCandidate(v string) bool {
+	if strings.ContainsAny(v, " \t\r\n") || strings.Contains(v, "://") ||
+		strings.ContainsAny(v, "`${}<>%") {
+		return false
+	}
+	lower := strings.ToLower(v)
+	for _, word := range secretFixtureWords {
+		if containsWord(lower, word) {
+			return false
+		}
+	}
+	return true
 }
 
 func shannon(s string) float64 {
