@@ -281,6 +281,7 @@ func rustFunctionParameters(src string) []string {
 }
 
 var rustLocalHelperImportRe = regexp.MustCompile(`(?m)^\s*use\s+(?:crate|self|super)::([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)(?:\s+as\s+([A-Za-z_]\w*))?\s*;`)
+var rustQualifiedLocalCallPrefixRe = regexp.MustCompile(`\b(?:crate|self|super)::(?:[A-Za-z_]\w*::)*$`)
 
 func rustLocalHelperImports(src string) map[string]string {
 	imports := map[string]string{}
@@ -366,15 +367,30 @@ func scanReachableRust(path, src string, entry handlerBlock, functions, packageF
 		imports := rustLocalHelperImports(blockSrc)
 		for _, call := range callRe.FindAllStringSubmatchIndex(text, -1) {
 			name := text[call[2]:call[3]]
-			helper, ok := blockFunctions[name]
+			qualified := rustQualifiedLocalCallPrefixRe.MatchString(text[:call[0]])
+			var helper handlerBlock
+			var ok bool
 			imported := false
-			if !ok {
-				if target, exists := imports[name]; exists {
-					helper, ok = packageFunctions[target]
-					imported = ok
+			if qualified {
+				// Direct crate/self/super paths are resolved only when the free
+				// function name is unique in the Cargo package. A same-file
+				// fallback preserves bounded single-file analysis.
+				helper, ok = packageFunctions[name]
+				if !ok {
+					helper, ok = blockFunctions[name]
+					ok = ok && filepath.Clean(helper.path) == blockPath
+				}
+				imported = ok
+			} else {
+				helper, ok = blockFunctions[name]
+				if !ok {
+					if target, exists := imports[name]; exists {
+						helper, ok = packageFunctions[target]
+						imported = ok
+					}
 				}
 			}
-			if !ok || call[0] > 0 && text[call[0]-1] == ':' {
+			if !ok || !qualified && call[0] > 0 && text[call[0]-1] == ':' {
 				continue
 			}
 			crossFile := imported && filepath.Clean(helper.path) != blockPath

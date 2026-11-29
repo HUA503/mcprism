@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Improved
+
+- Trace tainted arguments through direct Rust `crate::`, `self::` and
+  `super::` helper calls when the free function name is unique in the Cargo
+  package.
+
 ## [0.43.24] - 2026-11-29
 
 ### Improved
