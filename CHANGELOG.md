@@ -34,6 +34,9 @@ semantic versioning.
 
 ### Added
 
+- Add initial Swift SAST for official MCP Swift SDK `withMethodHandler(CallTool.self)`
+  callbacks, tracing tool arguments through local assignments into process,
+  network-request and filesystem sinks.
 - Add initial Kotlin SAST for official SDK `server.addTool` trailing-lambda
   handlers, tracing request arguments through simple local assignments and
   uniquely named block-bodied and simple expression-bodied helper chains up to
