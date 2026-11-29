@@ -5,12 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.9](https://github.com/HUA503/mcprism/releases/tag/v0.43.9).**
+**Current release: [v0.43.10](https://github.com/HUA503/mcprism/releases/tag/v0.43.10).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** Go source scans now recognize when a tool argument only
-selects a value from a fixed local map, reducing false positives for static
-allow-lists. See the [v0.43.8 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.8).
+**Latest improvement:** SAST secret detection now filters entropy-only matches in prose, URLs, interpolated templates and common placeholders while retaining known credential-prefix checks. See the [v0.43.10 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.10).
 
 ## The hook
 
