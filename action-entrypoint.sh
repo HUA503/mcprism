@@ -67,6 +67,11 @@ case "$scan_config" in
   true|false) ;;
   *) fail "scan-config must be true or false" ;;
 esac
+fail_on_coverage_warning="${MC_PRISM_FAIL_ON_COVERAGE_WARNING:-false}"
+case "$fail_on_coverage_warning" in
+  true|false) ;;
+  *) fail "fail-on-coverage-warning must be true or false" ;;
+esac
 target="${MC_PRISM_TARGET-.}"
 source_target="${MC_PRISM_SOURCE_TARGET:-}"
 [[ "$scan_config" == true || -n "$source_target" ]] || fail "set scan-config to true or provide source-target"
@@ -98,6 +103,7 @@ if [[ "$scan_config" == true ]]; then
   [[ -z "${MC_PRISM_SUPPRESSIONS:-}" ]] || args+=(--suppressions "$MC_PRISM_SUPPRESSIONS")
   [[ -z "${MC_PRISM_BASELINE:-}" ]] || args+=(--baseline "$MC_PRISM_BASELINE")
   [[ -z "${MC_PRISM_FAIL_ON:-}" ]] || args+=(--fail-on "$MC_PRISM_FAIL_ON")
+  [[ "$fail_on_coverage_warning" != true ]] || args+=(--fail-on-coverage-warning)
 fi
 
 echo "sarif-file=${sarif_file}" >> "$GITHUB_OUTPUT"
@@ -118,6 +124,7 @@ if [[ -n "$source_target" ]]; then
   [[ -z "${MC_PRISM_SUPPRESSIONS:-}" ]] || source_args+=(--suppressions "$MC_PRISM_SUPPRESSIONS")
   [[ -z "${MC_PRISM_BASELINE:-}" ]] || source_args+=(--baseline "$MC_PRISM_BASELINE")
   [[ -z "${MC_PRISM_FAIL_ON:-}" ]] || source_args+=(--fail-on "$MC_PRISM_FAIL_ON")
+  [[ "$fail_on_coverage_warning" != true ]] || source_args+=(--fail-on-coverage-warning)
   "$binary" "${source_args[@]}"
   source_status=$?
 fi

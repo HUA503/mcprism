@@ -78,6 +78,11 @@ try {
     if ($scanConfig -notin @('true', 'false')) {
         Fail 'scan-config must be true or false'
     }
+    $failOnCoverageWarning = $env:MC_PRISM_FAIL_ON_COVERAGE_WARNING
+    if ([string]::IsNullOrWhiteSpace($failOnCoverageWarning)) { $failOnCoverageWarning = 'false' }
+    if ($failOnCoverageWarning -notin @('true', 'false')) {
+        Fail 'fail-on-coverage-warning must be true or false'
+    }
     $sourceTarget = $env:MC_PRISM_SOURCE_TARGET
     if ($scanConfig -eq 'false' -and [string]::IsNullOrWhiteSpace($sourceTarget)) {
         Fail 'set scan-config to true or provide source-target'
@@ -132,6 +137,7 @@ try {
         if ($env:MC_PRISM_SUPPRESSIONS) { $scanArgs += @('--suppressions', $env:MC_PRISM_SUPPRESSIONS) }
         if ($env:MC_PRISM_BASELINE) { $scanArgs += @('--baseline', $env:MC_PRISM_BASELINE) }
         if ($env:MC_PRISM_FAIL_ON) { $scanArgs += @('--fail-on', $env:MC_PRISM_FAIL_ON) }
+        if ($failOnCoverageWarning -eq 'true') { $scanArgs += '--fail-on-coverage-warning' }
     }
 
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
@@ -150,6 +156,7 @@ try {
         if ($env:MC_PRISM_SUPPRESSIONS) { $sourceArgs += @('--suppressions', $env:MC_PRISM_SUPPRESSIONS) }
         if ($env:MC_PRISM_BASELINE) { $sourceArgs += @('--baseline', $env:MC_PRISM_BASELINE) }
         if ($env:MC_PRISM_FAIL_ON) { $sourceArgs += @('--fail-on', $env:MC_PRISM_FAIL_ON) }
+        if ($failOnCoverageWarning -eq 'true') { $sourceArgs += '--fail-on-coverage-warning' }
         & $binary @sourceArgs
         $sourceStatus = $LASTEXITCODE
     }

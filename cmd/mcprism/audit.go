@@ -21,17 +21,18 @@ import (
 
 // auditOpts 是 scan 与 vet 共用的审查参数。
 type auditOpts struct {
-	format      string
-	output      string
-	failOn      string
-	policyFile  string
-	profile     string
-	suppFile    string
-	baseline    string
-	timeout     time.Duration
-	interact    bool
-	inheritEnv  bool
-	readContent bool
+	format                string
+	output                string
+	failOn                string
+	failOnCoverageWarning bool
+	policyFile            string
+	profile               string
+	suppFile              string
+	baseline              string
+	timeout               time.Duration
+	interact              bool
+	inheritEnv            bool
+	readContent           bool
 }
 
 // probeConcurrency bounds how many servers are probed at once so a config with
@@ -39,6 +40,7 @@ type auditOpts struct {
 const probeConcurrency = 4
 
 var errAuditFailed = errors.New("audit findings exceed the configured threshold")
+var errCoverageIncomplete = errors.New("SAST coverage warnings exceed the configured threshold")
 
 // addAuditFlags 注册 scan 与 vet 共用的标志。
 func addAuditFlags(cmd *cobra.Command, o *auditOpts) {
@@ -46,6 +48,7 @@ func addAuditFlags(cmd *cobra.Command, o *auditOpts) {
 	cmd.Flags().StringVarP(&o.output, "output", "o", "", "write the report to a file instead of stdout")
 	cmd.Flags().DurationVar(&o.timeout, "timeout", 10*time.Second, "per-server connection timeout")
 	cmd.Flags().StringVar(&o.failOn, "fail-on", "", "exit non-zero when a finding of this severity exists (critical|high|medium|low)")
+	cmd.Flags().BoolVar(&o.failOnCoverageWarning, "fail-on-coverage-warning", false, "exit non-zero when SAST reports incomplete source coverage")
 	cmd.Flags().BoolVarP(&o.interact, "interactive", "i", false, "open the interactive terminal UI")
 	cmd.Flags().StringVarP(&o.policyFile, "policy", "p", "", "path to a policy YAML file")
 	cmd.Flags().StringVar(&o.profile, "profile", "", "built-in profile: default|strict|ci")
@@ -149,6 +152,13 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 		if err := tui.Run(results); err != nil {
 			return fmt.Errorf("interactive mode requires a real terminal; rerun without -i for normal output: %w", err)
 		}
+		if o.failOnCoverageWarning {
+			for _, result := range results {
+				if len(result.CoverageWarnings) > 0 {
+					return errCoverageIncomplete
+				}
+			}
+		}
 		return nil
 	}
 
@@ -169,6 +179,9 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 
 	if !compliance.Pass || (threshold > 0 && severityRank(rep.MaxSeverity()) >= threshold) {
 		return errAuditFailed
+	}
+	if o.failOnCoverageWarning && rep.Summary.CoverageWarnings > 0 {
+		return errCoverageIncomplete
 	}
 	return nil
 }

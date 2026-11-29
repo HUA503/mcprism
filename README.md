@@ -418,6 +418,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--profile` | Built-in profile: `default` · `strict` · `ci` |
 | `--suppressions` | Path to a suppressions YAML file |
 | `--fail-on` | Fail the audit on active findings at or above `critical` / `high` / `medium` / `low` |
+| `--fail-on-coverage-warning` | Fail when source analysis reports incomplete coverage because files or helpers were skipped |
 | `--timeout` | Per-server handshake timeout (default `10s`) |
 | `--project-only` (`scan`) | Auto-discover project configs and skip global client configs. Use `--project DIR` to start discovery from another directory. |
 | `-i, --interactive` | Browse findings in a TUI |
@@ -440,7 +441,7 @@ from command errors.
 | Exit code | Meaning |
 |---|---|
 | `0` | Audit completed and passed the configured gates. |
-| `1` | A policy or `--fail-on` gate failed. The report is still written. |
+| `1` | A policy, `--fail-on`, or `--fail-on-coverage-warning` gate failed. The report is still written. |
 | `2` | The command failed, for example due to an invalid flag, a malformed config file in an explicit directory scan, or a report write error. |
 
 ## Example output
@@ -863,6 +864,8 @@ jobs:
           source-target: ./server
           sarif-file: mcprism.sarif
           source-sarif-file: mcprism-source.sarif
+          # Optional: fail if source files or helper paths could not be fully analyzed.
+          # fail-on-coverage-warning: true
           # Optional: this dynamically connects to one server; use an isolated runner without secrets.
           # inventory-target: mcp.json
           # inventory-baseline: mcp.tools.lock.json
@@ -890,6 +893,9 @@ workflow needs `security-events: write` to publish findings.
 The action also adds severity counts and skipped source paths to the workflow
 summary when SAST coverage is incomplete. It exposes `findings-count`, `source-findings-count` and
 `coverage-warning-count` outputs for downstream steps.
+Coverage warnings are visible by default but do not fail the job. Set
+`fail-on-coverage-warning: true` to make an incomplete source scan fail; the CLI
+equivalent is `mcprism vet ./server --fail-on-coverage-warning`.
 GitHub-hosted Linux and macOS runners include `jq` for SARIF summary counts;
 Windows uses PowerShell's built-in JSON support.
 When the action is pinned to a release tag, it uses that matching binary

@@ -910,7 +910,9 @@ cannot inspect, are reported as coverage warnings in terminal, JSON, Markdown
 and HTML reports. A source-tree scan with no supported source files also warns
 that no handlers were analyzed. SARIF carries these as invocation warnings,
 separate from security findings. A warning does not change the score or policy
-gate; review the skipped paths before treating a clean result as complete.
+gate by default; review the skipped paths before treating a clean result as
+complete. CI can opt into a strict gate with `vet --fail-on-coverage-warning`
+or the GitHub Action's `fail-on-coverage-warning: true` input.
 Cross-file helper traversal also warns when the language-specific import-depth,
 file-count, byte or project-index limit is reached.
 
