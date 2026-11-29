@@ -62,6 +62,7 @@ func Analyze(root string) ([]Issue, error) {
 	javaIndex := buildJavaProjectIndex(sourcePaths)
 	csharpIndex := buildCSharpProjectIndex(sourcePaths)
 	kotlinIndex := buildKotlinProjectIndex(sourcePaths)
+	swiftIndex := buildSwiftProjectIndex(sourcePaths, root)
 	jsPathAliases := loadJSPathAliases(root)
 	var issues []Issue
 	for _, p := range sourcePaths {
@@ -90,7 +91,7 @@ func Analyze(root string) ([]Issue, error) {
 			continue
 		}
 		if strings.EqualFold(filepath.Ext(p), ".swift") {
-			issues = append(issues, analyzeSwift(p)...)
+			issues = append(issues, analyzeSwiftWithIndex(p, swiftIndex)...)
 			continue
 		}
 		if isJSSourceExt(filepath.Ext(p)) {

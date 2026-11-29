@@ -607,7 +607,9 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   same-directory modules and relative imports within marked parent packages,
   within bounded depth, file count and source size.
   Swift follows uniquely named same-file helpers from official `CallTool`
-  handlers up to eight calls deep.
+  handlers up to eight calls deep. Directory scans also follow unique
+  top-level helpers inside one Swift Package Manager target, within file and
+  source-size limits.
   JS/TS, Python and Go also track taint through simple statically named fields;
   Python and Go support literal dictionary/map keys.
   Python/Go local assignments conservatively inherit taint when their expression
@@ -1005,6 +1007,7 @@ so only run servers you trust.
 - [x] Follow uniquely resolved C# helpers across files through concrete-type calls
 - [x] Kotlin SDK `server.addTool` callbacks and bounded same-file/imported helper chains
 - [x] Initial Swift SDK `withMethodHandler(CallTool.self)` tool-handler SAST
+- [x] Swift Package Manager target scans follow unique top-level helper functions across source files
 - [ ] Broader data-flow coverage for dynamic dispatch, returned values and
   complex object graphs; current cross-file and helper tracking is bounded and
   language-specific ([details](docs/SAST.md)).

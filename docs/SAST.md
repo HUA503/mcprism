@@ -58,13 +58,17 @@ virtual-environment directories.
 Swift scanning recognizes direct tool-call closures registered through the
 official SDK's `withMethodHandler(CallTool.self)` API. It follows simple local
 `let` / `var` assignments from `params.arguments` into uniquely named,
-same-file helper functions (up to eight calls deep) and then into Foundation
-process, network-request and filesystem APIs. It also reports hardcoded credentials. For
+same-file helper functions (up to eight calls deep) and, during directory
+scans, into uniquely named internal or public top-level helpers in the same
+Swift Package Manager target's `Sources/<target>` tree (bounded to 64 Swift
+files and 16 MiB per project index). It then checks Foundation process,
+network-request and filesystem APIs. It also reports hardcoded credentials. For
 example, `URLSession.shared.data(from: URL(string: params.arguments?["url"]?.stringValue ?? "")!)`
 is reported as MCP802. The scanner does not compile Swift or follow flows
-across files, overloaded helper names, returned values or complex interpolation;
-those patterns can be missed. As with the other lightweight language passes, a
-clean result is not proof that the handler is safe.
+through overloaded or non-top-level cross-file helper names, returned values or
+complex interpolation; those patterns can be missed. Cross-file helpers are
+not resolved when scanning one file. As with the other lightweight language
+passes, a clean result is not proof that the handler is safe.
 
 For Go, tool arguments are read through `req.RequireString`, `req.GetString` or
 `req.Params.Arguments[...]`. Go has no `eval` and no standard-library
