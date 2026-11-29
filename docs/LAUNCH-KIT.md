@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.15](https://github.com/HUA503/mcprism/releases/tag/v0.43.15).**
+**Current release: [v0.43.16](https://github.com/HUA503/mcprism/releases/tag/v0.43.16).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** Swift MCP tool arguments now remain traceable through same-file helper chains up to eight calls deep. See the [v0.43.15 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.15).
+**Latest improvement:** mcprism now discovers Qwen Code's user, project and system MCP settings, including `httpUrl` endpoints. See the [v0.43.16 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.16).
 
 ## The hook
 
