@@ -5,10 +5,10 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.21](https://github.com/HUA503/mcprism/releases/tag/v0.43.21).**
+**Current release: [v0.43.22](https://github.com/HUA503/mcprism/releases/tag/v0.43.22).**
 The copy below reflects the current product and privacy boundaries.
 
-**Latest improvement:** the VS Code extension now explains when the `mcprism` CLI is missing and offers direct links to installation instructions or the executable-path setting. See the [v0.43.21 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.21).
+**Latest improvement:** mcprism now has a JetBrains IDE plugin that scans source projects in the background, shows findings in a tool window, and opens the matching source location. The release also includes a version-matched plugin ZIP. See the [v0.43.22 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.22).
 
 ## The hook
 
