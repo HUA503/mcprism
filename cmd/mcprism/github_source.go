@@ -124,6 +124,11 @@ func extractGitHubTarGz(destination string, archive []byte) error {
 		if entries >= maxArchiveEntries {
 			return fmt.Errorf("GitHub source archive exceeds the %d-entry limit", maxArchiveEntries)
 		}
+		// GitHub's tarball endpoint can prepend a PAX global metadata header.
+		// It is not a repository path and must not be treated as an archive root.
+		if header.Typeflag == tar.TypeXGlobalHeader || header.Typeflag == tar.TypeXHeader {
+			continue
+		}
 		archivePath := strings.TrimSuffix(strings.ReplaceAll(header.Name, "\\", "/"), "/")
 		if !filepath.IsLocal(filepath.FromSlash(archivePath)) {
 			return fmt.Errorf("GitHub archive contains an unsafe path")
