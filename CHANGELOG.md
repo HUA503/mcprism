@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.30] - 2026-11-29
+
+### Improved
+
+- Report when bounded cross-file helper analysis reaches its limits, including
+  affected entry files or files omitted from language-specific project indexes.
+  Coverage warnings now expose potential gaps across Python, JS/TS, Go, Rust,
+  Java, C#, Kotlin and Swift without changing findings or policy scores.
+
 ## [0.43.29] - 2026-11-29
 
 ### Improved
