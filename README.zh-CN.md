@@ -717,7 +717,7 @@ flowchart TD
 
 ## 贡献
 
-欢迎提 issue 和 PR。好的规则贡献应该是信号明确、结果确定、误报率低的检查：在 `internal/rules` 下添加，映射到 OWASP MCP 风险，并附上测试。代码结构见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。提 PR 前请跑 `go vet ./... && go test ./...`。
+欢迎提 issue 和 PR。配置、能力及工具/提示元数据规则位于 `internal/rules`，源码数据流检查位于 `internal/sast`；贡献规则时请同时考虑正例和安全的反例，并映射到 OWASP MCP 风险。详见[贡献指南](CONTRIBUTING.zh-CN.md)和[代码结构说明](docs/ARCHITECTURE.md)。提 PR 前请跑 `go vet ./... && go test ./...`。
 
 ## 许可证
 

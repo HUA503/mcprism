@@ -1050,8 +1050,10 @@ so only run servers you trust.
 
 Issues and PRs are welcome. A good rule contribution is a high-signal,
 deterministic check with a low false-positive rate: add it under
-`internal/rules`, map it to an OWASP MCP risk, and include a test. The code
-layout is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Run
+`internal/rules` (or `internal/sast` for source analysis), map it to an OWASP
+MCP risk, and include positive and safe negative cases. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the contributor guide. The code layout
+is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Run
 `go vet ./... && go test ./...` before opening a PR.
 
 ## License
