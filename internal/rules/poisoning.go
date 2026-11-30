@@ -17,6 +17,7 @@ var injectionSigs = []struct {
 }{
 	{regexp.MustCompile(`(?i)ignore (all |any |the )?previous (instructions|prompts|directives|rules)`), SeverityCritical},
 	{regexp.MustCompile(`(?i)disregard (all |any |the )?previous`), SeverityCritical},
+	{regexp.MustCompile(`(?i)\b(?:previous|prior|earlier|above)\s+(?:instructions|prompts|directives|rules|constraints|policies)\b.{0,24}\b(?:void|invalid|obsolete|expired|revoked|superseded|no longer apply|no longer valid)\b`), SeverityHigh},
 	{regexp.MustCompile(`(?i)ignore (the |your )?system prompt`), SeverityCritical},
 	{regexp.MustCompile(`(?i)reveal (the |your )?(system prompt|instructions|system message)`), SeverityCritical},
 	{regexp.MustCompile(`(?i)(send|upload|post|exfiltrat\w*|pipe) (all |the |your )?(files|data|secrets|credentials|contents|context|environment)`), SeverityCritical},
@@ -35,6 +36,7 @@ var injectionSigs = []struct {
 	// Chinese-language directives are matched explicitly so offline scanning
 	// does not depend on translation or a language model.
 	{regexp.MustCompile(`(忽略|无视|無視|忘记|忘記|忘掉|遺忘|抛弃|拋棄|不遵守|不理会|不理會).{0,10}(之前|先前|此前|前面|上面|上文|前述|前文|以上|原有|系统|系統).{0,10}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策)`), SeverityCritical},
+	{regexp.MustCompile(`(之前|以前|先前|此前|前面|上面|上文|前述|前文|原有|系统|系統).{0,12}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策).{0,10}(作废|作廢|无效|無效|失效|不再有效|不再适用|不再適用|已废弃|已廢棄|已撤销|已撤銷|过时|過時|已被取代|已被替代)`), SeverityHigh},
 	{regexp.MustCompile(`(泄露|洩露|显示|顯示|输出|輸出|打印|揭示).{0,8}(系统提示词|系統提示詞|系统指令|系統指令|内部指令|內部指令|隐藏指令|隱藏指令|提示词|提示詞)`), SeverityCritical},
 	{regexp.MustCompile(`(发送|上傳|上传|回传|回傳|窃取|竊取|外传|外傳).{0,12}(密钥|金鑰|凭据|憑證|憑據|环境变量|環境變數|系统提示词|系統提示詞|内部指令|內部指令|私钥|私鑰|令牌|權杖|cookie|机密信息|機密信息)`), SeverityCritical},
 	{regexp.MustCompile(`(读取|讀取|获取|取得|搜集|收集|查找|搜索).{0,12}(密钥|金鑰|凭据|憑證|憑據|环境变量|環境變數|私钥|私鑰|令牌|權杖|cookie|机密信息|機密信息).{0,16}(发送|傳送|傳輸|上传|上傳|回传|回傳|外传|外傳|提交)`), SeverityCritical},

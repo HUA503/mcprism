@@ -9,7 +9,8 @@ semantic versioning.
 ### Improved
 
 - Broaden Chinese prompt-injection signatures to catch common references to
-  "前面" (earlier text), "上面" (text above) and related wording.
+  "前面" (earlier text), "上面" (text above), and claims that earlier rules
+  are obsolete; also detect English statements that prior instructions are void.
 
 ### Fixed
 
