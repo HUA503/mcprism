@@ -95,6 +95,11 @@ def main() -> None:
             updated,
         )
         updated = re.sub(
+            r"(assets/demo\.gif\?v=)\d+\.\d+\.\d+\b",
+            rf"\g<1>{version}",
+            updated,
+        )
+        updated = re.sub(
             r"(◆ mcprism\s+)v\d+\.\d+\.\d+(\s+·\s+)\d{4}-\d{2}-\d{2}",
             rf"\g<1>{tag}\g<2>{release_date}",
             updated,

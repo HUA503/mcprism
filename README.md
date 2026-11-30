@@ -55,7 +55,7 @@ probing is strictly opt-in (`--dynamic` / `--probe`).
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.31" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
+  <img src="assets/demo.gif?v=0.43.33" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
 </p>
 
 <p align="center">
