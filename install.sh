@@ -94,7 +94,13 @@ main() {
   fi
   if [ -n "${MC_PRISM_RELEASE_BASE:-}" ]; then
     case "$MC_PRISM_RELEASE_BASE" in
-      https://*) ;;
+      https://*)
+        release_authority=${MC_PRISM_RELEASE_BASE#https://}
+        release_authority=${release_authority%%/*}
+        case "$release_authority" in
+          ""|*@*) echo "error: MC_PRISM_RELEASE_BASE must not contain URL credentials" >&2; exit 1 ;;
+        esac
+        ;;
       *) echo "error: MC_PRISM_RELEASE_BASE must be an HTTPS URL" >&2; exit 1 ;;
     esac
     case "$MC_PRISM_RELEASE_BASE" in
