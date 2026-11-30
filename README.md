@@ -208,9 +208,10 @@ path setup. Scans are static and do not launch MCP servers.
   including instructions to read common secret files such as `.env`, SSH keys
   or cloud credentials and disclose their contents, plus common Chinese-English
   technical phrasing.
-  Matching also checks a view with whitespace and invisible format characters
-  removed to catch split phrases. The signatures flag known patterns; they do
-  not understand every paraphrase or prove that metadata is safe.
+  Matching also checks views with whitespace and invisible format characters
+  removed, plus punctuation removal for Chinese signatures, to catch split
+  phrases. The signatures flag known patterns; they do not understand every
+  paraphrase or prove that metadata is safe.
 - Policy as code. Turn rules on/off, change severity, allow or deny packages,
   commands and domains, and require network isolation. Built-in profiles give
   you `default`, `strict` and `ci` baselines.

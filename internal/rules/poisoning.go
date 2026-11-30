@@ -219,6 +219,12 @@ func scanMetadata(server, kind, loc, scan string) []Finding {
 		}
 		return r
 	}, folded)
+	compactPunctuation := strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) || unicode.Is(unicode.Cf, r) || unicode.IsPunct(r) {
+			return -1
+		}
+		return r
+	}, folded)
 
 	// 1. Prompt injection (aggregate every hit on this object, keep the worst).
 	var hits []string
@@ -227,6 +233,13 @@ func scanMetadata(server, kind, loc, scan string) []Finding {
 		m := sig.re.FindString(folded)
 		if m == "" && compact != folded {
 			m = sig.re.FindString(compact)
+		}
+		// Chinese signatures do not depend on word-separating spaces. Also
+		// check them after punctuation removal to catch phrases split with
+		// hyphens, ideographic punctuation or decorative separators. Keep this
+		// extra normalization scoped to signatures that contain Han characters.
+		if m == "" && compactPunctuation != compact && hasHan(sig.re.String()) {
+			m = sig.re.FindString(compactPunctuation)
 		}
 		if m != "" {
 			hits = append(hits, clipEvidence(m, 60))
@@ -330,6 +343,15 @@ func scanMetadata(server, kind, loc, scan string) []Finding {
 		}
 	}
 	return f
+}
+
+func hasHan(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Han, r) {
+			return true
+		}
+	}
+	return false
 }
 
 func schemaEmpty(raw []byte) bool {

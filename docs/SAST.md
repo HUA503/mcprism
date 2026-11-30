@@ -282,10 +282,12 @@ phrasing. Chinese directives are already covered by explicit phrase patterns;
 this reduces reliance on English-only rules but does not provide Chinese
 semantic analysis. A second matching view removes Unicode whitespace and format
 characters, so line breaks or zero-width characters cannot trivially split a
-known directive; format characters are still reported separately. Coverage is
-a starter set of high-signal phrases, not complete language understanding. It
-can still miss paraphrases, indirect semantic coercion and instructions whose
-meaning depends on context; a clean result is not proof that metadata is safe.
+known directive; Chinese signatures also match after punctuation is removed,
+which catches phrases split by decorative separators. Format characters are
+still reported separately. Coverage is a starter set of high-signal phrases,
+not complete language understanding. It can still miss paraphrases, indirect
+semantic coercion and instructions whose meaning depends on context; a clean
+result is not proof that metadata is safe.
 Conversely, matching generic phrases in benign documentation can produce false
 positives.
 
