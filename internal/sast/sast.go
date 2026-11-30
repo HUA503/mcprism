@@ -439,17 +439,26 @@ func lineSecretIssues(path string, l srcLine) []Issue {
 	case known:
 		return []Issue{{
 			RuleID: "MCP806", Title: "Hardcoded secret in server source",
-			Severity: SeverityHigh, File: path, Line: l.num, Code: trimCode(text),
+			Severity: SeverityHigh, File: path, Line: l.num, Code: trimCode(redactSecretValue(text, val)),
 			Advice: "Load the secret from an environment variable or secret store and rotate the exposed value.",
 		}}
 	case secretNameRe.MatchString(name) && isOpaqueSecretCandidate(val) && len(val) >= 14 && shannon(val) >= 3.8:
 		return []Issue{{
 			RuleID: "MCP806", Title: "Possible hardcoded secret in server source",
-			Severity: SeverityMedium, File: path, Line: l.num, Code: trimCode(text),
+			Severity: SeverityMedium, File: path, Line: l.num, Code: trimCode(redactSecretValue(text, val)),
 			Advice: "Confirm whether this is a credential; if it is, move it to a secret store and rotate it.",
 		}}
 	}
 	return nil
+}
+
+// redactSecretValue keeps the source context useful while preventing MCP806
+// reports from copying the credential they are meant to protect.
+func redactSecretValue(code, value string) string {
+	if value == "" {
+		return code
+	}
+	return strings.ReplaceAll(code, value, "[REDACTED]")
 }
 
 func isSecretAllowlisted(l srcLine) bool {

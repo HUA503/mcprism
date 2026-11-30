@@ -14,6 +14,8 @@ mcprism vet ./path/to/server --format sarif --output mcprism.sarif
 
 当前识别 JS/TS、Python、Go、Rust、Java、C#、Kotlin 和 Swift 中的一组常见 MCP 工具入口，并按语言检查适用的风险：命令/进程调用、agent 可控的网络目标（SSRF）、路径操作、动态代码或模块加载、不安全反序列化及硬编码凭据。各语言的入口、API 和安全写法示例见英文详表 [SAST.md](SAST.md)。
 
+MCP806 报告中的代码片段会将匹配到的凭据替换为 `[REDACTED]`，避免分享扫描报告时再次暴露密钥。
+
 分析器是轻量、离线的模式匹配和有限数据流追踪，不是完整的 AST 或全程序污点分析器。Go 使用标准库 parser 识别函数边界；不同语言的分析能力并不相同。对多种语言，mcprism 能追踪局部别名、传给明确 helper 的参数和部分跨文件 helper 链，但不会建立任意调用图。
 
 ## 已知边界

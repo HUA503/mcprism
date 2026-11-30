@@ -970,7 +970,7 @@ func rustSecretIssues(path, src string) []Issue {
 				if known {
 					severity, title = SeverityHigh, "Hardcoded secret in Rust source"
 				}
-				out = append(out, issue(path, "MCP806", title, severity, i+1, original[i],
+				out = append(out, issue(path, "MCP806", title, severity, i+1, redactSecretValue(original[i], m[2]),
 					"Move credentials to an environment variable or secret store and rotate any exposed value."))
 			}
 		}

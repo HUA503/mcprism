@@ -874,6 +874,9 @@ api_token = os.environ["API_TOKEN"]
 Values read from `process.env` or `os.environ`, and obvious placeholders, are
 not flagged.
 
+For MCP806, the report's code excerpt replaces the detected literal with
+`[REDACTED]` so sharing a finding does not copy the credential into the report.
+
 Known credential prefixes are checked against minimum token lengths so short
 mock labels are not treated as live credentials. The entropy fallback filters
 common fixture values and AWS Secrets Manager ARNs. If a test intentionally

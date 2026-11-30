@@ -1807,13 +1807,13 @@ func goLineSecretIssues(path string, l srcLine) []Issue {
 	case known:
 		return []Issue{{
 			RuleID: "MCP806", Title: "Hardcoded secret in server source",
-			Severity: SeverityHigh, File: path, Line: l.num, Code: trimCode(t),
+			Severity: SeverityHigh, File: path, Line: l.num, Code: trimCode(redactSecretValue(t, val)),
 			Advice: "Load the secret from an environment variable or secret store and rotate the exposed value.",
 		}}
 	case secretNameRe.MatchString(name) && isOpaqueSecretCandidate(val) && len(val) >= 14 && shannon(val) >= 3.8:
 		return []Issue{{
 			RuleID: "MCP806", Title: "Possible hardcoded secret in server source",
-			Severity: SeverityMedium, File: path, Line: l.num, Code: trimCode(t),
+			Severity: SeverityMedium, File: path, Line: l.num, Code: trimCode(redactSecretValue(t, val)),
 			Advice: "Confirm whether this is a credential; if it is, move it to a secret store and rotate it.",
 		}}
 	}
