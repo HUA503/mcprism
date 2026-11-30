@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.35 automatically discovers Continue YAML MCP configs and standalone MCP server files, so Continue users can scan existing setups without copying them into a separate format. See the [v0.43.35 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.35).
+**Latest improvement:** v0.43.36 follows JavaScript/TypeScript input through simple helper return values assigned directly to a local variable, helping catch command and network risks hidden behind small wrapper functions. See the [v0.43.36 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.36).
 
 ## The hook
 

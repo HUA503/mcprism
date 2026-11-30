@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.36] - 2026-11-30
+
 ### Improved
 
 - Follow JavaScript/TypeScript taint through a helper's single explicit return
