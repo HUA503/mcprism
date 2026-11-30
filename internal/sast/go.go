@@ -1767,7 +1767,7 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 			continue
 		}
 		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*string\s*\(\s*` + filepathPkg + `\.Separator\s*\)\s*$`).FindStringSubmatch(args[1])
-		if boundary == nil || goExprControllable(boundary[1], tainted) || !goStaticStringBase(text, boundary[1]) || !goPathJoinedUnder(text, pathName, boundary[1], filepathPkg) {
+		if boundary == nil || goExprControllable(boundary[1], tainted) || !goPathJoinedUnder(text, pathName, boundary[1], filepathPkg) {
 			continue
 		}
 		if !guardedBlockRejects(text, close+1, "return", "panic") {
@@ -1776,11 +1776,6 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 		set[pathName] = true
 	}
 	return set
-}
-
-func goStaticStringBase(text, base string) bool {
-	re := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(base) + `\s*(?::=|=)\s*(?:"(?:\\.|[^"\\])*"|\x60[^\x60]*\x60)\s*(?://.*)?$`)
-	return re.MatchString(text)
 }
 
 func goPathJoinedUnder(text, pathName, base, filepathPkg string) bool {
