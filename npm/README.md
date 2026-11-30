@@ -7,11 +7,16 @@ npx --yes mcprism@latest scan
 npx --yes mcprism@latest scan ./mcp-configs --profile ci
 ```
 
-Node.js 18.19 or newer is required. On first use, the launcher downloads the
-matching native binary for Linux, macOS or Windows from the official GitHub
-release and verifies its SHA-256 checksum before running it. Later invocations
-reuse that binary from the user's cache. The launcher has no npm dependencies
-and does not run an install script.
+Node.js 18.19 or newer is required. The launcher supports Linux, macOS and
+Windows on x64 and ARM64; Linux ARMv7 is also supported. On first use, it
+downloads the matching native binary from the official GitHub release and
+checks its SHA-256 against that release's `checksums.txt` before running it.
+Later invocations reuse the binary from the user's cache (`~/.cache/mcprism/npm`
+on Linux, `~/Library/Caches/mcprism/npm` on macOS, or `%LOCALAPPDATA%\mcprism\npm`
+on Windows). Set
+`MC_PRISM_CACHE` to choose another cache directory. The launcher has no npm
+dependencies and does not run an install script. It uses the system `tar`
+command to unpack the verified archive.
 
 The download is the only network request made by the launcher. After it has
 cached the binary, local config and source scans run offline. mcprism does not

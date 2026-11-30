@@ -1,138 +1,179 @@
 #!/usr/bin/env node
-"use strict";
+'use strict';
 
-const { createHash } = require("node:crypto");
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
-const { spawnSync } = require("node:child_process");
-const { version } = require("../package.json");
+const { execFileSync, spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { version } = require('../package.json');
 
-const repository = "HUA503/mcprism";
-const maxDownloadBytes = 64 * 1024 * 1024;
+const owner = 'HUA503';
+const repository = 'mcprism';
+const maxArchiveBytes = 128 * 1024 * 1024;
+const maxChecksumBytes = 1024 * 1024;
 
-function target() {
-  const platform = process.platform === "win32" ? "windows" : process.platform;
-  const architectures = { x64: "amd64", arm64: "arm64", arm: "arm" };
-  const arch = architectures[process.arch];
+function targetForHost() {
+  const platforms = { linux: 'linux', darwin: 'darwin', win32: 'windows' };
+  const architectures = { x64: 'amd64', arm64: 'arm64' };
+  const goos = platforms[process.platform];
+  let goarch = architectures[process.arch];
 
-  if (!["linux", "darwin", "windows"].includes(platform) || !arch) {
-    throw new Error(`unsupported platform: ${process.platform}/${process.arch}`);
+  if (process.platform === 'linux' && process.arch === 'arm') {
+    const armVersion = Number(process.config.variables.arm_version || 0);
+    if (armVersion >= 7) goarch = 'arm';
   }
-  if (platform !== "linux" && arch === "arm") {
-    throw new Error("32-bit ARM is supported on Linux ARMv7 only");
+  if (!goos || !goarch) {
+    throw new Error(`Unsupported platform: ${process.platform}/${process.arch}`);
   }
-  return { platform, arch };
+
+  const extension = goos === 'windows' ? '.zip' : '.tar.gz';
+  return {
+    platform: goos,
+    architecture: goarch,
+    archive: `mcprism_${goos}_${goarch}${extension}`,
+    executable: goos === 'windows' ? 'mcprism.exe' : 'mcprism',
+  };
 }
 
-function cacheRoot() {
-  if (process.platform === "win32") {
-    return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "mcprism", "npm");
+function cacheDirectory() {
+  if (process.env.MC_PRISM_CACHE) return path.resolve(process.env.MC_PRISM_CACHE);
+  if (process.platform === 'win32') {
+    return path.join(process.env.LOCALAPPDATA || os.homedir(), 'mcprism', 'npm');
   }
-  if (process.platform === "darwin") {
-    return path.join(os.homedir(), "Library", "Caches", "mcprism", "npm");
+  if (process.platform === 'darwin') {
+    return path.join(os.homedir(), 'Library', 'Caches', 'mcprism', 'npm');
   }
-  return path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "mcprism", "npm");
+  return path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'mcprism', 'npm');
 }
 
-async function fetchBuffer(url, label) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(90000) });
-  if (!response.ok) {
-    throw new Error(`could not download ${label}: HTTP ${response.status} (${url})`);
+async function download(url, limit) {
+  const response = await fetch(url, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(60_000),
+    headers: { 'User-Agent': 'mcprism-npm-launcher' },
+  });
+  if (!response.ok) throw new Error(`Download failed with HTTP ${response.status}`);
+
+  const declaredSize = Number(response.headers.get('content-length') || 0);
+  if (declaredSize > limit) throw new Error('Release asset exceeds the download size limit');
+  if (!response.body) throw new Error('Release server returned an empty response');
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Error('Release asset exceeds the download size limit');
+    }
+    chunks.push(Buffer.from(value));
   }
-  const declaredSize = Number(response.headers.get("content-length") || 0);
-  if (declaredSize > maxDownloadBytes) {
-    throw new Error(`${label} exceeds the ${maxDownloadBytes} byte download limit`);
-  }
-  const data = Buffer.from(await response.arrayBuffer());
-  if (data.length > maxDownloadBytes) {
-    throw new Error(`${label} exceeds the ${maxDownloadBytes} byte download limit`);
-  }
-  return data;
+  return Buffer.concat(chunks, size);
 }
 
-async function regularFile(file) {
+function expectedChecksum(checksums, archiveName) {
+  for (const line of checksums.split(/\r?\n/)) {
+    const match = line.match(/^([a-f\d]{64})\s+\*?(.+?)\s*$/i);
+    if (match && path.posix.basename(match[2]) === archiveName) return match[1].toLowerCase();
+  }
+  throw new Error(`No SHA-256 checksum found for ${archiveName}`);
+}
+
+function downloadURL(tag, file) {
+  return `https://github.com/${owner}/${repository}/releases/download/${tag}/${file}`;
+}
+
+async function cachedExecutable(target) {
+  const targetDirectory = path.join(cacheDirectory(), `v${version}-${target.platform}-${target.architecture}`);
+  const executablePath = path.join(targetDirectory, target.executable);
   try {
-    const info = await fs.lstat(file);
-    return info.isFile() && !info.isSymbolicLink();
+    const info = await fs.lstat(executablePath);
+    if (info.isFile() && info.size > 0) return { targetDirectory, executablePath };
   } catch (error) {
-    if (error.code === "ENOENT") return false;
-    throw error;
+    if (error.code !== 'ENOENT') throw error;
   }
+  return { targetDirectory, executablePath: '' };
 }
 
-async function downloadBinary() {
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-    throw new Error(`invalid package version: ${version}`);
-  }
+async function install(target, cached) {
+  const root = cacheDirectory();
+  await fs.mkdir(root, { recursive: true });
+  const temporaryDirectory = await fs.mkdtemp(path.join(root, '.mcprism-download-'));
+  const tag = `v${version}`;
+  const archivePath = path.join(temporaryDirectory, target.archive);
+  const extractionDirectory = path.join(temporaryDirectory, 'unpacked');
 
-  const { platform, arch } = target();
-  const binaryName = platform === "windows" ? "mcprism.exe" : "mcprism";
-  const archiveName = `mcprism_${platform}_${arch}.${platform === "windows" ? "zip" : "tar.gz"}`;
-  const releaseBase = `https://github.com/${repository}/releases/download/v${version}`;
-  const versionCache = path.join(cacheRoot(), `v${version}-${platform}-${arch}`);
-  const binaryPath = path.join(versionCache, binaryName);
-
-  if (await regularFile(binaryPath)) return binaryPath;
-
-  await fs.mkdir(versionCache, { recursive: true });
-  const tempDir = await fs.mkdtemp(path.join(versionCache, ".download-"));
   try {
-    const checksums = await fetchBuffer(`${releaseBase}/checksums.txt`, "release checksums");
-    const checksumLine = checksums.toString("utf8").split(/\r?\n/).find((line) => {
-      const fields = line.trim().split(/\s+/);
-      return fields.length >= 2 && fields[1].replace(/^\*/, "") === archiveName;
-    });
-    if (!checksumLine) throw new Error(`release checksums do not include ${archiveName}`);
-    const expected = checksumLine.trim().split(/\s+/)[0].toLowerCase();
-    if (!/^[a-f0-9]{64}$/.test(expected)) throw new Error(`invalid SHA-256 entry for ${archiveName}`);
+    const [archive, checksums] = await Promise.all([
+      download(downloadURL(tag, target.archive), maxArchiveBytes),
+      download(downloadURL(tag, 'checksums.txt'), maxChecksumBytes),
+    ]);
+    const expected = expectedChecksum(checksums.toString('utf8'), target.archive);
+    const actual = createHash('sha256').update(archive).digest('hex');
+    if (actual !== expected) throw new Error('Release archive SHA-256 checksum does not match');
 
-    const archive = await fetchBuffer(`${releaseBase}/${archiveName}`, archiveName);
-    const actual = createHash("sha256").update(archive).digest("hex");
-    if (actual !== expected) throw new Error(`SHA-256 mismatch for ${archiveName}`);
-
-    const archivePath = path.join(tempDir, archiveName);
-    const extractDir = path.join(tempDir, "extracted");
-    await fs.writeFile(archivePath, archive, { flag: "wx" });
-    await fs.mkdir(extractDir);
-    const extraction = spawnSync("tar", ["-xf", archivePath, "-C", extractDir], {
-      stdio: "ignore",
-      windowsHide: true,
-    });
-    if (extraction.error) {
-      throw new Error(`could not run tar to unpack ${archiveName}: ${extraction.error.message}`);
+    await fs.writeFile(archivePath, archive, { mode: 0o600 });
+    await fs.mkdir(extractionDirectory);
+    const compressed = target.archive.endsWith('.tar.gz');
+    const tarArgs = compressed ? ['-tzf', archivePath] : ['-tf', archivePath];
+    const entries = execFileSync('tar', tarArgs, { encoding: 'utf8', maxBuffer: 1024 * 1024, windowsHide: true });
+    const allowedEntries = new Set([target.executable, 'LICENSE', 'README.md']);
+    const listedEntries = entries.split(/\r?\n/).filter(Boolean);
+    for (const entry of listedEntries) {
+      if (!allowedEntries.has(entry)) {
+        throw new Error('Release archive contains an unexpected file path');
+      }
     }
-    if (extraction.status !== 0) throw new Error(`could not unpack ${archiveName} with tar`);
-
-    const extractedBinary = path.join(extractDir, binaryName);
-    if (!(await regularFile(extractedBinary))) {
-      throw new Error(`${archiveName} did not contain a regular ${binaryName} file`);
+    if (listedEntries.filter((entry) => entry === target.executable).length !== 1) {
+      throw new Error('Release archive must contain exactly one mcprism executable');
     }
-    if (platform !== "windows") await fs.chmod(extractedBinary, 0o755);
+    const extractArgs = compressed
+      ? ['-xzf', archivePath, '-C', extractionDirectory]
+      : ['-xf', archivePath, '-C', extractionDirectory];
+    execFileSync('tar', extractArgs, { stdio: 'ignore', windowsHide: true });
 
+    const extractedExecutable = path.join(extractionDirectory, target.executable);
+    const info = await fs.lstat(extractedExecutable);
+    if (!info.isFile() || info.size === 0) throw new Error('Release archive does not contain the mcprism executable');
+
+    await fs.mkdir(cached.targetDirectory, { recursive: true });
     try {
-      await fs.rename(extractedBinary, binaryPath);
+      await fs.rename(extractedExecutable, cached.executablePath || path.join(cached.targetDirectory, target.executable));
     } catch (error) {
-      // Another invocation may have populated the same version cache first.
-      if (!(await regularFile(binaryPath))) throw error;
+      const installed = await fs.lstat(path.join(cached.targetDirectory, target.executable)).catch(() => null);
+      if (!installed || !installed.isFile() || installed.size === 0) throw error;
     }
-    return binaryPath;
+
+    const executablePath = path.join(cached.targetDirectory, target.executable);
+    if (process.platform !== 'win32') await fs.chmod(executablePath, 0o755);
+    return executablePath;
   } finally {
-    await fs.rm(tempDir, { recursive: true, force: true });
+    await fs.rm(temporaryDirectory, { recursive: true, force: true });
   }
 }
 
 async function main() {
-  const binaryPath = await downloadBinary();
-  const result = spawnSync(binaryPath, process.argv.slice(2), {
-    stdio: "inherit",
-    windowsHide: false,
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Invalid release version in npm package: ${version}`);
+  const target = targetForHost();
+  const cached = await cachedExecutable(target);
+  const executablePath = cached.executablePath || await install(target, cached);
+  const result = spawnSync(executablePath, process.argv.slice(2), {
+    stdio: 'inherit',
+    windowsHide: true,
   });
   if (result.error) throw result.error;
-  process.exit(result.status === null ? 1 : result.status);
+  if (result.signal) {
+    process.kill(process.pid, result.signal);
+  } else {
+    process.exitCode = result.status ?? 1;
+  }
 }
 
 main().catch((error) => {
-  console.error(`mcprism: ${error.message}`);
+  console.error(`mcprism launcher: ${error.message}`);
   process.exitCode = 1;
 });
