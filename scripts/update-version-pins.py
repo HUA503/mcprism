@@ -75,7 +75,25 @@ def main() -> None:
     readmes.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
     for path in readmes:
         content = read_text_preserving_newlines(path)
-        updated = re.sub(r"\bv\d+\.\d+\.\d+\b", tag, content)
+        # Update only mcprism pins. A global semver replacement also changes
+        # unrelated examples (for example actions/checkout version comments)
+        # and historical release notes.
+        updated = re.sub(
+            r"(MC_PRISM_VERSION\s*=\s*)v\d+\.\d+\.\d+\b",
+            rf"\g<1>{tag}",
+            content,
+        )
+        updated = re.sub(
+            r'("MC_PRISM_VERSION"\s*:\s*")v\d+\.\d+\.\d+\b',
+            rf"\g<1>{tag}",
+            updated,
+        )
+        updated = re.sub(r"(\brev:\s*)v\d+\.\d+\.\d+\b", rf"\g<1>{tag}", updated)
+        updated = re.sub(
+            r"(uses:\s*HUA503/mcprism@)v\d+\.\d+\.\d+\b",
+            rf"\g<1>{tag}",
+            updated,
+        )
         updated = re.sub(
             r"(◆ mcprism\s+)v\d+\.\d+\.\d+(\s+·\s+)\d{4}-\d{2}-\d{2}",
             rf"\g<1>{tag}\g<2>{release_date}",
