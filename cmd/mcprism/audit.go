@@ -112,6 +112,9 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 	// Dynamic probing launches real processes; control how much of the host
 	// environment they receive before any server is started.
 	protocol.InheritChildEnv = o.inheritEnv
+	if dynamic && usesEnvironmentProxy(servers) {
+		fmt.Fprintln(os.Stderr, "Warning: an HTTP proxy will resolve some probe hostnames; enforce egress restrictions at the proxy or network layer.")
+	}
 
 	inputs := make([]rules.Input, len(servers))
 	if !dynamic {
@@ -184,4 +187,13 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 		return errCoverageIncomplete
 	}
 	return nil
+}
+
+func usesEnvironmentProxy(servers []*config.Server) bool {
+	for _, server := range servers {
+		if server != nil && server.URL != "" && protocol.UsesEnvironmentProxy(server.URL) {
+			return true
+		}
+	}
+	return false
 }

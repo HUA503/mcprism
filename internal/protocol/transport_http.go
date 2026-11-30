@@ -38,6 +38,18 @@ func streamingHTTPClient() *http.Client {
 	}
 }
 
+// UsesEnvironmentProxy reports whether net/http will route a probe URL through
+// the configured HTTP(S) proxy. It does not expose the proxy URL, which may
+// contain credentials.
+func UsesEnvironmentProxy(rawURL string) bool {
+	u, err := url.Parse(rawURL)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return false
+	}
+	proxyURL, err := http.ProxyFromEnvironment(&http.Request{URL: u})
+	return err == nil && proxyURL != nil
+}
+
 // defaultHTTPClient adds an overall timeout for request/response calls.
 func defaultHTTPClient() *http.Client {
 	c := streamingHTTPClient()

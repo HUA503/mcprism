@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Improved
 
+- Warn during live probes when a configured HTTP proxy may resolve target
+  hostnames outside mcprism's direct egress checks.
 - Follow Python helper calls through simple local function aliases when the
   target is uniquely indexed and the alias is not reassigned or shadowed.
 - Follow JavaScript/TypeScript helper calls through simple local function-value
