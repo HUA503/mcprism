@@ -45,6 +45,10 @@ func redactSecrets(s string) string {
 	return s
 }
 
+// RedactSecrets masks common credentials before an error is printed outside a
+// scan report. Report construction uses the same masking rules internally.
+func RedactSecrets(s string) string { return redactSecrets(s) }
+
 // reportTarget returns a human-readable target for reports. Secrets travel in
 // env/headers (never reported), but users also pass them as command-line args
 // (--api-key=...) and inside URLs; all of those are masked here.
@@ -137,7 +141,7 @@ func Analyze(in Input) *Result {
 		Probed:           in.Init != nil || in.ConnectErr != nil,
 	}
 	if in.ConnectErr != nil {
-		r.ConnectError = in.ConnectErr.Error()
+		r.ConnectError = redactSecrets(in.ConnectErr.Error())
 	}
 
 	r.Capabilities = inferCapabilities(in)

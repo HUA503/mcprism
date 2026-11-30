@@ -677,7 +677,7 @@ flowchart TD
 若使用 HTTP 代理，代理可能自行解析 server 域名，mcprism 无法检查代理侧的 DNS 结果；请在代理或网络层配置出站限制。
 
 **我的 token 会出现在报告里吗？**
-不会。URL 里的账号密码、`--api-key`/`--token` 一类参数、`key=value`、`Bearer` 头，以及已知 token 前缀（AWS、GitHub、Slack、GitLab、OpenAI、JWT）都会在目标字符串和证据里被掩码成 `***`，所有输出格式一致。检测仍基于原始值进行，因此脱敏不会造成漏报。
+不会。URL 里的账号密码、`--api-key`/`--token` 一类参数、`key=value`、`Bearer` 头，以及已知 token 前缀（AWS、GitHub、Slack、GitLab、OpenAI、JWT）会在目标字符串、连接错误和证据里被掩码成 `***`，`inspect` 打印连接错误时也会脱敏。检测仍基于原始值进行，因此脱敏不会造成漏报。
 
 **它和 mcp-scan、mcp-audit 有什么区别？**
 目前有多个互不相关的项目使用 “mcp-scan” 和 “mcp-audit” 这类名称，例如

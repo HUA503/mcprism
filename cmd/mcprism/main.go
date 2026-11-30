@@ -171,7 +171,7 @@ func inspectCmd() *cobra.Command {
 			}
 			in := probeServer(context.Background(), servers[0], timeout, readContent)
 			if in.ConnectErr != nil {
-				return in.ConnectErr
+				return errors.New(rules.RedactSecrets(in.ConnectErr.Error()))
 			}
 			var findings []rules.Finding
 			if readContent {

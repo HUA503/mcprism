@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Improved
 
+- Mask recognized credentials in connection-error fields and `inspect` errors,
+  as well as in targets and finding evidence.
 - Warn during live probes when a configured HTTP proxy may resolve target
   hostnames outside mcprism's direct egress checks.
 - Follow Python helper calls through simple local function aliases when the

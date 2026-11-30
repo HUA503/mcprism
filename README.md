@@ -996,8 +996,9 @@ checks the direct socket destination and literal target address.
 No. Credentials in URL userinfo, `--api-key`/`--token` style arguments,
 `key=value` pairs, `Bearer` headers and known token prefixes (AWS, GitHub,
 Slack, GitLab, OpenAI, JWT) are masked as `***` in the target string and in
-finding evidence across all output formats. Detection still runs on the
-original values; only the rendered report is redacted.
+connection errors and finding evidence across all output formats; `inspect`
+also redacts recognized credentials before printing a connection error.
+Detection still runs on the original values; only rendered output is redacted.
 
 **How is this different from mcp-scan or mcp-audit?**
 There are several unrelated projects using names such as “mcp-scan” and
