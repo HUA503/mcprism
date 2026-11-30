@@ -11,6 +11,8 @@ semantic versioning.
 - Prepare an optional npm launcher that downloads the matching official binary
   on first use, verifies its SHA-256 checksum, and can publish through npm
   trusted publishing without a long-lived token.
+- Add a bilingual detection-feedback form for false positives, missed
+  detections, and unclear finding guidance.
 
 ## [0.43.32] - 2026-11-30
 

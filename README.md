@@ -1008,7 +1008,9 @@ policy/reporting. See [when mcprism fits](#when-mcprism-fits) and the
 **A finding is a false positive for my setup. What do I do?**
 Fix the underlying issue if you can, or suppress it with a reason and an
 expiry. Suppressed items stay visible and expire on their own. See
-[docs/POLICIES.md](docs/POLICIES.md).
+[docs/POLICIES.md](docs/POLICIES.md). If the rule is wrong or missed a real
+risk, send a minimal sanitized example through the
+[detection-feedback form](https://github.com/HUA503/mcprism/issues/new?template=detection_feedback.yml).
 
 **Does a clean report mean the server is safe?**
 No. mcprism reports known, observable risk. It cannot prove a server is safe,

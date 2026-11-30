@@ -685,7 +685,7 @@ flowchart TD
 [适合什么场景](#适合什么场景)和[源码分析边界](#源码分析sast)。
 
 **某个发现在我的环境里是误报，怎么办？**
-能修就修底层问题；否则可以在抑制清单里带理由和到期时间把它抑制掉。被抑制项仍然可见，到期后自动失效。见 [docs/POLICIES.md](docs/POLICIES.md)。
+能修就修底层问题；否则可以在抑制清单里带理由和到期时间把它抑制掉。被抑制项仍然可见，到期后自动失效。见 [docs/POLICIES.md](docs/POLICIES.md)。如果规则有误或漏掉了真实风险，可以通过[检测反馈表](https://github.com/HUA503/mcprism/issues/new?template=detection_feedback.yml)提交最小化脱敏示例。
 
 **报告干净就说明 server 安全吗？**
 不是。mcprism 报告的是已知、可观测的风险，无法证明某个 server 一定安全，所以只运行你信任的 server。

@@ -1,0 +1,66 @@
+name: Detection feedback
+description: Report a false positive, missed detection, or unclear security finding
+title: "[Detection]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a false positive, missed detection, or unclear severity/advice. You can write in English or Chinese.
+
+        Do not attach raw configs, scan reports, proprietary source, credentials, private URLs, or sensitive paths. Share only a minimal sanitized excerpt. For a security vulnerability in mcprism itself, use `SECURITY.md` to report it privately.
+
+        **中文：** 此表单用于反馈误报、漏报或不清楚的严重级别/修复建议，可以用中文或英文填写。
+
+        请勿上传原始配置、扫描报告、专有源码、凭据、私有 URL 或敏感路径；只提供最小化且已脱敏的片段。若发现 mcprism 本身的安全漏洞，请按照 `SECURITY.md` 私下报告。
+  - type: dropdown
+    id: feedback-type
+    attributes:
+      label: Feedback type / 反馈类型
+      options:
+        - False positive / 误报
+        - Missed detection / 漏报
+        - Severity or advice needs clarification / 严重级别或建议不清楚
+        - Other detection behavior / 其他检测行为
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mcprism version / mcprism 版本
+      description: Output of `mcprism version` / 请填写 `mcprism version` 输出
+    validations:
+      required: true
+  - type: input
+    id: rule-id
+    attributes:
+      label: Rule ID (if available) / 规则 ID（如有）
+      placeholder: e.g. MCP201 or MCP801
+  - type: input
+    id: language
+    attributes:
+      label: Source language or config format / 源码语言或配置格式
+      placeholder: e.g. Python, TypeScript, JSONC
+  - type: textarea
+    id: sanitized-sample
+    attributes:
+      label: Minimal sanitized sample / 最小化脱敏示例
+      description: Include only the smallest excerpt needed to understand the behavior. Replace secrets, hostnames, usernames and paths with placeholders. / 只提供理解问题所需的最小片段，并将密钥、主机名、用户名和路径替换为占位符。
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected and actual behavior / 预期和实际行为
+      description: Include the sanitized command and the finding or missing finding. / 请提供脱敏命令，以及实际发现项或未发现的风险。
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations / 确认事项
+      options:
+        - label: I removed secrets, private details, raw reports, and proprietary code / 我已删除密钥、私有信息、原始报告和专有源码
+          required: true
+        - label: This is not a security vulnerability report about mcprism itself / 这不是关于 mcprism 本身的安全漏洞报告
+          required: true
