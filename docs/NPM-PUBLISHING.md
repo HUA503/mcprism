@@ -14,7 +14,7 @@ so routine GitHub releases do not fail before npm account setup is complete.
 1. Confirm that the unscoped npm package name `mcprism` is still available and
    sign in to the npm account that will own it. A new npm package must be
    published once interactively before its package settings can configure a
-   trusted publisher. The current bootstrap version is `0.43.32`, matching the
+   trusted publisher. The current bootstrap version is `0.43.34`, matching the
    existing GitHub release:
 
    ```sh

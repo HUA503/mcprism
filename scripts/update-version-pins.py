@@ -24,6 +24,12 @@ def write_text_preserving_newlines(path: Path, content: str) -> None:
 
 def replace_one(path: Path, pattern: str, replacement: str) -> str:
     content = read_text_preserving_newlines(path)
+    return replace_one_in_text(path, content, pattern, replacement)
+
+
+def replace_one_in_text(
+    path: Path, content: str, pattern: str, replacement: str
+) -> str:
     updated, count = re.subn(pattern, replacement, content, count=1, flags=re.MULTILINE)
     if count != 1:
         raise SystemExit(f"expected one version pin in {path.relative_to(ROOT)}, found {count}")
@@ -118,13 +124,16 @@ def main() -> None:
     changed.append(launch_kit)
 
     npm_guide = ROOT / "docs" / "NPM-PUBLISHING.md"
-    content = replace_one(
+    content = read_text_preserving_newlines(npm_guide)
+    content = replace_one_in_text(
         npm_guide,
+        content,
         r'(current bootstrap version is `)\d+\.\d+\.\d+(`, matching the)',
         rf"\g<1>{version}\g<2>",
     )
-    content = replace_one(
+    content = replace_one_in_text(
         npm_guide,
+        content,
         r'^([ \t]*npm version )\d+\.\d+\.\d+( --no-git-tag-version --allow-same-version)\r?$',
         rf"\g<1>{version}\g<2>",
     )
