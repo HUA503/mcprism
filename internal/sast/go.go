@@ -177,10 +177,15 @@ func goCallableAliases(lines []srcLine, targets []string) map[string]string {
 	return aliases
 }
 
+type goFunctionAlias struct {
+	helper   handlerBlock
+	imported bool
+}
+
 // goLocalFunctionAliases resolves simple local function-value assignments to
-// uniquely indexed helpers. Reassigned, shadowed, or expression-valued aliases
-// are discarded rather than guessed.
-func goLocalFunctionAliases(lines []srcLine, params []string, functions map[string]handlerBlock) map[string]string {
+// uniquely indexed local or imported helpers. Reassigned, shadowed, or
+// expression-valued aliases are discarded rather than guessed.
+func goLocalFunctionAliases(lines []srcLine, params []string, functions map[string]handlerBlock, imports map[string][]string, index *goHelperIndex) map[string]goFunctionAlias {
 	values := map[string]map[string]bool{}
 	invalid := map[string]bool{}
 	localNames := map[string]bool{}
@@ -194,21 +199,25 @@ func goLocalFunctionAliases(lines []srcLine, params []string, functions map[stri
 		}
 		name, value := match[1], strings.TrimSpace(match[2])
 		localNames[name] = true
-		if !isIdent(value) {
+		if !goCallableExprRe.MatchString(value) {
 			invalid[name] = true
 			continue
 		}
+		value = strings.Join(strings.Fields(value), "")
 		if values[name] == nil {
 			values[name] = map[string]bool{}
 		}
 		values[name][value] = true
 	}
 
-	aliases := map[string]string{}
+	aliases := map[string]goFunctionAlias{}
 	for changed := true; changed; {
 		changed = false
 		for name, candidates := range values {
-			if invalid[name] || len(candidates) != 1 || aliases[name] != "" {
+			if invalid[name] || len(candidates) != 1 {
+				continue
+			}
+			if _, exists := aliases[name]; exists {
 				continue
 			}
 			var target string
@@ -216,16 +225,30 @@ func goLocalFunctionAliases(lines []srcLine, params []string, functions map[stri
 				target = candidate
 			}
 			if localNames[target] {
-				if aliases[target] == "" {
+				alias, ok := aliases[target]
+				if !ok {
 					continue
 				}
-				target = aliases[target]
-			}
-			if _, ok := functions[target]; !ok {
+				aliases[name] = alias
+				changed = true
 				continue
 			}
-			aliases[name] = target
-			changed = true
+			if helper, ok := functions[target]; ok {
+				aliases[name] = goFunctionAlias{helper: helper}
+				changed = true
+				continue
+			}
+			if index != nil {
+				if dot := strings.LastIndexByte(target, '.'); dot > 0 && !strings.Contains(target[:dot], ".") {
+					importPath := goImportedPathForAlias(imports, target[:dot])
+					if packageFunctions, found := index.importedFunctions[importPath]; found {
+						if helper, found := packageFunctions[target[dot+1:]]; found {
+							aliases[name] = goFunctionAlias{helper: helper, imported: true}
+							changed = true
+						}
+					}
+				}
+			}
 		}
 	}
 	return aliases
@@ -1226,7 +1249,7 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 		text := maskGoComments(joinLines(block.lines))
 		ctrl := goTaintedNames(block.lines, params)
 		staticMaps := goStaticMapNames(block.lines, ctrl)
-		helperAliases := goLocalFunctionAliases(block.lines, params, blockFunctions)
+		helperAliases := goLocalFunctionAliases(block.lines, params, blockFunctions, block.goImports, index)
 		knownTypes := make(map[string]string, len(block.receiverTypes)+8)
 		for name, typ := range block.receiverTypes {
 			knownTypes[name] = typ
@@ -1254,12 +1277,12 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 		for _, call := range goCallRe.FindAllStringSubmatchIndex(text, -1) {
 			name := text[call[2]:call[3]]
 			helper, ok := blockFunctions[name]
+			importedCall := false
 			if !ok {
-				if target := helperAliases[name]; target != "" {
-					helper, ok = blockFunctions[target]
+				if alias, found := helperAliases[name]; found {
+					helper, ok, importedCall = alias.helper, true, alias.imported
 				}
 			}
-			importedCall := false
 			if call[0] > 0 && text[call[0]-1] == '.' {
 				receiver := goSelectorReceiver(text, call[0])
 				if typ := receiverTypes[receiver]; typ != "" {
