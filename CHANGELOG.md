@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Improved
 
+- Follow JavaScript/TypeScript helper calls through simple local function-value
+  aliases when the target is uniquely indexed and not reassigned.
 - Follow unique Go helper calls through simple local and explicitly imported
   function-value aliases; reassigned or ambiguous aliases remain unresolved.
 - Broaden Chinese prompt-injection signatures to catch common references to

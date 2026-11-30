@@ -153,8 +153,10 @@ are skipped. It does not resolve other bean wiring, reflection, interface
 dispatch, static imports or returned values. Cross-file indexing is bounded to
 64 Java files and 16 MiB per scan. JavaScript/TypeScript, Python and Go analysis
 follows simple local assignments and propagates taint through arguments passed
-to unambiguous helper functions. JavaScript/TypeScript helper tracking covers function declarations
-and block-bodied `const`/`let`/`var` arrow functions. Go uses the standard
+to unambiguous helper functions. JavaScript/TypeScript helper tracking covers
+function declarations, block-bodied `const`/`let`/`var` arrow functions, and
+simple local aliases to uniquely indexed helper functions. Reassigned or
+ambiguous aliases are skipped. Go uses the standard
 library parser to identify function boundaries and MCP tool registrations,
 including directly named handlers and method values with the standard request
 signature when the receiver type is known or only one matching MCP method

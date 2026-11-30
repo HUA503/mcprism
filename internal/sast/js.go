@@ -17,6 +17,14 @@ const (
 	maxTSConfigBytes = 1 << 20
 )
 
+var (
+	jsLocalAssignmentRe   = regexp.MustCompile(`^\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)(?:\s*:\s*[^=]+)?\s*=(?!=|>)\s*(.*)$`)
+	jsCallableValueRe     = regexp.MustCompile(`^[A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*$`)
+	jsLocalDeclRe         = regexp.MustCompile(`\b(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)`)
+	jsLocalFunctionDeclRe = regexp.MustCompile(`\bfunction\s+([A-Za-z_$][\w$]*)\s*\(`)
+	jsLocalArrowDeclRe    = regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=]+)?\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>`)
+)
+
 type jsFunctionScopes struct {
 	functions   map[string]map[string]handlerBlock
 	staticMaps  map[string]map[string]string
@@ -874,7 +882,7 @@ func extractJSHandlers(src string) []handlerBlock {
 		if name == "" {
 			name = "tool"
 		}
-		blocks = append(blocks, handlerBlock{name: name, params: params, lines: body})
+		blocks = append(blocks, handlerBlock{name: name, params: params, jsParams: append([]string(nil), params...), lines: body})
 	}
 	return blocks
 }
@@ -969,7 +977,7 @@ func extractJSFunctions(src string) map[string]handlerBlock {
 			ambiguous[name] = true
 			return
 		}
-		functions[name] = handlerBlock{name: name, params: params, lines: linesRange(src, start, end)}
+		functions[name] = handlerBlock{name: name, params: params, jsParams: append([]string(nil), params...), lines: linesRange(src, start, end)}
 	}
 
 	masked := maskJSComments(src)
@@ -1053,6 +1061,92 @@ func isJSIdentByte(b byte) bool {
 	return b == '_' || b == '$' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9'
 }
 
+// jsLocalFunctionAliases resolves simple, stable function-value assignments to
+// helper blocks already indexed in the current module. Dynamic or ambiguous
+// assignments are left unresolved.
+func jsLocalFunctionAliases(lines []srcLine, params []string, functions map[string]handlerBlock) map[string]handlerBlock {
+	values := map[string]map[string]bool{}
+	invalid := map[string]bool{}
+	localNames := map[string]bool{}
+	for _, param := range params {
+		localNames[param] = true
+		invalid[param] = true
+	}
+	structure := maskJSCode(joinLines(lines))
+	for _, match := range jsLocalDeclRe.FindAllStringSubmatch(structure, -1) {
+		localNames[match[1]] = true
+	}
+	localFunctionNames := map[string]bool{}
+	for _, match := range jsLocalFunctionDeclRe.FindAllStringSubmatch(structure, -1) {
+		localFunctionNames[match[1]] = true
+	}
+	for _, match := range jsLocalArrowDeclRe.FindAllStringSubmatch(structure, -1) {
+		localFunctionNames[match[1]] = true
+	}
+	for _, line := range strings.Split(structure, "\n") {
+		match := jsLocalAssignmentRe.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		name := match[1]
+		localNames[name] = true
+		value := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(match[2]), ";"))
+		if invalid[name] || !jsCallableValueRe.MatchString(value) {
+			invalid[name] = true
+			continue
+		}
+		value = strings.Join(strings.Fields(value), "")
+		if values[name] == nil {
+			values[name] = map[string]bool{}
+		}
+		values[name][value] = true
+	}
+
+	aliases := map[string]handlerBlock{}
+	for changed := true; changed; {
+		changed = false
+		for name, candidates := range values {
+			if invalid[name] || len(candidates) != 1 {
+				continue
+			}
+			if _, exists := aliases[name]; exists {
+				continue
+			}
+			var target string
+			for candidate := range candidates {
+				target = candidate
+			}
+			targetName := target
+			if dot := strings.IndexByte(target, '.'); dot >= 0 {
+				targetName = target[:dot]
+			}
+			if localNames[targetName] {
+				if strings.Contains(target, ".") {
+					continue // an in-scope object shadows a module namespace import
+				}
+				helper, ok := aliases[target]
+				if ok {
+					aliases[name] = helper
+					changed = true
+					continue
+				}
+				if localFunctionNames[target] {
+					if helper, found := functions[target]; found {
+						aliases[name] = helper
+						changed = true
+					}
+				}
+				continue
+			}
+			if helper, ok := functions[target]; ok {
+				aliases[name] = helper
+				changed = true
+			}
+		}
+	}
+	return aliases
+}
+
 func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) []Issue {
 	taintedByName := map[string]map[string]bool{}
 	processedByName := map[string]map[string]bool{}
@@ -1061,6 +1155,10 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 	callRe := regexp.MustCompile(`\b([A-Za-z_$][\w$]*)\s*\(`)
 	for head := 0; head < len(queue); head++ {
 		block := queue[head]
+		declaredParams := block.jsParams
+		if declaredParams == nil {
+			declaredParams = block.params
+		}
 		blockPath := block.path
 		if blockPath == "" {
 			blockPath = path
@@ -1108,6 +1206,7 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 		text := maskJSComments(joinLines(block.lines))
 		structure := maskJSCode(text)
 		ctrl := jsTaintedNames(block.lines, params, staticMaps)
+		helperAliases := jsLocalFunctionAliases(block.lines, declaredParams, functions)
 		for _, call := range callRe.FindAllStringSubmatchIndex(structure, -1) {
 			name := structure[call[2]:call[3]]
 			helperName := name
@@ -1122,7 +1221,10 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 				}
 				helperName = structure[receiverStart:call[3]]
 			}
-			helper, ok := functions[helperName]
+			helper, ok := helperAliases[helperName]
+			if !ok {
+				helper, ok = functions[helperName]
+			}
 			if !ok {
 				continue
 			}
@@ -1481,6 +1583,7 @@ func isJSIdent(s string) bool {
 type handlerBlock struct {
 	name            string
 	params          []string
+	jsParams        []string
 	lines           []srcLine
 	path            string
 	receiverName    string
