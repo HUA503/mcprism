@@ -1756,7 +1756,7 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 		pathName := text[match[2]:match[3]]
 		base := text[match[4]:match[5]]
 		joined := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(pathName) + `\s*(?::=|=)\s*` + filepathPkg + `\.Join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`).MatchString(text)
-		if goExprControllable(base, tainted) || !joined {
+		if tainted[base] || !joined {
 			continue
 		}
 		set[pathName] = true
