@@ -1291,11 +1291,11 @@ func pyGuardedVars(text string, params []string) map[string]bool {
 			continue
 		}
 		args := splitCallArgs(text[callOpen+1 : callClose])
-		if len(args) != 2 || strings.TrimSpace(args[0]) != pathName {
+		if len(args) != 1 {
 			offset += len(line) + 1
 			continue
 		}
-		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*[A-Za-z_]\w*\.sep\s*$`).FindStringSubmatch(args[1])
+		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*[A-Za-z_]\w*\.sep\s*$`).FindStringSubmatch(args[0])
 		if boundary == nil || pyControllable(boundary[1], params) || !pyPathResolvedUnder(lines, pathName, boundary[1]) {
 			offset += len(line) + 1
 			continue
