@@ -187,6 +187,10 @@ sample paths when Python or JS/TS traversal reaches its eight-import, 64-file,
 reaches its per-entry bounds; or when Java, C#, Kotlin, Swift or Rust project
 indexes omit files at their 64-file or 16 MiB limit. Flows beyond those limits
 may be untracked.
+Python also follows stable local aliases to uniquely indexed helper functions,
+including aliases to explicitly imported helpers and short alias chains.
+Reassigned, parameter-shadowed or ambiguous names, and dynamically returned
+callables are left unresolved.
 
 C# analysis recognizes `[McpServerTool]` methods inside `[McpServerToolType]`
 classes, tracks direct argument reads, simple local assignments and arguments

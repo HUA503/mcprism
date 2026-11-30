@@ -615,7 +615,7 @@ func extractPythonHandlers(lines []srcLine) []handlerBlock {
 		if isCallTool {
 			params = append(params, "arguments")
 		}
-		blocks = append(blocks, handlerBlock{name: fnName, params: params, lines: body})
+		blocks = append(blocks, handlerBlock{name: fnName, params: params, pyParams: append([]string(nil), params...), lines: body})
 		i = j
 	}
 	return blocks
@@ -721,7 +721,7 @@ func extractPythonFunctions(lines []srcLine) map[string]handlerBlock {
 			ambiguous[name] = true
 			continue
 		}
-		functions[name] = handlerBlock{name: name, params: params, lines: body}
+		functions[name] = handlerBlock{name: name, params: params, pyParams: append([]string(nil), params...), lines: body}
 	}
 	return functions
 }
@@ -736,6 +736,10 @@ func scanReachablePython(path string, entry handlerBlock, scopes *pythonFunction
 	var out []Issue
 	for head := 0; head < len(queue); head++ {
 		block := queue[head]
+		declaredParams := block.pyParams
+		if declaredParams == nil {
+			declaredParams = block.params
+		}
 		blockPath := block.path
 		if blockPath == "" {
 			blockPath = path
@@ -781,9 +785,13 @@ func scanReachablePython(path string, entry handlerBlock, scopes *pythonFunction
 		out = append(out, scanPythonBlock(issuePath, block, imports)...)
 
 		text := maskPythonComments(joinLines(block.lines))
+		helperAliases, localCallableNames := pythonLocalFunctionAliases(block.lines, declaredParams, functions)
 		for _, call := range pyCallRe.FindAllStringSubmatchIndex(text, -1) {
 			name := text[call[2]:call[3]]
-			helper, ok := functions[name]
+			helper, ok := helperAliases[name]
+			if !ok && !localCallableNames[name] {
+				helper, ok = functions[name]
+			}
 			if call[0] > 0 && text[call[0]-1] == '.' {
 				// Resolve only an explicitly imported module alias. Other selector
 				// calls may be methods on unrelated objects with the same name.
@@ -832,6 +840,65 @@ func scanReachablePython(path string, entry handlerBlock, scopes *pythonFunction
 		}
 	}
 	return out
+}
+
+// pythonLocalFunctionAliases follows stable local names assigned to helper
+// functions, such as `run = execute` or `run = helpers.execute`. Reassigned,
+// parameter-shadowing and dynamic aliases are intentionally left unresolved.
+func pythonLocalFunctionAliases(lines []srcLine, params []string, functions map[string]handlerBlock) (map[string]handlerBlock, map[string]bool) {
+	values := map[string]map[string]bool{}
+	invalid := map[string]bool{}
+	localNames := map[string]bool{}
+	for _, param := range params {
+		invalid[param] = true
+		localNames[param] = true
+	}
+	for _, line := range strings.Split(maskPythonComments(joinLines(lines)), "\n") {
+		match := pyAssignmentTargetRe.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		name := match[1]
+		localNames[name] = true
+		value := strings.Join(strings.Fields(strings.TrimSpace(match[2])), "")
+		if invalid[name] || !pyCallableExprRe.MatchString(value) {
+			invalid[name] = true
+			continue
+		}
+		if values[name] == nil {
+			values[name] = map[string]bool{}
+		}
+		values[name][value] = true
+	}
+
+	aliases := map[string]handlerBlock{}
+	for changed := true; changed; {
+		changed = false
+		for name, candidates := range values {
+			if invalid[name] || len(candidates) != 1 {
+				continue
+			}
+			if _, exists := aliases[name]; exists {
+				continue
+			}
+			var target string
+			for candidate := range candidates {
+				target = candidate
+			}
+			if invalid[target] {
+				continue
+			}
+			helper, ok := functions[target]
+			if !ok {
+				helper, ok = aliases[target]
+			}
+			if ok {
+				aliases[name] = helper
+				changed = true
+			}
+		}
+	}
+	return aliases, localNames
 }
 
 func pythonParamForArg(arg string, position int, params []string) string {

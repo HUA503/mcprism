@@ -1583,6 +1583,7 @@ func isJSIdent(s string) bool {
 type handlerBlock struct {
 	name            string
 	params          []string
+	pyParams        []string
 	jsParams        []string
 	lines           []srcLine
 	path            string
