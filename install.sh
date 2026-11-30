@@ -41,6 +41,11 @@ install_file() {
   fi
 }
 
+powershell_literal() {
+  # PowerShell single-quoted strings represent an apostrophe as two apostrophes.
+  printf '%s' "$1" | sed "s/'/''/g"
+}
+
 main() {
   os=$(uname -s | tr '[:upper:]' '[:lower:]')
   arch=$(uname -m)
@@ -115,7 +120,9 @@ main() {
     elif command -v powershell >/dev/null 2>&1; then
       win_archive=$(cygpath -w "$tmpdir/archive" 2>/dev/null || echo "$tmpdir/archive")
       win_dir=$(cygpath -w "$tmpdir" 2>/dev/null || echo "$tmpdir")
-      powershell -NoProfile -Command "Expand-Archive -Force '$win_archive' '$win_dir'"
+      win_archive=$(powershell_literal "$win_archive")
+      win_dir=$(powershell_literal "$win_dir")
+      powershell -NoProfile -Command "Expand-Archive -Force -LiteralPath '$win_archive' -DestinationPath '$win_dir'"
     else
       echo "error: need 'unzip' or PowerShell to extract the Windows archive" >&2
       exit 1
