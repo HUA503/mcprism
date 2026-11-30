@@ -450,9 +450,9 @@ mcprism vet ./mcp-server/src/tool.ts
 为了压低误报，它能识别常见的安全写法，出现时就不报：
 
 - 固定命令、参数以数组形式传入（`execFile(cmd, args)`、`subprocess.run([...])`），而不是 shell 字符串。
-- 路径限定：`path.resolve(base, name)` 后用 `startsWith(base)` 校验，Python 里用 `realpath` + `startswith`。
+- 路径限定：`path.resolve(base, name)` 后校验 `base + path.sep` 边界，Python 里用 `realpath` + `startswith(base + os.sep)`。
 - 固定的 URL 前缀而不是让 agent 选 host，以及 `yaml.safe_load` / `SafeLoader`。
-- Go 里用参数全为常量、不经过 shell 的 `exec.Command`，固定 URL，以及用 `strings.HasPrefix` 校验的 `filepath.Join`。
+- Go 里用参数全为常量、不经过 shell 的 `exec.Command`，固定 URL，以及校验 `base + string(filepath.Separator)` 边界的 `filepath.Join`。
 
 元数据投毒规则覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号诱导语句。例如，它会检查覆盖安全策略、伪造指令优先级、索取隐藏上下文，以及搜集、复制或转交凭据和对话记录的表达；还会检查去掉空白和不可见格式字符后的文本，识别被换行或零宽字符拆开的短语。规则是离线确定性的特征匹配：可以发现已知表达，不能理解所有改写或证明元数据安全。
 

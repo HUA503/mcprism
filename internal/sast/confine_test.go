@@ -52,7 +52,7 @@ s.AddTool(mcp.NewTool("read_file", mcp.String("name", mcp.Required())),
 		name := req.RequireString("name")
 		base := "/var/data"
 		full := filepath.Join(base, name)
-		if !strings.HasPrefix(full, base) {
+		if !strings.HasPrefix(full, base+string(filepath.Separator)) {
 			return nil, os.ErrPermission
 		}
 		data, err := os.ReadFile(full)
@@ -88,7 +88,7 @@ func TestJSConfinedByStartsWith(t *testing.T) {
 server.tool("read", { name: z.string() }, async ({ name }) => {
   const base = "/var/data";
   const full = path.resolve(base, name);
-  if (!full.startsWith(base)) throw new Error("out");
+  if (!full.startsWith(base + path.sep)) throw new Error("out");
   fs.readFileSync(full);
 });
 `)

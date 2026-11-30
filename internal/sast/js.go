@@ -1416,7 +1416,7 @@ func scanJSBlock(path string, b handlerBlock, imports jsSinkImports) []Issue {
 	// A path is confined only when the exact variable that reaches a file sink
 	// is tested with .startsWith. An unrelated resolve/startsWith elsewhere in
 	// the handler does not silence the finding.
-	guarded := jsGuardedVars(structure)
+	guarded := jsGuardedVars(structure, block.params)
 	fileRe := regexp.MustCompile(`\b(readFile|readFileSync|writeFile|writeFileSync|unlink|unlinkSync|createReadStream|createWriteStream)\s*\(`)
 	for _, m := range fileRe.FindAllStringIndex(structure, -1) {
 		open := m[1] - 1
@@ -1429,7 +1429,7 @@ func scanJSBlock(path string, b handlerBlock, imports jsSinkImports) []Issue {
 			continue
 		}
 		out = append(out, issue(path, "MCP803", "Tool argument used as a file path", SeverityHigh, line, code,
-			"Resolve the path, confirm it stays inside one base directory with startsWith, and reject traversal sequences. resolve/normalize alone is not a boundary check."))
+			"Resolve the path and check it against the base plus path.sep; a bare startsWith(base) accepts sibling paths. Also account for symlinks."))
 	}
 
 	// 5. dynamic require
@@ -1541,15 +1541,60 @@ func isConstURLArg(expr string) bool {
 	return strings.HasPrefix(body, "http://") || strings.HasPrefix(body, "https://")
 }
 
-// jsGuardedVars collects variables tested with .startsWith(...) anywhere in the
-// handler. Only those exact variables are treated as confined.
-func jsGuardedVars(text string) map[string]bool {
+// jsGuardedVars recognizes a normalized path rejected unless it begins with
+// the base plus a path separator. A raw startsWith(base) check is unsafe because
+// it also accepts sibling paths such as /safe-evil.
+func jsGuardedVars(text string, params []string) map[string]bool {
 	set := map[string]bool{}
-	re := regexp.MustCompile(`([A-Za-z_$][\w$]*)\.startsWith\s*\(`)
-	for _, m := range re.FindAllStringSubmatch(text, -1) {
-		set[m[1]] = true
+	re := regexp.MustCompile(`\bif\s*\(\s*!\s*([A-Za-z_$][\w$]*)\.startsWith\s*\(`)
+	for _, match := range re.FindAllStringSubmatchIndex(text, -1) {
+		pathName := text[match[2]:match[3]]
+		callOpen := match[1] - 1
+		callClose := matchClose(text, callOpen, '(', ')')
+		if callClose < 0 {
+			continue
+		}
+		args := splitCallArgs(text[callOpen+1 : callClose])
+		if len(args) != 2 || strings.TrimSpace(args[0]) != pathName {
+			continue
+		}
+		boundary := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*)\s*\+\s*[A-Za-z_$][\w$]*\.sep\s*$`).FindStringSubmatch(args[1])
+		if boundary == nil || jsExprControllable(boundary[1], params) || !jsStaticStringBase(text, boundary[1]) ||
+			!jsPathResolvedUnder(text, pathName, boundary[1]) {
+			continue
+		}
+		conditionClose := callClose + 1
+		for conditionClose < len(text) && (text[conditionClose] == ' ' || text[conditionClose] == '\t') {
+			conditionClose++
+		}
+		if conditionClose >= len(text) || text[conditionClose] != ')' ||
+			!guardedBlockRejects(text, conditionClose+1, "throw", "return") {
+			continue
+		}
+		set[pathName] = true
 	}
 	return set
+}
+
+func jsStaticStringBase(text, base string) bool {
+	re := regexp.MustCompile(`(?m)^\s*(?:(?:const|let|var)\s+)?` + regexp.QuoteMeta(base) + `\s*=\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60[^\x60]*\x60)\s*;?\s*(?://.*)?$`)
+	return re.MatchString(text)
+}
+
+func jsPathResolvedUnder(text, pathName, base string) bool {
+	assignment := regexp.MustCompile(`(?m)^\s*(?:(?:const|let|var)\s+)?` + regexp.QuoteMeta(pathName) + `\s*=\s*[A-Za-z_$][\w$]*\.resolve\s*\(`)
+	for _, match := range assignment.FindAllStringIndex(text, -1) {
+		open := strings.LastIndex(text[match[0]:match[1]], "(") + match[0]
+		close := matchClose(text, open, '(', ')')
+		if close < 0 {
+			continue
+		}
+		args := splitCallArgs(text[open+1 : close])
+		if len(args) >= 2 && strings.TrimSpace(args[0]) == base {
+			return true
+		}
+	}
+	return false
 }
 
 // isJSPathConfined reports whether the sink argument is the exact variable that

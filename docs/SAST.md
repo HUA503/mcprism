@@ -759,7 +759,7 @@ Fixed: resolve the path and confirm it stays inside one base directory.
 server.tool("read_file", { name: z.string() }, async ({ name }) => {
   const base = "/var/data";
   const full = path.resolve(base, name);
-  if (!full.startsWith(base)) throw new Error("outside base");
+  if (!full.startsWith(base + path.sep)) throw new Error("outside base");
   return fs.promises.readFile(full);
 });
 ```
@@ -769,15 +769,19 @@ server.tool("read_file", { name: z.string() }, async ({ name }) => {
 def read_file(name: str):
     base = "/var/data"
     full = os.path.realpath(os.path.join(base, name))
-    if not full.startswith(base):
+    if not full.startswith(base + os.sep):
         raise ValueError("outside base")
     with open(full) as fh:
         return fh.read()
 ```
 
 Note that `path.join` / `os.path.join` alone do not stop traversal; the analyzer
-only treats the path as safe when a resolve/realpath is combined with a
-`startsWith` / `startswith` boundary check.
+only treats a path as confined when the canonicalized path is rejected unless
+it starts with the base plus a path separator. A bare `startsWith(base)` check
+is unsafe: a path like `/var/database-secret` has the `/var/database` prefix
+without being inside that directory. For Node, use `path.resolve` and
+`path.sep`; for Python, use `realpath` and `os.sep`. Symlinks and races still
+need appropriate filesystem-level protections.
 
 ## MCP804 — Dynamic code execution
 

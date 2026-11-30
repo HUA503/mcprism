@@ -571,12 +571,12 @@ keep false positives down:
 
 - A fixed command with arguments passed as an array (`execFile(cmd, args)`,
   `subprocess.run([...])`) instead of a shell string.
-- Path confinement: `path.resolve(base, name)` checked with `startsWith(base)`,
-  or `realpath` + `startswith` in Python.
+- Path confinement: `path.resolve(base, name)` checked against `base + path.sep`,
+  or `realpath` + `startswith(base + os.sep)` in Python.
 - A constant base URL instead of an agent-chosen host, plus `yaml.safe_load` /
   `SafeLoader`.
 - In Go, `exec.Command` with constant args and no shell, a constant URL, and
-  `filepath.Join` checked with `strings.HasPrefix`.
+  `filepath.Join` checked against `base + string(filepath.Separator)`.
 
 This handler is flagged MCP801 because the agent controls the command:
 

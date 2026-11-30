@@ -1203,7 +1203,7 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 	// 4. filesystem paths. A path is confined only when the exact variable that
 	// reaches open()/Path() is guarded by .startswith. A startswith check on a
 	// different variable must not silence the finding for an unguarded sink.
-	guarded := pyGuardedVars(text)
+	guarded := pyGuardedVars(text, b.params)
 	openRe := regexp.MustCompile(`\bopen\s*\(`)
 	for _, m := range openRe.FindAllStringIndex(text, -1) {
 		open := m[1] - 1
@@ -1217,7 +1217,7 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 		}
 		if pyControllable(firstArg, b.params) {
 			out = append(out, issue(path, "MCP803", "Tool argument used as a file path", SeverityHigh, line, code,
-				"Resolve the real path, confirm it stays inside one base directory with startswith, and reject traversal input."))
+				"Resolve the real path and check it against the base plus os.sep; a bare startswith(base) accepts sibling paths."))
 		}
 	}
 	// Path(tool input) combined with read_text/write_text.
@@ -1269,16 +1269,88 @@ func pyControllable(expr string, params []string) bool {
 	return strings.Contains(expr, "arguments")
 }
 
-var pyStartGuardRe = regexp.MustCompile(`([A-Za-z_]\w*)\.startswith\s*\(`)
-
-// pyGuardedVars collects variables checked with "<var>.startswith(...)", i.e.
-// a prefix/boundary check is applied to that specific variable.
-func pyGuardedVars(text string) map[string]bool {
+// pyGuardedVars recognizes a realpath result rejected unless it begins with
+// the base plus a path separator. A raw startswith(base) check accepts sibling
+// paths such as /safe-evil.
+func pyGuardedVars(text string, params []string) map[string]bool {
 	set := map[string]bool{}
-	for _, m := range pyStartGuardRe.FindAllStringSubmatch(text, -1) {
-		set[m[1]] = true
+	lines := strings.Split(text, "\n")
+	ifRe := regexp.MustCompile(`^\s*if\s+not\s+([A-Za-z_]\w*)\.startswith\s*\(`)
+	offset := 0
+	for i, line := range lines {
+		match := ifRe.FindStringSubmatchIndex(line)
+		if match == nil {
+			offset += len(line) + 1
+			continue
+		}
+		pathName := line[match[2]:match[3]]
+		callOpen := offset + match[1] - 1
+		callClose := matchClose(text, callOpen, '(', ')')
+		if callClose < 0 {
+			offset += len(line) + 1
+			continue
+		}
+		args := splitCallArgs(text[callOpen+1 : callClose])
+		if len(args) != 2 || strings.TrimSpace(args[0]) != pathName {
+			offset += len(line) + 1
+			continue
+		}
+		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*[A-Za-z_]\w*\.sep\s*$`).FindStringSubmatch(args[1])
+		if boundary == nil || pyControllable(boundary[1], params) || !pyStaticStringBase(lines, boundary[1]) || !pyPathResolvedUnder(lines, pathName, boundary[1]) {
+			offset += len(line) + 1
+			continue
+		}
+		lineEnd := strings.IndexByte(text[callClose+1:], '\n')
+		if lineEnd < 0 {
+			lineEnd = len(text)
+		} else {
+			lineEnd += callClose + 1
+		}
+		if strings.TrimSpace(text[callClose+1:lineEnd]) != ":" || !pyGuardBodyRejects(lines, i, indentOf(line)) {
+			offset += len(line) + 1
+			continue
+		}
+		set[pathName] = true
+		offset += len(line) + 1
 	}
 	return set
+}
+
+func pyStaticStringBase(lines []string, base string) bool {
+	re := regexp.MustCompile(`^\s*` + regexp.QuoteMeta(base) + `\s*=\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*(?:#.*)?$`)
+	for _, line := range lines {
+		if re.MatchString(line) {
+			return true
+		}
+	}
+	return false
+}
+
+func pyPathResolvedUnder(lines []string, pathName, base string) bool {
+	assignment := regexp.MustCompile(`^\s*` + regexp.QuoteMeta(pathName) + `\s*=\s*(.*)$`)
+	realpath := regexp.MustCompile(`\b[A-Za-z_]\w*\.realpath\s*\(`)
+	join := regexp.MustCompile(`\b[A-Za-z_]\w*\.join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`)
+	for _, line := range lines {
+		match := assignment.FindStringSubmatch(line)
+		if match != nil && realpath.MatchString(match[1]) && join.MatchString(match[1]) {
+			return true
+		}
+	}
+	return false
+}
+
+func pyGuardBodyRejects(lines []string, ifLine, ifIndent int) bool {
+	for i := ifLine + 1; i < len(lines); i++ {
+		trimmed := strings.TrimSpace(lines[i])
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		if indentOf(lines[i]) <= ifIndent {
+			return false
+		}
+		return regexp.MustCompile(`^(?:raise\b|return\b|sys\.exit\s*\()`).MatchString(trimmed)
+	}
+	return false
 }
 
 // isPyPathConfined reports whether the expression reaching a file sink is a

@@ -23,7 +23,7 @@ def git(name: str):
 def read_file(name: str):
     base = "/var/data"
     full = os.path.realpath(os.path.join(base, name))
-    if not full.startswith(base):
+    if not full.startswith(base + os.sep):
         raise ValueError("outside base")
     with open(full) as fh:
         return fh.read()

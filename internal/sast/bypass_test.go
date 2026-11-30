@@ -31,7 +31,7 @@ func TestPythonConfinedByStartswith(t *testing.T) {
 def read_thing(ok: str):
     base = "/srv/data"
     safe = os.path.realpath(os.path.join(base, ok))
-    if not safe.startswith(base):
+    if not safe.startswith(base + os.sep):
         raise Exception("out")
     with open(safe) as f:
         return f.read()

@@ -22,7 +22,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 server.tool("read_file", { name: z.string() }, async ({ name }) => {
   const base = "/var/data";
   const full = path.resolve(base, name);
-  if (!full.startsWith(base)) {
+  if (!full.startsWith(base + path.sep)) {
     throw new Error("outside base");
   }
   return fs.promises.readFile(full);

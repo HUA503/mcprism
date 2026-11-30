@@ -1508,7 +1508,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 	// is guarded by HasPrefix. A bare filepath.Clean is not a boundary check: it
 	// normalizes the path but does not stop ../ traversal, so it must not silence
 	// the finding. The guard is bound to the sink argument, not to the handler.
-	guarded := goGuardedVars(maskedGoLines(b.lines), b.goImports)
+	guarded := goGuardedVars(maskedGoLines(b.lines), b.goImports, ctrl)
 	filePkg := `(?:` + goImportNamePattern(b.goImports, "os", "os") + `|` + goImportNamePattern(b.goImports, "io/ioutil", "ioutil") + `)`
 	fileRe := regexp.MustCompile(`\b` + filePkg + `\.(Open|OpenFile|ReadFile|Create|WriteFile)\s*\(`)
 	filepathPkg := goImportNamePattern(b.goImports, "path/filepath", "filepath")
@@ -1528,10 +1528,10 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 			continue
 		case goExprControllable(first, ctrl, staticMaps) && !pathJoined:
 			out = append(out, issue(path, "MCP803", "Tool argument used as a file path", SeverityHigh, line, code,
-				"Resolve the path, confirm it stays inside one base directory with HasPrefix, and reject traversal sequences. filepath.Clean alone is not a boundary check."))
+				"Resolve the path and confirm it starts with the base plus filepath.Separator; a bare HasPrefix(base) accepts sibling paths. filepath.Clean alone is not a boundary check."))
 		case goExprControllable(first, ctrl, staticMaps):
 			out = append(out, issue(path, "MCP803", "Joined path without a base-directory check", SeverityMedium, line, code,
-				"filepath.Join does not stop ../ traversal. Add a HasPrefix check against the resolved base directory."))
+				"filepath.Join does not stop ../ traversal. Compare against the resolved base plus filepath.Separator, and account for symlinks."))
 		}
 	}
 
@@ -1743,23 +1743,60 @@ func isGoIdent(s string) bool {
 	return true
 }
 
-// goGuardedVars collects the variables that are tested with strings.HasPrefix
-// anywhere in the handler. Only those exact variables are treated as confined.
-func goGuardedVars(ls []srcLine, imports map[string][]string) map[string]bool {
+// goGuardedVars recognizes a filepath.Join result rejected unless it begins
+// with the base plus a path separator. HasPrefix(path, base) alone accepts
+// sibling paths such as /safe-evil.
+func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string]bool) map[string]bool {
 	set := map[string]bool{}
 	stringsPkg := goImportNamePattern(imports, "strings", "strings")
-	prefixRe := regexp.MustCompile(`\b` + stringsPkg + `\.HasPrefix\s*\(`)
-	for _, l := range ls {
-		t := l.text
-		for _, match := range prefixRe.FindAllStringIndex(t, -1) {
-			arg, _ := splitTopComma(t[match[1]:])
-			arg = strings.TrimSpace(arg)
-			if isGoIdent(arg) {
-				set[arg] = true
-			}
+	filepathPkg := goImportNamePattern(imports, "path/filepath", "filepath")
+	text := joinLines(ls)
+	prefixRe := regexp.MustCompile(`\bif\s*!\s*` + stringsPkg + `\.HasPrefix\s*\(\s*([A-Za-z_]\w*)`)
+	for _, match := range prefixRe.FindAllStringSubmatchIndex(text, -1) {
+		pathName := text[match[2]:match[3]]
+		callOpen := strings.IndexByte(text[match[0]:match[1]], '(') + match[0]
+		if callOpen < match[0] {
+			continue
 		}
+		close := matchClose(text, callOpen, '(', ')')
+		if close < 0 {
+			continue
+		}
+		args := splitCallArgs(text[callOpen+1 : close])
+		if len(args) != 2 || strings.TrimSpace(args[0]) != pathName {
+			continue
+		}
+		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*string\s*\(\s*` + filepathPkg + `\.Separator\s*\)\s*$`).FindStringSubmatch(args[1])
+		if boundary == nil || goExprControllable(boundary[1], tainted) || !goStaticStringBase(text, boundary[1]) || !goPathJoinedUnder(text, pathName, boundary[1], filepathPkg) {
+			continue
+		}
+		if !guardedBlockRejects(text, close+1, "return", "panic") {
+			continue
+		}
+		set[pathName] = true
 	}
 	return set
+}
+
+func goStaticStringBase(text, base string) bool {
+	re := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(base) + `\s*(?::=|=)\s*(?:"(?:\\.|[^"\\])*"|\x60[^\x60]*\x60)\s*(?://.*)?$`)
+	return re.MatchString(text)
+}
+
+func goPathJoinedUnder(text, pathName, base, filepathPkg string) bool {
+	assignment := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(pathName) + `\s*(?::=|=)\s*` + filepathPkg + `\.Join\s*\(`)
+	for _, match := range assignment.FindAllStringIndex(text, -1) {
+		open := strings.LastIndex(text[match[0]:match[1]], "(") + match[0]
+		close := matchClose(text, open, '(', ')')
+		if close < 0 {
+			continue
+		}
+		args := splitCallArgs(text[open+1 : close])
+		if len(args) >= 2 && strings.TrimSpace(args[0]) == base {
+			return true
+		}
+	}
+	return false
 }
 
 // isGoPathConfined reports whether the sink argument is the exact variable that

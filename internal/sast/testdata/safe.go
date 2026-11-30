@@ -40,7 +40,7 @@ func registerSafe(s *server.MCPServer) {
 			name := req.RequireString("name")
 			base := "/var/data"
 			p := filepath.Join(base, name)
-			if !strings.HasPrefix(p, base) {
+			if !strings.HasPrefix(p, base+string(filepath.Separator)) {
 				return nil, os.ErrPermission
 			}
 			data, err := os.ReadFile(p)
