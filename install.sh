@@ -92,6 +92,16 @@ main() {
     esac
     base="${GITHUB}/releases/download/${release_tag}"
   fi
+  if [ -n "${MC_PRISM_RELEASE_BASE:-}" ]; then
+    case "$MC_PRISM_RELEASE_BASE" in
+      https://*) ;;
+      *) echo "error: MC_PRISM_RELEASE_BASE must be an HTTPS URL" >&2; exit 1 ;;
+    esac
+    case "$MC_PRISM_RELEASE_BASE" in
+      *[?#]*|*[[:space:]]*) echo "error: MC_PRISM_RELEASE_BASE must be a directory URL without query or fragment" >&2; exit 1 ;;
+    esac
+    base=${MC_PRISM_RELEASE_BASE%/}
+  fi
 
   tmpdir=$(mktemp -d)
   trap 'rm -rf "$tmpdir"' EXIT

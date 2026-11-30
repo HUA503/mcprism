@@ -19,6 +19,20 @@ if ([string]::IsNullOrWhiteSpace($requestedVersion) -or $requestedVersion -eq "l
     }
     $releaseBase = "https://github.com/$repository/releases/download/$requestedVersion"
 }
+if (-not [string]::IsNullOrWhiteSpace($env:MC_PRISM_RELEASE_BASE)) {
+    $customReleaseBase = $env:MC_PRISM_RELEASE_BASE.TrimEnd('/')
+    try {
+        $parsedReleaseBase = [System.Uri]::new($customReleaseBase)
+    } catch {
+        throw "MC_PRISM_RELEASE_BASE must be an HTTPS directory URL."
+    }
+    if (-not $parsedReleaseBase.IsAbsoluteUri -or $parsedReleaseBase.Scheme -ne "https" -or
+        $parsedReleaseBase.UserInfo -or $parsedReleaseBase.Query -or $parsedReleaseBase.Fragment -or
+        $customReleaseBase -match '\s') {
+        throw "MC_PRISM_RELEASE_BASE must be an HTTPS directory URL without credentials, query, or fragment."
+    }
+    $releaseBase = $customReleaseBase
+}
 $architecture = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
 if ($architecture -eq "X86" -and [Environment]::Is64BitOperatingSystem) {
     $architecture = "X64"

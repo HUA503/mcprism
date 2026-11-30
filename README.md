@@ -299,6 +299,12 @@ Both installer scripts accept `MC_PRISM_VERSION` to install a specific release
 (with or without the leading `v`); leave it unset or set it to `latest` to use
 the latest release. The selected release's checksum is verified before install.
 Temporary download failures are retried up to three times.
+For restricted networks, set `MC_PRISM_RELEASE_BASE` to a trusted HTTPS
+directory containing that release's archive and `checksums.txt`. When pinning
+`MC_PRISM_VERSION`, the mirror directory must match the pinned version; for an
+unpinned install, point it at the mirror's latest-release directory. The npm
+launcher accepts the same variable, pointed at the directory matching its
+package version. The checksum is read from that mirror too.
 
 On Linux and macOS, the installer uses `~/.local/bin` when `/usr/local/bin` is
 not writable. If it reports that the directory is not on PATH, add that

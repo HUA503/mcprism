@@ -99,8 +99,24 @@ function expectedChecksum(checksums, archiveName) {
   throw new Error(`No SHA-256 checksum found for ${archiveName}`);
 }
 
-function downloadURL(tag, file) {
-  return `https://github.com/${owner}/${repository}/releases/download/${tag}/${file}`;
+function downloadURL(file) {
+  let base = process.env.MC_PRISM_RELEASE_BASE;
+  if (base) {
+    if (/\s/.test(base)) throw new Error('MC_PRISM_RELEASE_BASE must not contain whitespace');
+    let parsed;
+    try {
+      parsed = new URL(base);
+    } catch {
+      throw new Error('MC_PRISM_RELEASE_BASE must be an HTTPS directory URL');
+    }
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error('MC_PRISM_RELEASE_BASE must be an HTTPS directory URL without credentials, query, or fragment');
+    }
+    base = base.replace(/\/+$/, '');
+  } else {
+    base = `https://github.com/${owner}/${repository}/releases/download/v${version}`;
+  }
+  return `${base}/${encodeURIComponent(file)}`;
 }
 
 async function cachedExecutable(target) {
@@ -119,14 +135,13 @@ async function install(target, cached) {
   const root = cacheDirectory();
   await fs.mkdir(root, { recursive: true });
   const temporaryDirectory = await fs.mkdtemp(path.join(root, '.mcprism-download-'));
-  const tag = `v${version}`;
   const archivePath = path.join(temporaryDirectory, target.archive);
   const extractionDirectory = path.join(temporaryDirectory, 'unpacked');
 
   try {
     const [archive, checksums] = await Promise.all([
-      download(downloadURL(tag, target.archive), maxArchiveBytes),
-      download(downloadURL(tag, 'checksums.txt'), maxChecksumBytes),
+      download(downloadURL(target.archive), maxArchiveBytes),
+      download(downloadURL('checksums.txt'), maxChecksumBytes),
     ]);
     const expected = expectedChecksum(checksums.toString('utf8'), target.archive);
     const actual = createHash('sha256').update(archive).digest('hex');

@@ -215,6 +215,10 @@ Windows 用户也可以通过 [Scoop](https://scoop.sh) 安装：
 两个安装脚本都支持通过 `MC_PRISM_VERSION` 固定安装某个版本（可带或不带
 开头的 `v`）；不设置该变量或将其设为 `latest` 时会安装最新版本。安装前
 都会验证对应版本发布包的 SHA-256。遇到临时下载失败时，安装脚本会最多重试三次。
+网络受限时，可将 `MC_PRISM_RELEASE_BASE` 设为可信 HTTPS 镜像目录，该目录需同时
+包含对应版本的压缩包和 `checksums.txt`。固定 `MC_PRISM_VERSION` 时，镜像目录必须
+与指定版本一致；使用 `latest` 时，应指向镜像的最新版本目录。npm 启动器也支持此
+变量，目录应与 npm 包版本一致；校验文件也从该镜像目录读取。
 
 在 Linux 和 macOS 上，如果 `/usr/local/bin` 不可写，安装脚本会改装到
 `~/.local/bin`。如果提示该目录不在 PATH 中，请将它加入 PATH，或直接运行
