@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { version } = require('../package.json');
 
 const owner = 'HUA503';
@@ -48,31 +49,46 @@ function cacheDirectory() {
 }
 
 async function download(url, limit) {
-  const response = await fetch(url, {
-    redirect: 'follow',
-    signal: AbortSignal.timeout(60_000),
-    headers: { 'User-Agent': 'mcprism-npm-launcher' },
-  });
-  if (!response.ok) throw new Error(`Download failed with HTTP ${response.status}`);
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(60_000),
+        headers: { 'User-Agent': 'mcprism-npm-launcher' },
+      });
+      if (!response.ok) {
+        const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+        const error = new Error(`Download failed with HTTP ${response.status}`);
+        error.retryable = retryable;
+        throw error;
+      }
 
-  const declaredSize = Number(response.headers.get('content-length') || 0);
-  if (declaredSize > limit) throw new Error('Release asset exceeds the download size limit');
-  if (!response.body) throw new Error('Release server returned an empty response');
+      const declaredSize = Number(response.headers.get('content-length') || 0);
+      if (declaredSize > limit) throw Object.assign(new Error('Release asset exceeds the download size limit'), { retryable: false });
+      if (!response.body) throw Object.assign(new Error('Release server returned an empty response'), { retryable: false });
 
-  const reader = response.body.getReader();
-  const chunks = [];
-  let size = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > limit) {
-      await reader.cancel();
-      throw new Error('Release asset exceeds the download size limit');
+      const reader = response.body.getReader();
+      const chunks = [];
+      let size = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) {
+          await reader.cancel();
+          throw Object.assign(new Error('Release asset exceeds the download size limit'), { retryable: false });
+        }
+        chunks.push(Buffer.from(value));
+      }
+      return Buffer.concat(chunks, size);
+    } catch (error) {
+      lastError = error;
+      if (error.retryable === false || attempt === 2) break;
+      await sleep(500 * (attempt + 1));
     }
-    chunks.push(Buffer.from(value));
   }
-  return Buffer.concat(chunks, size);
+  throw lastError;
 }
 
 function expectedChecksum(checksums, archiveName) {

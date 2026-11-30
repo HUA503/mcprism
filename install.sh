@@ -9,11 +9,18 @@ GITHUB="https://github.com/${REPO}"
 
 download() {
   url="$1"; out="$2"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$url" -o "$out"
-  else
-    wget -qO "$out" "$url"
-  fi
+  attempt=1
+  while [ "$attempt" -le 3 ]; do
+    if command -v curl >/dev/null 2>&1; then
+      if curl -fsSL "$url" -o "$out"; then return 0; fi
+    else
+      if wget -qO "$out" "$url"; then return 0; fi
+    fi
+    rm -f "$out"
+    if [ "$attempt" -eq 3 ]; then return 1; fi
+    sleep "$attempt"
+    attempt=$((attempt + 1))
+  done
 }
 
 sha256_of() {

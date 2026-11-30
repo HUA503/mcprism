@@ -11,6 +11,7 @@ Node.js 18.19 or newer is required. The launcher supports Linux, macOS and
 Windows on x64 and ARM64; Linux ARMv7 is also supported. On first use, it
 downloads the matching native binary from the official GitHub release and
 checks its SHA-256 against that release's `checksums.txt` before running it.
+Temporary network failures are retried up to three times.
 Later invocations reuse the binary from the user's cache (`~/.cache/mcprism/npm`
 on Linux, `~/Library/Caches/mcprism/npm` on macOS, or `%LOCALAPPDATA%\mcprism\npm`
 on Windows). Set

@@ -42,8 +42,21 @@ $binaryPath = Join-Path $extractDirectory "mcprism.exe"
 
 try {
     New-Item -ItemType Directory -Path $extractDirectory -Force | Out-Null
-    Invoke-WebRequest -Uri "$releaseBase/$archiveName" -OutFile $archivePath
-    Invoke-WebRequest -Uri "$releaseBase/checksums.txt" -OutFile $checksumsPath
+    foreach ($download in @(
+        @{ Uri = "$releaseBase/$archiveName"; Path = $archivePath },
+        @{ Uri = "$releaseBase/checksums.txt"; Path = $checksumsPath }
+    )) {
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+                Invoke-WebRequest -Uri $download.Uri -OutFile $download.Path
+                break
+            } catch {
+                Remove-Item -LiteralPath $download.Path -Force -ErrorAction SilentlyContinue
+                if ($attempt -eq 3) { throw }
+                Start-Sleep -Seconds $attempt
+            }
+        }
+    }
 
     $checksumLine = Get-Content -LiteralPath $checksumsPath |
         Where-Object { $_ -match ("^([a-fA-F0-9]{64})\s+\*?" + [regex]::Escape($archiveName) + "$") } |

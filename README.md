@@ -298,6 +298,7 @@ per-user install directory to PATH. You can also download a binary from the
 Both installer scripts accept `MC_PRISM_VERSION` to install a specific release
 (with or without the leading `v`); leave it unset or set it to `latest` to use
 the latest release. The selected release's checksum is verified before install.
+Temporary download failures are retried up to three times.
 
 On Linux and macOS, the installer uses `~/.local/bin` when `/usr/local/bin` is
 not writable. If it reports that the directory is not on PATH, add that
