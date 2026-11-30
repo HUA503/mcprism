@@ -940,10 +940,13 @@ allowlist instead of your full shell; use `--inherit-env` to override) and
 applies an egress guard that blocks redirects and dial-out to cloud-metadata
 and link-local addresses (169.254.0.0/16, 100.100.100.200, fe80::/10). Even
 with those guards, treat an untrusted server as untrusted and probe it inside a
-sandbox or VM. Secrets seen on the command line, in URLs or in evidence are
-masked in every report format. The bundled demo server (`examples/testserver`)
-simulates risky behavior without performing any of it. The package layout and
-data flow are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+sandbox or VM. If `HTTP_PROXY` or `HTTPS_PROXY` is set, the proxy may resolve
+the server hostname itself; mcprism cannot inspect that DNS result, so enforce
+the same egress restrictions at the proxy or network layer. Secrets seen on the
+command line, in URLs or in evidence are masked in every report format. The
+bundled demo server (`examples/testserver`) simulates risky behavior without
+performing any of it. The package layout and data flow are described in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## When mcprism fits
 
@@ -985,7 +988,9 @@ as untrusted and use a sandbox. Probing refuses cross-host redirects and
 connections to cloud-metadata/link-local addresses, and by default does not
 pass your shell environment to the spawned server. `--read-content` also asks
 the target to read resources and render prompts, so only enable it when that
-extra server-side work is appropriate.
+extra server-side work is appropriate. When a configured HTTP proxy resolves
+the target hostname, use proxy or network egress controls as well; mcprism only
+checks the direct socket destination and literal target address.
 
 **Will my tokens end up in the report?**
 No. Credentials in URL userinfo, `--api-key`/`--token` style arguments,

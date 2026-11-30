@@ -650,6 +650,8 @@ flowchart TD
 
 静态分析（默认）只读本地配置和源码文件，没有副作用，也不需要联网。动态探测需要显式开启：传入 `--dynamic` 或 `--probe` 时才会启动或连接目标 server。该模式下，被拉起的进程默认只拿到一份受限的环境变量白名单（而不是整个 shell，可用 `--inherit-env` 覆盖），并且出站防护会拒绝重定向、拒绝拨向云元数据和 link-local 地址（169.254.0.0/16、100.100.100.200、fe80::/10）。即便有这些保护，仍应把不可信 server 当作不可信，在沙箱或虚拟机里探测。命令行、URL、证据里出现的密钥在所有报告格式中都会被掩码。自带的演示 server（`examples/testserver`）只模拟风险行为，不会真的执行。代码结构和数据流见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
+如果设置了 `HTTP_PROXY` 或 `HTTPS_PROXY`，代理可能会自行解析 server 域名；mcprism 无法检查代理侧的 DNS 结果。请同时在代理或网络层配置相同的出站限制。
+
 ## 适合什么场景
 
 如果团队希望用一个本地、适合接入 CI 的工具，一起检查 MCP 配置、受支持语言的 server 源码和 server 返回的元数据，mcprism 就适合这个场景：
@@ -671,6 +673,8 @@ flowchart TD
 
 **它会把数据发到别处吗？**
 没有遥测，也不会上传本地配置或报告。`registry search` 和 `registry audit` 会把搜索词发送给官方 MCP Registry，`registry scan` 会发送指定名称以获取公开元数据；其他静态扫描不会联网。动态扫描（`scan --dynamic` / `vet --probe`）会启动或连接你指定的 server，该进程可能执行代码或联网，请在沙箱里运行。探测会拒绝跨 host 重定向、拒绝连接云元数据/link-local 地址，默认也不会把你的 shell 环境传给被拉起的 server。`--read-content` 还会请求 server 读取资源和渲染 prompt，只应在确认这些操作适用时开启。
+
+若使用 HTTP 代理，代理可能自行解析 server 域名，mcprism 无法检查代理侧的 DNS 结果；请在代理或网络层配置出站限制。
 
 **我的 token 会出现在报告里吗？**
 不会。URL 里的账号密码、`--api-key`/`--token` 一类参数、`key=value`、`Bearer` 头，以及已知 token 前缀（AWS、GitHub、Slack、GitLab、OpenAI、JWT）都会在目标字符串和证据里被掩码成 `***`，所有输出格式一致。检测仍基于原始值进行，因此脱敏不会造成漏报。
