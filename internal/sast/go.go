@@ -1751,14 +1751,11 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 	stringsPkg := goImportNamePattern(imports, "strings", "strings")
 	filepathPkg := goImportNamePattern(imports, "path/filepath", "filepath")
 	text := joinLines(ls)
-	prefixRe := regexp.MustCompile(`\bif\s*!\s*` + stringsPkg + `\.HasPrefix\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\+\s*string\s*\(\s*` + filepathPkg + `\.Separator\s*\)\s*\)`)
+	prefixRe := regexp.MustCompile(`\bif\s*!\s*` + stringsPkg + `\.HasPrefix\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\+\s*string\s*\(\s*` + filepathPkg + `\.Separator\s*\)\s*\)\s*\{\s*(?:return|panic)\b`)
 	for _, match := range prefixRe.FindAllStringSubmatchIndex(text, -1) {
 		pathName := text[match[2]:match[3]]
 		base := text[match[4]:match[5]]
 		if goExprControllable(base, tainted) || !goPathJoinedUnder(text, pathName, base, filepathPkg) {
-			continue
-		}
-		if !guardedBlockRejects(text, match[1], "return", "panic") {
 			continue
 		}
 		set[pathName] = true
