@@ -1751,26 +1751,14 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 	stringsPkg := goImportNamePattern(imports, "strings", "strings")
 	filepathPkg := goImportNamePattern(imports, "path/filepath", "filepath")
 	text := joinLines(ls)
-	prefixRe := regexp.MustCompile(`\bif\s*!\s*` + stringsPkg + `\.HasPrefix\s*\(\s*([A-Za-z_]\w*)`)
+	prefixRe := regexp.MustCompile(`\bif\s*!\s*` + stringsPkg + `\.HasPrefix\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\+\s*string\s*\(\s*` + filepathPkg + `\.Separator\s*\)\s*\)`)
 	for _, match := range prefixRe.FindAllStringSubmatchIndex(text, -1) {
 		pathName := text[match[2]:match[3]]
-		callOpen := strings.IndexByte(text[match[0]:match[1]], '(') + match[0]
-		if callOpen < match[0] {
+		base := text[match[4]:match[5]]
+		if goExprControllable(base, tainted) || !goPathJoinedUnder(text, pathName, base, filepathPkg) {
 			continue
 		}
-		close := matchClose(text, callOpen, '(', ')')
-		if close < 0 {
-			continue
-		}
-		args := splitCallArgs(text[callOpen+1 : close])
-		if len(args) != 2 || strings.TrimSpace(args[0]) != pathName {
-			continue
-		}
-		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*string\s*\(\s*` + filepathPkg + `\.Separator\s*\)\s*$`).FindStringSubmatch(args[1])
-		if boundary == nil || goExprControllable(boundary[1], tainted) || !goPathJoinedUnder(text, pathName, boundary[1], filepathPkg) {
-			continue
-		}
-		if !guardedBlockRejects(text, close+1, "return", "panic") {
+		if !guardedBlockRejects(text, match[1], "return", "panic") {
 			continue
 		}
 		set[pathName] = true
