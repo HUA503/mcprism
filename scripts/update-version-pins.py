@@ -52,6 +52,15 @@ def main() -> None:
     gitlab.write_text(content, encoding="utf-8", newline="")
     changed.append(gitlab)
 
+    npm_package = ROOT / "npm" / "package.json"
+    content = replace_one(
+        npm_package,
+        r'^([ \t]*"version": ")[^"]+(",[ \t]*)$',
+        rf"\g<1>{version}\g<2>",
+    )
+    npm_package.write_text(content, encoding="utf-8", newline="")
+    changed.append(npm_package)
+
     readmes = [ROOT / "README.md", ROOT / "README.zh-CN.md"]
     readmes.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
     for path in readmes:
@@ -74,6 +83,20 @@ def main() -> None:
     )
     launch_kit.write_text(content, encoding="utf-8", newline="")
     changed.append(launch_kit)
+
+    npm_guide = ROOT / "docs" / "NPM-PUBLISHING.md"
+    content = replace_one(
+        npm_guide,
+        r'(current bootstrap version is `)\d+\.\d+\.\d+(`, matching the)',
+        rf"\g<1>{version}\g<2>",
+    )
+    content = replace_one(
+        npm_guide,
+        r'^([ \t]*npm version )\d+\.\d+\.\d+( --no-git-tag-version --allow-same-version)$',
+        rf"\g<1>{version}\g<2>",
+    )
+    npm_guide.write_text(content, encoding="utf-8", newline="")
+    changed.append(npm_guide)
 
     print("Updated release pins:")
     for path in changed:
