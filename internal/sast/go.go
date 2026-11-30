@@ -1755,28 +1755,13 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 	for _, match := range prefixRe.FindAllStringSubmatchIndex(text, -1) {
 		pathName := text[match[2]:match[3]]
 		base := text[match[4]:match[5]]
-		if goExprControllable(base, tainted) || !goPathJoinedUnder(text, pathName, base, filepathPkg) {
+		joined := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(pathName) + `\s*(?::=|=)\s*` + filepathPkg + `\.Join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`).MatchString(text)
+		if goExprControllable(base, tainted) || !joined {
 			continue
 		}
 		set[pathName] = true
 	}
 	return set
-}
-
-func goPathJoinedUnder(text, pathName, base, filepathPkg string) bool {
-	assignment := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(pathName) + `\s*(?::=|=)\s*` + filepathPkg + `\.Join\s*\(`)
-	for _, match := range assignment.FindAllStringIndex(text, -1) {
-		open := strings.LastIndex(text[match[0]:match[1]], "(") + match[0]
-		close := matchClose(text, open, '(', ')')
-		if close < 0 {
-			continue
-		}
-		args := splitCallArgs(text[open+1 : close])
-		if len(args) >= 2 && strings.TrimSpace(args[0]) == base {
-			return true
-		}
-	}
-	return false
 }
 
 // isGoPathConfined reports whether the sink argument is the exact variable that
