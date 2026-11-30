@@ -1,5 +1,5 @@
-name: mcprism MCP security scan
-description: Scan MCP configs and source code, enforce policy, write SARIF reports, and detect tool inventory drift against a reviewed lock.
+name: mcprism MCP Server Security Scanner
+description: Scan MCP server configs, tool metadata, and source code; enforce policy and publish SARIF in CI.
 author: HUA503
 branding:
   icon: shield

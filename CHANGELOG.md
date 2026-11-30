@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.32] - 2026-11-30
+
+### Improved
+
+- Make the GitHub Action's Marketplace name and description more searchable,
+  highlighting MCP server security scanning, metadata and source review, policy
+  enforcement, and SARIF reporting.
+
 ## [0.43.31] - 2026-11-29
 
 ### Added
