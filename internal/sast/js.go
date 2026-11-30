@@ -1150,6 +1150,7 @@ func jsLocalFunctionAliases(lines []srcLine, params []string, functions map[stri
 func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) []Issue {
 	taintedByName := map[string]map[string]bool{}
 	processedByName := map[string]map[string]bool{}
+	returnParamsByName := map[string]map[int]bool{}
 	queue := []handlerBlock{entry}
 	var out []Issue
 	callRe := regexp.MustCompile(`\b([A-Za-z_$][\w$]*)\s*\(`)
@@ -1234,15 +1235,25 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 				continue
 			}
 			args := splitCallArgs(text[open+1 : close])
+			helperPath := helper.path
+			if helperPath == "" {
+				helperPath = blockPath
+			}
+			helperKey := filepath.Clean(helperPath) + "::" + helper.name
+			returnedParams, knownReturns := returnParamsByName[helperKey]
+			if !knownReturns {
+				returnedParams = jsSimpleReturnedParams(helper, scopes.staticMaps[filepath.Clean(helperPath)])
+				returnParamsByName[helperKey] = returnedParams
+			}
+			assignedTarget := jsAssignedCallTarget(structure, call[0])
+			returnTainted := false
 			for i, arg := range args {
 				if i >= len(helper.params) || helper.params[i] == "" || !jsExprControllable(arg, ctrl) {
 					continue
 				}
-				helperPath := helper.path
-				if helperPath == "" {
-					helperPath = blockPath
+				if returnedParams[i] {
+					returnTainted = true
 				}
-				helperKey := filepath.Clean(helperPath) + "::" + helper.name
 				if taintedByName[helperKey] == nil {
 					taintedByName[helperKey] = map[string]bool{}
 				}
@@ -1254,9 +1265,58 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 					queue = append(queue, child)
 				}
 			}
+			if returnTainted && assignedTarget != "" && !known[assignedTarget] {
+				known[assignedTarget] = true
+				queue = append(queue, block)
+			}
 		}
 	}
 	return out
+}
+
+// jsSimpleReturnedParams finds argument positions that can flow into a single,
+// unambiguous return expression. It intentionally skips helpers containing
+// nested functions because their return statements belong to a different scope.
+func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) map[int]bool {
+	text := maskJSComments(joinLines(helper.lines))
+	structure := maskJSCode(text)
+	if regexp.MustCompile(`\bfunction\b|=>`).MatchString(structure) {
+		return nil
+	}
+	returns := regexp.MustCompile(`\breturn\b([^;\n]+)`).FindAllStringSubmatch(text, -1)
+	if len(returns) != 1 {
+		return nil
+	}
+	expr := strings.TrimSpace(returns[0][1])
+	if expr == "" {
+		return nil
+	}
+	result := map[int]bool{}
+	for i, param := range helper.params {
+		if param == "" {
+			continue
+		}
+		tainted := jsTaintedNames(helper.lines, []string{param}, staticMaps)
+		if !jsStaticMapLookup(expr, staticMaps, tainted) && jsExprControllable(expr, tainted) {
+			result[i] = true
+		}
+	}
+	return result
+}
+
+// jsAssignedCallTarget recognizes only a direct single-line variable assignment
+// around a helper call, keeping return propagation away from nested expressions.
+func jsAssignedCallTarget(structure string, callStart int) string {
+	if callStart < 0 || callStart > len(structure) {
+		return ""
+	}
+	lineStart := strings.LastIndexByte(structure[:callStart], '\n') + 1
+	prefix := structure[lineStart:callStart]
+	match := regexp.MustCompile(`(?:^|;)\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)(?:\s*:\s*[^=;]+)?\s*=\s*(?:await\s*)?$`).FindStringSubmatch(prefix)
+	if match == nil {
+		return ""
+	}
+	return match[1]
 }
 
 func jsTaintedNames(lines []srcLine, seeds []string, staticMaps map[string]string) []string {

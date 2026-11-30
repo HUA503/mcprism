@@ -612,7 +612,10 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   module object for exported helpers and their helper chains across relative
   modules inside the scan root, within bounded depth, file count and source
   size. Direct `compilerOptions.paths` mappings from the root `tsconfig.json`
-  are followed; inherited or nested tsconfig files are not loaded. Single-file
+  are followed; inherited or nested tsconfig files are not loaded. For JS/TS,
+  taint also follows a helper's single explicit return expression when its
+  result is assigned directly to a local variable; multiple return paths,
+  nested functions and nested call expressions remain unsupported. Single-file
   scans use the file's parent directory as the root.
   Python follows explicitly imported helpers and their helper chains across
   same-directory modules and relative imports within marked parent packages,
@@ -642,7 +645,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   trees. Go follows methods on explicitly known types from local module imports;
   opaque or ambiguous receivers remain unresolved. Python and JS/TS module
   traversal is bounded. The engine does not model arbitrary
-  object graphs, returned values, dynamic dispatch, anonymous JS/TS default
+  object graphs, general returned values, dynamic dispatch, anonymous JS/TS default
   exports, computed module-object calls, or npm package imports. Sink
   matching is pattern-based, so unusual formatting and generated code can still
   be missed or misclassified.

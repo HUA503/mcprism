@@ -270,9 +270,13 @@ loaded. Single-file scans read the `tsconfig.json` in the file's parent
 directory. Relative imports and path aliases that escape the scan root, and
 imports through skipped dependency/build directories, are not followed. The
 analyzer does not follow a `tsconfig.json` larger than 1 MiB. It does not model
-arbitrary object graphs, returned values or dynamic dispatch. Field tracking is
-limited to direct, statically named assignments and reads. The bounded analysis
-keeps the scanner dependency-free and predictable.
+arbitrary object graphs, general returned values or dynamic dispatch. For
+JavaScript/TypeScript, it follows a helper's single explicit return expression
+when the result is assigned directly to a local variable; helpers with multiple
+return paths, nested functions or nested call expressions at the assignment are
+not summarized. Field tracking is limited to direct, statically named
+assignments and reads. The bounded analysis keeps the scanner dependency-free
+and predictable.
 
 Prompt-injection checks use offline signatures rather than a language model.
 The current signatures include common English, Simplified/Traditional Chinese,

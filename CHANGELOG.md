@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Improved
+
+- Follow JavaScript/TypeScript taint through a helper's single explicit return
+  expression when its result is assigned directly to a local variable.
+
 ## [0.43.35] - 2026-11-30
 
 ### Added
