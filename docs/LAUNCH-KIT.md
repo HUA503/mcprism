@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.33](https://github.com/HUA503/mcprism/releases/tag/v0.43.33).**
+**Current release: [v0.43.34](https://github.com/HUA503/mcprism/releases/tag/v0.43.34).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.33 tightens filesystem path-confinement checks across Go, JavaScript and Python, and detects punctuation-split Chinese prompt-injection phrases. See the [v0.43.33 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.33).
+**Latest improvement:** v0.43.34 redacts recognized hardcoded credentials from SAST report excerpts so sharing a finding does not copy the secret into the report. See the [v0.43.34 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.34).
 
 ## The hook
 

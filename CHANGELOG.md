@@ -6,6 +6,20 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.34] - 2026-11-30
+
+### Improved
+
+- Redact recognized hardcoded credential literals from MCP806 source excerpts
+  so findings can be shared without copying the secret into the report.
+- Keep the demo image cache version current in the English and Chinese
+  READMEs.
+
+### Fixed
+
+- Scope release version synchronization to mcprism pins so it leaves unrelated
+  third-party version references and historical release cutoffs unchanged.
+
 ## [0.43.33] - 2026-11-30
 
 ### Improved
