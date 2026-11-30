@@ -1328,8 +1328,8 @@ func pyStaticStringBase(lines []string, base string) bool {
 
 func pyPathResolvedUnder(lines []string, pathName, base string) bool {
 	assignment := regexp.MustCompile(`^\s*` + regexp.QuoteMeta(pathName) + `\s*=\s*(.*)$`)
-	realpath := regexp.MustCompile(`\b[A-Za-z_]\w*\.realpath\s*\(`)
-	join := regexp.MustCompile(`\b[A-Za-z_]\w*\.join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`)
+	realpath := regexp.MustCompile(`\b(?:[A-Za-z_]\w*\.)*realpath\s*\(`)
+	join := regexp.MustCompile(`\b(?:[A-Za-z_]\w*\.)*join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`)
 	for _, line := range lines {
 		match := assignment.FindStringSubmatch(line)
 		if match != nil && realpath.MatchString(match[1]) && join.MatchString(match[1]) {
