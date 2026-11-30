@@ -305,7 +305,7 @@ mcprism profiles             # تعداد الملفات الشخصية المد
 </div>
 
 ```text
-◆ mcprism   v0.43.32 · 2026-11-30
+◆ mcprism   v0.43.33 · 2026-11-30
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1

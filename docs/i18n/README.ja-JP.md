@@ -250,7 +250,7 @@ mcprism profiles             # 組み込みプロファイルを一覧
 静的モードで 2 つのローカルサーバーをスキャン：
 
 ```text
-◆ mcprism   v0.43.32 · 2026-11-30
+◆ mcprism   v0.43.33 · 2026-11-30
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1

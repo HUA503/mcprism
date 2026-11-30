@@ -79,7 +79,7 @@ jobs:
           git checkout -B main origin/main
           bash ./scripts/update-homebrew-formula.sh "$RELEASE_TAG"
           bash ./scripts/update-scoop-manifest.sh "$RELEASE_TAG"
-          release_date="$(git show -s --format=%cs "$RELEASE_TAG")"
+          release_date="$(git show -s --format=%cs "${RELEASE_TAG}^{commit}")"
           python3 ./scripts/update-version-pins.py "$RELEASE_TAG" "$release_date"
           if git diff --quiet; then
             echo "Package manifests and release pins are already current"

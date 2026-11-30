@@ -19,7 +19,7 @@ so routine GitHub releases do not fail before npm account setup is complete.
 
    ```sh
    cd npm
-   npm version 0.43.32 --no-git-tag-version --allow-same-version
+   npm version 0.43.33 --no-git-tag-version --allow-same-version
    npm publish --access public
    ```
 

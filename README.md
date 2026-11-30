@@ -266,7 +266,7 @@ Batch review across many servers (static mode):
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # Pin a release instead of installing the latest one
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.32 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.33 sh
 ```
 
 ```powershell
@@ -274,7 +274,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Pin a release instead of installing the latest one
-$env:MC_PRISM_VERSION = "v0.43.32"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.33"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -328,7 +328,7 @@ builds from the tagged source and updates its formula during the release flow.
 The Nix flake builds from the tagged source with a locked nixpkgs input and a
 fixed Go dependency hash.
 
-Release archives from v0.8.4 onward include verifiable build provenance. See
+Release archives from v0.43.33 onward include verifiable build provenance. See
 [SECURITY.md](SECURITY.md) for the optional verification command.
 
 ## Quick start
@@ -457,7 +457,7 @@ from command errors.
 Scanning two local servers in static mode:
 
 ```text
-◆ mcprism   v0.43.32 · 2026-11-30
+◆ mcprism   v0.43.33 · 2026-11-30
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -831,7 +831,7 @@ configs are checked before they are committed:
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.32
+  rev: v0.43.33
   hooks:
     - id: mcprism
 ```
@@ -864,9 +864,9 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v0.43.33
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.32
+        uses: HUA503/mcprism@v0.43.33
         with:
           target: mcp.json
           source-target: ./server

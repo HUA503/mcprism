@@ -12,8 +12,18 @@ ROOT = Path(__file__).resolve().parents[1]
 TAG_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)\Z")
 
 
+def read_text_preserving_newlines(path: Path) -> str:
+    with path.open("r", encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def write_text_preserving_newlines(path: Path, content: str) -> None:
+    with path.open("w", encoding="utf-8", newline="") as file:
+        file.write(content)
+
+
 def replace_one(path: Path, pattern: str, replacement: str) -> str:
-    content = path.read_text(encoding="utf-8")
+    content = read_text_preserving_newlines(path)
     updated, count = re.subn(pattern, replacement, content, count=1, flags=re.MULTILINE)
     if count != 1:
         raise SystemExit(f"expected one version pin in {path.relative_to(ROOT)}, found {count}")
@@ -37,34 +47,34 @@ def main() -> None:
     flake = ROOT / "flake.nix"
     content = replace_one(
         flake,
-        r'^([ \t]*version[ \t]*=[ \t]*")[^"]+(";[ \t]*)$',
+        r'^([ \t]*version[ \t]*=[ \t]*")[^"]+(";[ \t]*)\r?$',
         rf"\g<1>{version}\g<2>",
     )
-    flake.write_text(content, encoding="utf-8", newline="")
+    write_text_preserving_newlines(flake, content)
     changed.append(flake)
 
     gitlab = ROOT / "examples" / "gitlab-ci.yml"
     content = replace_one(
         gitlab,
-        r'^([ \t]*MC_PRISM_VERSION:\s*")[^"]+("\s*(?:#.*)?)$',
+        r'^([ \t]*MC_PRISM_VERSION:\s*")[^"]+("\s*(?:#.*)?)\r?$',
         rf"\g<1>{tag}\g<2>",
     )
-    gitlab.write_text(content, encoding="utf-8", newline="")
+    write_text_preserving_newlines(gitlab, content)
     changed.append(gitlab)
 
     npm_package = ROOT / "npm" / "package.json"
     content = replace_one(
         npm_package,
-        r'^([ \t]*"version": ")[^"]+(",[ \t]*)$',
+        r'^([ \t]*"version": ")[^"]+(",[ \t]*)\r?$',
         rf"\g<1>{version}\g<2>",
     )
-    npm_package.write_text(content, encoding="utf-8", newline="")
+    write_text_preserving_newlines(npm_package, content)
     changed.append(npm_package)
 
     readmes = [ROOT / "README.md", ROOT / "README.zh-CN.md"]
     readmes.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
     for path in readmes:
-        content = path.read_text(encoding="utf-8")
+        content = read_text_preserving_newlines(path)
         updated = re.sub(r"\bv\d+\.\d+\.\d+\b", tag, content)
         updated = re.sub(
             r"(◆ mcprism\s+)v\d+\.\d+\.\d+(\s+·\s+)\d{4}-\d{2}-\d{2}",
@@ -72,16 +82,16 @@ def main() -> None:
             updated,
         )
         if updated != content:
-            path.write_text(updated, encoding="utf-8", newline="")
+            write_text_preserving_newlines(path, updated)
             changed.append(path)
 
     launch_kit = ROOT / "docs" / "LAUNCH-KIT.md"
     content = replace_one(
         launch_kit,
-        r'^(\*\*Current release: \[)v\d+\.\d+\.\d+(\]\(https://github\.com/HUA503/mcprism/releases/tag/)v\d+\.\d+\.\d+(\)\.\*\*)$',
+        r'^(\*\*Current release: \[)v\d+\.\d+\.\d+(\]\(https://github\.com/HUA503/mcprism/releases/tag/)v\d+\.\d+\.\d+(\)\.\*\*)\r?$',
         rf"\g<1>{tag}\g<2>{tag}\g<3>",
     )
-    launch_kit.write_text(content, encoding="utf-8", newline="")
+    write_text_preserving_newlines(launch_kit, content)
     changed.append(launch_kit)
 
     npm_guide = ROOT / "docs" / "NPM-PUBLISHING.md"
@@ -92,10 +102,10 @@ def main() -> None:
     )
     content = replace_one(
         npm_guide,
-        r'^([ \t]*npm version )\d+\.\d+\.\d+( --no-git-tag-version --allow-same-version)$',
+        r'^([ \t]*npm version )\d+\.\d+\.\d+( --no-git-tag-version --allow-same-version)\r?$',
         rf"\g<1>{version}\g<2>",
     )
-    npm_guide.write_text(content, encoding="utf-8", newline="")
+    write_text_preserving_newlines(npm_guide, content)
     changed.append(npm_guide)
 
     print("Updated release pins:")
