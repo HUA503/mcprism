@@ -1416,7 +1416,7 @@ func scanJSBlock(path string, b handlerBlock, imports jsSinkImports) []Issue {
 	// A path is confined only when the exact variable that reaches a file sink
 	// is tested with .startsWith. An unrelated resolve/startsWith elsewhere in
 	// the handler does not silence the finding.
-	guarded := jsGuardedVars(structure, block.params)
+	guarded := jsGuardedVars(structure, b.params)
 	fileRe := regexp.MustCompile(`\b(readFile|readFileSync|writeFile|writeFileSync|unlink|unlinkSync|createReadStream|createWriteStream)\s*\(`)
 	for _, m := range fileRe.FindAllStringIndex(structure, -1) {
 		open := m[1] - 1
