@@ -3,7 +3,7 @@ stages:
 
 variables:
   # Pin the scanner so CI behavior changes only when this value is updated.
-  MC_PRISM_VERSION: "v0.43.31"
+  MC_PRISM_VERSION: "v0.43.32"
   # Set this to the config file or directory used by your project.
   MCPRISM_TARGET: "mcp.json"
 
