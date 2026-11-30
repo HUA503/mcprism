@@ -164,9 +164,11 @@ across files in the same package.
 It also resolves exported MCP handlers and follows exported functions imported
 from local packages in the same Go module, plus the helper chains they call,
 within the traversal limits above.
-Simple local function aliases and function literals assigned in the enclosing
-block before registration are also recognized; dynamically returned function
-values are not resolved.
+Simple local function aliases assigned in an analyzed block are resolved to
+unique local or same-package helpers, including alias chains. Reassigned,
+shadowed or ambiguous aliases are skipped; dynamically returned function
+values are not resolved. Function literals assigned in the enclosing block
+before registration are also recognized.
 Method calls are followed when the receiver type can be identified from a
 same-file declaration or composite literal, a unique same-package constructor
 return type, or the current method receiver. Python follows explicitly imported

@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Improved
 
+- Follow unique Go helper calls through simple local function-value aliases;
+  aliases that are reassigned or ambiguous remain unresolved.
 - Broaden Chinese prompt-injection signatures to catch common references to
   "前面" (earlier text), "上面" (text above), and claims that earlier rules
   are obsolete; also detect English statements that prior instructions are void.

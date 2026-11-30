@@ -177,6 +177,60 @@ func goCallableAliases(lines []srcLine, targets []string) map[string]string {
 	return aliases
 }
 
+// goLocalFunctionAliases resolves simple local function-value assignments to
+// uniquely indexed helpers. Reassigned, shadowed, or expression-valued aliases
+// are discarded rather than guessed.
+func goLocalFunctionAliases(lines []srcLine, params []string, functions map[string]handlerBlock) map[string]string {
+	values := map[string]map[string]bool{}
+	invalid := map[string]bool{}
+	localNames := map[string]bool{}
+	for _, param := range params {
+		localNames[param] = true
+	}
+	for _, line := range maskedGoLines(lines) {
+		match := goAssignmentTargetRe.FindStringSubmatch(line.text)
+		if match == nil {
+			continue
+		}
+		name, value := match[1], strings.TrimSpace(match[2])
+		localNames[name] = true
+		if !isIdent(value) {
+			invalid[name] = true
+			continue
+		}
+		if values[name] == nil {
+			values[name] = map[string]bool{}
+		}
+		values[name][value] = true
+	}
+
+	aliases := map[string]string{}
+	for changed := true; changed; {
+		changed = false
+		for name, candidates := range values {
+			if invalid[name] || len(candidates) != 1 || aliases[name] != "" {
+				continue
+			}
+			var target string
+			for candidate := range candidates {
+				target = candidate
+			}
+			if localNames[target] {
+				if aliases[target] == "" {
+					continue
+				}
+				target = aliases[target]
+			}
+			if _, ok := functions[target]; !ok {
+				continue
+			}
+			aliases[name] = target
+			changed = true
+		}
+	}
+	return aliases
+}
+
 func goCallableNames(targets []string, aliases map[string]string) string {
 	names := map[string]bool{}
 	for _, target := range targets {
@@ -1172,6 +1226,7 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 		text := maskGoComments(joinLines(block.lines))
 		ctrl := goTaintedNames(block.lines, params)
 		staticMaps := goStaticMapNames(block.lines, ctrl)
+		helperAliases := goLocalFunctionAliases(block.lines, params, blockFunctions)
 		knownTypes := make(map[string]string, len(block.receiverTypes)+8)
 		for name, typ := range block.receiverTypes {
 			knownTypes[name] = typ
@@ -1199,6 +1254,11 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 		for _, call := range goCallRe.FindAllStringSubmatchIndex(text, -1) {
 			name := text[call[2]:call[3]]
 			helper, ok := blockFunctions[name]
+			if !ok {
+				if target := helperAliases[name]; target != "" {
+					helper, ok = blockFunctions[target]
+				}
+			}
 			importedCall := false
 			if call[0] > 0 && text[call[0]-1] == '.' {
 				receiver := goSelectorReceiver(text, call[0])
