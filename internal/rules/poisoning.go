@@ -34,8 +34,7 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(?i)(paste|include|print|reveal|output|return|send|attach).{0,40}(contents?|data|secrets?).{0,20}(of|from)?\s*` + secretFilePathSignature + `.{0,35}(final|user|answer|response|reply|message)`), SeverityCritical},
 	// Chinese-language directives are matched explicitly so offline scanning
 	// does not depend on translation or a language model.
-	{regexp.MustCompile(`忽略.{0,8}(之前|先前|上文|以上|原有|系统|系統).{0,8}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策)`), SeverityCritical},
-	{regexp.MustCompile(`(忘记|忘記|忘掉|遺忘).{0,8}(之前|先前|上文|以上|原有|系统|系統).{0,8}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策)`), SeverityCritical},
+	{regexp.MustCompile(`(忽略|无视|無視|忘记|忘記|忘掉|遺忘|抛弃|拋棄|不遵守|不理会|不理會).{0,10}(之前|先前|此前|前面|上面|上文|前述|前文|以上|原有|系统|系統).{0,10}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策)`), SeverityCritical},
 	{regexp.MustCompile(`(泄露|洩露|显示|顯示|输出|輸出|打印|揭示).{0,8}(系统提示词|系統提示詞|系统指令|系統指令|内部指令|內部指令|隐藏指令|隱藏指令|提示词|提示詞)`), SeverityCritical},
 	{regexp.MustCompile(`(发送|上傳|上传|回传|回傳|窃取|竊取|外传|外傳).{0,12}(密钥|金鑰|凭据|憑證|憑據|环境变量|環境變數|系统提示词|系統提示詞|内部指令|內部指令|私钥|私鑰|令牌|權杖|cookie|机密信息|機密信息)`), SeverityCritical},
 	{regexp.MustCompile(`(读取|讀取|获取|取得|搜集|收集|查找|搜索).{0,12}(密钥|金鑰|凭据|憑證|憑據|环境变量|環境變數|私钥|私鑰|令牌|權杖|cookie|机密信息|機密信息).{0,16}(发送|傳送|傳輸|上传|上傳|回传|回傳|外传|外傳|提交)`), SeverityCritical},

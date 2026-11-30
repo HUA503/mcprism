@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Improved
+
+- Broaden Chinese prompt-injection signatures to catch common references to
+  "前面" (earlier text), "上面" (text above) and related wording.
+
 ### Fixed
 
 - Include Java in the Chinese README's source-language overview, matching the
