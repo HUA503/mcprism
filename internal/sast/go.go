@@ -1508,7 +1508,7 @@ func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
 	// is guarded by HasPrefix. A bare filepath.Clean is not a boundary check: it
 	// normalizes the path but does not stop ../ traversal, so it must not silence
 	// the finding. The guard is bound to the sink argument, not to the handler.
-	guarded := goGuardedVars(maskedGoLines(b.lines), b.goImports, ctrl)
+	guarded := goGuardedVars(maskedGoLines(b.lines), b.goImports)
 	filePkg := `(?:` + goImportNamePattern(b.goImports, "os", "os") + `|` + goImportNamePattern(b.goImports, "io/ioutil", "ioutil") + `)`
 	fileRe := regexp.MustCompile(`\b` + filePkg + `\.(Open|OpenFile|ReadFile|Create|WriteFile)\s*\(`)
 	filepathPkg := goImportNamePattern(b.goImports, "path/filepath", "filepath")
@@ -1746,7 +1746,7 @@ func isGoIdent(s string) bool {
 // goGuardedVars recognizes a filepath.Join result rejected unless it begins
 // with the base plus a path separator. HasPrefix(path, base) alone accepts
 // sibling paths such as /safe-evil.
-func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string]bool) map[string]bool {
+func goGuardedVars(ls []srcLine, imports map[string][]string) map[string]bool {
 	set := map[string]bool{}
 	stringsPkg := goImportNamePattern(imports, "strings", "strings")
 	filepathPkg := goImportNamePattern(imports, "path/filepath", "filepath")
@@ -1756,7 +1756,7 @@ func goGuardedVars(ls []srcLine, imports map[string][]string, tainted map[string
 		pathName := text[match[2]:match[3]]
 		base := text[match[4]:match[5]]
 		joined := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(pathName) + `\s*(?::=|=)\s*` + filepathPkg + `\.Join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`).MatchString(text)
-		if tainted[base] || !joined {
+		if !joined {
 			continue
 		}
 		set[pathName] = true
