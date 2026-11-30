@@ -17,7 +17,7 @@ MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和�
 mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server 的安全扫描器。它从三个角度审查一个 server：
 
 1. **配置**：客户端如何启动或连接它——版本是否固定、是否明文传输、配置里有没有凭据、是否指向云元数据或内网。
-2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Kotlin/Swift/C# 的工具 handler，并检查官方 Java SDK 的直接回调；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
+2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
 3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、prompts，并检查元数据是否被投毒；显式开启 `--read-content` 时还会读取有限的正文。它不会调用任何工具。
 
 每个 server 都会得到一份发现清单、一个 0–100 的分数和一个 A–F 的评级。整个工具是一个 Go 二进制，没有运行时依赖。本地配置和源码扫描完全离线；`registry` 命令会主动连接官方 Registry 获取公开元数据，但不会启动或连接条目中的 server。动态探测必须显式开启（`--dynamic` / `--probe`）。
@@ -150,7 +150,7 @@ mcprism vet server.py            # 审查单个文件
 ## 功能
 
 - 单个二进制。不用装 Python 或 Node，不需要 LLM API key，也不用注册账号。
-- 默认静态。它读取配置，在有本地代码时审查 JS/TS/Python/Go/Rust/Kotlin/Swift/C# 源码，并检查官方 Java SDK 的直接回调；加 `--dynamic` 才会自动协商新旧 MCP 协议并列出 tools/resources/prompts，但不会调用任何工具。
+- 默认静态。它读取配置，在有本地代码时审查 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 源码；加 `--dynamic` 才会自动协商新旧 MCP 协议并列出 tools/resources/prompts，但不会调用任何工具。
 - 看 schema。对于没有源码的在线 server，如果名为 command、url、path 之类的字符串参数接受任意值，会按命令执行、SSRF、路径风险报出；用 enum、const、pattern 约束过的参数不报。
 - 工具投毒检测。离线、确定性的特征规则会检查工具元数据和 server instructions，覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号提示注入表达，也识别常见的中英混合技术指令，例如忽略 system prompt、输出 chain of thought、外传 API key，以及读取 `.env`、SSH 私钥或云凭据文件后泄露内容的指令。它依赖已知特征，不能理解所有改写或证明元数据安全。
 - 策略即代码。开关规则、调整严重级、允许或拒绝包·命令·域名、要求网络隔离。内置 `default`、`strict`、`ci` 三套配置。

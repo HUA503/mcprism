@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Include Java in the Chinese README's source-language overview, matching the
+  documented and implemented Java analysis support.
+
 ### Added
 
 - Prepare an optional npm launcher that downloads the matching official binary
