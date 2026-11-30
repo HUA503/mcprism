@@ -32,8 +32,8 @@ func skipDirName(name string) bool {
 
 // WalkDir recursively finds and parses MCP config files under root. It looks
 // for the common config names, Codex TOML config files, Gemini CLI settings,
-// OpenCode and JetBrains Air configs, and any *.mcp.json file, skipping
-// dependency and build directories.
+// OpenCode, JetBrains Air and Continue configs, and any *.mcp.json file,
+// skipping dependency and build directories.
 func WalkDir(root string) ([]*ClientFile, error) {
 	var out []*ClientFile
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
@@ -61,7 +61,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isRooCodeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".roo"
 		isCopilotProjectConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".github"
 		isZedConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".zed"
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig {
+		isContinueConfig := isContinueConfigPath(p)
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isContinueConfig {
 			return nil
 		}
 		client := "walk"
@@ -85,6 +86,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "github-copilot-cli"
 		} else if isZedConfig {
 			client = "zed"
+		} else if isContinueConfig {
+			client = "continue"
 		} else if d.Name() == ".mcp.json" {
 			client = "generic"
 		}
@@ -101,6 +104,18 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		return nil
 	})
 	return out, err
+}
+
+func isContinueConfigPath(path string) bool {
+	ext := strings.ToLower(filepath.Ext(path))
+	if ext != ".yaml" && ext != ".yml" && ext != ".json" && ext != ".jsonc" {
+		return false
+	}
+	parent := filepath.Base(filepath.Dir(path))
+	if parent == ".continue" && (filepath.Base(path) == "config.yaml" || filepath.Base(path) == "config.yml") {
+		return true
+	}
+	return parent == "mcpServers" && filepath.Base(filepath.Dir(filepath.Dir(path))) == ".continue"
 }
 
 func isAntigravityConfigPath(filePath string) bool {

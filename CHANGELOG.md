@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.35] - 2026-11-30
+
+### Added
+
+- Discover and scan Continue's YAML MCP configuration and standalone JSON,
+  JSONC and YAML server files in user and project directories.
+
 ## [0.43.34] - 2026-11-30
 
 ### Improved

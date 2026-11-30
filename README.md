@@ -751,6 +751,9 @@ and project `.kiro/settings/mcp.json`, Amazon Q Developer's global
 config (plus the legacy `mcp.json` locations), Gemini CLI's
 `~/.gemini/settings.json` and `.gemini/settings.json`, Qwen Code's
 `~/.qwen/settings.json` and `.qwen/settings.json`, plus Codex's TOML config.
+Continue YAML is also discovered in `~/.continue/config.yaml` and project
+`.continue/config.yaml`; JSON/JSONC and YAML server files are discovered under
+`~/.continue/mcpServers/` and project `.continue/mcpServers/` directories.
 Zed uses `context_servers`
 in `~/.config/zed/settings.json` (or `~/.zed/settings.json` on macOS) and
 `.zed/settings.json` for projects, including profile-specific server maps.

@@ -529,6 +529,8 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 
 mcprism 能读取 Claude Desktop、Claude Code、Antigravity IDE/CLI、Junie、JetBrains Air、Kiro、Amazon Q Developer、GitHub Copilot CLI、Qwen Code、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Roo Code、Continue 等工具使用的 JSON/JSONC MCP 配置，也支持 Gemini CLI 的 `~/.gemini/settings.json`、项目级 `.gemini/settings.json` 和 Codex 的 TOML 配置。Qwen Code 支持用户级 `~/.qwen/settings.json`、项目级 `.qwen/settings.json` 及系统配置；`httpUrl` 会按 Streamable HTTP 端点检查。Antigravity 使用全局 `~/.gemini/config/mcp_config.json` 和项目 `.agents/mcp_config.json`，也会扫描插件目录中的 `mcp_config.json`；远程 `serverUrl` 或 `url` 按 Streamable HTTP 端点检查。Kiro IDE 和 CLI 共用全局 `~/.kiro/settings/mcp.json`，项目配置为 `.kiro/settings/mcp.json`；可用 `KIRO_HOME` 修改全局目录。Amazon Q Developer 检查全局 `~/.aws/amazonq/agents/default.json`、项目 `.amazonq/default.json` 和旧版 `mcp.json` 路径。Zed 使用 `context_servers`，支持用户级 `~/.config/zed/settings.json`（macOS 也检查 `~/.zed/settings.json`）、项目级 `.zed/settings.json` 以及 Agent Profile 内的 server。Copilot CLI 的用户级 server 位于 `~/.copilot/mcp-config.json`（也可通过 `$COPILOT_HOME` 自定义），项目级配置位于 `.mcp.json` 和 `.github/mcp.json`，支持 `mcpServers` 对象和项目配置的顶层 server map。OpenCode 使用 `opencode.json(c)` 中的 `mcp.servers`，本地命令数组、环境变量和远程 URL 也会转换成统一格式进行检查。它支持 `mcpServers` / `servers` 对象和数组，以及 Codex 的 `[mcp_servers.<name>]` 表。传输层支持 stdio、Streamable HTTP 和旧版 HTTP+SSE。
 
+Continue 的 YAML 配置也会自动发现：用户级 `~/.continue/config.yaml`、项目级 `.continue/config.yaml`，以及用户级 `~/.continue/mcpServers/` 和项目级 `.continue/mcpServers/` 下的 JSON、JSONC、YAML 文件；`.yml` 扩展名同样支持。
+
 Junie CLI 和 JetBrains IDE 插件的用户级配置位于 `~/.junie/mcp/mcp.json`，
 项目级配置位于 `.junie/mcp/mcp.json`。可设置 `JUNIE_HOME` 修改全局目录。
 

@@ -387,6 +387,8 @@ La liste complète avec la correspondance OWASP est dans [docs/RULES.md](../RULE
 
 mcprism lit la configuration MCP JSON/JSONC utilisée par Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue et outils similaires, sous formes d'objet `mcpServers` et de tableau. Il gère les trois transports MCP : stdio, Streamable HTTP et l'ancien HTTP+SSE.
 
+Les fichiers YAML de Continue sont également détectés dans `~/.continue/config.yaml` ; ses fichiers JSON/JSONC et YAML sont détectés dans `~/.continue/mcpServers/` et les répertoires de projet `.continue/mcpServers/`.
+
 mcprism prend également en charge la configuration MCP TOML de Codex. La découverte globale vérifie `$CODEX_HOME/config.toml` (ou `~/.codex/config.toml`) ; la découverte de projet vérifie `.codex/config.toml` et `config.toml`.
 Les configurations système sont également vérifiées : `/etc/codex/config.toml` sur Unix et `%ProgramData%/OpenAI/Codex/config.toml` sur Windows.
 

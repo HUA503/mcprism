@@ -1,7 +1,7 @@
 // Package config 定义 MCP server 配置模型，并负责解析各类 MCP 客户端配置文件。
 //
 // mcprism 同时理解多种主流 MCP 客户端的配置格式（Claude Desktop、Claude Code、
-// Codex、Gemini CLI、OpenCode、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON 和 TOML。
+// Codex、Gemini CLI、OpenCode、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON、TOML 和 Continue YAML。
 package config
 
 import (
@@ -94,6 +94,8 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 	var servers []*Server
 	if strings.EqualFold(filepath.Ext(path), ".toml") {
 		servers, err = ParseCodexTOML(data)
+	} else if strings.EqualFold(filepath.Ext(path), ".yaml") || strings.EqualFold(filepath.Ext(path), ".yml") {
+		servers, err = ParseContinueYAML(data)
 	} else if client == "zed" || (filepath.Base(path) == "settings.json" && filepath.Base(filepath.Dir(path)) == "zed") {
 		servers, err = ParseZedBytes(data)
 	} else if client == "antigravity" {

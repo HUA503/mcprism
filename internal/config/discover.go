@@ -101,6 +101,16 @@ func globalCandidates() []candPath {
 
 	// Continue
 	add("continue", "global", filepath.Join(home, ".continue", "config.json"))
+	continueHome := filepath.Join(home, ".continue")
+	add("continue", "global", filepath.Join(continueHome, "config.yaml"))
+	add("continue", "global", filepath.Join(continueHome, "config.yml"))
+	for _, pattern := range []string{"*.yaml", "*.yml", "*.json", "*.jsonc"} {
+		if configs, err := filepath.Glob(filepath.Join(continueHome, "mcpServers", pattern)); err == nil {
+			for _, path := range configs {
+				add("continue", "global", path)
+			}
+		}
+	}
 
 	// Zed MCP servers are stored in the user's settings file.
 	add("zed", "global", filepath.Join(cfgDir, "zed", "settings.json"))
@@ -292,7 +302,16 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".opencode", "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".codex", "config.toml"), "codex", "project"},
 			candPath{filepath.Join(d, "config.toml"), "codex", "project"},
+			candPath{filepath.Join(d, ".continue", "config.yaml"), "continue", "project"},
+			candPath{filepath.Join(d, ".continue", "config.yml"), "continue", "project"},
 		)
+		for _, pattern := range []string{"*.yaml", "*.yml", "*.json", "*.jsonc"} {
+			if configs, err := filepath.Glob(filepath.Join(d, ".continue", "mcpServers", pattern)); err == nil {
+				for _, path := range configs {
+					out = append(out, candPath{path, "continue", "project"})
+				}
+			}
+		}
 		if pluginConfigs, err := filepath.Glob(filepath.Join(d, ".agents", "plugins", "*", "mcp_config.json")); err == nil {
 			for _, pluginConfig := range pluginConfigs {
 				out = append(out, candPath{pluginConfig, "antigravity", "project"})
