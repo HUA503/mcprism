@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.33] - 2026-11-30
+
 ### Improved
 
 - Mask recognized credentials in connection-error fields and `inspect` errors,
@@ -21,6 +23,14 @@ semantic versioning.
 - Broaden Chinese prompt-injection signatures to catch common references to
   "前面" (earlier text), "上面" (text above), and claims that earlier rules
   are obsolete; also detect English statements that prior instructions are void.
+- Detect high-signal Chinese prompt-injection phrases even when punctuation
+  splits the directive.
+- Require path-confinement checks to use a separator boundary and a rejecting
+  guard before they suppress MCP803 findings in Go, JavaScript and Python.
+- Retry transient release download failures in the Unix and PowerShell
+  installers, and allow trusted release mirrors without URL credentials.
+- Harden the optional npm launcher so it verifies downloads before caching and
+  never runs an install-time script.
 
 ### Fixed
 
