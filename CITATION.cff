@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use mcprism in research, please cite this software."
+type: software
+title: "mcprism: Offline-first MCP Server Security Scanner for AI Agents"
+authors:
+  - name: HUA503
+url: "https://github.com/HUA503/mcprism"
+repository-code: "https://github.com/HUA503/mcprism"
+license: MIT
+keywords:
+  - Model Context Protocol
+  - MCP security
+  - static analysis
+  - prompt injection
+  - software supply chain security

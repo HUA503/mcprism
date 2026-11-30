@@ -13,6 +13,7 @@ semantic versioning.
 
 ### Added
 
+- Add citation metadata so research users can cite mcprism from GitHub.
 - Prepare an optional npm launcher that downloads the matching official binary
   on first use, verifies its SHA-256 checksum, and can publish through npm
   trusted publishing without a long-lived token.
