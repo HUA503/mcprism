@@ -79,8 +79,8 @@ def main() -> None:
         # unrelated examples (for example actions/checkout version comments)
         # and historical release notes.
         updated = re.sub(
-            r"(MC_PRISM_VERSION\s*=\s*)v\d+\.\d+\.\d+\b",
-            rf"\g<1>{tag}",
+            r"(MC_PRISM_VERSION\s*=\s*)([\"']?)v\d+\.\d+\.\d+([\"']?)",
+            rf"\g<1>\g<2>{tag}\g<3>",
             content,
         )
         updated = re.sub(
