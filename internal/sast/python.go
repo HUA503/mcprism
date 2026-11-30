@@ -1296,7 +1296,7 @@ func pyGuardedVars(text string, params []string) map[string]bool {
 			continue
 		}
 		boundary := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\+\s*[A-Za-z_]\w*\.sep\s*$`).FindStringSubmatch(args[0])
-		if boundary == nil || pyControllable(boundary[1], params) || !pyPathResolvedUnder(lines, pathName, boundary[1]) {
+		if boundary == nil || pyControllable(boundary[1], params) || !pyStaticStringBase(lines, boundary[1]) || !pyPathResolvedUnder(lines, pathName, boundary[1]) {
 			offset += len(line) + 1
 			continue
 		}
@@ -1314,6 +1314,16 @@ func pyGuardedVars(text string, params []string) map[string]bool {
 		offset += len(line) + 1
 	}
 	return set
+}
+
+func pyStaticStringBase(lines []string, base string) bool {
+	re := regexp.MustCompile(`^\s*` + regexp.QuoteMeta(base) + `\s*=\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*(?:#.*)?$`)
+	for _, line := range lines {
+		if re.MatchString(line) {
+			return true
+		}
+	}
+	return false
 }
 
 func pyPathResolvedUnder(lines []string, pathName, base string) bool {

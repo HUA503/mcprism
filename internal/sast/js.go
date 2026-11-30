@@ -1559,7 +1559,7 @@ func jsGuardedVars(text string, params []string) map[string]bool {
 			continue
 		}
 		boundary := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*)\s*\+\s*[A-Za-z_$][\w$]*\.sep\s*$`).FindStringSubmatch(args[0])
-		if boundary == nil || jsExprControllable(boundary[1], params) ||
+		if boundary == nil || jsExprControllable(boundary[1], params) || !jsStaticStringBase(text, boundary[1]) ||
 			!jsPathResolvedUnder(text, pathName, boundary[1]) {
 			continue
 		}
@@ -1574,6 +1574,11 @@ func jsGuardedVars(text string, params []string) map[string]bool {
 		set[pathName] = true
 	}
 	return set
+}
+
+func jsStaticStringBase(text, base string) bool {
+	re := regexp.MustCompile(`(?m)^\s*(?:(?:const|let|var)\s+)?` + regexp.QuoteMeta(base) + `\s*=\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60[^\x60]*\x60)\s*;?\s*(?://.*)?$`)
+	return re.MatchString(text)
 }
 
 func jsPathResolvedUnder(text, pathName, base string) bool {

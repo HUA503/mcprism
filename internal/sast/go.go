@@ -1756,12 +1756,17 @@ func goGuardedVars(ls []srcLine, imports map[string][]string) map[string]bool {
 		pathName := text[match[2]:match[3]]
 		base := text[match[4]:match[5]]
 		joined := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(pathName) + `\s*(?::=|=)\s*` + filepathPkg + `\.Join\s*\(\s*` + regexp.QuoteMeta(base) + `\s*,`).MatchString(text)
-		if !joined {
+		if !joined || !goStaticStringBase(text, base) {
 			continue
 		}
 		set[pathName] = true
 	}
 	return set
+}
+
+func goStaticStringBase(text, base string) bool {
+	re := regexp.MustCompile(`(?m)^\s*(?:var\s+)?` + regexp.QuoteMeta(base) + `\s*(?::=|=)\s*(?:"(?:\\.|[^"\\])*"|\x60[^\x60]*\x60)\s*(?://.*)?$`)
+	return re.MatchString(text)
 }
 
 // isGoPathConfined reports whether the sink argument is the exact variable that
