@@ -111,3 +111,27 @@ jobs:
           vsix="$RUNNER_TEMP/mcprism-vscode-${extension_version}.vsix"
           npx --yes @vscode/vsce@4.1.1 package --out "$vsix"
           npx --yes @vscode/vsce@4.1.1 publish --packagePath "$vsix" --oidc
+
+  npm-publish:
+    if: vars.NPM_PUBLISH == 'true' && !contains(github.ref_name, '-')
+    needs: goreleaser
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Publish npm launcher with trusted publishing
+        working-directory: npm
+        run: |
+          npm install --global npm@11.5.1
+          package_version="${GITHUB_REF_NAME#v}"
+          npm version "$package_version" --no-git-tag-version --allow-same-version
+          npm publish --access public

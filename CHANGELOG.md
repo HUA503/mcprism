@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Prepare an optional npm launcher that downloads the matching official binary
+  on first use, verifies its SHA-256 checksum, and can publish through npm
+  trusted publishing without a long-lived token.
+
 ## [0.43.32] - 2026-11-30
 
 ### Improved

@@ -1,0 +1,34 @@
+{
+  "name": "mcprism",
+  "version": "0.43.32",
+  "description": "Offline-first MCP server security scanner CLI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HUA503/mcprism.git"
+  },
+  "homepage": "https://github.com/HUA503/mcprism#readme",
+  "bugs": {
+    "url": "https://github.com/HUA503/mcprism/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "scanner",
+    "sast",
+    "prompt-injection",
+    "devsecops"
+  ],
+  "bin": {
+    "mcprism": "bin/mcprism.cjs"
+  },
+  "files": [
+    "bin/mcprism.cjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.19"
+  }
+}
