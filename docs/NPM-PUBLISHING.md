@@ -11,20 +11,35 @@ so routine GitHub releases do not fail before npm account setup is complete.
 
 ## One-time setup
 
-1. Confirm that the unscoped npm package name `mcprism` is still available and
-   sign in to the npm account that will own it. A new npm package must be
-   published once interactively before its package settings can configure a
-   trusted publisher. The current bootstrap version is `0.43.60`, matching the
+1. Create and verify the npm account that will own the package. On the machine
+   used for the first publish, authenticate through npm's browser flow and
+   verify the active account:
+
+   ```sh
+   npm login --auth-type=web
+   npm whoami
+   ```
+
+   Complete sign-in in the browser opened by npm. Keep the resulting local
+   `.npmrc` private and out of version control; never paste passwords, one-time
+   codes, or tokens into chat or commit them. Before publishing, confirm that
+   the unscoped package name `mcprism` is available to this account; the
+   unauthenticated registry lookup currently returns 404, which alone does not
+   prove that a name is available.
+   A new package must exist before its package settings can configure a trusted
+   publisher. The current bootstrap version is `0.43.60`, matching the
    existing GitHub release:
 
    ```sh
    cd npm
    npm version 0.43.60 --no-git-tag-version --allow-same-version
+   npm pack --dry-run
    npm publish --access public
    ```
 
-   npm may require account 2FA for this first publish. This is the only
-   interactive package release; do not add a long-lived npm token to GitHub.
+   Review the `npm pack --dry-run` file list before publishing. npm may require
+   account 2FA for this first publish. This is the only interactive package
+   release; do not add a long-lived npm token to GitHub.
 2. In the new package's npm settings, create a GitHub Actions trusted publisher
    with:
    - GitHub user or organization: `HUA503`
