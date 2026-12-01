@@ -631,9 +631,10 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   Python tracks direct helper-call assignments when a helper has one simple
   return expression, so static allow-list results do not inherit taint from the
   lookup key. Multiple returns or unsupported call shapes use a conservative
-  fallback. Go local assignments conservatively inherit taint when their
-  expression contains a tainted name, without checking a helper's actual
-  return value. Simple tuple/list unpacking assignments, including Python
+  fallback. Go checks direct helper-call assignments when the helper body is
+  one simple return statement; multi-result calls track taint by result
+  position, while complex helpers retain conservative tracking. Simple
+  tuple/list unpacking assignments, including Python
   `*rest` targets and Go `var` declarations, are supported.
   Rust tracking follows local aliases inside recognized `rmcp #[tool]` methods,
   same-file helpers, and explicitly imported (including grouped imports) or

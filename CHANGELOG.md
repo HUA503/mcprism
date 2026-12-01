@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.40] - 2026-12-01
+
+### Improved
+
+- Track Go helper return dependencies by result position for directly assigned
+  calls with one simple return statement, reducing false positives without
+  weakening fallback handling for complex helper bodies.
+
 ## [0.43.39] - 2026-12-01
 
 ### Improved

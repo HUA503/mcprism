@@ -833,9 +833,24 @@ func resolveGoMCPCallback(expr ast.Expr, bindings map[string]goCallbackBinding, 
 		if handler.Body == nil || !goMCPToolHandler(handler.Type, file) {
 			return handlerBlock{}, false
 		}
+		var params []string
+		if handler.Type.Params != nil {
+			for _, field := range handler.Type.Params.List {
+				if len(field.Names) == 0 {
+					params = append(params, "")
+					continue
+				}
+				for _, param := range field.Names {
+					params = append(params, param.Name)
+				}
+			}
+		}
 		open := fset.Position(handler.Body.Lbrace).Offset
 		close := fset.Position(handler.Body.Rbrace).Offset
-		return handlerBlock{name: "tool", lines: linesRange(src, open, close), goImports: goImportAliasesFromAST(file)}, true
+		return handlerBlock{
+			name: "tool", params: params, goAllParams: append([]string(nil), params...),
+			lines: linesRange(src, open, close), goImports: goImportAliasesFromAST(file),
+		}, true
 	case *ast.SelectorExpr:
 		return resolveGoMCPSelectorHandler(handler, imports, functions, receiverTypes, index)
 	default:
@@ -1600,8 +1615,16 @@ func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[strin
 					}
 				}
 			} else if goExprControllable(rhs, set, staticMaps) {
-				if understood, resultTainted := goHelperCallReturnTaint(rhs, set, staticMaps, functions, ls, functionParams); understood && !resultTainted {
-					continue
+				if understood, results := goHelperCallReturnTaint(rhs, set, staticMaps, functions, ls, functionParams); understood {
+					if len(targets) == len(results) {
+						for i, target := range targets {
+							if target != "_" && results[i] && !set[target] {
+								set[target] = true
+								changed = true
+							}
+						}
+						continue
+					}
 				}
 				if goDirectInputSource(rhs) && len(targets) > 1 {
 					targets = targets[:1]
@@ -1626,8 +1649,8 @@ func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[strin
 }
 
 // goSimpleReturnedParams understands only helpers with one top-level return
-// expression. Unsupported control flow stays conservative at the call site.
-func goSimpleReturnedParams(helper handlerBlock) (map[int]bool, bool) {
+// statement. Each result records which helper parameters can flow into it.
+func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 	body := joinLines(helper.lines)
 	wrapped := "package mcprismscan\nfunc _() " + body
 	fset := token.NewFileSet()
@@ -1640,15 +1663,7 @@ func goSimpleReturnedParams(helper handlerBlock) (map[int]bool, bool) {
 		return nil, false
 	}
 	returned, ok := decl.Body.List[0].(*ast.ReturnStmt)
-	if !ok || len(returned.Results) != 1 {
-		return nil, false
-	}
-	start, end := fset.Position(returned.Results[0].Pos()).Offset, fset.Position(returned.Results[0].End()).Offset
-	if start < 0 || end > len(wrapped) || start >= end {
-		return nil, false
-	}
-	expr := wrapped[start:end]
-	if goDirectInputSource(expr) {
+	if !ok || len(returned.Results) == 0 {
 		return nil, false
 	}
 	helperTaint := goControllableVars(helper.lines)
@@ -1658,33 +1673,45 @@ func goSimpleReturnedParams(helper handlerBlock) (map[int]bool, bool) {
 		}
 	}
 	staticMaps := goStaticMapNames(helper.lines, helperTaint)
-	result := map[int]bool{}
-	for i, param := range helper.params {
-		if param == "" {
-			continue
+	results := make([]map[int]bool, len(returned.Results))
+	for resultIndex, returnedExpr := range returned.Results {
+		start, end := fset.Position(returnedExpr.Pos()).Offset, fset.Position(returnedExpr.End()).Offset
+		if start < 0 || end > len(wrapped) || start >= end {
+			return nil, false
 		}
-		tainted := goTaintedNames(helper.lines, []string{param})
-		if goExprControllable(expr, tainted, staticMaps) {
-			result[i] = true
+		expr := wrapped[start:end]
+		if goDirectInputSource(expr) {
+			return nil, false
 		}
+		dependencies := map[int]bool{}
+		for i, param := range helper.params {
+			if param == "" {
+				continue
+			}
+			tainted := goTaintedNames(helper.lines, []string{param})
+			if goExprControllable(expr, tainted, staticMaps) {
+				dependencies[i] = true
+			}
+		}
+		results[resultIndex] = dependencies
 	}
-	return result, true
+	return results, true
 }
 
-// goHelperCallReturnTaint prevents unrelated call arguments from tainting a
-// local assigned from a helper whose single understood return does not depend
-// on those arguments. Unknown helpers and complex return shapes remain tainted.
-func goHelperCallReturnTaint(expr string, tainted, staticMaps map[string]bool, functions map[string]handlerBlock, lines []srcLine, functionParams [][]string) (bool, bool) {
+// goHelperCallReturnTaint prevents unrelated call arguments from tainting
+// directly assigned helper results. Unknown helpers and complex return shapes
+// remain conservative.
+func goHelperCallReturnTaint(expr string, tainted, staticMaps map[string]bool, functions map[string]handlerBlock, lines []srcLine, functionParams [][]string) (bool, []bool) {
 	trimmed := strings.TrimSpace(expr)
 	call := regexp.MustCompile(`^([A-Za-z_]\w*)\s*\(`).FindStringSubmatchIndex(trimmed)
 	if call == nil {
-		return false, false
+		return false, nil
 	}
 	name := trimmed[call[2]:call[3]]
 	for _, params := range functionParams {
 		for _, param := range params {
 			if param == name {
-				return false, false
+				return false, nil
 			}
 		}
 	}
@@ -1699,33 +1726,37 @@ func goHelperCallReturnTaint(expr string, tainted, staticMaps map[string]bool, f
 		}
 		for _, target := range goAssignmentTargets(t[:i]) {
 			if target == name {
-				return false, false
+				return false, nil
 			}
 		}
 	}
 	helper, ok := functions[name]
 	if !ok {
-		return false, false
+		return false, nil
 	}
 	open := call[1] - 1
 	close := matchClose(trimmed, open, '(', ')')
 	if close < 0 || strings.TrimSpace(trimmed[close+1:]) != "" {
-		return false, false
+		return false, nil
 	}
 	returned, complete := goSimpleReturnedParams(helper)
 	if !complete {
-		return false, false
+		return false, nil
 	}
 	args := splitCallArgs(trimmed[open+1 : close])
 	if len(args) != len(helper.params) {
-		return false, false
+		return false, nil
 	}
-	for i, arg := range args {
-		if returned[i] && goExprControllable(arg, tainted, staticMaps) {
-			return true, true
+	results := make([]bool, len(returned))
+	for resultIndex, dependencies := range returned {
+		for i, arg := range args {
+			if dependencies[i] && goExprControllable(arg, tainted, staticMaps) {
+				results[resultIndex] = true
+				break
+			}
 		}
 	}
-	return true, false
+	return true, results
 }
 
 var goVarDeclTargetsRe = regexp.MustCompile(`^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)(?:\s+.*)?$`)
