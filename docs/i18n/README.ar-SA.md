@@ -305,7 +305,7 @@ mcprism profiles             # تعداد الملفات الشخصية المد
 </div>
 
 ```text
-◆ mcprism   v0.43.57 · 2026-12-01
+◆ mcprism   v0.43.58 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -508,7 +508,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 </div>
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.57
+- uses: HUA503/mcprism@v0.43.58
   with:
     target: mcp.json
     fail-on: high

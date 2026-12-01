@@ -249,7 +249,7 @@ mcprism profiles             # 내장 프로필 나열
 정적 모드로 두 개의 로컬 서버를 스캔:
 
 ```text
-◆ mcprism   v0.43.57 · 2026-12-01
+◆ mcprism   v0.43.58 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -420,7 +420,7 @@ mcprism는 Amp도 지원합니다. 사용자 및 프로젝트 설정과 Skill의
 워크플로 검사에서 결과를 바로 보려면 GitHub Action을 사용하세요. 기본적으로 보고서당 최대 25개의 주석을 출력하며, GitHub Code Scanning에 결과를 보관할 때만 SARIF 업로드가 필요합니다.
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.57
+- uses: HUA503/mcprism@v0.43.58
   with:
     target: mcp.json
     fail-on: high
