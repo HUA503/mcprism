@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.46 automatically discovers Trae project MCP configs at `.trae/mcp.json`. Trae must have **Enable Project MCP** turned on to load that project config. See the [v0.43.46 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.46).
+**Latest improvement:** v0.43.47 corrects the GitHub Action metadata to say it emits SARIF reports for a workflow to upload. The latest scan feature is v0.43.46's automatic discovery of Trae project configs at `.trae/mcp.json`; Trae must have **Enable Project MCP** turned on to load that config. See the [v0.43.47 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.47).
 
 ## The hook
 
@@ -249,6 +249,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
+| GitHub Actions Marketplace | Pending repository-owner publication | v0.43.47 includes the corrected root `action.yml`; publish through GitHub's release UI, accept the Developer Agreement, choose a category, and complete 2FA. Add the listing link to the README once it is live. See [GitHub's publishing guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace). | Distribution |
 | [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open (checked Dec 1, 2026; updated Nov 29) | Branch includes the current upstream main commit, satisfying the maintainer's Nov 10 rebase request; refreshed all eight languages and clarified static-default / opt-in live behavior; awaiting review | MCP Scanners |
 | [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Closed by maintainer Nov 30, 2026 | Revisit only after meeting the published criteria: 50+ stars, at least 3 months of project history, and a commit within the prior 6 months; current repo has 4 stars | Tools and code |
 | [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Dec 1, 2026; last updated Sep 30) | Wait for `approved-for-pr`; proposal evidence still points to v0.2.0 | Emerging list |
