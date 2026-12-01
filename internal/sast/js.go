@@ -1150,7 +1150,6 @@ func jsLocalFunctionAliases(lines []srcLine, params []string, functions map[stri
 func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) []Issue {
 	taintedByName := map[string]map[string]bool{}
 	processedByName := map[string]map[string]bool{}
-	returnParamsByName := map[string]map[int]bool{}
 	queue := []handlerBlock{entry}
 	var out []Issue
 	callRe := regexp.MustCompile(`\b([A-Za-z_$][\w$]*)\s*\(`)
@@ -1167,7 +1166,7 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 		moduleKey := filepath.Clean(blockPath)
 		functions := scopes.functions[moduleKey]
 		staticMaps := scopes.staticMaps[moduleKey]
-		seed := jsTaintedNames(block.lines, block.params, staticMaps)
+		seed := jsTaintedNamesWithHelpers(block.lines, block.params, staticMaps, functions, scopes.staticMaps)
 		stateKey := moduleKey + "::" + block.name
 		known := taintedByName[stateKey]
 		if known == nil {
@@ -1206,7 +1205,7 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 
 		text := maskJSComments(joinLines(block.lines))
 		structure := maskJSCode(text)
-		ctrl := jsTaintedNames(block.lines, params, staticMaps)
+		ctrl := jsTaintedNamesWithHelpers(block.lines, params, staticMaps, functions, scopes.staticMaps)
 		helperAliases := jsLocalFunctionAliases(block.lines, declaredParams, functions)
 		for _, call := range callRe.FindAllStringSubmatchIndex(structure, -1) {
 			name := structure[call[2]:call[3]]
@@ -1240,19 +1239,9 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 				helperPath = blockPath
 			}
 			helperKey := filepath.Clean(helperPath) + "::" + helper.name
-			returnedParams, knownReturns := returnParamsByName[helperKey]
-			if !knownReturns {
-				returnedParams = jsSimpleReturnedParams(helper, scopes.staticMaps[filepath.Clean(helperPath)])
-				returnParamsByName[helperKey] = returnedParams
-			}
-			assignedTarget := jsAssignedCallTarget(structure, call[0])
-			returnTainted := false
 			for i, arg := range args {
 				if i >= len(helper.params) || helper.params[i] == "" || !jsExprControllable(arg, ctrl) {
 					continue
-				}
-				if returnedParams[i] {
-					returnTainted = true
 				}
 				if taintedByName[helperKey] == nil {
 					taintedByName[helperKey] = map[string]bool{}
@@ -1265,10 +1254,6 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 					queue = append(queue, child)
 				}
 			}
-			if returnTainted && assignedTarget != "" && !known[assignedTarget] {
-				known[assignedTarget] = true
-				queue = append(queue, block)
-			}
 		}
 	}
 	return out
@@ -1277,19 +1262,19 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 // jsSimpleReturnedParams finds argument positions that can flow into a single,
 // unambiguous return expression. It intentionally skips helpers containing
 // nested functions because their return statements belong to a different scope.
-func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) map[int]bool {
+func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) (map[int]bool, bool) {
 	text := maskJSComments(joinLines(helper.lines))
 	structure := maskJSCode(text)
 	if regexp.MustCompile(`\bfunction\b|=>`).MatchString(structure) {
-		return nil
+		return nil, false
 	}
 	returns := regexp.MustCompile(`\breturn\b([^;\n]+)`).FindAllStringSubmatch(text, -1)
 	if len(returns) != 1 {
-		return nil
+		return nil, false
 	}
 	expr := strings.TrimSpace(returns[0][1])
 	if expr == "" {
-		return nil
+		return nil, false
 	}
 	result := map[int]bool{}
 	for i, param := range helper.params {
@@ -1301,33 +1286,66 @@ func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) m
 			result[i] = true
 		}
 	}
-	return result
+	return result, true
 }
 
-// jsAssignedCallTarget recognizes only a direct single-line variable assignment
-// around a helper call, keeping return propagation away from nested expressions.
-func jsAssignedCallTarget(structure string, callStart int) string {
-	if callStart < 0 || callStart > len(structure) {
-		return ""
+// jsHelperCallReturnTaint recognizes direct helper-call assignments. When the
+// helper has one understood return expression, only arguments that flow into
+// that return keep the assigned value tainted; other shapes fall back to the
+// conservative expression-level rule.
+func jsHelperCallReturnTaint(expr string, tainted []string, staticMaps map[string]string, aliases, functions map[string]handlerBlock, staticMapsByPath map[string]map[string]string) (bool, bool) {
+	trimmedExpr := strings.TrimSpace(expr)
+	structure := maskJSCode(trimmedExpr)
+	call := regexp.MustCompile(`^(?:await\s+)?([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(`).FindStringSubmatchIndex(structure)
+	if call == nil {
+		return false, false
 	}
-	lineStart := strings.LastIndexByte(structure[:callStart], '\n') + 1
-	prefix := structure[lineStart:callStart]
-	match := regexp.MustCompile(`(?:^|;)\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)(?:\s*:\s*[^=;]+)?\s*=\s*(?:await\s*)?$`).FindStringSubmatch(prefix)
-	if match == nil {
-		return ""
+	name := strings.Join(strings.Fields(structure[call[2]:call[3]]), "")
+	helper, ok := aliases[name]
+	if !ok {
+		helper, ok = functions[name]
 	}
-	return match[1]
+	if !ok {
+		return false, false
+	}
+	open := call[1] - 1
+	close := matchClose(trimmedExpr, open, '(', ')')
+	if close < 0 || strings.TrimSpace(trimmedExpr[close+1:]) != "" {
+		return false, false
+	}
+	helperStaticMaps := staticMaps
+	if helper.path != "" {
+		if importedMaps, ok := staticMapsByPath[filepath.Clean(helper.path)]; ok {
+			helperStaticMaps = importedMaps
+		}
+	}
+	returnedParams, complete := jsSimpleReturnedParams(helper, helperStaticMaps)
+	if !complete {
+		return false, false
+	}
+	args := splitCallArgs(trimmedExpr[open+1 : close])
+	for i, arg := range args {
+		if returnedParams[i] && jsExprControllable(arg, tainted) {
+			return true, true
+		}
+	}
+	return true, false
 }
 
 func jsTaintedNames(lines []srcLine, seeds []string, staticMaps map[string]string) []string {
+	return jsTaintedNamesWithHelpers(lines, seeds, staticMaps, nil, nil)
+}
+
+func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[string]string, functions map[string]handlerBlock, staticMapsByPath map[string]map[string]string) []string {
 	set := map[string]bool{}
 	for _, name := range seeds {
 		if isJSIdent(name) {
 			set[name] = true
 		}
 	}
-	assign := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*([^=;\n][^;\n]*)|\b([A-Za-z_$][\w$]*)\s*=\s*([^=;\n][^;\n]*)`)
+	assign := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=;\n]+)?\s*=\s*([^=;\n][^;\n]*)|\b([A-Za-z_$][\w$]*)\s*=\s*([^=;\n][^;\n]*)`)
 	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*\s*\.\s*[A-Za-z_$][\w$]*)\s*=\s*([^=].*)$`)
+	helperAliases := jsLocalFunctionAliases(lines, seeds, functions)
 	for changed := true; changed; {
 		changed = false
 		for _, line := range lines {
@@ -1341,6 +1359,9 @@ func jsTaintedNames(lines []srcLine, seeds []string, staticMaps map[string]strin
 					lhs, rhs = structure[m[6]:m[7]], text[m[8]:m[9]]
 				}
 				if isJSIdent(lhs) && !set[lhs] && !jsStaticMapLookup(rhs, staticMaps, mapKeys(set)) && jsExprControllable(rhs, mapKeys(set)) {
+					if understood, resultTainted := jsHelperCallReturnTaint(rhs, mapKeys(set), staticMaps, helperAliases, functions, staticMapsByPath); understood && !resultTainted {
+						continue
+					}
 					set[lhs] = true
 					changed = true
 				}

@@ -615,7 +615,9 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   are followed; inherited or nested tsconfig files are not loaded. For JS/TS,
   taint also follows a helper's single explicit return expression when its
   result is assigned directly to a local variable; multiple return paths,
-  nested functions and nested call expressions remain unsupported. Single-file
+  nested functions and nested call expressions remain unsupported. For these
+  helpers, only arguments that reach the returned value stay tainted, so a
+  static allow-list lookup does not inherit taint from its key. Single-file
   scans use the file's parent directory as the root.
   Python follows explicitly imported helpers and their helper chains across
   same-directory modules and relative imports within marked parent packages,

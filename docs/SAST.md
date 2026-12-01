@@ -274,9 +274,11 @@ arbitrary object graphs, general returned values or dynamic dispatch. For
 JavaScript/TypeScript, it follows a helper's single explicit return expression
 when the result is assigned directly to a local variable; helpers with multiple
 return paths, nested functions or nested call expressions at the assignment are
-not summarized. Field tracking is limited to direct, statically named
-assignments and reads. The bounded analysis keeps the scanner dependency-free
-and predictable.
+not summarized. For a summarized helper, only arguments that flow into the
+return remain tainted; static allow-list lookups with input-independent values
+do not taint the returned value. Field tracking is limited to direct,
+statically named assignments and reads. The bounded analysis keeps the scanner
+dependency-free and predictable.
 
 Prompt-injection checks use offline signatures rather than a language model.
 The current signatures include common English, Simplified/Traditional Chinese,

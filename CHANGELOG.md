@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.37] - 2026-12-01
+
+### Improved
+
+- Avoid propagating JavaScript/TypeScript taint through directly assigned helper
+  results when a single explicit return expression does not depend on tainted
+  arguments, including static allow-list lookups.
+
 ## [0.43.36] - 2026-11-30
 
 ### Improved

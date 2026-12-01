@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.36](https://github.com/HUA503/mcprism/releases/tag/v0.43.36).**
+**Current release: [v0.43.37](https://github.com/HUA503/mcprism/releases/tag/v0.43.37).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.36 follows JavaScript/TypeScript input through simple helper return values assigned directly to a local variable, helping catch command and network risks hidden behind small wrapper functions. See the [v0.43.36 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.36).
+**Latest improvement:** v0.43.37 reduces JavaScript/TypeScript false positives when a helper returns a fixed allow-list value: only arguments that flow into a simple, explicit return expression stay tainted. See the [v0.43.37 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.37).
 
 ## The hook
 
