@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.60 adds Mistral Vibe MCP config discovery for its CLI and VS Code clients. v0.43.59 added Kilo Code support. See the [v0.43.60 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.60).
+**Latest improvement:** v0.43.61 reduces JavaScript/TypeScript SAST false positives by tracking helper results through simple return paths. v0.43.60 added Mistral Vibe MCP config discovery; v0.43.59 added Kilo Code support. See the [v0.43.61 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.61).
 
 ## The hook
 
