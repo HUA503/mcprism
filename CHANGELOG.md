@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.54] - 2026-12-01
+
+### Improved
+
+- Discover OpenClaw MCP servers from global, custom-path, and project
+  configurations, including node-hosted servers.
+
 ## [0.43.53] - 2026-12-01
 
 ### Improved

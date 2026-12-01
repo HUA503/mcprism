@@ -401,6 +401,8 @@ Gemini CLI также автоматически обнаруживается в
 
 Также поддерживается OpenCode: серверы из `mcp.servers` в `opencode.json(c)` обнаруживаются в пользовательских, проектных и системных настройках.
 
+Поддерживается и OpenClaw: обнаруживаются `~/.openclaw/openclaw.json`, путь из `OPENCLAW_CONFIG_PATH` и проектные файлы `openclaw.json`. Разбираются `mcp.servers` и `nodeHost.mcp.servers`, включая stdio, Streamable HTTP и устаревший SSE.
+
 ## CI/CD
 
 Блокируйте рискованные серверы в конвейере профилем `ci`:

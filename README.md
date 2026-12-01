@@ -352,7 +352,7 @@ Release archives from v0.43.33 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenCode, ...
+# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -839,6 +839,11 @@ OpenCode discovery checks user configs in `~/.config/opencode/`, project
 configs named `opencode.json(c)` or `.opencode/opencode.json(c)`, and system
 configs under `/etc/opencode/` (Linux), `/Library/Application Support/opencode/`
 (macOS), or `%ProgramData%/opencode/` (Windows).
+
+OpenClaw servers are discovered from `~/.openclaw/openclaw.json` (or the file
+set by `OPENCLAW_CONFIG_PATH`) and project `openclaw.json` files. Both
+`mcp.servers` and node-hosted `nodeHost.mcp.servers` entries are parsed,
+including stdio, Streamable HTTP, and legacy SSE definitions.
 
 Roo Code project discovery checks `.roo/mcp.json`; directory scans also label
 this path as a Roo Code config. Global extension settings are discovered from

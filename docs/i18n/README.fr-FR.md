@@ -401,6 +401,8 @@ Gemini CLI est également détecté automatiquement dans les réglages utilisate
 
 OpenCode est également pris en charge : les serveurs de `mcp.servers` dans `opencode.json(c)` sont détectés dans les configurations utilisateur, projet et système.
 
+OpenClaw est également pris en charge : mcprism détecte `~/.openclaw/openclaw.json`, le chemin personnalisé défini par `OPENCLAW_CONFIG_PATH` et les fichiers de projet `openclaw.json`. Il analyse `mcp.servers` et `nodeHost.mcp.servers`, y compris stdio, Streamable HTTP et l’ancien SSE.
+
 ## CI/CD
 
 Bloquez les serveurs risqués dans un pipeline avec le profil `ci` :

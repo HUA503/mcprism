@@ -482,6 +482,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يدعم OpenCode أيضًا؛ إذ تُقرأ الخوادم من `mcp.servers` داخل `opencode.json(c)`، مع اكتشاف إعدادات المستخدم والمشروع والنظام.
 
+يدعم mcprism أيضًا OpenClaw: يكتشف `~/.openclaw/openclaw.json` ومسارًا مخصصًا عبر `OPENCLAW_CONFIG_PATH` وملفات المشروع `openclaw.json`. ويحلل `mcp.servers` و`nodeHost.mcp.servers`، بما في ذلك stdio وStreamable HTTP وSSE القديم.
+
 ## CI/CD
 
 احجب الخوادم الخطرة داخل خط الأنابيب باستخدام الملف الشخصي `ci`:

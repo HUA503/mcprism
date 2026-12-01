@@ -401,6 +401,8 @@ Gemini CLI también se detecta automáticamente en la configuración del usuario
 
 También se admite OpenCode: se leen los servidores de `mcp.servers` en `opencode.json(c)` y se detectan configuraciones de usuario, proyecto y sistema.
 
+También se admite OpenClaw: se detecta `~/.openclaw/openclaw.json`, la ruta personalizada indicada por `OPENCLAW_CONFIG_PATH` y los archivos de proyecto `openclaw.json`. Se analizan `mcp.servers` y `nodeHost.mcp.servers`, incluidos stdio, Streamable HTTP y SSE heredado.
+
 ## CI/CD
 
 Bloquea servidores de riesgo en una canalización con el perfil `ci`:

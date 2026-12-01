@@ -1,7 +1,7 @@
 // Package config 定义 MCP server 配置模型，并负责解析各类 MCP 客户端配置文件。
 //
 // mcprism 同时理解多种主流 MCP 客户端的配置格式（Claude Desktop、Claude Code、
-// Codex、Gemini CLI、OpenCode、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON、TOML 和 Continue YAML。
+// Codex、Gemini CLI、OpenClaw、OpenCode、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON、TOML 和 Continue YAML。
 package config
 
 import (
@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -106,6 +107,8 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseCopilotBytes(data)
 	} else if strings.EqualFold(filepath.Base(path), "opencode.json") || strings.EqualFold(filepath.Base(path), "opencode.jsonc") {
 		servers, err = ParseOpenCodeBytes(data)
+	} else if strings.EqualFold(filepath.Base(path), "openclaw.json") {
+		servers, err = ParseOpenClawBytes(data)
 	} else {
 		servers, err = ParseBytes(data)
 	}
@@ -143,7 +146,7 @@ func ParseZedBytes(data []byte) ([]*Server, error) {
 		return nil, err
 	}
 	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
-	cleaned := stripTrailingCommas(stripJSONC(data))
+	cleaned := normalizeJSON5(data)
 	var root map[string]json.RawMessage
 	if err := json.Unmarshal(cleaned, &root); err != nil {
 		return nil, err
@@ -184,6 +187,121 @@ func ParseZedBytes(data []byte) ([]*Server, error) {
 		}
 	}
 	return servers, nil
+}
+
+// normalizeJSON5 handles the JSON5 syntax commonly used by OpenClaw configs:
+// comments, single-quoted strings, unquoted identifier keys, and trailing
+// commas. It leaves ordinary JSON strings and values unchanged.
+func normalizeJSON5(data []byte) []byte {
+	var clean bytes.Buffer
+	for i := 0; i < len(data); {
+		c := data[i]
+		if c == '"' || c == '\'' {
+			quote := c
+			i++
+			clean.WriteByte('"')
+			for i < len(data) {
+				c = data[i]
+				if c == '\\' && i+1 < len(data) {
+					next := data[i+1]
+					if quote == '\'' && next == '\'' {
+						clean.WriteByte('\'')
+					} else if quote == '\'' && next == '"' {
+						clean.WriteString(`\"`)
+					} else {
+						clean.WriteByte(c)
+						clean.WriteByte(next)
+					}
+					i += 2
+					continue
+				}
+				if c == quote {
+					clean.WriteByte('"')
+					i++
+					break
+				}
+				if quote == '\'' && c == '"' {
+					clean.WriteString(`\"`)
+				} else {
+					clean.WriteByte(c)
+				}
+				i++
+			}
+			continue
+		}
+		if c == '/' && i+1 < len(data) && data[i+1] == '/' {
+			i += 2
+			for i < len(data) && data[i] != '\n' {
+				i++
+			}
+			clean.WriteByte('\n')
+			continue
+		}
+		if c == '/' && i+1 < len(data) && data[i+1] == '*' {
+			i += 2
+			for i+1 < len(data) && !(data[i] == '*' && data[i+1] == '/') {
+				if data[i] == '\n' {
+					clean.WriteByte('\n')
+				}
+				i++
+			}
+			if i+1 < len(data) {
+				i += 2
+			}
+			continue
+		}
+		clean.WriteByte(c)
+		i++
+	}
+
+	input := clean.Bytes()
+	var quoted bytes.Buffer
+	for i := 0; i < len(input); {
+		if input[i] == '"' {
+			quoted.WriteByte(input[i])
+			i++
+			for i < len(input) {
+				c := input[i]
+				quoted.WriteByte(c)
+				i++
+				if c == '\\' && i < len(input) {
+					quoted.WriteByte(input[i])
+					i++
+				} else if c == '"' {
+					break
+				}
+			}
+			continue
+		}
+		if isJSON5IdentifierStart(input[i]) {
+			start := i
+			i++
+			for i < len(input) && isJSON5IdentifierPart(input[i]) {
+				i++
+			}
+			end := i
+			for i < len(input) && (input[i] == ' ' || input[i] == '\t' || input[i] == '\r' || input[i] == '\n') {
+				i++
+			}
+			if i < len(input) && input[i] == ':' {
+				quoted.WriteString(strconv.Quote(string(input[start:end])))
+			} else {
+				quoted.Write(input[start:end])
+			}
+			continue
+		}
+		quoted.WriteByte(input[i])
+		i++
+	}
+	return stripTrailingCommas(quoted.Bytes())
+}
+
+func isJSON5IdentifierStart(c byte) bool {
+	return c == '_' || c == '$' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+
+func isJSON5IdentifierPart(c byte) bool {
+	return isJSON5IdentifierStart(c) || (c >= '0' && c <= '9')
 }
 
 // ParseCopilotBytes supports GitHub Copilot CLI's mcpServers object and its
@@ -249,6 +367,90 @@ func ParseOpenCodeBytes(data []byte) ([]*Server, error) {
 		}
 	}
 	return servers, nil
+}
+
+// ParseOpenClawBytes extracts OpenClaw-managed and node-hosted MCP servers
+// from openclaw.json. OpenClaw uses JSON5, so comments and trailing commas are
+// accepted just like the other JSONC-compatible config readers.
+func ParseOpenClawBytes(data []byte) ([]*Server, error) {
+	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
+	cleaned := stripTrailingCommas(stripJSONC(data))
+	var root map[string]json.RawMessage
+	if err := json.Unmarshal(cleaned, &root); err != nil {
+		return nil, err
+	}
+	var out []*Server
+	for _, key := range []string{"mcp", "nodeHost"} {
+		var section map[string]json.RawMessage
+		if err := json.Unmarshal(root[key], &section); err != nil {
+			continue
+		}
+		if key == "nodeHost" {
+			var nodeMCP map[string]json.RawMessage
+			if err := json.Unmarshal(section["mcp"], &nodeMCP); err != nil {
+				continue
+			}
+			section = nodeMCP
+		}
+		var entries map[string]json.RawMessage
+		if err := json.Unmarshal(section["servers"], &entries); err != nil {
+			continue
+		}
+		names := make([]string, 0, len(entries))
+		for name := range entries {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			server, err := decodeOpenClawServer(name, entries[name])
+			if err == nil && server != nil {
+				out = append(out, server)
+			}
+		}
+	}
+	return out, nil
+}
+
+type openClawServerDTO struct {
+	Command          string            `json:"command"`
+	Args             []string          `json:"args"`
+	Env              map[string]string `json:"env"`
+	URL              string            `json:"url"`
+	Transport        string            `json:"transport"`
+	Headers          map[string]string `json:"headers"`
+	Cwd              string            `json:"cwd"`
+	WorkingDirectory string            `json:"workingDirectory"`
+}
+
+func decodeOpenClawServer(name string, raw json.RawMessage) (*Server, error) {
+	var dto openClawServerDTO
+	if err := json.Unmarshal(raw, &dto); err != nil {
+		return nil, err
+	}
+	server := &Server{
+		Name: name, Command: dto.Command, Args: dto.Args, Env: dto.Env,
+		URL: dto.URL, Headers: dto.Headers,
+		Cwd: dto.Cwd, Raw: append(json.RawMessage(nil), raw...),
+	}
+	if server.Cwd == "" {
+		server.Cwd = dto.WorkingDirectory
+	}
+	if dto.Command != "" {
+		server.Transport = TransportStdio
+		return server, nil
+	}
+	if dto.URL == "" {
+		return nil, nil
+	}
+	switch strings.ToLower(dto.Transport) {
+	case "", "sse":
+		server.Transport = TransportSSE
+	case "http", "streamable-http", "streamablehttp":
+		server.Transport = TransportHTTP
+	default:
+		return nil, nil
+	}
+	return server, nil
 }
 
 type openCodeServerDTO struct {

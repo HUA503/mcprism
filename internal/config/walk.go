@@ -13,6 +13,7 @@ var knownConfigNames = map[string]bool{
 	".mcp.json":                  true,
 	"opencode.json":              true,
 	"opencode.jsonc":             true,
+	"openclaw.json":              true,
 }
 
 func isConfigName(base string) bool {
@@ -53,6 +54,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 				(filepath.Base(root) == ".gemini" && filepath.Clean(filepath.Dir(p)) == filepath.Clean(root)))
 		isQwenConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".qwen"
 		isAntigravityConfig := d.Name() == "mcp_config.json" && isAntigravityConfigPath(p)
+		isOpenClawConfig := d.Name() == "openclaw.json"
 		isOpenCodeConfig := d.Name() == "opencode.json" || d.Name() == "opencode.jsonc"
 		isJunieConfig := d.Name() == "mcp.json" &&
 			filepath.Base(filepath.Dir(p)) == "mcp" &&
@@ -64,7 +66,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isTraeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".trae"
 		isContinueConfig := isContinueConfigPath(p)
 		isGooseConfig := isGooseConfigPath(p)
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig {
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig {
 			return nil
 		}
 		client := "walk"
@@ -76,6 +78,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "qwen-code"
 		} else if isAntigravityConfig {
 			client = "antigravity"
+		} else if isOpenClawConfig {
+			client = "openclaw"
 		} else if isOpenCodeConfig {
 			client = "opencode"
 		} else if isJunieConfig {

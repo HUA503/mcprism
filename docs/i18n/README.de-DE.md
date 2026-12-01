@@ -401,6 +401,8 @@ Gemini CLI wird ebenfalls automatisch erkannt: für Benutzer (`~/.gemini/setting
 
 OpenCode wird ebenfalls unterstützt: Server aus `mcp.servers` in `opencode.json(c)` werden in Benutzer-, Projekt- und Systemkonfigurationen erkannt.
 
+OpenClaw wird ebenfalls unterstützt: erkannt werden `~/.openclaw/openclaw.json`, ein über `OPENCLAW_CONFIG_PATH` festgelegter Pfad und projektbezogene `openclaw.json`-Dateien. Geparst werden `mcp.servers` und `nodeHost.mcp.servers` mit stdio, Streamable HTTP und älterem SSE.
+
 ## CI/CD
 
 Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:

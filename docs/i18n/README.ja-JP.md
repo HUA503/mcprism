@@ -401,6 +401,8 @@ Gemini CLI のユーザー設定（`~/.gemini/settings.json`）、プロジェ�
 
 OpenCode にも対応しています。`opencode.json(c)` の `mcp.servers` を解析し、ユーザー、プロジェクト、システムの設定を検出します。
 
+OpenClaw にも対応しています。`~/.openclaw/openclaw.json`、`OPENCLAW_CONFIG_PATH` で指定したカスタムパス、プロジェクトの `openclaw.json` を検出します。`mcp.servers` と `nodeHost.mcp.servers` を解析し、stdio、Streamable HTTP、旧式の SSE に対応します。
+
 ## CI/CD
 
 `ci` プロファイルでパイプライン内の危険なサーバーをブロック：

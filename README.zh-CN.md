@@ -259,7 +259,7 @@ GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。H
 ## 快速开始
 
 ```sh
-# 自动发现 Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenCode、Roo Code 等客户端的配置
+# 自动发现 Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、OpenCode、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -570,6 +570,8 @@ Gemini CLI 还会自动发现系统默认配置和系统设置：Linux 路径为
 Qwen Code 也会读取系统默认配置和系统设置：Linux 路径为 `/etc/qwen-code/system-defaults.json` 与 `/etc/qwen-code/settings.json`，macOS 路径为 `/Library/Application Support/QwenCode/system-defaults.json` 与 `/Library/Application Support/QwenCode/settings.json`，Windows 路径为 `%ProgramData%/qwen-code/system-defaults.json` 与 `%ProgramData%/qwen-code/settings.json`。可用 `QWEN_CODE_SYSTEM_DEFAULTS_PATH` 和 `QWEN_CODE_SYSTEM_SETTINGS_PATH` 分别覆盖系统路径。
 
 OpenCode 自动发现用户配置 `~/.config/opencode/opencode.json(c)`、项目配置 `opencode.json(c)` 与 `.opencode/opencode.json(c)`，以及 Linux `/etc/opencode/`、macOS `/Library/Application Support/opencode/`、Windows `%ProgramData%/opencode/` 下的系统配置。
+
+OpenClaw 从 `~/.openclaw/openclaw.json` 自动发现 MCP 服务；可通过 `OPENCLAW_CONFIG_PATH` 指向自定义配置，也会扫描项目中的 `openclaw.json`。解析器同时识别 `mcp.servers` 和节点侧的 `nodeHost.mcp.servers`，支持 stdio、Streamable HTTP 与旧版 SSE 配置。
 
 Cline CLI 会自动检查 `~/.cline/data/settings/cline_mcp_settings.json`。
 如果 Cline 使用自定义路径，可设置 `CLINE_MCP_SETTINGS_PATH`；旧版 VS Code

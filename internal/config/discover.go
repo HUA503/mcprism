@@ -164,6 +164,14 @@ func globalCandidates() []candPath {
 		add("opencode", "global", filepath.Join(openCodeUserDir, name))
 	}
 
+	// OpenClaw reads its JSON5 configuration from ~/.openclaw/openclaw.json;
+	// OPENCLAW_CONFIG_PATH can point at a custom active config file.
+	openClawConfig := os.Getenv("OPENCLAW_CONFIG_PATH")
+	if openClawConfig == "" {
+		openClawConfig = filepath.Join(home, ".openclaw", "openclaw.json")
+	}
+	add("openclaw", "global", openClawConfig)
+
 	// Junie CLI and the JetBrains IDE plugin share this MCP configuration.
 	junieHome := os.Getenv("JUNIE_HOME")
 	if junieHome == "" {
@@ -318,6 +326,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".trae", "mcp.json"), "trae", "project"},
 			candPath{filepath.Join(d, "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, "opencode.jsonc"), "opencode", "project"},
+			candPath{filepath.Join(d, "openclaw.json"), "openclaw", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".codex", "config.toml"), "codex", "project"},

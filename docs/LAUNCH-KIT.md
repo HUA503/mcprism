@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.53 discovers Goose's MCP extensions from its YAML config on macOS, Linux, and Windows. v0.43.52 added VS Code user-profile discovery. See the [v0.43.53 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.53).
+**Latest improvement:** v0.43.54 discovers OpenClaw's managed and node-hosted MCP servers from its JSON5 configuration, including custom config paths. v0.43.53 added Goose YAML discovery. See the [v0.43.54 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.54).
 
 ## The hook
 
@@ -33,8 +33,7 @@ in local module packages; Rust directory scans follow explicitly imported
 helpers inside the same Cargo package. Both have bounded traversal. It
 automatically discovers configs from Claude, Codex, Cursor, VS Code, Windsurf,
 Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
-GitHub Copilot CLI, Trae, and
-Zed.
+GitHub Copilot CLI, Trae, OpenClaw, and Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
 tool definitions; the lock stores tool names and fingerprints, not the
 definitions themselves. The GitHub Action can enforce that check in CI.
