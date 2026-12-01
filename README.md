@@ -55,7 +55,7 @@ probing is strictly opt-in (`--dynamic` / `--probe`).
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.45" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
+  <img src="assets/demo.gif?v=0.43.46" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
 </p>
 
 <p align="center">
@@ -266,7 +266,7 @@ Batch review across many servers (static mode):
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # Pin a release instead of installing the latest one
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.45 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.46 sh
 ```
 
 ```powershell
@@ -274,7 +274,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Pin a release instead of installing the latest one
-$env:MC_PRISM_VERSION = "v0.43.45"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.46"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -334,7 +334,7 @@ Release archives from v0.43.33 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
+# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -457,7 +457,7 @@ from command errors.
 Scanning two local servers in static mode:
 
 ```text
-◆ mcprism   v0.43.45 · 2026-12-01
+◆ mcprism   v0.43.46 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -757,7 +757,7 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 ## Supported clients & transports
 
 mcprism reads the JSON/JSONC MCP config used by Claude Desktop, Claude Code,
-GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Junie, JetBrains Air, Zed, Cursor,
+GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
 VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global
@@ -768,6 +768,8 @@ config (plus the legacy `mcp.json` locations), Gemini CLI's
 Continue YAML is also discovered in `~/.continue/config.yaml` and project
 `.continue/config.yaml`; JSON/JSONC and YAML server files are discovered under
 `~/.continue/mcpServers/` and project `.continue/mcpServers/` directories.
+Trae project servers are discovered from `.trae/mcp.json`; Trae requires its
+**Enable Project MCP** setting for the IDE itself to load that project config.
 Zed uses `context_servers`
 in `~/.config/zed/settings.json` (or `~/.zed/settings.json` on macOS) and
 `.zed/settings.json` for projects, including profile-specific server maps.
@@ -848,7 +850,7 @@ configs are checked before they are committed:
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.45
+  rev: v0.43.46
   hooks:
     - id: mcprism
 ```
@@ -883,7 +885,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.45
+        uses: HUA503/mcprism@v0.43.46
         with:
           target: mcp.json
           source-target: ./server

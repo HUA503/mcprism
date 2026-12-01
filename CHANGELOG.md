@@ -6,6 +6,12 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.46] - 2026-12-01
+
+### Improved
+
+- Automatically discover Trae project MCP configs at `.trae/mcp.json`.
+
 ## [0.43.45] - 2026-12-01
 
 ### Improved

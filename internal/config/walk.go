@@ -32,7 +32,7 @@ func skipDirName(name string) bool {
 
 // WalkDir recursively finds and parses MCP config files under root. It looks
 // for the common config names, Codex TOML config files, Gemini CLI settings,
-// OpenCode, JetBrains Air and Continue configs, and any *.mcp.json file,
+// OpenCode, JetBrains Air, Trae and Continue configs, and any *.mcp.json file,
 // skipping dependency and build directories.
 func WalkDir(root string) ([]*ClientFile, error) {
 	var out []*ClientFile
@@ -61,8 +61,9 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isRooCodeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".roo"
 		isCopilotProjectConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".github"
 		isZedConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".zed"
+		isTraeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".trae"
 		isContinueConfig := isContinueConfigPath(p)
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isContinueConfig {
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig {
 			return nil
 		}
 		client := "walk"
@@ -86,6 +87,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "github-copilot-cli"
 		} else if isZedConfig {
 			client = "zed"
+		} else if isTraeConfig {
+			client = "trae"
 		} else if isContinueConfig {
 			client = "continue"
 		} else if d.Name() == ".mcp.json" {

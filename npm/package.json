@@ -1,6 +1,6 @@
 {
   "name": "mcprism",
-  "version": "0.43.45",
+  "version": "0.43.46",
   "description": "Offline-first MCP server security scanner CLI",
   "license": "MIT",
   "repository": {

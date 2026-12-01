@@ -296,6 +296,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".gemini", "settings.json"), "gemini-cli", "project"},
 			candPath{filepath.Join(d, ".qwen", "settings.json"), "qwen-code", "project"},
 			candPath{filepath.Join(d, ".agents", "mcp_config.json"), "antigravity", "project"},
+			candPath{filepath.Join(d, ".trae", "mcp.json"), "trae", "project"},
 			candPath{filepath.Join(d, "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},

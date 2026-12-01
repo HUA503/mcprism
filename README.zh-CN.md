@@ -33,7 +33,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.45" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
+  <img src="assets/demo.gif?v=0.43.46" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
 </p>
 
 <p align="center">
@@ -186,7 +186,7 @@ mcprism vet server.py            # 审查单个文件
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # 固定安装版本，不使用 latest
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.45 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.46 sh
 ```
 
 ```powershell
@@ -194,7 +194,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
-$env:MC_PRISM_VERSION = "v0.43.45"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.46"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -243,7 +243,7 @@ GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。H
 ## 快速开始
 
 ```sh
-# 自动发现 Claude、Codex、Antigravity、Qwen Code、Kiro、Amazon Q、GitHub Copilot CLI、Zed、Gemini CLI、OpenCode、Roo Code 等客户端的配置
+# 自动发现 Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Zed、Gemini CLI、OpenCode、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -361,7 +361,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 以静态模式扫描两个本地 server：
 
 ```text
-◆ mcprism   v0.43.45 · 2026-12-01
+◆ mcprism   v0.43.46 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -529,6 +529,8 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 
 ## 支持的客户端与传输
 
+Trae 项目级 MCP 配置会从 `.trae/mcp.json` 自动发现；要让 Trae IDE 加载该配置，还需在 IDE 设置中启用 **Enable Project MCP**。
+
 mcprism 能读取 Claude Desktop、Claude Code、Antigravity IDE/CLI、Junie、JetBrains Air、Kiro、Amazon Q Developer、GitHub Copilot CLI、Qwen Code、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Roo Code、Continue 等工具使用的 JSON/JSONC MCP 配置，也支持 Gemini CLI 的 `~/.gemini/settings.json`、项目级 `.gemini/settings.json` 和 Codex 的 TOML 配置。Qwen Code 支持用户级 `~/.qwen/settings.json`、项目级 `.qwen/settings.json` 及系统配置；`httpUrl` 会按 Streamable HTTP 端点检查。Antigravity 使用全局 `~/.gemini/config/mcp_config.json` 和项目 `.agents/mcp_config.json`，也会扫描插件目录中的 `mcp_config.json`；远程 `serverUrl` 或 `url` 按 Streamable HTTP 端点检查。Kiro IDE 和 CLI 共用全局 `~/.kiro/settings/mcp.json`，项目配置为 `.kiro/settings/mcp.json`；可用 `KIRO_HOME` 修改全局目录。Amazon Q Developer 检查全局 `~/.aws/amazonq/agents/default.json`、项目 `.amazonq/default.json` 和旧版 `mcp.json` 路径。Zed 使用 `context_servers`，支持用户级 `~/.config/zed/settings.json`（macOS 也检查 `~/.zed/settings.json`）、项目级 `.zed/settings.json` 以及 Agent Profile 内的 server。Copilot CLI 的用户级 server 位于 `~/.copilot/mcp-config.json`（也可通过 `$COPILOT_HOME` 自定义），项目级配置位于 `.mcp.json` 和 `.github/mcp.json`，支持 `mcpServers` 对象和项目配置的顶层 server map。OpenCode 使用 `opencode.json(c)` 中的 `mcp.servers`，本地命令数组、环境变量和远程 URL 也会转换成统一格式进行检查。它支持 `mcpServers` / `servers` 对象和数组，以及 Codex 的 `[mcp_servers.<name>]` 表。传输层支持 stdio、Streamable HTTP 和旧版 HTTP+SSE。
 
 Continue 的 YAML 配置也会自动发现：用户级 `~/.continue/config.yaml`、项目级 `.continue/config.yaml`，以及用户级 `~/.continue/mcpServers/` 和项目级 `.continue/mcpServers/` 下的 JSON、JSONC、YAML 文件；`.yml` 扩展名同样支持。
@@ -561,7 +563,7 @@ Roo Code 配置。全局扩展配置也会从 VS Code 兼容编辑器的存储�
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.45
+  rev: v0.43.46
   hooks:
     - id: mcprism
 ```
@@ -594,7 +596,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.45
+        uses: HUA503/mcprism@v0.43.46
         with:
           target: mcp.json
           source-target: ./server
