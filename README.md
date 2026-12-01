@@ -159,7 +159,7 @@ for static review; it never runs the downloaded code. Omit `--ref` to use the
 repository's default branch.
 
 <p align="center">
-  <img src="assets/vet.png?v=0.43.45" alt="mcprism vet catching a curl|sh launch command" width="94%">
+  <img src="assets/vet.png?v=0.43.48" alt="mcprism vet catching a curl|sh launch command" width="94%">
 </p>
 
 ## VS Code
@@ -712,7 +712,7 @@ analyzer and manual review. Rule details and more examples are in
 [docs/SAST.md](docs/SAST.md).
 
 <p align="center">
-  <img src="assets/sast.png?v=0.43.45" alt="mcprism source-code review findings" width="94%">
+  <img src="assets/sast.png?v=0.43.48" alt="mcprism source-code review findings" width="94%">
 </p>
 
 ## What it detects
