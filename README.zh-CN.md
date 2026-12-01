@@ -254,7 +254,15 @@ nix run github:HUA503/mcprism -- scan
 
 GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。Homebrew 从带校验值的源码包构建。也可以从 [releases](https://github.com/HUA503/mcprism/releases) 下载二进制（Linux/macOS/Windows 支持 amd64 和 arm64，Linux 另支持 ARMv7）。Nix flake 锁定了 nixpkgs 和 Go 依赖哈希，并从源码构建。
 
-从 v0.43.33 开始，发布包会附带可验证的构建来源证明。可在[安全政策](SECURITY.md)中查看验证方法。
+从 v0.43.33 开始，发布包会附带可验证的构建来源证明。除了安装脚本自动执行的 SHA-256 校验外，还可以安装 GitHub CLI 并验证下载包的来源：
+
+```sh
+gh attestation verify mcprism_linux_amd64.tar.gz \
+  --repo HUA503/mcprism \
+  --signer-workflow HUA503/mcprism/.github/workflows/release.yml
+```
+
+请将文件名换成对应平台的压缩包。详细说明见[安全政策](SECURITY.md)。
 
 ## 快速开始
 

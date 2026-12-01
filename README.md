@@ -346,8 +346,18 @@ builds from the tagged source and updates its formula during the release flow.
 The Nix flake builds from the tagged source with a locked nixpkgs input and a
 fixed Go dependency hash.
 
-Release archives from v0.43.33 onward include verifiable build provenance. See
-[SECURITY.md](SECURITY.md) for the optional verification command.
+Release archives from v0.43.33 onward include verifiable build provenance. To
+verify a downloaded archive (in addition to the installer's SHA-256 check),
+install the GitHub CLI and run:
+
+```sh
+gh attestation verify mcprism_linux_amd64.tar.gz \
+  --repo HUA503/mcprism \
+  --signer-workflow HUA503/mcprism/.github/workflows/release.yml
+```
+
+Replace the filename with the archive for your platform. See
+[SECURITY.md](SECURITY.md) for details.
 
 ## Quick start
 
