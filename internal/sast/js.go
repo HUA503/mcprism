@@ -1336,8 +1336,8 @@ func scanReachableJS(path string, entry handlerBlock, scopes *jsFunctionScopes) 
 	return out
 }
 
-// jsSimpleReturnedParams finds argument positions that can flow into a single,
-// unambiguous return expression. It intentionally skips helpers containing
+// jsSimpleReturnedParams finds argument positions that can flow into simple,
+// explicit return expressions. It intentionally skips helpers containing
 // nested functions because their return statements belong to a different scope.
 func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) (map[int]bool, bool) {
 	text := maskJSComments(joinLines(helper.lines))
@@ -1345,13 +1345,56 @@ func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) (
 	if regexp.MustCompile(`\bfunction\b|=>`).MatchString(structure) {
 		return nil, false
 	}
-	returns := regexp.MustCompile(`\breturn\b([^;\n]+)`).FindAllStringSubmatch(text, -1)
-	if len(returns) != 1 {
+	returnTokens := regexp.MustCompile(`\breturn\b`).FindAllStringIndex(structure, -1)
+	if len(returnTokens) == 0 {
 		return nil, false
 	}
-	expr := strings.TrimSpace(returns[0][1])
-	if expr == "" {
-		return nil, false
+	var returns []string
+	for _, token := range returnTokens {
+		start := token[1]
+		end := len(structure)
+		parenDepth, bracketDepth, braceDepth := 0, 0, 0
+		for i := start; i < len(structure); i++ {
+			switch structure[i] {
+			case '\n', '\r':
+				end = i
+				i = len(structure)
+			case ';':
+				if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+					end = i
+					i = len(structure)
+				}
+			case '(':
+				parenDepth++
+			case ')':
+				if parenDepth > 0 {
+					parenDepth--
+				}
+			case '[':
+				bracketDepth++
+			case ']':
+				if bracketDepth > 0 {
+					bracketDepth--
+				}
+			case '{':
+				braceDepth++
+			case '}':
+				if braceDepth == 0 && parenDepth == 0 && bracketDepth == 0 {
+					end = i
+					i = len(structure)
+				} else if braceDepth > 0 {
+					braceDepth--
+				}
+			}
+		}
+		if end == start || parenDepth != 0 || bracketDepth != 0 || braceDepth != 0 {
+			return nil, false
+		}
+		expr := strings.TrimSpace(text[start:end])
+		if expr == "" {
+			return nil, false
+		}
+		returns = append(returns, expr)
 	}
 	result := map[int]bool{}
 	for i, param := range helper.params {
@@ -1359,16 +1402,19 @@ func jsSimpleReturnedParams(helper handlerBlock, staticMaps map[string]string) (
 			continue
 		}
 		tainted := jsTaintedNames(helper.lines, []string{param}, staticMaps)
-		if !jsStaticMapLookup(expr, staticMaps, tainted) && jsExprControllable(expr, tainted) {
-			result[i] = true
+		for _, expr := range returns {
+			if !jsStaticMapLookup(expr, staticMaps, tainted) && jsExprControllable(expr, tainted) {
+				result[i] = true
+				break
+			}
 		}
 	}
 	return result, true
 }
 
-// jsHelperCallReturnTaint recognizes direct helper-call assignments. When the
-// helper has one understood return expression, only arguments that flow into
-// that return keep the assigned value tainted; other shapes fall back to the
+// jsHelperCallReturnTaint recognizes direct helper-call assignments. When all
+// of the helper's return expressions are understood, only arguments that flow
+// into a return keep the assigned value tainted; other shapes fall back to the
 // conservative expression-level rule.
 func jsHelperCallReturnTaint(expr string, tainted []string, staticMaps map[string]string, aliases, functions map[string]handlerBlock, staticMapsByPath map[string]map[string]string) (bool, bool) {
 	trimmedExpr := strings.TrimSpace(expr)

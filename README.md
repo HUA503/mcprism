@@ -637,11 +637,12 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   modules inside the scan root, within bounded depth, file count and source
   size. Direct `compilerOptions.paths` mappings from the root `tsconfig.json`
   are followed; inherited or nested tsconfig files are not loaded. For JS/TS,
-  taint also follows a helper's single explicit return expression when its
-  result is assigned directly to a local variable; multiple return paths,
-  nested functions and nested call expressions remain unsupported. For these
-  helpers, only arguments that reach the returned value stay tainted, so a
-  static allow-list lookup does not inherit taint from its key. Single-file
+  taint also follows a helper's simple explicit return expressions when its
+  result is assigned directly to a local variable; multiple simple return
+  paths are summarized when every return expression is understood. Nested
+  functions and unsupported expressions remain unsupported. For these helpers,
+  only arguments that reach a returned value stay tainted, so a static
+  allow-list lookup does not inherit taint from its key. Single-file
   scans use the file's parent directory as the root.
   Python follows explicitly imported helpers and their helper chains across
   same-directory modules and relative imports within marked parent packages,

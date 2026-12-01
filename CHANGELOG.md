@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.61] - 2026-12-01
+
+### Improved
+
+- Reduce JavaScript/TypeScript SAST false positives by tracking direct helper
+  assignments across multiple simple return paths.
+
 ## [0.43.60] - 2026-12-01
 
 ### Added
