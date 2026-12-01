@@ -3,6 +3,8 @@ package main
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/HUA503/mcprism/examples"
@@ -12,13 +14,16 @@ import (
 
 func demoCmd() *cobra.Command {
 	var format, output string
+	var includeSource bool
 	cmd := &cobra.Command{
 		Use:   "demo",
 		Short: "Try mcprism with built-in safe and vulnerable examples",
 		Long: `Run an offline scan of built-in MCP configuration examples.
 The demo does not read your configuration, start a server, or make network
 requests. Findings in the vulnerable example are expected; the command exits
-successfully after it renders the report.`,
+successfully after it renders the report. With --source, it also writes one
+embedded vulnerable source sample to a temporary directory, scans it statically,
+and removes the directory before exiting. The sample code is never executed.`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			names := []string{"clean.mcp.json", "vulnerable.mcp.json"}
@@ -42,6 +47,26 @@ successfully after it renders the report.`,
 				servers = append(servers, parsed...)
 				sources = append(sources, source)
 			}
+			if includeSource {
+				data, err := examples.FS.ReadFile("demo-sast/server.py")
+				if err != nil {
+					return fmt.Errorf("load built-in source demo: %w", err)
+				}
+				dir, err := os.MkdirTemp("", "mcprism-demo-source-")
+				if err != nil {
+					return fmt.Errorf("create temporary source demo: %w", err)
+				}
+				defer os.RemoveAll(dir)
+				path := filepath.Join(dir, "server.py")
+				if err := os.WriteFile(path, data, 0o600); err != nil {
+					return fmt.Errorf("write temporary source demo: %w", err)
+				}
+				servers = append(servers, &config.Server{
+					Name: "vulnerable-source-example", ProjectDir: dir,
+					Client: "demo", Scope: "example",
+				})
+				sources = append(sources, "embedded:examples/demo-sast/server.py")
+			}
 
 			err := audit(servers, sources, false, auditOpts{
 				format:  format,
@@ -56,5 +81,6 @@ successfully after it renders the report.`,
 	}
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json|sarif|md|html|junit|cyclonedx|csv")
 	cmd.Flags().StringVarP(&output, "output", "o", "", "write the report to a file instead of stdout")
+	cmd.Flags().BoolVar(&includeSource, "source", false, "also scan the built-in vulnerable source-code example")
 	return cmd
 }

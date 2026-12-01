@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.48] - 2026-12-01
+
+### Improved
+
+- Add `mcprism demo --source` to demonstrate offline source-code scanning from
+  the installed binary without a repository checkout.
+
 ## [0.43.47] - 2026-12-01
 
 ### Fixed

@@ -1,9 +1,9 @@
-// Package examples embeds the small config samples used by `mcprism demo`.
+// Package examples embeds the small config and source samples used by `mcprism demo`.
 package examples
 
 import "embed"
 
 // FS contains examples that are shipped inside the mcprism binary.
 //
-//go:embed clean.mcp.json vulnerable.mcp.json
+//go:embed clean.mcp.json vulnerable.mcp.json demo-sast/server.py
 var FS embed.FS

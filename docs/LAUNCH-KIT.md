@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.47](https://github.com/HUA503/mcprism/releases/tag/v0.43.47).**
+**Current release: [v0.43.48](https://github.com/HUA503/mcprism/releases/tag/v0.43.48).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.47 corrects the GitHub Action metadata to say it emits SARIF reports for a workflow to upload. The latest scan feature is v0.43.46's automatic discovery of Trae project configs at `.trae/mcp.json`; Trae must have **Enable Project MCP** turned on to load that config. See the [v0.43.47 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.47).
+**Latest improvement:** v0.43.48 adds `mcprism demo --source` so users can see a real source-code finding from the installed binary, without cloning the repo or running the sample. v0.43.47 also corrected the GitHub Action metadata to say it emits SARIF reports for a workflow to upload. The latest client addition is v0.43.46's automatic discovery of Trae project configs at `.trae/mcp.json`; Trae must have **Enable Project MCP** turned on to load that config. See the [v0.43.48 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.48).
 
 ## The hook
 
