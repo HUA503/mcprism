@@ -538,7 +538,8 @@ It recognizes the common SDKs and frameworks:
 - JavaScript/TypeScript: `McpServer` from `@modelcontextprotocol/server` (SDK
   v2) or `@modelcontextprotocol/sdk` (SDK v1), with `registerTool(...)` and
   legacy `.tool(...)` registrations, the
-  low-level `Server.setRequestHandler`, and concise or block-bodied callbacks.
+  low-level `Server.setRequestHandler`, concise or block-bodied callbacks, and
+  stable same-file handler functions passed by name.
 - Python: the `FastMCP` `@mcp.tool()` decorator and the low-level `call_tool`
   handler.
 - Go: mcp-go `server.AddTool` / `mcp.AddTool` inline callbacks, directly named

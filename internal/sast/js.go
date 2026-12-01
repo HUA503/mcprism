@@ -80,7 +80,7 @@ func analyzeJSWithPathAliasesDetailed(path, root string, pathAliases []jsPathAli
 		files:       1,
 	}
 	buildJSFunctionScope(path, src, 0, scopes)
-	for _, b := range extractJSHandlers(maskJSComments(src)) {
+	for _, b := range extractJSHandlers(maskJSComments(src), scopes.functions[filepath.Clean(path)]) {
 		b.path = path
 		out = append(out, scanReachableJS(path, b, scopes)...)
 	}
@@ -864,7 +864,7 @@ func jsExportedFunctionNames(src string) map[string]bool {
 	return names
 }
 
-func extractJSHandlers(src string) []handlerBlock {
+func extractJSHandlers(src string, functions map[string]handlerBlock) []handlerBlock {
 	var blocks []handlerBlock
 	structure := maskJSCode(src)
 	for _, m := range jsHandlerRe.FindAllStringIndex(structure, -1) {
@@ -876,6 +876,15 @@ func extractJSHandlers(src string) []handlerBlock {
 		argText := src[openParen+1 : closeParen]
 		body, params := jsHandlerBody(src, openParen, closeParen)
 		if body == nil {
+			args := splitCallArgs(argText)
+			if len(args) == 0 {
+				continue
+			}
+			helper, ok := jsStableRegisteredHandler(src, args[len(args)-1], functions)
+			if !ok {
+				continue
+			}
+			blocks = append(blocks, helper)
 			continue
 		}
 		name := firstString(argText)
@@ -885,6 +894,39 @@ func extractJSHandlers(src string) []handlerBlock {
 		blocks = append(blocks, handlerBlock{name: name, params: params, jsParams: append([]string(nil), params...), lines: body})
 	}
 	return blocks
+}
+
+func jsStableRegisteredHandler(src, expression string, functions map[string]handlerBlock) (handlerBlock, bool) {
+	name := strings.TrimSpace(expression)
+	if !regexp.MustCompile(`^[A-Za-z_$][\w$]*$`).MatchString(name) {
+		return handlerBlock{}, false
+	}
+	helper, ok := functions[name]
+	if !ok {
+		return handlerBlock{}, false
+	}
+	structure := maskJSCode(src)
+	quoted := regexp.QuoteMeta(name)
+	functionDecl := regexp.MustCompile(`\bfunction\s+` + quoted + `\s*\(`).MatchString(structure)
+	constArrowDecl := regexp.MustCompile(`\bconst\s+` + quoted + `(?:\s*:\s*[^=]+)?\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>`).MatchString(structure)
+	if !functionDecl && !constArrowDecl {
+		return handlerBlock{}, false
+	}
+	declarations := 0
+	for _, declaration := range jsLocalDeclRe.FindAllStringSubmatch(structure, -1) {
+		if declaration[1] == name {
+			declarations++
+		}
+	}
+	if declarations != 1 {
+		return handlerBlock{}, false
+	}
+	assignment := regexp.MustCompile(`(?:^|[^A-Za-z0-9_$.])` + quoted + `(?:\s*:\s*[^=;\n]+)?\s*(?:=|\+=|-=|\*=|/=|\|\|=|&&=|\?\?=)(?!=|>)`)
+	assignments := len(assignment.FindAllStringIndex(structure, -1))
+	if functionDecl && assignments != 0 || constArrowDecl && assignments != 1 {
+		return handlerBlock{}, false
+	}
+	return helper, true
 }
 
 func jsHandlerBody(src string, from, to int) ([]srcLine, []string) {

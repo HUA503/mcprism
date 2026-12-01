@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.43] - 2026-12-01
+
+### Improved
+
+- Follow stable same-file JavaScript/TypeScript handler functions passed by
+  name to MCP tool registration APIs, extending source review beyond inline
+  callbacks.
+
 ## [0.43.42] - 2026-12-01
 
 ### Improved
