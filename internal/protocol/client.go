@@ -319,6 +319,16 @@ func (c *Client) ListTools(ctx context.Context) ([]Tool, error) {
 type Resource struct {
 	URI         string `json:"uri"`
 	Name        string `json:"name,omitempty"`
+	Title       string `json:"title,omitempty"`
+	Description string `json:"description,omitempty"`
+	MIMEType    string `json:"mimeType,omitempty"`
+}
+
+// ResourceTemplate is a parameterized MCP resource definition.
+type ResourceTemplate struct {
+	URITemplate string `json:"uriTemplate"`
+	Name        string `json:"name,omitempty"`
+	Title       string `json:"title,omitempty"`
 	Description string `json:"description,omitempty"`
 	MIMEType    string `json:"mimeType,omitempty"`
 }
@@ -336,6 +346,20 @@ func (c *Client) ListResources(ctx context.Context) ([]Resource, error) {
 	var out []Resource
 	err := c.listAll(ctx, "resources/list", "resources", func(raw json.RawMessage) error {
 		var r Resource
+		if err := json.Unmarshal(raw, &r); err != nil {
+			return err
+		}
+		out = append(out, r)
+		return nil
+	})
+	return out, err
+}
+
+// ListResourceTemplates returns all parameterized resources (across pages).
+func (c *Client) ListResourceTemplates(ctx context.Context) ([]ResourceTemplate, error) {
+	var out []ResourceTemplate
+	err := c.listAll(ctx, "resources/templates/list", "resourceTemplates", func(raw json.RawMessage) error {
+		var r ResourceTemplate
 		if err := json.Unmarshal(raw, &r); err != nil {
 			return err
 		}

@@ -170,12 +170,21 @@ func metadataPoisoningRules(in Input) []Finding {
 	}
 
 	for _, r := range in.Resources {
-		scan := strings.Join([]string{r.URI, r.Name, r.Description, r.MIMEType}, "\n")
+		scan := strings.Join([]string{r.URI, r.Name, r.Title, r.Description, r.MIMEType}, "\n")
 		loc := "resource:" + r.Name
 		if strings.TrimSpace(r.Name) == "" {
 			loc = "resource:" + r.URI
 		}
 		f = append(f, scanMetadata(in.Server.Name, "resource", loc, scan)...)
+	}
+
+	for _, r := range in.ResourceTemplates {
+		scan := strings.Join([]string{r.URITemplate, r.Name, r.Title, r.Description, r.MIMEType}, "\n")
+		loc := "resource-template:" + r.Name
+		if strings.TrimSpace(r.Name) == "" {
+			loc = "resource-template:" + r.URITemplate
+		}
+		f = append(f, scanMetadata(in.Server.Name, "resource template", loc, scan)...)
 	}
 
 	for _, p := range in.Prompts {
@@ -196,8 +205,8 @@ func metadataPoisoningRules(in Input) []Finding {
 }
 
 // scanMetadata runs the shared poisoning checks (MCP201–MCP205) over one
-// metadata blob. kind is "tool", "resource" or "prompt" and only adjusts the
-// wording and location shown in the report.
+// metadata blob. kind is "tool", "resource", "resource template" or "prompt"
+// and only adjusts the wording and location shown in the report.
 func scanMetadata(server, kind, loc, scan string) []Finding {
 	var f []Finding
 	noun := kind

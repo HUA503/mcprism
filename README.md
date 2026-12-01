@@ -33,9 +33,9 @@ servers. It looks at a server from three angles:
    (SSRF) and filesystem paths, plus checks for hardcoded secrets. Eval and
    unsafe deserialization checks apply to languages with those sinks.
 3. **Runtime** — it negotiates the current stateless MCP protocol or the legacy
-   handshake, then lists tools, resources and prompts and checks their
-   metadata for poisoning. `--read-content` also requests bounded resource and
-   prompt text. Neither mode calls tools.
+   handshake, then lists tools, resources, parameterized resource templates
+   and prompts and checks their metadata for poisoning. `--read-content` also
+   requests bounded resource and prompt text. Neither mode calls tools.
 
 Every server gets a list of findings, a 0–100 score and an A–F grade. mcprism
 ships as one Go binary with no runtime dependencies. Local config and source
@@ -449,7 +449,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--project-only` (`scan`) | Auto-discover project configs and skip global client configs. Use `--project DIR` to start discovery from another directory. |
 | `-i, --interactive` | Browse findings in a TUI |
 | `--transport` | Force `http` (Streamable HTTP) or `sse` (legacy) for URLs |
-| `--dynamic` (`scan`) | Probe live servers: launch/connect and enumerate tools, resources and prompts. Starts the target process, which may run code or reach the network; run it in a sandbox |
+| `--dynamic` (`scan`) | Probe live servers: launch/connect and enumerate tools, resources, resource templates and prompts. Starts the target process, which may run code or reach the network; run it in a sandbox |
 | `--probe` (`vet`) | Launch/connect and enumerate tools; runs the target, prefer a sandbox |
 | `--read-content` | With `scan --dynamic`, `vet --probe`, or `inspect`, request text from up to 10 resources and 10 prompts (1 MiB total) and scan it for prompt injection. Required-argument prompts are skipped. This does not call tools; raw content is not included in reports. |
 | `--inherit-env` | When spawning a server for probing, pass through the full parent environment. Default is a small safe allowlist, so credentials in your shell are not handed to an untrusted server |

@@ -54,10 +54,10 @@ func RenderMarkdown(r *Report) string {
 
 	s := r.Summary
 	b.WriteString("## Summary\n\n")
-	b.WriteString("| Servers | Reachable | Tools | Findings | Coverage warnings | CRIT | HIGH | MED | LOW |\n")
-	b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
-	b.WriteString(fmt.Sprintf("| %d | %d | %d | %d | %d | %d | %d | %d | %d |\n\n",
-		s.Servers, s.Connected, s.Tools, s.Findings, s.CoverageWarnings, s.Critical, s.High, s.Medium, s.Low))
+	b.WriteString("| Servers | Reachable | Tools | Resource templates | Findings | Coverage warnings | CRIT | HIGH | MED | LOW |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString(fmt.Sprintf("| %d | %d | %d | %d | %d | %d | %d | %d | %d | %d |\n\n",
+		s.Servers, s.Connected, s.Tools, s.ResourceTemplates, s.Findings, s.CoverageWarnings, s.Critical, s.High, s.Medium, s.Low))
 
 	for _, res := range r.Results {
 		srv := res.Server

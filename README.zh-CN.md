@@ -18,7 +18,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 
 1. **配置**：客户端如何启动或连接它——版本是否固定、是否明文传输、配置里有没有凭据、是否指向云元数据或内网。
 2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
-3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、prompts，并检查元数据是否被投毒；显式开启 `--read-content` 时还会读取有限的正文。它不会调用任何工具。
+3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、参数化资源模板和 prompts，并检查元数据是否被投毒；显式开启 `--read-content` 时还会读取有限的正文。它不会调用任何工具。
 
 每个 server 都会得到一份发现清单、一个 0–100 的分数和一个 A–F 的评级。整个工具是一个 Go 二进制，没有运行时依赖。本地配置和源码扫描完全离线；`registry` 命令会主动连接官方 Registry 获取公开元数据，但不会启动或连接条目中的 server。动态探测必须显式开启（`--dynamic` / `--probe`）。
 
@@ -353,7 +353,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | `--project-only`（`scan`） | 只自动发现项目级配置，跳过用户级配置。用 `--project DIR` 指定起始目录。 |
 | `-i, --interactive` | 在 TUI 中浏览发现 |
 | `--transport` | 对 URL 强制使用 `http`（Streamable HTTP）或 `sse`（旧版） |
-| `--dynamic`（`scan`） | 动态探测在线 server：启动/连接并列出 tools/resources/prompts。会启动目标进程，可能执行代码或联网，请在沙箱里运行 |
+| `--dynamic`（`scan`） | 动态探测在线 server：启动/连接并列出 tools/resources/资源模板/prompts。会启动目标进程，可能执行代码或联网，请在沙箱里运行 |
 | `--probe`（`vet`） | 真正启动/连接并枚举工具；会运行目标，建议在沙箱内进行 |
 | `--read-content` | 与 `scan --dynamic`、`vet --probe` 或 `inspect` 一起使用：最多请求 10 个 resource 和 10 个 prompt，正文总量上限 1 MiB，并扫描提示注入。需要必填参数的 prompt 会跳过。不会调用工具，报告不保存正文原文。 |
 | `--inherit-env` | 动态探测拉起 server 时透传当前完整环境变量。默认只给一小份安全白名单，避免把 shell 里的凭据交给不可信 server |

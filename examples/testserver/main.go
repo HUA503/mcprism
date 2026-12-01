@@ -168,6 +168,8 @@ func main() {
 			}
 		case "resources/list":
 			respond(r.ID, resourcesResult)
+		case "resources/templates/list":
+			respond(r.ID, json.RawMessage(`{"resourceTemplates":[]}`))
 		case "resources/read":
 			var p struct {
 				URI string `json:"uri"`

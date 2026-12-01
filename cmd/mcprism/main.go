@@ -227,6 +227,14 @@ func printInspection(in rules.Input, findings []rules.Finding) {
 	for _, r := range in.Resources {
 		fmt.Printf("  - %s  %s\n", r.URI, dim(r.Description))
 	}
+	fmt.Printf("\nresource templates (%d):\n", len(in.ResourceTemplates))
+	for _, r := range in.ResourceTemplates {
+		name := r.Name
+		if name == "" {
+			name = r.URITemplate
+		}
+		fmt.Printf("  - %s  %s\n", name, dim(r.Description))
+	}
 	fmt.Printf("\nprompts (%d):\n", len(in.Prompts))
 	for _, p := range in.Prompts {
 		fmt.Printf("  - %s  %s\n", p.Name, dim(p.Description))
@@ -412,6 +420,11 @@ func probeServer(parent context.Context, srv *config.Server, timeout time.Durati
 		in.EnumErr = append(in.EnumErr, "resources/list: "+err.Error())
 	} else {
 		in.Resources = resources
+	}
+	if templates, err := cli.ListResourceTemplates(cctx); err != nil {
+		in.EnumErr = append(in.EnumErr, "resources/templates/list: "+err.Error())
+	} else {
+		in.ResourceTemplates = templates
 	}
 	if prompts, err := cli.ListPrompts(cctx); err != nil {
 		in.EnumErr = append(in.EnumErr, "prompts/list: "+err.Error())

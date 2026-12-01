@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Improved
+
+- Enumerate paginated MCP resource templates and check their metadata for
+  prompt injection; include template counts in scan reports.
+
 ## [0.43.61] - 2026-12-01
 
 ### Improved

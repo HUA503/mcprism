@@ -141,9 +141,9 @@ main{max-width:none;padding:0}
 	b.WriteString(fmt.Sprintf(`<div class="ring" style="--pct:%d;--ring:%s"><div class="ring-hole"><span class="ring-grade">%s</span><span class="ring-score">%d / 100</span></div></div>`,
 		overallScore, gradeHex(overallGrade), overallGrade, overallScore))
 	b.WriteString(fmt.Sprintf(`<div class="ov-body"><div class="ov-label">OVERALL RISK</div>
-<div class="ov-line">%d servers · %d reachable · %d tools</div>
+<div class="ov-line">%d servers · %d reachable · %d tools · %d resource templates</div>
 <div class="ov-line">%d findings · %d critical · %d high · %d medium · %d low</div>`,
-		s.Servers, s.Connected, s.Tools, s.Findings, s.Critical, s.High, s.Medium, s.Low))
+		s.Servers, s.Connected, s.Tools, s.ResourceTemplates, s.Findings, s.Critical, s.High, s.Medium, s.Low))
 	if s.CoverageWarnings > 0 {
 		b.WriteString(fmt.Sprintf(`<div class="ov-line">%d SAST coverage warnings</div>`, s.CoverageWarnings))
 	}
@@ -165,6 +165,7 @@ main{max-width:none;padding:0}
 	stat("", fmt.Sprint(s.Servers), "servers")
 	stat("", fmt.Sprint(s.Connected), "reachable")
 	stat("", fmt.Sprint(s.Tools), "tools")
+	stat("", fmt.Sprint(s.ResourceTemplates), "resource templates")
 	stat("crit", fmt.Sprint(s.Critical), "critical")
 	stat("high", fmt.Sprint(s.High), "high")
 	stat("med", fmt.Sprint(s.Medium), "medium")
