@@ -121,6 +121,16 @@ func globalCandidates() []candPath {
 		}
 	}
 
+	// Goose stores user MCP extensions in its config.yaml. Its Windows app
+	// keeps the same file under %APPDATA%/Block/goose/config/.
+	gooseConfig := filepath.Join(home, ".config", "goose", "config.yaml")
+	if runtime.GOOS == "windows" {
+		gooseConfig = filepath.Join(cfgDir, "Block", "goose", "config", "config.yaml")
+	} else if xdgConfigHome := os.Getenv("XDG_CONFIG_HOME"); filepath.IsAbs(xdgConfigHome) {
+		gooseConfig = filepath.Join(xdgConfigHome, "goose", "config.yaml")
+	}
+	add("goose", "global", gooseConfig)
+
 	// Zed MCP servers are stored in the user's settings file.
 	add("zed", "global", filepath.Join(cfgDir, "zed", "settings.json"))
 	add("zed", "global", filepath.Join(home, ".config", "zed", "settings.json"))

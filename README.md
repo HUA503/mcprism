@@ -352,7 +352,7 @@ Release archives from v0.43.33 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Zed, Gemini CLI, OpenCode, ...
+# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -786,6 +786,10 @@ config (plus the legacy `mcp.json` locations), Gemini CLI's
 Continue YAML is also discovered in `~/.continue/config.yaml` and project
 `.continue/config.yaml`; JSON/JSONC and YAML server files are discovered under
 `~/.continue/mcpServers/` and project `.continue/mcpServers/` directories.
+Goose uses YAML too: its user MCP extensions are read from
+`~/.config/goose/config.yaml` (or `%APPDATA%/Block/goose/config/config.yaml`
+on Windows) under the top-level `extensions` key. On Linux,
+`XDG_CONFIG_HOME` overrides the default `~/.config` directory.
 Trae project servers are discovered from `.trae/mcp.json`; Trae requires its
 **Enable Project MCP** setting for the IDE itself to load that project config.
 Zed uses `context_servers`

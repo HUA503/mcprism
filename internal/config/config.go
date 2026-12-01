@@ -92,7 +92,9 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		return nil, err
 	}
 	var servers []*Server
-	if strings.EqualFold(filepath.Ext(path), ".toml") {
+	if client == "goose" {
+		servers, err = ParseGooseYAML(data)
+	} else if strings.EqualFold(filepath.Ext(path), ".toml") {
 		servers, err = ParseCodexTOML(data)
 	} else if strings.EqualFold(filepath.Ext(path), ".yaml") || strings.EqualFold(filepath.Ext(path), ".yml") {
 		servers, err = ParseContinueYAML(data)

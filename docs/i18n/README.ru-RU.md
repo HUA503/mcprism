@@ -391,6 +391,8 @@ mcprism читает конфигурацию MCP в JSON/JSONC, которую 
 
 Также обнаруживаются YAML-конфигурации Continue в `~/.continue/config.yaml`, а JSON/JSONC- и YAML-файлы серверов — в `~/.continue/mcpServers/` и проектных `.continue/mcpServers/`.
 
+Также обнаруживаются MCP-расширения Goose в YAML под ключом `extensions`: `~/.config/goose/config.yaml` на macOS/Linux и `%APPDATA%/Block/goose/config/config.yaml` в Windows. В Linux каталог по умолчанию можно изменить через `XDG_CONFIG_HOME`.
+
 Также поддерживается TOML-конфигурация MCP в Codex. Для глобальной конфигурации проверяется `$CODEX_HOME/config.toml` (или `~/.codex/config.toml`), а для проекта — `.codex/config.toml` и `config.toml`.
 Также проверяются системные конфигурации: `/etc/codex/config.toml` в Unix и `%ProgramData%/OpenAI/Codex/config.toml` в Windows.
 

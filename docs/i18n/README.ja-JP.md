@@ -391,6 +391,8 @@ VS Code が管理する MCP サーバーは、既定のユーザー設定と `Co
 
 Continue の YAML 設定は `~/.continue/config.yaml` から、サーバーの JSON/JSONC・YAML ファイルは `~/.continue/mcpServers/` とプロジェクトの `.continue/mcpServers/` からも自動検出します。
 
+Goose の YAML MCP 拡張も検出します。macOS/Linux では `~/.config/goose/config.yaml`、Windows では `%APPDATA%/Block/goose/config/config.yaml` のトップレベル `extensions` を読み取ります。Linux では `XDG_CONFIG_HOME` で既定ディレクトリを変更できます。
+
 Codex の MCP TOML 設定にも対応しています。グローバル設定では `$CODEX_HOME/config.toml`（未設定時は `~/.codex/config.toml`）、プロジェクト設定では `.codex/config.toml` と `config.toml` を検出します。
 システム設定も検出します。Unix では `/etc/codex/config.toml`、Windows では `%ProgramData%/OpenAI/Codex/config.toml` を確認します。
 

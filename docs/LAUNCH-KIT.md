@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.52](https://github.com/HUA503/mcprism/releases/tag/v0.43.52).**
+**Current release: [v0.43.53](https://github.com/HUA503/mcprism/releases/tag/v0.43.53).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.52 auto-discovers MCP servers from VS Code user profiles across Stable, Insiders, Code - OSS, and VSCodium. v0.43.49 added bounded GitHub Actions annotations, so findings appear in the workflow check without SARIF upload or `security-events: write`; SARIF upload remains available for Code Scanning history. See the [v0.43.52 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.52).
+**Latest improvement:** v0.43.53 discovers Goose's MCP extensions from its YAML config on macOS, Linux, and Windows. v0.43.52 added VS Code user-profile discovery. See the [v0.43.53 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.53).
 
 ## The hook
 

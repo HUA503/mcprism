@@ -390,6 +390,8 @@ VS Code가 관리하는 MCP 서버도 기본 사용자 설정과 `Code/User/prof
 
 Continue YAML은 `~/.continue/config.yaml`에서, 서버 JSON/JSONC 및 YAML 파일은 `~/.continue/mcpServers/`와 프로젝트 `.continue/mcpServers/`에서 자동 검색합니다.
 
+Goose의 YAML MCP 확장도 `extensions` 키에서 검색합니다. macOS/Linux 경로는 `~/.config/goose/config.yaml`, Windows 경로는 `%APPDATA%/Block/goose/config/config.yaml`입니다. Linux에서는 `XDG_CONFIG_HOME`으로 기본 디렉터리를 바꿀 수 있습니다.
+
 Codex MCP TOML 설정도 지원합니다. 전역 설정은 `$CODEX_HOME/config.toml`(미설정 시 `~/.codex/config.toml`)을 검색하고, 프로젝트 설정은 `.codex/config.toml`과 `config.toml`을 검색합니다.
 시스템 설정도 확인합니다. Unix에서는 `/etc/codex/config.toml`, Windows에서는 `%ProgramData%/OpenAI/Codex/config.toml`을 검색합니다.
 

@@ -19,10 +19,10 @@ func ParseContinueYAML(data []byte) ([]*Server, error) {
 		return nil, err
 	}
 	if config.MCPServers.Kind == 0 {
-		return nil, errNoMCPServersTable
+		return ParseGooseYAML(data)
 	}
 	if config.MCPServers.Kind == yaml.ScalarNode && config.MCPServers.Tag == "!!null" {
-		return nil, errNoMCPServersTable
+		return ParseGooseYAML(data)
 	}
 
 	var entries []*yaml.Node

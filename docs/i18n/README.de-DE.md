@@ -391,6 +391,8 @@ Von VS Code verwaltete MCP-Server werden auch aus der Standardbenutzerkonfigurat
 
 Continue-YAML wird außerdem unter `~/.continue/config.yaml` sowie JSON/JSONC- und YAML-Dateien in `~/.continue/mcpServers/` und projektbezogenen `.continue/mcpServers/`-Verzeichnissen erkannt.
 
+Goose-MCP-Erweiterungen im YAML-Format werden ebenfalls unter dem Schlüssel `extensions` in `~/.config/goose/config.yaml` auf macOS/Linux oder `%APPDATA%/Block/goose/config/config.yaml` unter Windows erkannt. Unter Linux ändert `XDG_CONFIG_HOME` das Standardverzeichnis.
+
 mcprism unterstützt außerdem Codex-MCP-Konfigurationen im TOML-Format. Global wird `$CODEX_HOME/config.toml` (oder `~/.codex/config.toml`) durchsucht; für Projekte werden `.codex/config.toml` und `config.toml` berücksichtigt.
 Systemkonfigurationen werden ebenfalls geprüft: `/etc/codex/config.toml` unter Unix und `%ProgramData%/OpenAI/Codex/config.toml` unter Windows.
 

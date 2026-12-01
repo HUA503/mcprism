@@ -472,6 +472,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يكتشف أيضًا إعداد Continue بصيغة YAML في `~/.continue/config.yaml`، وملفات JSON/JSONC وYAML في `~/.continue/mcpServers/` ومجلدات المشاريع `.continue/mcpServers/`.
 
+يدعم أيضًا إضافات MCP في Goose بصيغة YAML ضمن المفتاح `extensions` في `~/.config/goose/config.yaml` على macOS/Linux أو `%APPDATA%/Block/goose/config/config.yaml` على Windows. يغيّر `XDG_CONFIG_HOME` المسار الافتراضي على Linux.
+
 يدعم أيضًا إعداد MCP بصيغة TOML في Codex. يبحث عن الإعداد العام في `$CODEX_HOME/config.toml` (أو `~/.codex/config.toml`) وعن إعدادات المشروع في `.codex/config.toml` و`config.toml`.
 ويفحص أيضًا إعداد النظام: `/etc/codex/config.toml` في Unix و`%ProgramData%/OpenAI/Codex/config.toml` في Windows.
 
