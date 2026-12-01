@@ -386,6 +386,8 @@ JS/TS, Python, Go, Rust 분석은 단순한 로컬 별칭과 명확한 helper �
 
 mcprism은 Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code(GitHub Copilot Chat), Windsurf, Cline, Continue 등이 쓰는 JSON/JSONC MCP 구성을 읽고 `mcpServers` 객체와 배열 형식 모두 지원합니다. 세 가지 MCP 전송(stdio, Streamable HTTP, 레거시 HTTP+SSE)을 모두 지원합니다.
 
+VS Code가 관리하는 MCP 서버도 기본 사용자 설정과 `Code/User/profiles/` 아래 각 프로필의 `mcp.json`에서 검색합니다. Insiders, Code - OSS, VSCodium도 지원합니다. Copilot의 기본 사용자 설정 파일은 계속 `~/.copilot/mcp-config.json`입니다.
+
 Continue YAML은 `~/.continue/config.yaml`에서, 서버 JSON/JSONC 및 YAML 파일은 `~/.continue/mcpServers/`와 프로젝트 `.continue/mcpServers/`에서 자동 검색합니다.
 
 Codex MCP TOML 설정도 지원합니다. 전역 설정은 `$CODEX_HOME/config.toml`(미설정 시 `~/.codex/config.toml`)을 검색하고, 프로젝트 설정은 `.codex/config.toml`과 `config.toml`을 검색합니다.

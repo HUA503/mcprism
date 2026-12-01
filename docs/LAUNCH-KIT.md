@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.51 preserves Unicode characters in runtime inspection output, so Chinese, Japanese, and emoji tool descriptions remain readable when truncated. v0.43.49 added bounded GitHub Actions annotations, so findings appear in the workflow check without SARIF upload or `security-events: write`; SARIF upload remains available for Code Scanning history. See the [v0.43.51 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.51).
+**Latest improvement:** v0.43.52 auto-discovers MCP servers from VS Code user profiles across Stable, Insiders, Code - OSS, and VSCodium. v0.43.49 added bounded GitHub Actions annotations, so findings appear in the workflow check without SARIF upload or `security-events: write`; SARIF upload remains available for Code Scanning history. See the [v0.43.52 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.52).
 
 ## The hook
 

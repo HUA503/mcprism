@@ -387,6 +387,8 @@ Die vollständige Liste mit OWASP-Abgleich steht in [docs/RULES.md](../RULES.md)
 
 mcprism liest die JSON/JSONC-MCP-Konfiguration, die Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue und ähnliche Tools verwenden, sowohl als `mcpServers`-Objekt als auch als Array. Alle drei MCP-Transports werden unterstützt: stdio, Streamable HTTP und das ältere HTTP+SSE.
 
+Von VS Code verwaltete MCP-Server werden auch aus der Standardbenutzerkonfiguration und aus profilbezogenen `mcp.json`-Dateien unter `Code/User/profiles/` erkannt, ebenso in Insiders, Code - OSS und VSCodium. Die native Copilot-Benutzerkonfiguration bleibt `~/.copilot/mcp-config.json`.
+
 Continue-YAML wird außerdem unter `~/.continue/config.yaml` sowie JSON/JSONC- und YAML-Dateien in `~/.continue/mcpServers/` und projektbezogenen `.continue/mcpServers/`-Verzeichnissen erkannt.
 
 mcprism unterstützt außerdem Codex-MCP-Konfigurationen im TOML-Format. Global wird `$CODEX_HOME/config.toml` (oder `~/.codex/config.toml`) durchsucht; für Projekte werden `.codex/config.toml` und `config.toml` berücksichtigt.

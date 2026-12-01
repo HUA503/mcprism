@@ -387,6 +387,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 mcprism читает конфигурацию MCP в JSON/JSONC, которую используют Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue и похожие инструменты, — и как объект `mcpServers`, и как массив. Поддерживаются все три транспорта MCP: stdio, Streamable HTTP и устаревший HTTP+SSE.
 
+Также обнаруживаются серверы MCP, которыми управляет VS Code: в стандартной пользовательской конфигурации и в файлах `mcp.json` отдельных профилей под `Code/User/profiles/`. Поддерживаются Insiders, Code - OSS и VSCodium. Нативная пользовательская конфигурация Copilot по-прежнему находится в `~/.copilot/mcp-config.json`.
+
 Также обнаруживаются YAML-конфигурации Continue в `~/.continue/config.yaml`, а JSON/JSONC- и YAML-файлы серверов — в `~/.continue/mcpServers/` и проектных `.continue/mcpServers/`.
 
 Также поддерживается TOML-конфигурация MCP в Codex. Для глобальной конфигурации проверяется `$CODEX_HOME/config.toml` (или `~/.codex/config.toml`), а для проекта — `.codex/config.toml` и `config.toml`.
