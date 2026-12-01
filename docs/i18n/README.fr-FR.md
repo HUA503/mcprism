@@ -106,7 +106,7 @@ mcprism vet server.py            # vérifier un fichier
 - Vérifications statique, source et en direct. Il lit la configuration, examine le source JS/TS/Python/Go/Rust quand une arborescence est présente, et effectue la poignée de main MCP pour lister les outils, ressources et invites. Il n'appelle jamais un outil.
 - Politique sous forme de code. Activez/désactivez des règles, changez les sévérités, autorisez ou refusez des paquets, commandes et domaines, et exigez l'isolation réseau. Les profils intégrés offrent les bases `default`, `strict` et `ci`.
 - Registre des risques acceptés. Supprimez des constats avec une raison et une date d'expiration. Les éléments supprimés restent visibles dans le rapport et reviennent à expiration.
-- Verrouillage de l’inventaire des outils. Enregistrez les noms et empreintes SHA-256 des outils approuvés ; toute addition, suppression ou modification fait échouer la vérification. Le verrou ne contient ni description ni schéma. L’enregistrement et la vérification se connectent au serveur pour énumérer les outils, sans en appeler aucun.
+- Verrouillage de l’inventaire des capacités MCP. Il conserve les empreintes SHA-256 des définitions approuvées des tools, resources, resource templates et prompts ; toute modification fait échouer la vérification. Le verrou conserve les noms et des identifiants opaques de ressources, jamais les métadonnées brutes ni les URI de ressources. L’enregistrement et la vérification se connectent au serveur pour énumérer les capacités, sans appeler d’outil.
 - Déterministe. 35 règles associées à OWASP MCP01–MCP07. L’analyse des métadonnées d’outils détecte aussi des motifs courants d’injection de prompt en chinois simplifié et traditionnel, en japonais et en coréen. Les analyses locales de configuration et de code source fonctionnent hors ligne ; les commandes Registry récupèrent des métadonnées publiques depuis le registre officiel. Aucune télémétrie.
 - Des rapports pour les humains et les machines : table, JSON, Markdown, HTML, SARIF, JUnit XML, SBOM CycloneDX et CSV.
 - Scannez plusieurs cibles à la fois : fichiers, répertoires (récursivement) ou URL.
@@ -207,7 +207,7 @@ mcprism registry search filesystem
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 
-# Verrouiller les outils approuvés et détecter les changements
+# Verrouiller les capacités MCP approuvées et détecter les changements
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
