@@ -12,6 +12,10 @@ The scan does not start the MCP server.
 
 ## Install
 
+The JetBrains Marketplace listing is not live yet. Marketplace publishing is
+prepared for future stable releases after the initial upload and repository
+owner setup; see [publishing setup](../../docs/JETBRAINS-PUBLISHING.md).
+
 1. Download `mcprism-jetbrains-<version>.zip` from the [GitHub Releases](https://github.com/HUA503/mcprism/releases) page.
 2. In the IDE, open **Settings/Preferences → Plugins → ⚙ → Install Plugin from Disk…**.
 3. Select the downloaded ZIP and restart the IDE when prompted.
