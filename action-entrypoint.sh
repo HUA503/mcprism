@@ -72,6 +72,11 @@ case "$fail_on_coverage_warning" in
   true|false) ;;
   *) fail "fail-on-coverage-warning must be true or false" ;;
 esac
+annotations="${MC_PRISM_ANNOTATIONS:-true}"
+case "$annotations" in
+  true|false) ;;
+  *) fail "annotations must be true or false" ;;
+esac
 target="${MC_PRISM_TARGET-.}"
 source_target="${MC_PRISM_SOURCE_TARGET:-}"
 [[ "$scan_config" == true || -n "$source_target" ]] || fail "set scan-config to true or provide source-target"
@@ -166,9 +171,29 @@ sarif_coverage_messages() {
   fi
   jq -r '.runs[]?.invocations[]?.toolExecutionNotifications[]? | select(.level=="warning") | .message.text? // empty | @html' "$path" 2>/dev/null || true
 }
+sarif_annotations() {
+  local path="$1"
+  if [[ "$annotations" != true || -z "$path" || ! -f "$path" ]] || ! command -v jq >/dev/null 2>&1; then
+    return
+  fi
+  jq -r '
+    def escape_data: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+    def escape_property: escape_data | gsub(":"; "%3A") | gsub(","; "%2C");
+    [.runs[]?.results[]?] | .[0:25][] as $result
+    | (if $result.level == "error" then "error" elif $result.level == "note" then "notice" else "warning" end) as $command
+    | (($result.locations[0].physicalLocation.artifactLocation.uri // "") | escape_property) as $file
+    | (($result.locations[0].physicalLocation.region.startLine // null) | if type == "number" and . > 0 then "line=\(.)" else "" end) as $line
+    | (($result.ruleId // "mcprism") | escape_property) as $title
+    | (($result.message.text // "Finding detected") | escape_data) as $message
+    | ([if $file != "" then "file=\($file)" else empty end, if $line != "" then $line else empty end, "title=\($title)"] | join(",")) as $properties
+    | "::\($command)\(if $properties != "" then " \($properties)" else "" end)::\($message)"
+  ' "$path"
+}
 
 IFS=$'\t' read -r config_total config_errors config_warnings config_notes < <(sarif_count "$sarif_path")
 IFS=$'\t' read -r source_total source_errors source_warnings source_notes < <(sarif_count "$source_sarif_path")
+sarif_annotations "$sarif_path"
+sarif_annotations "$source_sarif_path"
 config_coverage_warnings="$(sarif_coverage_count "$sarif_path")"
 source_coverage_warnings="$(sarif_coverage_count "$source_sarif_path")"
 config_coverage_messages="$(sarif_coverage_messages "$sarif_path")"
@@ -221,7 +246,11 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       fi
     fi
     echo
-    echo 'Upload the SARIF files with `github/codeql-action/upload-sarif` to view findings inline in code scanning.'
+    if [[ "$annotations" == true ]]; then
+      echo 'The action emits up to 25 inline workflow annotations per report. Upload SARIF with `github/codeql-action/upload-sarif` to retain findings in code scanning.'
+    else
+      echo 'Upload SARIF with `github/codeql-action/upload-sarif` to view findings inline in code scanning.'
+    fi
   } >> "$GITHUB_STEP_SUMMARY"
 fi
 if [[ "$status" -eq 2 || "$source_status" -eq 2 || "$inventory_exit" -eq 2 ]]; then

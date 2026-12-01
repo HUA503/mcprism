@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.49] - 2026-12-01
+
+### Improved
+
+- Emit bounded GitHub Actions annotations for findings by default, so the
+  workflow check can show file-level risks without requiring SARIF upload.
+
 ## [Unreleased]
 
 ## [0.43.48] - 2026-12-01

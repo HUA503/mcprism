@@ -938,6 +938,10 @@ workflow needs `security-events: write` to publish findings.
 The action also adds severity counts and skipped source paths to the workflow
 summary when SAST coverage is incomplete. It exposes `findings-count`, `source-findings-count` and
 `coverage-warning-count` outputs for downstream steps.
+It emits up to 25 GitHub Actions annotations per report by default, so findings
+appear directly in the workflow check without a SARIF upload or
+`security-events: write` permission. Set `annotations: false` to disable them;
+upload SARIF separately to retain findings in GitHub code scanning.
 Coverage warnings are visible by default but do not fail the job. Set
 `fail-on-coverage-warning: true` to make an incomplete source scan fail; the CLI
 equivalent is `mcprism vet ./server --fail-on-coverage-warning`.

@@ -50,6 +50,10 @@ inputs:
     description: Fail when source analysis reports incomplete coverage because files or helpers were skipped.
     required: false
     default: "false"
+  annotations:
+    description: Emit GitHub Actions annotations for up to 25 findings per report. Disable to keep findings only in SARIF and the step summary.
+    required: false
+    default: "true"
   sarif-file:
     description: SARIF report path relative to the workspace.
     required: false
@@ -99,6 +103,7 @@ runs:
         MC_PRISM_INVENTORY_BASELINE: ${{ inputs['inventory-baseline'] }}
         MC_PRISM_FAIL_ON: ${{ inputs['fail-on'] }}
         MC_PRISM_FAIL_ON_COVERAGE_WARNING: ${{ inputs['fail-on-coverage-warning'] }}
+        MC_PRISM_ANNOTATIONS: ${{ inputs.annotations }}
         MC_PRISM_SARIF_FILE: ${{ inputs.sarif-file }}
       run: bash "$GITHUB_ACTION_PATH/action-entrypoint.sh"
     - id: scan-windows
@@ -119,5 +124,6 @@ runs:
         MC_PRISM_INVENTORY_BASELINE: ${{ inputs['inventory-baseline'] }}
         MC_PRISM_FAIL_ON: ${{ inputs['fail-on'] }}
         MC_PRISM_FAIL_ON_COVERAGE_WARNING: ${{ inputs['fail-on-coverage-warning'] }}
+        MC_PRISM_ANNOTATIONS: ${{ inputs.annotations }}
         MC_PRISM_SARIF_FILE: ${{ inputs.sarif-file }}
       run: '& (Join-Path $env:GITHUB_ACTION_PATH "action-entrypoint.ps1")'

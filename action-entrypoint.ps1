@@ -83,6 +83,11 @@ try {
     if ($failOnCoverageWarning -notin @('true', 'false')) {
         Fail 'fail-on-coverage-warning must be true or false'
     }
+    $annotations = $env:MC_PRISM_ANNOTATIONS
+    if ([string]::IsNullOrWhiteSpace($annotations)) { $annotations = 'true' }
+    if ($annotations -notin @('true', 'false')) {
+        Fail 'annotations must be true or false'
+    }
     $sourceTarget = $env:MC_PRISM_SOURCE_TARGET
     if ($scanConfig -eq 'false' -and [string]::IsNullOrWhiteSpace($sourceTarget)) {
         Fail 'set scan-config to true or provide source-target'
@@ -206,8 +211,58 @@ try {
         catch { return $null }
     }
 
+    function ConvertTo-GitHubCommandData([string]$Value) {
+        return $Value.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+    }
+    function ConvertTo-GitHubCommandProperty([string]$Value) {
+        return (ConvertTo-GitHubCommandData $Value).Replace(':', '%3A').Replace(',', '%2C')
+    }
+    function Write-GitHubAnnotations([string]$Path) {
+        if ($annotations -ne 'true' -or [string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            return
+        }
+        try {
+            $document = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+            $findings = @(
+                foreach ($run in $document.runs) {
+                    foreach ($finding in $run.results) { $finding }
+                }
+            )
+            foreach ($finding in ($findings | Select-Object -First 25)) {
+                $command = switch ([string]$finding.level) {
+                    'error' { 'error' }
+                    'note' { 'notice' }
+                    default { 'warning' }
+                }
+                $properties = @()
+                $location = $finding.locations | Select-Object -First 1
+                $physical = $location.physicalLocation
+                $file = [string]$physical.artifactLocation.uri
+                if (-not [string]::IsNullOrWhiteSpace($file)) {
+                    $properties += "file=$(ConvertTo-GitHubCommandProperty $file)"
+                }
+                $line = $physical.region.startLine
+                if ($null -ne $line -and [long]$line -gt 0) {
+                    $properties += "line=$line"
+                }
+                $rule = [string]$finding.ruleId
+                if ([string]::IsNullOrWhiteSpace($rule)) { $rule = 'mcprism' }
+                $properties += "title=$(ConvertTo-GitHubCommandProperty $rule)"
+                $message = [string]$finding.message.text
+                if ([string]::IsNullOrWhiteSpace($message)) { $message = 'Finding detected' }
+                $prefix = if ($properties.Count -gt 0) { " $($properties -join ',')" } else { '' }
+                [Console]::Out.WriteLine("::$command$prefix::$(ConvertTo-GitHubCommandData $message)")
+            }
+        }
+        catch {
+            [Console]::Error.WriteLine("mcprism action: could not emit annotations from $Path")
+        }
+    }
+
     $configCounts = Get-SarifCounts $sarifPath
     $sourceCounts = Get-SarifCounts $sourceSarifPath
+    Write-GitHubAnnotations $sarifPath
+    Write-GitHubAnnotations $sourceSarifPath
     $coverageWarningCount = 0
     $coverageWarningMessages = @()
     if ($configCounts) {
@@ -252,7 +307,11 @@ try {
             }
         }
         [void]$summary.AppendLine()
-        [void]$summary.AppendLine('Upload the SARIF files with `github/codeql-action/upload-sarif` to view findings inline in code scanning.')
+        if ($annotations -eq 'true') {
+            [void]$summary.AppendLine('The action emits up to 25 inline workflow annotations per report. Upload SARIF with `github/codeql-action/upload-sarif` to retain findings in code scanning.')
+        } else {
+            [void]$summary.AppendLine('Upload SARIF with `github/codeql-action/upload-sarif` to view findings inline in code scanning.')
+        }
         [System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, $summary.ToString(), $utf8NoBom)
     }
 
