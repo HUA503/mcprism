@@ -403,6 +403,8 @@ OpenCode est également pris en charge : les serveurs de `mcp.servers` dans `ope
 
 OpenClaw est également pris en charge : mcprism détecte `~/.openclaw/openclaw.json`, le chemin personnalisé défini par `OPENCLAW_CONFIG_PATH` et les fichiers de projet `openclaw.json`. Il analyse `mcp.servers` et `nodeHost.mcp.servers`, y compris stdio, Streamable HTTP et l’ancien SSE.
 
+Hermes Agent est également pris en charge : les serveurs MCP sont lus dans `mcp_servers` de `~/.hermes/config.yaml`, ainsi que dans les profils et un chemin personnalisé défini par `HERMES_HOME`.
+
 ## CI/CD
 
 Bloquez les serveurs risqués dans un pipeline avec le profil `ci` :

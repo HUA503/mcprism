@@ -402,6 +402,8 @@ OpenCode도 지원합니다. `opencode.json(c)`의 `mcp.servers`를 읽고 사�
 
 OpenClaw도 지원합니다. `~/.openclaw/openclaw.json`, `OPENCLAW_CONFIG_PATH`로 지정한 사용자 지정 경로, 프로젝트의 `openclaw.json`을 검색합니다. `mcp.servers`와 `nodeHost.mcp.servers`를 분석하며 stdio, Streamable HTTP, 레거시 SSE를 지원합니다.
 
+Hermes Agent도 지원합니다. `~/.hermes/config.yaml`의 `mcp_servers`를 읽고 프로필 및 `HERMES_HOME`으로 지정한 사용자 지정 경로도 검색합니다.
+
 ## CI/CD
 
 `ci` 프로필으로 파이프라인에서 위험한 서버를 차단:

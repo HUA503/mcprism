@@ -33,7 +33,8 @@ func skipDirName(name string) bool {
 
 // WalkDir recursively finds and parses MCP config files under root. It looks
 // for the common config names, Codex TOML config files, Gemini CLI settings,
-// Goose, OpenCode, JetBrains Air, Trae and Continue configs, and any *.mcp.json file,
+// Goose, Hermes Agent, OpenClaw, OpenCode, JetBrains Air, Trae and Continue configs,
+// and any *.mcp.json file,
 // skipping dependency and build directories.
 func WalkDir(root string) ([]*ClientFile, error) {
 	var out []*ClientFile
@@ -66,7 +67,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isTraeConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".trae"
 		isContinueConfig := isContinueConfigPath(p)
 		isGooseConfig := isGooseConfigPath(p)
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig {
+		isHermesConfig := isHermesConfigPath(p)
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
 			return nil
 		}
 		client := "walk"
@@ -98,6 +100,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "continue"
 		} else if isGooseConfig {
 			client = "goose"
+		} else if isHermesConfig {
+			client = "hermes-agent"
 		} else if d.Name() == ".mcp.json" {
 			client = "generic"
 		}
@@ -114,6 +118,17 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		return nil
 	})
 	return out, err
+}
+
+func isHermesConfigPath(path string) bool {
+	if filepath.Base(path) != "config.yaml" {
+		return false
+	}
+	parent := filepath.Base(filepath.Dir(path))
+	grandparent := filepath.Base(filepath.Dir(filepath.Dir(path)))
+	greatGrandparent := filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(path))))
+	return parent == ".hermes" || (grandparent == ".hermes" && parent == "profiles") ||
+		(greatGrandparent == ".hermes" && grandparent == "profiles")
 }
 
 func isGooseConfigPath(path string) bool {

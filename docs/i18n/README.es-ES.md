@@ -403,6 +403,8 @@ También se admite OpenCode: se leen los servidores de `mcp.servers` en `opencod
 
 También se admite OpenClaw: se detecta `~/.openclaw/openclaw.json`, la ruta personalizada indicada por `OPENCLAW_CONFIG_PATH` y los archivos de proyecto `openclaw.json`. Se analizan `mcp.servers` y `nodeHost.mcp.servers`, incluidos stdio, Streamable HTTP y SSE heredado.
 
+También se admite Hermes Agent: se leen los servidores MCP de `mcp_servers` en `~/.hermes/config.yaml`, incluidos los perfiles y la ruta personalizada indicada por `HERMES_HOME`.
+
 ## CI/CD
 
 Bloquea servidores de riesgo en una canalización con el perfil `ci`:

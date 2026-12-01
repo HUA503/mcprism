@@ -484,6 +484,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يدعم mcprism أيضًا OpenClaw: يكتشف `~/.openclaw/openclaw.json` ومسارًا مخصصًا عبر `OPENCLAW_CONFIG_PATH` وملفات المشروع `openclaw.json`. ويحلل `mcp.servers` و`nodeHost.mcp.servers`، بما في ذلك stdio وStreamable HTTP وSSE القديم.
 
+يدعم Hermes Agent أيضًا: تُقرأ خوادم MCP من `mcp_servers` في `~/.hermes/config.yaml`، مع اكتشاف ملفات الملفات الشخصية والمسار المخصص عبر `HERMES_HOME`.
+
 ## CI/CD
 
 احجب الخوادم الخطرة داخل خط الأنابيب باستخدام الملف الشخصي `ci`:

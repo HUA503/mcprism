@@ -172,6 +172,21 @@ func globalCandidates() []candPath {
 	}
 	add("openclaw", "global", openClawConfig)
 
+	// Hermes Agent keeps MCP definitions in the active home config. Profiles
+	// are separate homes under profiles/<name> and may each define servers.
+	hermesHomes := []string{filepath.Join(home, ".hermes")}
+	if hermesHome := os.Getenv("HERMES_HOME"); hermesHome != "" {
+		hermesHomes = append(hermesHomes, hermesHome)
+	}
+	for _, hermesHome := range hermesHomes {
+		add("hermes-agent", "global", filepath.Join(hermesHome, "config.yaml"))
+		if profiles, err := filepath.Glob(filepath.Join(hermesHome, "profiles", "*", "config.yaml")); err == nil {
+			for _, profile := range profiles {
+				add("hermes-agent", "global", profile)
+			}
+		}
+	}
+
 	// Junie CLI and the JetBrains IDE plugin share this MCP configuration.
 	junieHome := os.Getenv("JUNIE_HOME")
 	if junieHome == "" {
@@ -333,6 +348,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, "config.toml"), "codex", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yaml"), "continue", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yml"), "continue", "project"},
+			candPath{filepath.Join(d, ".hermes", "config.yaml"), "hermes-agent", "project"},
 		)
 		for _, pattern := range []string{"*.yaml", "*.yml", "*.json", "*.jsonc"} {
 			if configs, err := filepath.Glob(filepath.Join(d, ".continue", "mcpServers", pattern)); err == nil {

@@ -403,6 +403,8 @@ OpenCode wird ebenfalls unterstützt: Server aus `mcp.servers` in `opencode.json
 
 OpenClaw wird ebenfalls unterstützt: erkannt werden `~/.openclaw/openclaw.json`, ein über `OPENCLAW_CONFIG_PATH` festgelegter Pfad und projektbezogene `openclaw.json`-Dateien. Geparst werden `mcp.servers` und `nodeHost.mcp.servers` mit stdio, Streamable HTTP und älterem SSE.
 
+Hermes Agent wird ebenfalls unterstützt: MCP-Server werden aus `mcp_servers` in `~/.hermes/config.yaml` gelesen; Profile und ein benutzerdefinierter Pfad über `HERMES_HOME` werden ebenfalls erkannt.
+
 ## CI/CD
 
 Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:

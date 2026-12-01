@@ -352,7 +352,7 @@ Release archives from v0.43.33 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, OpenCode, ...
+# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -844,6 +844,11 @@ OpenClaw servers are discovered from `~/.openclaw/openclaw.json` (or the file
 set by `OPENCLAW_CONFIG_PATH`) and project `openclaw.json` files. Both
 `mcp.servers` and node-hosted `nodeHost.mcp.servers` entries are parsed,
 including stdio, Streamable HTTP, and legacy SSE definitions.
+
+Hermes Agent uses `mcp_servers` in `~/.hermes/config.yaml`. mcprism also scans
+profile configs under `~/.hermes/profiles/*/config.yaml` and a custom
+`$HERMES_HOME/config.yaml` when `HERMES_HOME` is set. Stdio, Streamable HTTP,
+and explicitly selected SSE servers are supported.
 
 Roo Code project discovery checks `.roo/mcp.json`; directory scans also label
 this path as a Roo Code config. Global extension settings are discovered from

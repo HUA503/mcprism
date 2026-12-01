@@ -403,6 +403,8 @@ Gemini CLI также автоматически обнаруживается в
 
 Поддерживается и OpenClaw: обнаруживаются `~/.openclaw/openclaw.json`, путь из `OPENCLAW_CONFIG_PATH` и проектные файлы `openclaw.json`. Разбираются `mcp.servers` и `nodeHost.mcp.servers`, включая stdio, Streamable HTTP и устаревший SSE.
 
+Поддерживается и Hermes Agent: серверы MCP читаются из `mcp_servers` в `~/.hermes/config.yaml`; также обнаруживаются профили и путь, заданный через `HERMES_HOME`.
+
 ## CI/CD
 
 Блокируйте рискованные серверы в конвейере профилем `ci`:

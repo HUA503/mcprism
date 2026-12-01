@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.55] - 2026-12-01
+
+### Improved
+
+- Discover Hermes Agent MCP servers from the default home, custom
+  `HERMES_HOME`, and named profile configs.
+
 ## [0.43.54] - 2026-12-01
 
 ### Improved

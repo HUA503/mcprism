@@ -403,6 +403,8 @@ OpenCode にも対応しています。`opencode.json(c)` の `mcp.servers` を�
 
 OpenClaw にも対応しています。`~/.openclaw/openclaw.json`、`OPENCLAW_CONFIG_PATH` で指定したカスタムパス、プロジェクトの `openclaw.json` を検出します。`mcp.servers` と `nodeHost.mcp.servers` を解析し、stdio、Streamable HTTP、旧式の SSE に対応します。
 
+Hermes Agent にも対応しています。`~/.hermes/config.yaml` の `mcp_servers` を読み取り、プロファイルと `HERMES_HOME` で指定されたカスタムパスも検出します。
+
 ## CI/CD
 
 `ci` プロファイルでパイプライン内の危険なサーバーをブロック：
