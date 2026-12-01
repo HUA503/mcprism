@@ -12,6 +12,8 @@ semantic versioning.
   prompt injection; include template counts in scan reports.
 - Extend inventory locks to detect changes to resources, resource templates,
   and prompts without storing raw metadata or resource URIs.
+- Reject malformed or repeated MCP pagination cursors instead of treating an
+  incomplete capability list as complete.
 
 ## [0.43.61] - 2026-12-01
 

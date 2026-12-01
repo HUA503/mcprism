@@ -258,6 +258,7 @@ type Tool struct {
 // 不处理分页会漏掉后续页里的工具，而"看到空列表"可能只是枚举不完整。
 func (c *Client) listAll(ctx context.Context, method, itemsField string, appendFn func(json.RawMessage) error) error {
 	cursor := ""
+	seenCursors := make(map[string]struct{})
 	for page := 0; ; page++ {
 		if page > 10000 {
 			return fmt.Errorf("%s: pagination exceeded 10000 pages", method)
@@ -292,11 +293,20 @@ func (c *Client) listAll(ctx context.Context, method, itemsField string, appendF
 		}
 		next := ""
 		if raw, ok := body["nextCursor"]; ok {
-			_ = json.Unmarshal(raw, &next)
+			if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+				return fmt.Errorf("decode %s.nextCursor: expected a string, got null", method)
+			}
+			if err := json.Unmarshal(raw, &next); err != nil {
+				return fmt.Errorf("decode %s.nextCursor: %w", method, err)
+			}
 		}
 		if next == "" {
 			break
 		}
+		if _, repeated := seenCursors[next]; repeated {
+			return fmt.Errorf("%s: pagination cursor repeated; refusing incomplete enumeration", method)
+		}
+		seenCursors[next] = struct{}{}
 		cursor = next
 	}
 	return nil
