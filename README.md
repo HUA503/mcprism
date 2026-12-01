@@ -119,6 +119,21 @@ On Windows PowerShell, use `New-Item -ItemType Directory -Force bin` and
 To auto-discover only project configs from your current directory and its
 parents, run `mcprism scan --project-only`.
 
+### Block risky MCP configs in GitHub Actions
+
+If you maintain a project that includes an MCP config, add this step to an
+existing workflow to fail the build on high-risk findings:
+
+```yaml
+- uses: HUA503/mcprism@v0.43.46
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
+For SARIF upload, source-code scanning, and a complete workflow, see the
+[GitHub Actions example](#cicd).
+
 ## Vet one server in one line
 
 Check a launch command, URL, package or a checkout on disk without adding it

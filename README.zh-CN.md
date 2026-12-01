@@ -87,6 +87,19 @@ Windows PowerShell 请先运行 `New-Item -ItemType Directory -Force bin`，再�
 
 要从当前目录向上查找项目级配置并跳过个人配置，运行 `mcprism scan --project-only`。
 
+### 在 GitHub Actions 中拦截高风险配置
+
+如果你的项目包含 MCP 配置，把下面步骤加到现有 workflow，即可在发现高风险项时让构建失败：
+
+```yaml
+- uses: HUA503/mcprism@v0.43.46
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
+SARIF 上传、源码扫描和完整 workflow 示例见 [GitHub Actions 配置](#cicd)。
+
 ## 一行审查单个 server
 
 不用写进任何配置，直接检查启动命令、URL、包名或本地代码：
