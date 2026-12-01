@@ -1,7 +1,7 @@
 {
   "name": "mcprism",
   "version": "0.43.55",
-  "description": "Offline-first MCP server security scanner CLI",
+  "description": "Offline-first security scanner for MCP servers used by AI agents",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,9 +14,15 @@
   "keywords": [
     "mcp",
     "model-context-protocol",
+    "mcp-server",
     "security",
-    "scanner",
+    "security-scanner",
+    "ai-agent",
+    "agent-security",
     "sast",
+    "static-analysis",
+    "openclaw",
+    "hermes-agent",
     "prompt-injection",
     "devsecops"
   ],

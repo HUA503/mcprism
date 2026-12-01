@@ -1,10 +1,21 @@
 # mcprism on npm
 
-Run the mcprism CLI without installing it globally:
+mcprism is an offline-first security scanner for MCP servers used by AI agents.
+Review MCP client configs and supported server source code before connecting an
+agent; scan tool metadata and enforce policies in CI.
+
+Try it without a global install:
 
 ```sh
 npx --yes mcprism@latest scan
 npx --yes mcprism@latest scan ./mcp-configs --profile ci
+```
+
+Or install the launcher once and use the `mcprism` command:
+
+```sh
+npm install --global mcprism
+mcprism scan
 ```
 
 Node.js 18.19 or newer is required. The launcher supports Linux, macOS and

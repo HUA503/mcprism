@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.55 discovers Hermes Agent's MCP servers from its default home, custom home, and profile configs. v0.43.54 added OpenClaw discovery. See the [v0.43.55 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.55).
+**Latest improvement:** v0.43.56 improves npm package discovery and install documentation ahead of the first public release. v0.43.55 added Hermes Agent config discovery. See the [v0.43.56 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.56).
 
 ## The hook
 
