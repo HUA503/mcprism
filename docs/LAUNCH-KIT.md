@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.38 reduces Python SAST false positives when a helper returns a fixed allow-list value: only arguments that flow into a simple, explicit return expression stay tainted. See the [v0.43.38 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.38).
+**Latest improvement:** v0.43.39 reduces Go SAST false positives when a directly assigned helper returns a value independent of its input arguments, such as a fixed allow-list result. Complex helper bodies retain conservative tracking. See the [v0.43.39 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.39).
 
 ## The hook
 

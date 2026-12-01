@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.39] - 2026-12-01
+
+### Improved
+
+- Apply bounded return-dependency analysis to directly assigned Go helper calls,
+  reducing false positives for input-independent results while keeping
+  conservative handling for complex helper bodies.
+
 ## [0.43.38] - 2026-12-01
 
 ### Improved

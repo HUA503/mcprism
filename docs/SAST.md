@@ -299,15 +299,14 @@ positives.
 
 Python follows a directly assigned helper call when the helper has one simple
 explicit return expression, and propagates only arguments that flow into that
-return. A helper that returns an input-independent static allow-list value does
-not taint its caller's assignment. Multiple returns, nested definitions,
-multiline return expressions and unsupported call shapes fall back to the
-conservative expression-level rule. Go uses that conservative rule for local
-assignments: if the right-hand side contains a tainted name, the assigned value
-is treated as tainted without summarizing helper return values. Review findings
-in context; the analyzer may over-report such flows as well as miss flows hidden
-by dynamic dispatch or unsupported syntax. Simple tuple/list unpacking
-assignments propagate taint to each named Python target, including a starred
+return. Go applies the same bounded rule to helpers whose body contains one
+simple return statement. A helper that returns an input-independent static
+allow-list value does not taint its caller's assignment. Multiple returns,
+additional control flow, nested definitions, multiline return expressions and
+unsupported call shapes fall back to the conservative expression-level rule.
+Review findings in context; the analyzer may over-report such flows as well as
+miss flows hidden by dynamic dispatch or unsupported syntax. Simple tuple/list
+unpacking assignments propagate taint to each named Python target, including a starred
 `*rest` target, when the right-hand side contains controlled input. Go assignments
 with one expression per target, including `var` declarations, preserve that
 position; when a single helper call returns multiple values, each target is

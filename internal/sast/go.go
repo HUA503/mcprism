@@ -992,7 +992,7 @@ func goFunctionBlock(src string, fset *token.FileSet, fn *ast.FuncDecl, path str
 		}
 	}
 	block := handlerBlock{
-		name: fn.Name.Name, params: params,
+		name: fn.Name.Name, params: params, goAllParams: append([]string(nil), params...),
 		lines: linesRange(src, fset.Position(fn.Body.Lbrace).Offset, fset.Position(fn.Body.Rbrace).Offset+1), path: path,
 		goImports: imports, goSourceBytes: int64(len(src)),
 	}
@@ -1206,7 +1206,7 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 				}
 			}
 		}
-		seed := goTaintedNames(block.lines, block.params)
+		seed := goTaintedNamesWithHelpers(block.lines, block.params, blockFunctions, block.goAllParams)
 		blockKey := block.name
 		if block.path != "" {
 			blockKey = filepath.Clean(block.path) + "::" + block.name
@@ -1244,10 +1244,10 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 			issuePath = path
 		}
 		blockPath := issuePath
-		out = append(out, scanGoBlockWithTaint(issuePath, block, params)...)
+		out = append(out, scanGoBlockWithTaint(issuePath, block, params, blockFunctions)...)
 
 		text := maskGoComments(joinLines(block.lines))
-		ctrl := goTaintedNames(block.lines, params)
+		ctrl := goTaintedNamesWithHelpers(block.lines, params, blockFunctions, block.goAllParams)
 		staticMaps := goStaticMapNames(block.lines, ctrl)
 		helperAliases := goLocalFunctionAliases(block.lines, params, blockFunctions, block.goImports, index)
 		knownTypes := make(map[string]string, len(block.receiverTypes)+8)
@@ -1371,16 +1371,16 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 // ---------- sink scanning ----------
 
 func scanGoBlock(path string, b handlerBlock) []Issue {
-	return scanGoBlockWithTaint(path, b, nil)
+	return scanGoBlockWithTaint(path, b, nil, nil)
 }
 
-func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string) []Issue {
+func scanGoBlockWithTaint(path string, b handlerBlock, seeds []string, functions map[string]handlerBlock) []Issue {
 	var out []Issue
 	text := maskGoComments(joinLines(b.lines))
 	baseLine := b.lines[0].num
 	off2line := func(off int) int { return baseLine + strings.Count(text[:off], "\n") }
 
-	ctrl := goTaintedNames(b.lines, seeds)
+	ctrl := goTaintedNamesWithHelpers(b.lines, seeds, functions, b.goAllParams)
 	staticMaps := goStaticMapNames(b.lines, ctrl)
 
 	// 1. process execution (MCP801)
@@ -1561,9 +1561,12 @@ func goControllableVars(ls []srcLine) map[string]bool {
 	return set
 }
 
-// goTaintedNames extends direct MCP argument extraction to simple local aliases
-// and parameters explicitly passed into same-file helper functions.
+// goTaintedNames extends direct MCP argument extraction to simple local aliases.
 func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
+	return goTaintedNamesWithHelpers(ls, seeds, nil)
+}
+
+func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[string]handlerBlock, functionParams ...[]string) map[string]bool {
 	set := goControllableVars(ls)
 	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[\s*["'][A-Za-z_]\w*["']\s*]))\s*(?::=|=)\s*([^=].*)$`)
 	for _, name := range seeds {
@@ -1597,6 +1600,9 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 					}
 				}
 			} else if goExprControllable(rhs, set, staticMaps) {
+				if understood, resultTainted := goHelperCallReturnTaint(rhs, set, staticMaps, functions, ls, functionParams); understood && !resultTainted {
+					continue
+				}
 				if goDirectInputSource(rhs) && len(targets) > 1 {
 					targets = targets[:1]
 				}
@@ -1617,6 +1623,109 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 		}
 	}
 	return set
+}
+
+// goSimpleReturnedParams understands only helpers with one top-level return
+// expression. Unsupported control flow stays conservative at the call site.
+func goSimpleReturnedParams(helper handlerBlock) (map[int]bool, bool) {
+	body := joinLines(helper.lines)
+	wrapped := "package mcprismscan\nfunc _() " + body
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "", wrapped, parser.AllErrors)
+	if err != nil || len(file.Decls) != 1 {
+		return nil, false
+	}
+	decl, ok := file.Decls[0].(*ast.FuncDecl)
+	if !ok || decl.Body == nil || len(decl.Body.List) != 1 {
+		return nil, false
+	}
+	returned, ok := decl.Body.List[0].(*ast.ReturnStmt)
+	if !ok || len(returned.Results) != 1 {
+		return nil, false
+	}
+	start, end := fset.Position(returned.Results[0].Pos()).Offset, fset.Position(returned.Results[0].End()).Offset
+	if start < 0 || end > len(wrapped) || start >= end {
+		return nil, false
+	}
+	expr := wrapped[start:end]
+	if goDirectInputSource(expr) {
+		return nil, false
+	}
+	helperTaint := goControllableVars(helper.lines)
+	for _, param := range helper.params {
+		for name := range goTaintedNames(helper.lines, []string{param}) {
+			helperTaint[name] = true
+		}
+	}
+	staticMaps := goStaticMapNames(helper.lines, helperTaint)
+	result := map[int]bool{}
+	for i, param := range helper.params {
+		if param == "" {
+			continue
+		}
+		tainted := goTaintedNames(helper.lines, []string{param})
+		if goExprControllable(expr, tainted, staticMaps) {
+			result[i] = true
+		}
+	}
+	return result, true
+}
+
+// goHelperCallReturnTaint prevents unrelated call arguments from tainting a
+// local assigned from a helper whose single understood return does not depend
+// on those arguments. Unknown helpers and complex return shapes remain tainted.
+func goHelperCallReturnTaint(expr string, tainted, staticMaps map[string]bool, functions map[string]handlerBlock, lines []srcLine, functionParams [][]string) (bool, bool) {
+	trimmed := strings.TrimSpace(expr)
+	call := regexp.MustCompile(`^([A-Za-z_]\w*)\s*\(`).FindStringSubmatchIndex(trimmed)
+	if call == nil {
+		return false, false
+	}
+	name := trimmed[call[2]:call[3]]
+	for _, params := range functionParams {
+		for _, param := range params {
+			if param == name {
+				return false, false
+			}
+		}
+	}
+	for _, line := range maskedGoLines(lines) {
+		t := strings.TrimSpace(line.text)
+		i := strings.Index(t, ":=")
+		if i < 0 {
+			i = strings.Index(t, "=")
+			if i < 0 || i+1 < len(t) && t[i+1] == '=' || i > 0 && t[i-1] == '=' {
+				continue
+			}
+		}
+		for _, target := range goAssignmentTargets(t[:i]) {
+			if target == name {
+				return false, false
+			}
+		}
+	}
+	helper, ok := functions[name]
+	if !ok {
+		return false, false
+	}
+	open := call[1] - 1
+	close := matchClose(trimmed, open, '(', ')')
+	if close < 0 || strings.TrimSpace(trimmed[close+1:]) != "" {
+		return false, false
+	}
+	returned, complete := goSimpleReturnedParams(helper)
+	if !complete {
+		return false, false
+	}
+	args := splitCallArgs(trimmed[open+1 : close])
+	if len(args) != len(helper.params) {
+		return false, false
+	}
+	for i, arg := range args {
+		if returned[i] && goExprControllable(arg, tainted, staticMaps) {
+			return true, true
+		}
+	}
+	return true, false
 }
 
 var goVarDeclTargetsRe = regexp.MustCompile(`^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)(?:\s+.*)?$`)
