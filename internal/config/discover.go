@@ -200,6 +200,18 @@ func globalCandidates() []candPath {
 		add("kilo-code", "global", filepath.Join(home, ".config", "kilo", name))
 	}
 
+	// Mistral Vibe uses config.toml under ~/.vibe, relocatable with VIBE_HOME.
+	vibeHome := os.Getenv("VIBE_HOME")
+	if vibeHome == "" {
+		vibeHome = filepath.Join(home, ".vibe")
+	}
+	add("mistral-vibe", "global", filepath.Join(vibeHome, "config.toml"))
+	if plugins, err := filepath.Glob(filepath.Join(vibeHome, "plugins", "*", "mcp.json")); err == nil {
+		for _, pluginConfig := range plugins {
+			add("mistral-vibe", "global", pluginConfig)
+		}
+	}
+
 	// Amp stores user MCP servers under the dotted amp.mcpServers setting.
 	for _, name := range []string{"settings.json", "settings.jsonc"} {
 		add("amp", "global", filepath.Join(home, ".config", "amp", name))
@@ -424,6 +436,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".codex", "config.toml"), "codex", "project"},
+			candPath{filepath.Join(d, ".vibe", "config.toml"), "mistral-vibe", "project"},
 			candPath{filepath.Join(d, "config.toml"), "codex", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yaml"), "continue", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yml"), "continue", "project"},
@@ -431,6 +444,11 @@ func projectCandidates(dir string) []candPath {
 		)
 		for _, skillsDir := range []string{".agents/skills", ".claude/skills", ".amp/skills"} {
 			out = append(out, ampSkillCandidates(filepath.Join(d, skillsDir), "project")...)
+		}
+		if plugins, err := filepath.Glob(filepath.Join(d, ".vibe", "plugins", "*", "mcp.json")); err == nil {
+			for _, pluginConfig := range plugins {
+				out = append(out, candPath{pluginConfig, "mistral-vibe", "project"})
+			}
 		}
 		for _, settingsName := range []string{"settings.json", "settings.jsonc"} {
 			settingsPath := filepath.Join(d, ".amp", settingsName)

@@ -352,7 +352,7 @@ Release archives from v0.43.33 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, ...
+# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -863,6 +863,12 @@ Kilo Code stores servers under the `mcp` key in `~/.config/kilo/kilo.json(c)`
 or project `kilo.json`/`kilo.jsonc` and `.kilo/kilo.json`/`kilo.jsonc`.
 mcprism understands Kilo's command arrays, `environment` maps, and remote
 `url`/`headers` entries.
+
+Mistral Vibe stores MCP servers as `[[mcp_servers]]` tables in
+`~/.vibe/config.toml` and project `.vibe/config.toml`. Set `VIBE_HOME` to
+override the user config directory. Stdio, HTTP, Streamable HTTP, static headers,
+and API keys referenced by environment-variable name are recognized. MCP
+servers declared in Vibe plugins' `mcp.json` files are also discovered.
 
 Roo Code project discovery checks `.roo/mcp.json`; directory scans also label
 this path as a Roo Code config. Global extension settings are discovered from

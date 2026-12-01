@@ -490,6 +490,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يدعم mcprism أيضًا Kilo Code، ويكتشف الإعدادات العامة وإعدادات المشروع تحت المفتاح `mcp`، بما في ذلك مصفوفات الأوامر ومتغيرات `environment` وعناوين الخوادم البعيدة.
 
+يدعم mcprism أيضًا Mistral Vibe: تُكتشف خوادم MCP من `[[mcp_servers]]` في `~/.vibe/config.toml` و`.vibe/config.toml` للمشروع. استخدم `VIBE_HOME` لتغيير مجلد الإعدادات العام.
+
 ## CI/CD
 
 احجب الخوادم الخطرة داخل خط الأنابيب باستخدام الملف الشخصي `ci`:

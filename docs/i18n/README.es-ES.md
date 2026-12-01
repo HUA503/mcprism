@@ -409,6 +409,8 @@ mcprism también admite Amp: detecta la configuración de usuario y proyecto, ad
 
 mcprism también admite Kilo Code y detecta sus configuraciones globales y de proyecto bajo la clave `mcp`, incluidas las matrices de comandos, las variables `environment` y las URL y cabeceras de servidores remotos.
 
+mcprism también admite Mistral Vibe: detecta los servidores MCP de las tablas `[[mcp_servers]]` en `~/.vibe/config.toml` y `.vibe/config.toml` del proyecto. Usa `VIBE_HOME` para cambiar el directorio de configuración global.
+
 ## CI/CD
 
 Bloquea servidores de riesgo en una canalización con el perfil `ci`:

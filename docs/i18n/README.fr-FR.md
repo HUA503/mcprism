@@ -409,6 +409,8 @@ mcprism prend aussi en charge Amp : il détecte les configurations utilisateur e
 
 mcprism prend aussi en charge Kilo Code et détecte ses configurations globales et de projet sous la clé `mcp`, y compris les tableaux de commandes, les variables `environment` et les URL et en-têtes des serveurs distants.
 
+mcprism prend aussi en charge Mistral Vibe : il détecte les serveurs MCP des tables `[[mcp_servers]]` dans `~/.vibe/config.toml` et `.vibe/config.toml` du projet. Définissez `VIBE_HOME` pour modifier le dossier de configuration global.
+
 ## CI/CD
 
 Bloquez les serveurs risqués dans un pipeline avec le profil `ci` :

@@ -408,6 +408,8 @@ mcprism는 Amp도 지원합니다. 사용자 및 프로젝트 설정과 Skill의
 
 mcprism는 Kilo Code도 지원하며 `mcp` 키의 전역 및 프로젝트 설정을 검색합니다. 명령 배열, `environment` 변수, 원격 서버의 URL과 헤더도 분석합니다.
 
+mcprism는 Mistral Vibe도 지원합니다. `~/.vibe/config.toml`과 프로젝트 `.vibe/config.toml`의 `[[mcp_servers]]` 테이블에서 MCP 서버를 검색합니다. `VIBE_HOME`으로 전역 설정 디렉터리를 변경할 수 있습니다.
+
 ## CI/CD
 
 `ci` 프로필으로 파이프라인에서 위험한 서버를 차단:

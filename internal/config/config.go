@@ -1,7 +1,7 @@
 // Package config 定义 MCP server 配置模型，并负责解析各类 MCP 客户端配置文件。
 //
 // mcprism 同时理解多种主流 MCP 客户端的配置格式（Amp、Kilo Code、Claude Desktop、Claude Code、
-// Codex、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON、TOML 和 YAML。
+// Mistral Vibe、Codex、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON、TOML 和 YAML。
 package config
 
 import (
@@ -107,6 +107,14 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		}
 	} else if client == "kilo-code" || strings.EqualFold(filepath.Base(path), "kilo.json") || strings.EqualFold(filepath.Base(path), "kilo.jsonc") {
 		servers, err = ParseKiloBytes(data)
+	} else if client == "mistral-vibe" {
+		if strings.EqualFold(filepath.Ext(path), ".toml") {
+			servers, err = ParseMistralVibeTOML(data)
+		} else {
+			servers, err = ParseBytes(data)
+		}
+	} else if filepath.Base(path) == "config.toml" && filepath.Base(filepath.Dir(path)) == ".vibe" {
+		servers, err = ParseMistralVibeTOML(data)
 	} else if strings.EqualFold(filepath.Ext(path), ".toml") {
 		servers, err = ParseCodexTOML(data)
 	} else if strings.EqualFold(filepath.Ext(path), ".yaml") || strings.EqualFold(filepath.Ext(path), ".yml") {

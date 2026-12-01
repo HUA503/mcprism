@@ -409,6 +409,8 @@ mcprism unterstützt auch Amp: Benutzer- und Projekteinstellungen sowie MCP-Serv
 
 mcprism unterstützt auch Kilo Code und erkennt globale sowie projektbezogene Konfigurationen unter dem Schlüssel `mcp`, einschließlich Befehlsarrays, `environment`-Variablen und URLs sowie Header entfernter Server.
 
+mcprism unterstützt auch Mistral Vibe und erkennt MCP-Server in `[[mcp_servers]]`-Tabellen aus `~/.vibe/config.toml` und der Projektdatei `.vibe/config.toml`. Mit `VIBE_HOME` lässt sich das globale Konfigurationsverzeichnis ändern.
+
 ## CI/CD
 
 Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:

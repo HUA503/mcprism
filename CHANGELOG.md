@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.60] - 2026-12-01
+
+### Added
+
+- Discover Mistral Vibe MCP servers from user and project TOML configuration,
+  Vibe plugin manifests, transports, headers, and environment-backed API keys.
+
 ## [0.43.59] - 2026-12-01
 
 ### Added
