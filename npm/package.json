@@ -1,6 +1,6 @@
 {
   "name": "mcprism",
-  "version": "0.43.58",
+  "version": "0.43.59",
   "description": "Offline-first security scanner for MCP servers used by AI agents",
   "license": "MIT",
   "repository": {
