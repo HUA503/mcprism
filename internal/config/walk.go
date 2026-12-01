@@ -14,6 +14,8 @@ var knownConfigNames = map[string]bool{
 	"opencode.json":              true,
 	"opencode.jsonc":             true,
 	"openclaw.json":              true,
+	"kilo.json":                  true,
+	"kilo.jsonc":                 true,
 }
 
 func isConfigName(base string) bool {
@@ -33,7 +35,8 @@ func skipDirName(name string) bool {
 
 // WalkDir recursively finds and parses MCP config files under root. It looks
 // for the common config names, Codex TOML config files, Gemini CLI settings,
-// Amp settings and Skills, Goose, Hermes Agent, OpenClaw, OpenCode, JetBrains Air, Trae and Continue configs,
+// Amp and Kilo Code settings, Amp Skills, Goose, Hermes Agent, OpenClaw,
+// OpenCode, JetBrains Air, Trae and Continue configs,
 // and any *.mcp.json file,
 // skipping dependency and build directories.
 func WalkDir(root string) ([]*ClientFile, error) {
@@ -56,6 +59,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isQwenConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".qwen"
 		isAntigravityConfig := d.Name() == "mcp_config.json" && isAntigravityConfigPath(p)
 		isOpenClawConfig := d.Name() == "openclaw.json"
+		isKiloConfig := strings.EqualFold(d.Name(), "kilo.json") || strings.EqualFold(d.Name(), "kilo.jsonc")
 		isAmpConfig := (d.Name() == "settings.json" || d.Name() == "settings.jsonc") && filepath.Base(filepath.Dir(p)) == ".amp"
 		isAmpSkill := (strings.EqualFold(d.Name(), "SKILL.md") || strings.EqualFold(d.Name(), "mcp.json")) && isAmpSkillPath(root, p)
 		isOpenCodeConfig := d.Name() == "opencode.json" || d.Name() == "opencode.jsonc"
@@ -70,7 +74,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isContinueConfig := isContinueConfigPath(p)
 		isGooseConfig := isGooseConfigPath(p)
 		isHermesConfig := isHermesConfigPath(p)
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isKiloConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
 			return nil
 		}
 		client := "walk"
@@ -84,6 +88,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "antigravity"
 		} else if isOpenClawConfig {
 			client = "openclaw"
+		} else if isKiloConfig {
+			client = "kilo-code"
 		} else if isAmpConfig || isAmpSkill {
 			client = "amp"
 		} else if isOpenCodeConfig {

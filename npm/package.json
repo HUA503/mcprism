@@ -23,6 +23,7 @@
     "static-analysis",
     "openclaw",
     "hermes-agent",
+    "kilo-code",
     "prompt-injection",
     "devsecops"
   ],

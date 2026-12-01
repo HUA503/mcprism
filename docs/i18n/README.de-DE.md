@@ -407,6 +407,8 @@ Hermes Agent wird ebenfalls unterstützt: MCP-Server werden aus `mcp_servers` in
 
 mcprism unterstützt auch Amp: Benutzer- und Projekteinstellungen sowie MCP-Server aus `mcp.json` und dem YAML-Frontmatter von Skills werden erkannt. Zusätzlich werden Claude-kompatible Skill-Verzeichnisse und weitere Pfade aus `amp.skills.path` durchsucht.
 
+mcprism unterstützt auch Kilo Code und erkennt globale sowie projektbezogene Konfigurationen unter dem Schlüssel `mcp`, einschließlich Befehlsarrays, `environment`-Variablen und URLs sowie Header entfernter Server.
+
 ## CI/CD
 
 Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:

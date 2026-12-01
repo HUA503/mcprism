@@ -195,6 +195,11 @@ func globalCandidates() []candPath {
 		add("opencode", "global", filepath.Join(openCodeUserDir, name))
 	}
 
+	// Kilo Code stores MCP servers in its main kilo.json(c) settings file.
+	for _, name := range []string{"kilo.json", "kilo.jsonc", "config.json"} {
+		add("kilo-code", "global", filepath.Join(home, ".config", "kilo", name))
+	}
+
 	// Amp stores user MCP servers under the dotted amp.mcpServers setting.
 	for _, name := range []string{"settings.json", "settings.jsonc"} {
 		add("amp", "global", filepath.Join(home, ".config", "amp", name))
@@ -410,6 +415,10 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, "openclaw.json"), "openclaw", "project"},
+			candPath{filepath.Join(d, "kilo.json"), "kilo-code", "project"},
+			candPath{filepath.Join(d, "kilo.jsonc"), "kilo-code", "project"},
+			candPath{filepath.Join(d, ".kilo", "kilo.json"), "kilo-code", "project"},
+			candPath{filepath.Join(d, ".kilo", "kilo.jsonc"), "kilo-code", "project"},
 			candPath{filepath.Join(d, ".amp", "settings.json"), "amp", "project"},
 			candPath{filepath.Join(d, ".amp", "settings.jsonc"), "amp", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},

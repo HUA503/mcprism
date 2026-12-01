@@ -406,6 +406,8 @@ Hermes Agent도 지원합니다. `~/.hermes/config.yaml`의 `mcp_servers`를 읽
 
 mcprism는 Amp도 지원합니다. 사용자 및 프로젝트 설정과 Skill의 `mcp.json`, YAML frontmatter에 정의된 MCP 서버를 검색합니다. Claude 호환 Skill 디렉터리와 `amp.skills.path`에 지정한 추가 경로도 확인합니다.
 
+mcprism는 Kilo Code도 지원하며 `mcp` 키의 전역 및 프로젝트 설정을 검색합니다. 명령 배열, `environment` 변수, 원격 서버의 URL과 헤더도 분석합니다.
+
 ## CI/CD
 
 `ci` 프로필으로 파이프라인에서 위험한 서버를 차단:

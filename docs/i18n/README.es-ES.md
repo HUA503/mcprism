@@ -407,6 +407,8 @@ También se admite Hermes Agent: se leen los servidores MCP de `mcp_servers` en 
 
 mcprism también admite Amp: detecta la configuración de usuario y proyecto, además de servidores MCP en `mcp.json` y en el frontmatter YAML de los Skills. También revisa directorios de Skills compatibles con Claude y las rutas adicionales indicadas en `amp.skills.path`.
 
+mcprism también admite Kilo Code y detecta sus configuraciones globales y de proyecto bajo la clave `mcp`, incluidas las matrices de comandos, las variables `environment` y las URL y cabeceras de servidores remotos.
+
 ## CI/CD
 
 Bloquea servidores de riesgo en una canalización con el perfil `ci`:

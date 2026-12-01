@@ -259,7 +259,7 @@ GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。H
 ## 快速开始
 
 ```sh
-# 自动发现 Amp、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Roo Code 等客户端的配置
+# 自动发现 Amp、Kilo Code、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -544,6 +544,8 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 | `csv` | 电子表格和 GRC 流程 |
 
 ## 支持的客户端与传输
+
+除下文列出的客户端外，mcprism 也支持 Kilo Code 的 `mcp` 配置。用户级配置位于 `~/.config/kilo/kilo.json`/`kilo.jsonc`，项目级配置位于 `kilo.json`/`kilo.jsonc` 或 `.kilo/kilo.json`/`kilo.jsonc`。解析器会识别命令数组、`environment` 环境变量和远程 `url`/`headers`。
 
 Trae 项目级 MCP 配置会从 `.trae/mcp.json` 自动发现；要让 Trae IDE 加载该配置，还需在 IDE 设置中启用 **Enable Project MCP**。
 

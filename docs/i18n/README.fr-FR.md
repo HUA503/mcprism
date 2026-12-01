@@ -407,6 +407,8 @@ Hermes Agent est également pris en charge : les serveurs MCP sont lus dans `mcp
 
 mcprism prend aussi en charge Amp : il détecte les configurations utilisateur et projet, ainsi que les serveurs MCP définis dans `mcp.json` ou le frontmatter YAML des Skills. Il analyse également les répertoires de Skills compatibles avec Claude et les chemins supplémentaires définis par `amp.skills.path`.
 
+mcprism prend aussi en charge Kilo Code et détecte ses configurations globales et de projet sous la clé `mcp`, y compris les tableaux de commandes, les variables `environment` et les URL et en-têtes des serveurs distants.
+
 ## CI/CD
 
 Bloquez les serveurs risqués dans un pipeline avec le profil `ci` :

@@ -407,6 +407,8 @@ Hermes Agent にも対応しています。`~/.hermes/config.yaml` の `mcp_serv
 
 Amp にも対応しています。ユーザーおよびプロジェクトの設定に加え、Skill の `mcp.json` と YAML frontmatter に定義された MCP サーバーを検出します。Claude 互換の Skill ディレクトリと `amp.skills.path` の追加パスも検索します。
 
+Kilo Code にも対応しています。`mcp` キーのユーザー設定とプロジェクト設定を検出し、コマンド配列、`environment` 変数、リモートサーバーの URL とヘッダーを解析します。
+
 ## CI/CD
 
 `ci` プロファイルでパイプライン内の危険なサーバーをブロック：
