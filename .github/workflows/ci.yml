@@ -53,6 +53,7 @@ jobs:
         run: |
           sh -n install.sh
           bash -n scripts/update-scoop-manifest.sh
+          bash -n scripts/update-winget-manifest.sh
       - name: gofmt
         run: |
           out=$(gofmt -l internal cmd)

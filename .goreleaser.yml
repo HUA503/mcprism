@@ -94,6 +94,7 @@ changelog:
       - "^chore:"
       - "^Scoop update for mcprism"
       - "^Homebrew formula update for mcprism"
+      - "^Update package manifests and release pins for mcprism"
       - "Merge pull request"
 
 release:

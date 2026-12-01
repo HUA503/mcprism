@@ -80,6 +80,7 @@ jobs:
           git checkout -B main origin/main
           bash ./scripts/update-homebrew-formula.sh "$RELEASE_TAG"
           bash ./scripts/update-scoop-manifest.sh "$RELEASE_TAG"
+          bash ./scripts/update-winget-manifest.sh "$RELEASE_TAG"
           release_date="$(git show -s --format=%cs "${RELEASE_TAG}^{commit}")"
           python3 ./scripts/update-version-pins.py "$RELEASE_TAG" "$release_date"
           if git diff --quiet; then
@@ -88,7 +89,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/mcprism.rb mcprism.json flake.nix README.md README.zh-CN.md examples/gitlab-ci.yml docs/LAUNCH-KIT.md docs/i18n/README.*.md npm/package.json docs/NPM-PUBLISHING.md
+          git add Formula/mcprism.rb mcprism.json flake.nix packaging/winget README.md README.zh-CN.md examples/gitlab-ci.yml docs/LAUNCH-KIT.md docs/i18n/README.*.md npm/package.json docs/NPM-PUBLISHING.md
           git commit -m "Update package manifests and release pins for mcprism ${RELEASE_TAG}"
           git push origin main
 
