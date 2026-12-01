@@ -11,6 +11,13 @@ semantic versioning.
 - Clarify the GitHub Action description to surface inline CI annotations and
   SARIF output for Marketplace and workflow discovery.
 
+## [0.43.51] - 2026-12-01
+
+### Fixed
+
+- Preserve Unicode characters when truncating long tool descriptions in runtime
+  inspection output.
+
 ## [0.43.49] - 2026-12-01
 
 ### Improved

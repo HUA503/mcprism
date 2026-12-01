@@ -220,9 +220,7 @@ func printInspection(in rules.Input, findings []rules.Finding) {
 	fmt.Printf("tools (%d):\n", len(in.Tools))
 	for _, t := range in.Tools {
 		desc := strings.ReplaceAll(strings.TrimSpace(t.Description), "\n", " ")
-		if len(desc) > 100 {
-			desc = desc[:100] + "…"
-		}
+		desc = truncateRunes(desc, 100)
 		fmt.Printf("  - %s  %s\n", t.Name, dim(desc))
 	}
 	fmt.Printf("\nresources (%d):\n", len(in.Resources))
@@ -245,6 +243,20 @@ func printInspection(in rules.Input, findings []rules.Finding) {
 			}
 		}
 	}
+}
+
+func truncateRunes(s string, max int) string {
+	if max <= 0 {
+		return ""
+	}
+	count := 0
+	for i := range s {
+		if count == max {
+			return s[:i] + "…"
+		}
+		count++
+	}
+	return s
 }
 
 func dim(s string) string {
