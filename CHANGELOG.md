@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.47] - 2026-12-01
+
+### Fixed
+
+- Clarify that the GitHub Action generates SARIF reports for CI to upload; it
+  does not upload them to code scanning by itself.
+
 ## [0.43.46] - 2026-12-01
 
 ### Improved

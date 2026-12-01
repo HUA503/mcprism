@@ -33,7 +33,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.46" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
+  <img src="assets/demo.gif?v=0.43.47" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@ Windows PowerShell 请先运行 `New-Item -ItemType Directory -Force bin`，再�
 如果你的项目包含 MCP 配置，把下面步骤加到现有 workflow，即可在发现高风险项时让构建失败：
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.46
+- uses: HUA503/mcprism@v0.43.47
   with:
     target: mcp.json
     fail-on: high
@@ -199,7 +199,7 @@ mcprism vet server.py            # 审查单个文件
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # 固定安装版本，不使用 latest
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.46 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.47 sh
 ```
 
 ```powershell
@@ -207,7 +207,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
-$env:MC_PRISM_VERSION = "v0.43.46"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.47"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -374,7 +374,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 以静态模式扫描两个本地 server：
 
 ```text
-◆ mcprism   v0.43.46 · 2026-12-01
+◆ mcprism   v0.43.47 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -576,7 +576,7 @@ Roo Code 配置。全局扩展配置也会从 VS Code 兼容编辑器的存储�
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.46
+  rev: v0.43.47
   hooks:
     - id: mcprism
 ```
@@ -609,7 +609,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.46
+        uses: HUA503/mcprism@v0.43.47
         with:
           target: mcp.json
           source-target: ./server
