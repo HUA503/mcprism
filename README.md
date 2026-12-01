@@ -352,7 +352,7 @@ Release archives from v0.43.33 onward include verifiable build provenance. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, ...
+# Auto-discover configs for Amp, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -774,7 +774,7 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 
 ## Supported clients & transports
 
-mcprism reads the JSON/JSONC MCP config used by Claude Desktop, Claude Code,
+mcprism reads the JSON/JSONC MCP config used by Amp, Claude Desktop, Claude Code,
 GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
 VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
@@ -849,6 +849,13 @@ Hermes Agent uses `mcp_servers` in `~/.hermes/config.yaml`. mcprism also scans
 profile configs under `~/.hermes/profiles/*/config.yaml` and a custom
 `$HERMES_HOME/config.yaml` when `HERMES_HOME` is set. Stdio, Streamable HTTP,
 and explicitly selected SSE servers are supported.
+
+Amp settings are discovered from `~/.config/amp/settings.json(c)` and project
+`.amp/settings.json(c)`. mcprism also reads Amp Skill MCP servers from sibling
+`mcp.json` files and `mcpServers` in `SKILL.md` YAML frontmatter, including
+project skills under `.agents/skills/` and local skills under
+`~/.config/agents/skills/`, `~/.agents/skills/`, and `~/.config/amp/skills/`.
+Local command definitions and remote `url`/`headers` entries are supported.
 
 Roo Code project discovery checks `.roo/mcp.json`; directory scans also label
 this path as a Roo Code config. Global extension settings are discovered from

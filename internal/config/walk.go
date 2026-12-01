@@ -56,6 +56,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isQwenConfig := d.Name() == "settings.json" && filepath.Base(filepath.Dir(p)) == ".qwen"
 		isAntigravityConfig := d.Name() == "mcp_config.json" && isAntigravityConfigPath(p)
 		isOpenClawConfig := d.Name() == "openclaw.json"
+		isAmpConfig := (d.Name() == "settings.json" || d.Name() == "settings.jsonc") && filepath.Base(filepath.Dir(p)) == ".amp"
+		isAmpSkill := (strings.EqualFold(d.Name(), "SKILL.md") || strings.EqualFold(d.Name(), "mcp.json")) && isAmpSkillPath(root, p)
 		isOpenCodeConfig := d.Name() == "opencode.json" || d.Name() == "opencode.jsonc"
 		isJunieConfig := d.Name() == "mcp.json" &&
 			filepath.Base(filepath.Dir(p)) == "mcp" &&
@@ -68,7 +70,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isContinueConfig := isContinueConfigPath(p)
 		isGooseConfig := isGooseConfigPath(p)
 		isHermesConfig := isHermesConfigPath(p)
-		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
+		if !isConfigName(d.Name()) && !isCodexConfig && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
 			return nil
 		}
 		client := "walk"
@@ -82,6 +84,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "antigravity"
 		} else if isOpenClawConfig {
 			client = "openclaw"
+		} else if isAmpConfig || isAmpSkill {
+			client = "amp"
 		} else if isOpenCodeConfig {
 			client = "opencode"
 		} else if isJunieConfig {
@@ -118,6 +122,20 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		return nil
 	})
 	return out, err
+}
+
+func isAmpSkillPath(root, path string) bool {
+	rel, err := filepath.Rel(root, filepath.Dir(path))
+	if err != nil || rel == "." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return false
+	}
+	parts := strings.Split(filepath.Clean(rel), string(filepath.Separator))
+	for i := 0; i+1 < len(parts); i++ {
+		if parts[i+1] == "skills" && (parts[i] == ".agents" || parts[i] == ".claude" || parts[i] == ".amp") {
+			return true
+		}
+	}
+	return false
 }
 
 func isHermesConfigPath(path string) bool {

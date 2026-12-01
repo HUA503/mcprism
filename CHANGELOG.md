@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.57] - 2026-12-01
+
+### Added
+
+- Discover Amp MCP servers from user and workspace settings, Amp Skill
+  `mcp.json` files, and Skill frontmatter definitions.
+
 ## [0.43.56] - 2026-12-01
 
 ### Improved

@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.56](https://github.com/HUA503/mcprism/releases/tag/v0.43.56).**
+**Current release: [v0.43.57](https://github.com/HUA503/mcprism/releases/tag/v0.43.57).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.56 improves npm package discovery and install documentation ahead of the first public release. v0.43.55 added Hermes Agent config discovery. See the [v0.43.56 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.56).
+**Latest improvement:** v0.43.57 adds Amp MCP settings and Skill discovery, including frontmatter definitions. v0.43.56 improves npm package discovery and install documentation. See the [v0.43.57 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.57).
 
 ## The hook
 
@@ -31,7 +31,7 @@ calling tools. It brings policy and CI checks to MCP server review, and
 Go source analysis follows tool-controlled inputs through exported helpers
 in local module packages; Rust directory scans follow explicitly imported
 helpers inside the same Cargo package. Both have bounded traversal. It
-automatically discovers configs from Claude, Codex, Cursor, VS Code, Windsurf,
+automatically discovers configs from Amp, Claude, Codex, Cursor, VS Code, Windsurf,
 Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
 GitHub Copilot CLI, Trae, OpenClaw, Hermes Agent, and Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
@@ -62,7 +62,7 @@ Hi HN. I built mcprism, a security scanner for MCP (Model Context Protocol) serv
 
 MCP is built into Claude, Cursor, VS Code and others. Adding a tool usually means running a third-party package on your machine - npx -y @someone/..., a pip/uv package, or a remote URL. That process runs as your user, inherits your environment (often AWS, GitHub and OpenAI keys), can run shell commands, and can reach the network. A typo-squatted or republished package is a supply-chain problem, and the client doesn't review it.
 
-mcprism auto-discovers MCP configs from major clients, including Claude, Codex,
+mcprism auto-discovers MCP configs from major clients, including Amp, Claude, Codex,
 Cursor, VS Code, Windsurf, Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity,
 OpenCode, Kiro, Amazon
 Q, GitHub Copilot CLI, Trae, and Zed, so you can scan servers you configured without
@@ -211,7 +211,7 @@ mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命�
 
 源码分析遇到文件大小、目录深度或总源码量限制时会明确列出跳过的路径；GitHub Action 也会显示覆盖警告数量，避免把受限扫描误当作完整扫描。
 
-单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存工具定义指纹，发现工具清单变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Claude、Codex、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
+单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存工具定义指纹，发现工具清单变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、Claude、Codex、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
 
 攻击面分析（含示例）：https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
 仓库：https://github.com/HUA503/mcprism

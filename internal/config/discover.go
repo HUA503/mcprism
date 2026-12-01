@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strings"
 )
 
 type candPath struct {
@@ -24,6 +25,16 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 	}
 	if projectDir != "" {
 		paths = append(paths, projectCandidates(projectDir)...)
+	}
+	if includeGlobal {
+		home, _ := os.UserHomeDir()
+		for _, root := range []string{
+			filepath.Join(home, ".config", "agents", "skills"),
+			filepath.Join(home, ".agents", "skills"),
+			filepath.Join(home, ".config", "amp", "skills"),
+		} {
+			paths = append(paths, ampSkillCandidates(root, "global")...)
+		}
 	}
 
 	seen := map[string]bool{}
@@ -162,6 +173,11 @@ func globalCandidates() []candPath {
 	openCodeUserDir := filepath.Join(home, ".config", "opencode")
 	for _, name := range []string{"opencode.json", "opencode.jsonc"} {
 		add("opencode", "global", filepath.Join(openCodeUserDir, name))
+	}
+
+	// Amp stores user MCP servers under the dotted amp.mcpServers setting.
+	for _, name := range []string{"settings.json", "settings.jsonc"} {
+		add("amp", "global", filepath.Join(home, ".config", "amp", name))
 	}
 
 	// OpenClaw reads its JSON5 configuration from ~/.openclaw/openclaw.json;
@@ -319,6 +335,30 @@ func globalCandidates() []candPath {
 	return out
 }
 
+func ampSkillCandidates(root, scope string) []candPath {
+	var out []candPath
+	_ = filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if entry.IsDir() {
+			rel, relErr := filepath.Rel(root, path)
+			if relErr == nil && rel != "." && strings.Count(filepath.Clean(rel), string(filepath.Separator)) >= 5 {
+				return filepath.SkipDir
+			}
+			if path != root && skipDirName(entry.Name()) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if strings.EqualFold(entry.Name(), "SKILL.md") {
+			out = append(out, candPath{path, "amp", scope})
+		}
+		return nil
+	})
+	return out
+}
+
 func projectCandidates(dir string) []candPath {
 	var out []candPath
 	d := dir
@@ -342,6 +382,8 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, "openclaw.json"), "openclaw", "project"},
+			candPath{filepath.Join(d, ".amp", "settings.json"), "amp", "project"},
+			candPath{filepath.Join(d, ".amp", "settings.jsonc"), "amp", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.json"), "opencode", "project"},
 			candPath{filepath.Join(d, ".opencode", "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".codex", "config.toml"), "codex", "project"},
@@ -350,6 +392,9 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".continue", "config.yml"), "continue", "project"},
 			candPath{filepath.Join(d, ".hermes", "config.yaml"), "hermes-agent", "project"},
 		)
+		for _, skillsDir := range []string{".agents/skills", ".claude/skills", ".amp/skills"} {
+			out = append(out, ampSkillCandidates(filepath.Join(d, skillsDir), "project")...)
+		}
 		for _, pattern := range []string{"*.yaml", "*.yml", "*.json", "*.jsonc"} {
 			if configs, err := filepath.Glob(filepath.Join(d, ".continue", "mcpServers", pattern)); err == nil {
 				for _, path := range configs {

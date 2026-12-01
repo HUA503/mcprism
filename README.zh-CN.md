@@ -259,7 +259,7 @@ GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。H
 ## 快速开始
 
 ```sh
-# 自动发现 Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Roo Code 等客户端的配置
+# 自动发现 Amp、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -574,6 +574,8 @@ OpenCode 自动发现用户配置 `~/.config/opencode/opencode.json(c)`、项目
 OpenClaw 从 `~/.openclaw/openclaw.json` 自动发现 MCP 服务；可通过 `OPENCLAW_CONFIG_PATH` 指向自定义配置，也会扫描项目中的 `openclaw.json`。解析器同时识别 `mcp.servers` 和节点侧的 `nodeHost.mcp.servers`，支持 stdio、Streamable HTTP 与旧版 SSE 配置。
 
 Hermes Agent 使用 `~/.hermes/config.yaml` 中的 `mcp_servers`。mcprism 也会扫描 `~/.hermes/profiles/*/config.yaml`，以及通过 `HERMES_HOME` 指定的自定义配置目录。支持 stdio、Streamable HTTP 和显式指定的 SSE 服务。
+
+Amp 会从 `~/.config/amp/settings.json(c)` 和项目 `.amp/settings.json(c)` 读取配置。mcprism 也会扫描 Amp Skill 同目录的 `mcp.json`，以及 `SKILL.md` YAML frontmatter 中的 `mcpServers`；包含项目 `.agents/skills/` 和本机 `~/.config/agents/skills/`、`~/.agents/skills/`、`~/.config/amp/skills/`。支持本地命令及远程 `url`/`headers` 配置。
 
 Cline CLI 会自动检查 `~/.cline/data/settings/cline_mcp_settings.json`。
 如果 Cline 使用自定义路径，可设置 `CLINE_MCP_SETTINGS_PATH`；旧版 VS Code

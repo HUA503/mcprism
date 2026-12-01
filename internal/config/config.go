@@ -97,6 +97,14 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseGooseYAML(data)
 	} else if client == "hermes-agent" {
 		servers, err = ParseHermesYAML(data)
+	} else if client == "amp" {
+		if strings.EqualFold(filepath.Base(path), "SKILL.md") {
+			servers, err = ParseAmpSkillMarkdown(data)
+		} else if strings.EqualFold(filepath.Base(path), "mcp.json") {
+			servers, err = ParseAmpSkillBytes(data)
+		} else {
+			servers, err = ParseAmpBytes(data)
+		}
 	} else if strings.EqualFold(filepath.Ext(path), ".toml") {
 		servers, err = ParseCodexTOML(data)
 	} else if strings.EqualFold(filepath.Ext(path), ".yaml") || strings.EqualFold(filepath.Ext(path), ".yml") {
@@ -113,6 +121,10 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseOpenClawBytes(data)
 	} else {
 		servers, err = ParseBytes(data)
+		if err == nil && len(servers) == 0 && strings.EqualFold(filepath.Base(path), "mcp.json") {
+			// Amp Skills store server definitions as a bare name-to-definition map.
+			servers, err = ParseAmpSkillBytes(data)
+		}
 	}
 	if err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
