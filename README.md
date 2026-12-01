@@ -628,11 +628,13 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   source-size limits.
   JS/TS, Python and Go also track taint through simple statically named fields;
   Python and Go support literal dictionary/map keys.
-  Python/Go local assignments conservatively inherit taint when their expression
-  contains a tainted name, without checking a helper's actual return value;
-  simple tuple/list unpacking assignments, including Python `*rest` targets and
-  Go `var` declarations, are supported, so wrappers that always return a fixed
-  safe value may still be over-reported.
+  Python tracks direct helper-call assignments when a helper has one simple
+  return expression, so static allow-list results do not inherit taint from the
+  lookup key. Multiple returns or unsupported call shapes use a conservative
+  fallback. Go local assignments conservatively inherit taint when their
+  expression contains a tainted name, without checking a helper's actual
+  return value. Simple tuple/list unpacking assignments, including Python
+  `*rest` targets and Go `var` declarations, are supported.
   Rust tracking follows local aliases inside recognized `rmcp #[tool]` methods,
   same-file helpers, and explicitly imported (including grouped imports) or
   directly qualified, uniquely named free functions in the same Cargo package

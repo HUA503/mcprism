@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.38] - 2026-12-01
+
+### Improved
+
+- Apply bounded return-dependency analysis to directly assigned Python helper
+  calls, reducing false positives for fixed allow-list wrappers while keeping
+  conservative handling for multiple returns and unsupported call shapes.
+
 ## [0.43.37] - 2026-12-01
 
 ### Improved

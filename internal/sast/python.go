@@ -75,6 +75,8 @@ var pyDefRe = regexp.MustCompile(`\bdef\s+(\w+)\s*\(([^)]*)\)`)
 var pyCallRe = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*\(`)
 var pyAssignmentTargetRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*(.*?)\s*$`)
 var pyKeywordArgRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*=\s*(.*)$`)
+var pyNestedDefRe = regexp.MustCompile(`^(?:async\s+)?def\b`)
+var pyReturnExprRe = regexp.MustCompile(`^return\s+(.+?)\s*(?:#.*)?$`)
 var pyCallableExprRe = regexp.MustCompile(`^[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*$`)
 var pyFromImportRe = regexp.MustCompile(`^from\s+(\.*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\.+)\s+import\s+(.+?)\s*$`)
 var pyImportRe = regexp.MustCompile(`^import\s+(.+?)\s*$`)
@@ -747,7 +749,7 @@ func scanReachablePython(path string, entry handlerBlock, scopes *pythonFunction
 		moduleKey := filepath.Clean(blockPath)
 		functions := scopes.functions[moduleKey]
 		staticMaps := scopes.staticMaps[moduleKey]
-		seed := pyTaintedNames(block.lines, block.params, staticMaps)
+		seed := pyTaintedNamesWithHelpers(block.lines, block.params, staticMaps, functions, scopes.staticMaps)
 		stateKey := moduleKey + "::" + block.name
 		known := taintedByName[stateKey]
 		if known == nil {
@@ -918,6 +920,10 @@ func pythonParamForArg(arg string, position int, params []string) string {
 }
 
 func pyTaintedNames(lines []srcLine, seeds []string, fileStaticMaps map[string]bool) []string {
+	return pyTaintedNamesWithHelpers(lines, seeds, fileStaticMaps, nil, nil)
+}
+
+func pyTaintedNamesWithHelpers(lines []srcLine, seeds []string, fileStaticMaps map[string]bool, functions map[string]handlerBlock, staticMapsByPath map[string]map[string]bool) []string {
 	set := map[string]bool{}
 	for _, name := range seeds {
 		if name != "" {
@@ -926,6 +932,7 @@ func pyTaintedNames(lines []srcLine, seeds []string, fileStaticMaps map[string]b
 	}
 	assign := regexp.MustCompile(`^\s*([A-Za-z_]\w*)(?:\s*:[^=]+)?\s*=\s*(.*)$`)
 	tupleAssign := regexp.MustCompile(`^\s*[\(\[]?\s*((?:\*?[A-Za-z_]\w*\s*,\s*)+\*?[A-Za-z_]\w*\s*,?)\s*[\)\]]?\s*=\s*(.*)$`)
+	helperAliases, _ := pythonLocalFunctionAliases(lines, seeds, functions)
 	for changed := true; changed; {
 		changed = false
 		staticMaps := pyStaticMapNames(lines, set)
@@ -966,6 +973,9 @@ func pyTaintedNames(lines []srcLine, seeds []string, fileStaticMaps map[string]b
 				pyStaticMapLookup(m[2], staticMaps) || !pyControllable(m[2], params) {
 				continue
 			}
+			if understood, resultTainted := pyHelperCallReturnTaint(m[2], params, staticMaps, helperAliases, functions, staticMapsByPath); understood && !resultTainted {
+				continue
+			}
 			set[m[1]] = true
 			changed = true
 		}
@@ -975,6 +985,124 @@ func pyTaintedNames(lines []srcLine, seeds []string, fileStaticMaps map[string]b
 		out = append(out, name)
 	}
 	return out
+}
+
+// pySimpleReturnedParams finds the parameters that reach one simple explicit
+// return statement. Nested definitions, lambdas, multiline expressions and
+// multiple returns are left for the conservative fallback.
+func pySimpleReturnedParams(helper handlerBlock, staticMaps map[string]bool) (map[string]bool, bool) {
+	var returns []string
+	insideNested := false
+	nestedIndent := -1
+	for _, line := range maskedPythonLines(helper.lines) {
+		trimmed := strings.TrimSpace(line.text)
+		if trimmed == "" {
+			continue
+		}
+		indent := indentOf(line.text)
+		if insideNested {
+			if indent > nestedIndent {
+				continue
+			}
+			insideNested = false
+		}
+		if pyNestedDefRe.MatchString(trimmed) {
+			insideNested = true
+			nestedIndent = indent
+			continue
+		}
+		if strings.Contains(trimmed, "lambda ") {
+			return nil, false
+		}
+		match := pyReturnExprRe.FindStringSubmatch(trimmed)
+		if match != nil {
+			returns = append(returns, strings.TrimSpace(match[1]))
+		} else if trimmed == "return" || strings.HasPrefix(trimmed, "return ") {
+			return nil, false
+		}
+	}
+	if len(returns) != 1 || returns[0] == "" || strings.HasSuffix(returns[0], "\\") {
+		return nil, false
+	}
+	// Reject unbalanced delimiters; the return expression likely continues on
+	// another line and cannot be summarized by this bounded parser.
+	for _, pair := range [][2]byte{{'(', ')'}, {'[', ']'}, {'{', '}'}} {
+		if strings.Count(returns[0], string(pair[0])) != strings.Count(returns[0], string(pair[1])) {
+			return nil, false
+		}
+	}
+	result := map[string]bool{}
+	for _, param := range helper.params {
+		if param == "" {
+			continue
+		}
+		tainted := pyTaintedNames(helper.lines, []string{param}, staticMaps)
+		if !pyStaticMapLookup(returns[0], staticMaps) && pyControllable(returns[0], tainted) {
+			result[param] = true
+		}
+	}
+	return result, true
+}
+
+// pyHelperCallReturnTaint handles only a direct helper call assigned as a
+// whole expression. Understood one-return helpers propagate only parameters
+// that affect the return; other forms use the normal conservative rule.
+func pyHelperCallReturnTaint(expr string, tainted []string, staticMaps map[string]bool, aliases, functions map[string]handlerBlock, staticMapsByPath map[string]map[string]bool) (bool, bool) {
+	trimmed := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(expr), "await "))
+	calls := pyCallRe.FindAllStringSubmatchIndex(trimmed, -1)
+	if len(calls) == 0 {
+		return false, false
+	}
+	call := calls[0]
+	calleeStart := call[0]
+	for calleeStart > 0 && (isIdentByte(trimmed[calleeStart-1]) || trimmed[calleeStart-1] == '.') {
+		calleeStart--
+	}
+	if strings.TrimSpace(trimmed[:calleeStart]) != "" {
+		return false, false
+	}
+	callee := strings.Trim(trimmed[calleeStart:call[3]], ".")
+	helper, ok := aliases[callee]
+	if !ok {
+		helper, ok = functions[callee]
+	}
+	if strings.Contains(callee, ".") {
+		if resolved, explicit := functions[callee]; explicit {
+			helper = resolved
+			ok = true
+		} else if !ok || helper.path != "" {
+			return false, false
+		}
+	}
+	if !ok {
+		return false, false
+	}
+	open := call[1] - 1
+	close := matchClose(trimmed, open, '(', ')')
+	if close < 0 || strings.TrimSpace(trimmed[close+1:]) != "" {
+		return false, false
+	}
+	helperStaticMaps := staticMaps
+	if helper.path != "" {
+		if importedMaps, exists := staticMapsByPath[filepath.Clean(helper.path)]; exists {
+			helperStaticMaps = importedMaps
+		}
+	}
+	returnedParams, complete := pySimpleReturnedParams(helper, helperStaticMaps)
+	if !complete {
+		return false, false
+	}
+	args := splitCallArgs(trimmed[open+1 : close])
+	for i, arg := range args {
+		param := pythonParamForArg(arg, i, helper.params)
+		if (param == "" || strings.HasPrefix(strings.TrimSpace(arg), "*")) && pyControllable(arg, tainted) {
+			return false, false
+		}
+		if returnedParams[param] && pyControllable(arg, tainted) {
+			return true, true
+		}
+	}
+	return true, false
 }
 
 // pyStaticMapNames finds literal maps whose values do not depend on tainted
