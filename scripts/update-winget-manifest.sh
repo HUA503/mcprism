@@ -29,6 +29,9 @@ get_verified_hash() {
   actual="$(sha256sum "${tmpdir}/${archive}" | cut -d ' ' -f1)"
   [[ "$expected" =~ ^[[:xdigit:]]{64}$ ]] || fail "${archive} is missing from checksums.txt"
   [[ "$actual" == "$expected" ]] || fail "checksum mismatch for ${archive}"
+  if ! unzip -Z1 "${tmpdir}/${archive}" | grep -Fxq 'mcprism.exe'; then
+    fail "mcprism.exe is missing from ${archive}"
+  fi
   printf '%s' "$actual"
 }
 
@@ -37,16 +40,16 @@ arm64_hash="$(get_verified_hash mcprism_windows_arm64.zip)"
 mkdir -p "$manifest_dir"
 
 cat > "${manifest_dir}/HUA503.mcprism.yaml" <<EOF
-# yaml-language-server: \$schema=https://aka.ms/winget-manifest.version.1.9.0.schema.json
+# yaml-language-server: \$schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
 PackageIdentifier: HUA503.mcprism
 PackageVersion: ${version}
 DefaultLocale: en-US
 ManifestType: version
-ManifestVersion: 1.9.0
+ManifestVersion: 1.28.0
 EOF
 
 cat > "${manifest_dir}/HUA503.mcprism.installer.yaml" <<EOF
-# yaml-language-server: \$schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+# yaml-language-server: \$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: HUA503.mcprism
 PackageVersion: ${version}
 Installers:
@@ -67,11 +70,11 @@ Installers:
     InstallerUrl: ${base_url}/mcprism_windows_arm64.zip
     InstallerSha256: ${arm64_hash}
 ManifestType: installer
-ManifestVersion: 1.9.0
+ManifestVersion: 1.28.0
 EOF
 
 cat > "${manifest_dir}/HUA503.mcprism.locale.en-US.yaml" <<EOF
-# yaml-language-server: \$schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+# yaml-language-server: \$schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: HUA503.mcprism
 PackageVersion: ${version}
 PackageLocale: en-US
@@ -91,7 +94,30 @@ Tags:
   - security
   - scanner
 ManifestType: defaultLocale
-ManifestVersion: 1.9.0
+ManifestVersion: 1.28.0
+EOF
+
+cat > "${manifest_dir}/HUA503.mcprism.locale.zh-CN.yaml" <<EOF
+# yaml-language-server: \$schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+PackageIdentifier: HUA503.mcprism
+PackageVersion: ${version}
+PackageLocale: zh-CN
+Publisher: HUA503
+PackageName: mcprism
+License: MIT
+LicenseUrl: https://github.com/HUA503/mcprism/blob/main/LICENSE
+ShortDescription: Model Context Protocol（MCP）服务器安全扫描器
+Description: >-
+  在将 MCP 服务器接入 AI 客户端前，检查其配置、本地源码和运行时元数据中的安全风险。
+PackageUrl: https://github.com/HUA503/mcprism
+ReleaseNotesUrl: https://github.com/HUA503/mcprism/releases/tag/${tag}
+Tags:
+  - AI
+  - MCP
+  - 安全
+  - 扫描器
+ManifestType: locale
+ManifestVersion: 1.28.0
 EOF
 
 echo "Updated WinGet manifests for ${tag} in ${manifest_dir}"
