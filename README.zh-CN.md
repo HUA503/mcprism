@@ -171,7 +171,7 @@ mcprism vet server.py            # 审查单个文件
 - 工具投毒检测。离线、确定性的特征规则会检查工具元数据和 server instructions，覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号提示注入表达，也识别常见的中英混合技术指令，例如忽略 system prompt、输出 chain of thought、外传 API key，以及读取 `.env`、SSH 私钥或云凭据文件后泄露内容的指令。它依赖已知特征，不能理解所有改写或证明元数据安全。
 - 策略即代码。开关规则、调整严重级、允许或拒绝包·命令·域名、要求网络隔离。内置 `default`、`strict`、`ci` 三套配置。
 - 风险接受清单。可以带理由和到期时间抑制发现，也可以用 `--baseline` 接受整份旧报告，只让新问题卡住构建；被抑制项仍显示在报告里，过期后自动重新出现。
-- 工具清单锁。保存工具名称和 SHA-256 指纹；之后若 server 新增、删除或修改工具定义，命令会报出差异并返回失败。锁文件不保存工具描述或 schema。保存和验证时会连接 server 来枚举工具，但不会调用工具。
+- MCP 能力清单锁。保存 tools、resources、资源模板和 prompts 的指纹；之后若定义变化，验证会报告差异并返回失败。锁文件不保存原始描述、schema 或资源 URI。保存和验证时会连接 server 枚举能力，但不会调用工具。
 - 结果确定。35 条内置规则在适用时映射到 OWASP MCP01–MCP07。本地配置和源码静态分析不联网；`registry` 命令只从官方 Registry 获取公开元数据。动态探测是可选的，会启动 server 进程，请在沙箱里运行。探测带有出站防护（不允许重定向到云元数据或 link-local 地址），并且默认只给被拉起的进程一个受限的环境变量集合，而不是整个 shell。
 - 面向人和机器的报告：table、JSON、Markdown、HTML、SARIF、JUnit XML、CycloneDX SBOM、CSV。
 - 一次扫描多个目标：文件、目录（递归）、URL。
@@ -677,6 +677,8 @@ Action 固定到 release tag 时会自动使用同版本二进制。需要更强
 `mcprism inventory save mcp.json --output mcp.lock.json` 生成并审查锁文件，
 再同时设置 `inventory-target` 和 `inventory-baseline`。这是显式启用的动态检查，
 会连接 server 列出 tools、resources、资源模板和 prompts，也可能启动 stdio 进程；请使用不含密钥的专用 runner。
+旧版 v1 锁只记录 tools，需用当前版本重新生成后再验证。如果要覆盖已有锁文件，先审查变化，再添加 `--force`：
+`mcprism inventory save mcp.json --output mcp.lock.json --force`。
 
 JUnit 输出可以直接用 Jenkins 和 GitLab 的测试报告步骤，CycloneDX 输出可以交给 SBOM 或漏洞跟踪系统。
 

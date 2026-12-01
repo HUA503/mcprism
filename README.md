@@ -997,7 +997,9 @@ To fail CI when one server's MCP definitions change, create a reviewed lock with
 connects to the server to enumerate capabilities and may launch a stdio process; use a
 dedicated runner without secrets.
 Version 1 locks tracked tools only; regenerate them once with the current
-release before using `inventory verify`.
+release before using `inventory verify`. To replace the existing lock file,
+pass `--force` after reviewing the newly enumerated definitions:
+`mcprism inventory save mcp.json --output mcp.lock.json --force`.
 The composite action supports Linux, macOS, and Windows GitHub-hosted runners.
 For Jenkins, GitLab, or other CI systems, use the CLI examples above.
 For a complete GitLab job that installs a pinned release and publishes a JUnit

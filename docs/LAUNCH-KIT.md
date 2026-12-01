@@ -90,7 +90,9 @@ mcprism inventory verify one-server.json --baseline one-server.mcp.lock.json
 ````
 The lock stores tool and prompt names, opaque resource IDs, and hashes, never raw metadata or resource URIs. Save and verify connect to the target to list capabilities; they do not call tools, and stdio targets are launched. Use a sandbox or dedicated runner without secrets.
 Version 1 locks tracked tools only and must be regenerated once before verifying
-with the current format.
+with the current format. If the old lock already exists at the output path, pass
+`--force` after reviewing the newly enumerated definitions:
+`mcprism inventory save one-server.json --output one-server.mcp.lock.json --force`.
 
 Registry results can be audited in batches with a completeness gate:
 ````sh
