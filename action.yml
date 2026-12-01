@@ -38,10 +38,10 @@ inputs:
     description: Optional JSON baseline report. When set, only new findings fail the scan.
     required: false
   inventory-target:
-    description: Optional single-server MCP config file or server URL for tool inventory verification. This connects to the target and may launch a stdio process; use a dedicated runner without secrets.
+    description: Optional single-server MCP config file or server URL for MCP capability inventory verification. This connects to the target and may launch a stdio process; use a dedicated runner without secrets.
     required: false
   inventory-baseline:
-    description: Optional lock file created by `mcprism inventory save`. Requires inventory-target.
+    description: Optional MCP capability lock created by `mcprism inventory save`. Requires inventory-target.
     required: false
   fail-on:
     description: Optional severity threshold that fails the scan.
@@ -70,7 +70,7 @@ outputs:
     description: mcprism release version used for the scan.
     value: ${{ steps.scan.outputs.version || steps.scan-windows.outputs.version }}
   inventory-status:
-    description: Tool inventory verification result: passed, drift, error, or skipped.
+    description: MCP capability inventory verification result: passed, drift, error, or skipped.
     value: ${{ steps.scan.outputs.inventory-status || steps.scan-windows.outputs.inventory-status }}
   findings-count:
     description: Number of findings in the MCP config SARIF report.
