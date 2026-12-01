@@ -14,7 +14,7 @@ mcprism vet ./path/to/server --format sarif --output mcprism.sarif
 
 当前识别 JS/TS、Python、Go、Rust、Java、C#、Kotlin 和 Swift 中的一组常见 MCP 工具入口，并按语言检查适用的风险：命令/进程调用、agent 可控的网络目标（SSRF）、路径操作、动态代码或模块加载、不安全反序列化及硬编码凭据。各语言的入口、API 和安全写法示例见英文详表 [SAST.md](SAST.md)。
 
-JS/TS 支持新版 `McpServer.registerTool(...)`、旧式 `.tool(...)` 及底层 request handler，并可提取代码块和简写箭头回调，以及直接传入的稳定同文件 handler 函数。
+JS/TS 支持新版 `McpServer.registerTool(...)`、旧式 `.tool(...)` 及底层 request handler，并可提取代码块和简写箭头回调，以及直接传入的稳定同文件或显式导入的具名 handler 函数。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
 
 MCP806 报告中的代码片段会将匹配到的凭据替换为 `[REDACTED]`，避免分享扫描报告时再次暴露密钥。
 

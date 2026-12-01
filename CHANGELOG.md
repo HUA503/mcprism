@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.44] - 2026-12-01
+
+### Improved
+
+- Follow explicitly imported JavaScript/TypeScript handler functions passed by
+  name to MCP tool registration when the local export resolves uniquely.
+
 ## [0.43.43] - 2026-12-01
 
 ### Improved

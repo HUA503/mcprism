@@ -909,21 +909,25 @@ func jsStableRegisteredHandler(src, expression string, functions map[string]hand
 	quoted := regexp.QuoteMeta(name)
 	functionDecl := regexp.MustCompile(`\bfunction\s+` + quoted + `\s*\(`).MatchString(structure)
 	constArrowDecl := regexp.MustCompile(`\bconst\s+` + quoted + `(?:\s*:\s*[^=]+)?\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>`).MatchString(structure)
-	if !functionDecl && !constArrowDecl {
-		return handlerBlock{}, false
-	}
 	declarations := 0
 	for _, declaration := range jsLocalDeclRe.FindAllStringSubmatch(structure, -1) {
 		if declaration[1] == name {
 			declarations++
 		}
 	}
-	if declarations != 1 {
+	if declarations > 1 || functionDecl && declarations != 1 || constArrowDecl && declarations != 1 {
 		return handlerBlock{}, false
 	}
 	assignment := regexp.MustCompile(`(?:^|[^A-Za-z0-9_$.])` + quoted + `(?:\s*:\s*[^=;\n]+)?\s*(?:=|\+=|-=|\*=|/=|\|\|=|&&=|\?\?=)(?!=|>)`)
 	assignments := len(assignment.FindAllStringIndex(structure, -1))
 	if functionDecl && assignments != 0 || constArrowDecl && assignments != 1 {
+		return handlerBlock{}, false
+	}
+	// Imported helpers are present in functions only when the bounded local
+	// module resolver found an explicit export/import binding. They have no
+	// local declaration and ES imports cannot be reassigned, so accept them only
+	// when the source contains no same-name declaration or assignment.
+	if !functionDecl && !constArrowDecl && (declarations != 0 || assignments != 0) {
 		return handlerBlock{}, false
 	}
 	return helper, true

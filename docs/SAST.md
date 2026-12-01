@@ -156,7 +156,9 @@ follows simple local assignments and propagates taint through arguments passed
 to unambiguous helper functions. JavaScript/TypeScript handler extraction
 recognizes `McpServer.registerTool` and legacy `.tool` registrations, along
 with low-level request handlers. It captures both block-bodied and concise
-arrow callbacks, and stable same-file handler functions passed by name.
+arrow callbacks, and stable same-file or explicitly imported handler functions
+passed by name. Imported handlers are followed only when a unique local export
+can be resolved within the bounded scan scope.
 Helper tracking covers function declarations, block-bodied
 `const`/`let`/`var` arrow functions, and simple local aliases to uniquely
 indexed helper functions. Reassigned or
