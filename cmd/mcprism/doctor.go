@@ -46,7 +46,13 @@ configs, but does not resolve server credential variables.`,
 				return fmt.Errorf("project path %q is not a directory", projectDir)
 			}
 
-			files, err := config.Discover(projectDir, !projectOnly)
+			var files []*config.ClientFile
+			var warnings []config.DiscoveryWarning
+			if format == "json" {
+				files, warnings, err = config.DiscoverWithWarnings(projectDir, !projectOnly)
+			} else {
+				files, err = config.Discover(projectDir, !projectOnly)
+			}
 			if err != nil {
 				return err
 			}
@@ -62,12 +68,13 @@ configs, but does not resolve server credential variables.`,
 					Path        string `json:"path"`
 				}
 				output := struct {
-					Version             string       `json:"version"`
-					Project             string       `json:"project"`
-					GlobalClientConfigs bool         `json:"globalClientConfigs"`
-					FileCount           int          `json:"fileCount"`
-					ServerCount         int          `json:"serverCount"`
-					ConfigFiles         []configFile `json:"configFiles"`
+					Version             string                    `json:"version"`
+					Project             string                    `json:"project"`
+					GlobalClientConfigs bool                      `json:"globalClientConfigs"`
+					FileCount           int                       `json:"fileCount"`
+					ServerCount         int                       `json:"serverCount"`
+					ConfigFiles         []configFile              `json:"configFiles"`
+					Warnings            []config.DiscoveryWarning `json:"warnings"`
 				}{
 					Version:             version,
 					Project:             projectDir,
@@ -75,6 +82,7 @@ configs, but does not resolve server credential variables.`,
 					FileCount:           len(files),
 					ServerCount:         serverCount,
 					ConfigFiles:         make([]configFile, 0, len(files)),
+					Warnings:            append(make([]config.DiscoveryWarning, 0, len(warnings)), warnings...),
 				}
 				for _, file := range files {
 					output.ConfigFiles = append(output.ConfigFiles, configFile{

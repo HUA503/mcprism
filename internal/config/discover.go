@@ -16,9 +16,31 @@ type candPath struct {
 	scope  string
 }
 
+// DiscoveryWarning describes a candidate config that was found but could not
+// be parsed. Message stays generic so machine-readable output never echoes
+// arbitrary config text from parser errors.
+type DiscoveryWarning struct {
+	Code    string `json:"code"`
+	Client  string `json:"client"`
+	Scope   string `json:"scope"`
+	Path    string `json:"path"`
+	Message string `json:"message"`
+	cause   error
+}
+
 // Discover finds project configs in projectDir and its ancestors, and user
 // configs when includeGlobal is true.
 func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
+	files, warnings, err := DiscoverWithWarnings(projectDir, includeGlobal)
+	for _, warning := range warnings {
+		fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %v\n", warning.Path, warning.cause)
+	}
+	return files, err
+}
+
+// DiscoverWithWarnings performs static config discovery and returns parse
+// failures as structured warnings instead of writing them to stderr.
+func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile, []DiscoveryWarning, error) {
 	var paths []candPath
 	var globalPaths []candPath
 	if includeGlobal {
@@ -59,6 +81,7 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 
 	seen := map[string]bool{}
 	var files []*ClientFile
+	var warnings []DiscoveryWarning
 	for _, p := range paths {
 		if p.path == "" || seen[p.path] {
 			continue
@@ -74,8 +97,12 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 				continue
 			}
 			// A file that exists but cannot be parsed may be a real MCP config the
-			// user expects to be checked. Say so instead of silently skipping it.
-			fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %v\n", p.path, err)
+			// user expects to be checked. Return the fact without exposing parser
+			// excerpts in machine-readable output.
+			warnings = append(warnings, DiscoveryWarning{
+				Code: "CONFIG_PARSE_FAILED", Client: p.client, Scope: p.scope,
+				Path: p.path, Message: "Could not parse discovered MCP config.", cause: err,
+			})
 			continue
 		}
 		if len(cf.Servers) > 0 {
@@ -83,7 +110,7 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 		}
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].Path < files[j].Path })
-	return files, nil
+	return files, warnings, nil
 }
 
 func globalCandidates() []candPath {

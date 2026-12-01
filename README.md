@@ -432,7 +432,9 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 `doctor --format json` reports the project path, whether global client configs
 were included, and each discovered config's client, scope, server count, and
-path. It does not launch servers or connect to URLs.
+path. Its `warnings` array identifies discovered configs that could not be
+parsed without echoing parser excerpts or config contents. It does not launch
+servers or connect to URLs.
 
 By default, Registry batch audit checks one page (up to 100 results). Add `--all`
 to follow pagination and audit every matching entry. `--require-complete` also
