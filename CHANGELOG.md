@@ -6,14 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.62] - 2026-12-01
+
+### Added
+
+- Add `mcprism doctor --format json` for scripts and editors, including
+  structured config-discovery warnings that do not echo parser excerpts.
+- Prepare the JetBrains Marketplace publishing job for stable releases after
+  the owner completes the one-time Marketplace setup.
+- Add bilingual WinGet manifests for portable x64 and ARM64 packages, pending
+  acceptance by the community repository.
+
 ### Improved
 
 - Enumerate paginated MCP resource templates and check their metadata for
   prompt injection; include template counts in scan reports.
-- Extend inventory locks to detect changes to resources, resource templates,
-  and prompts without storing raw metadata or resource URIs.
+- Extend inventory locks to detect changes to tools, resources, resource
+  templates, and prompts without storing raw metadata or resource URIs.
 - Reject malformed or repeated MCP pagination cursors instead of treating an
   incomplete capability list as complete.
+- Clarify inventory action metadata and document migration from tool-only
+  inventory lock files.
 
 ## [0.43.61] - 2026-12-01
 
