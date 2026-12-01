@@ -898,7 +898,8 @@ func extractJSHandlers(src string, functions map[string]handlerBlock) []handlerB
 
 func jsStableRegisteredHandler(src, expression string, functions map[string]handlerBlock) (handlerBlock, bool) {
 	name := strings.TrimSpace(expression)
-	if !regexp.MustCompile(`^[A-Za-z_$][\w$]*$`).MatchString(name) {
+	member := regexp.MustCompile(`^([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?$`).FindStringSubmatch(name)
+	if member == nil {
 		return handlerBlock{}, false
 	}
 	helper, ok := functions[name]
@@ -906,31 +907,43 @@ func jsStableRegisteredHandler(src, expression string, functions map[string]hand
 		return handlerBlock{}, false
 	}
 	structure := maskJSCode(src)
-	quoted := regexp.QuoteMeta(name)
-	functionDecl := regexp.MustCompile(`\bfunction\s+` + quoted + `\s*\(`).MatchString(structure)
-	constArrowDecl := regexp.MustCompile(`\bconst\s+` + quoted + `(?:\s*:\s*[^=]+)?\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>`).MatchString(structure)
+	binding := member[1]
+	quoted := regexp.QuoteMeta(binding)
 	declarations := 0
 	for _, declaration := range jsLocalDeclRe.FindAllStringSubmatch(structure, -1) {
-		if declaration[1] == name {
+		if declaration[1] == binding {
 			declarations++
 		}
 	}
-	if declarations > 1 || functionDecl && declarations != 1 || constArrowDecl && declarations != 1 {
-		return handlerBlock{}, false
-	}
 	assignment := regexp.MustCompile(`(?:^|[^A-Za-z0-9_$.])` + quoted + `(?:\s*:\s*[^=;\n]+)?\s*(?:=|\+=|-=|\*=|/=|\|\|=|&&=|\?\?=)(?!=|>)`)
 	assignments := len(assignment.FindAllStringIndex(structure, -1))
-	if functionDecl && assignments != 0 || constArrowDecl && assignments != 1 {
-		return handlerBlock{}, false
+	if member[2] == "" {
+		functionDecl := regexp.MustCompile(`\bfunction\s+` + regexp.QuoteMeta(name) + `\s*\(`).MatchString(structure)
+		constArrowDecl := regexp.MustCompile(`\bconst\s+` + regexp.QuoteMeta(name) + `(?:\s*:\s*[^=]+)?\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>`).MatchString(structure)
+		if declarations > 1 || functionDecl && declarations != 1 || constArrowDecl && declarations != 1 {
+			return handlerBlock{}, false
+		}
+		if functionDecl && assignments != 0 || constArrowDecl && assignments != 1 {
+			return handlerBlock{}, false
+		}
+		// Imported helpers are present in functions only when the bounded local
+		// module resolver found an explicit export/import binding. They have no
+		// local declaration and ES imports cannot be reassigned.
+		if !functionDecl && !constArrowDecl && (declarations != 0 || assignments != 0) {
+			return handlerBlock{}, false
+		}
+		return helper, true
 	}
-	// Imported helpers are present in functions only when the bounded local
-	// module resolver found an explicit export/import binding. They have no
-	// local declaration and ES imports cannot be reassigned, so accept them only
-	// when the source contains no same-name declaration or assignment.
-	if !functionDecl && !constArrowDecl && (declarations != 0 || assignments != 0) {
-		return handlerBlock{}, false
+
+	// Namespace imports are accepted only when the import or static CommonJS
+	// binding is explicit. The resolved member must already exist in functions.
+	imports := maskJSComments(src)
+	esImport := regexp.MustCompile(`\bimport\s*\*\s+as\s+` + quoted + `\s+from\s*["'][^"']+["']`).MatchString(imports)
+	cjsConst := regexp.MustCompile(`\bconst\s+` + quoted + `\s*=\s*require\s*\(\s*["'][^"']+["']\s*\)`).MatchString(imports)
+	if esImport && declarations == 0 && assignments == 0 || cjsConst && declarations == 1 && assignments == 1 {
+		return helper, true
 	}
-	return helper, true
+	return handlerBlock{}, false
 }
 
 func jsHandlerBody(src string, from, to int) ([]srcLine, []string) {

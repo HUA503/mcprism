@@ -33,7 +33,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.44" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
+  <img src="assets/demo.gif?v=0.43.45" alt="mcprism 检查安全和存在风险的 MCP 服务器配置" width="78%">
 </p>
 
 <p align="center">
@@ -186,7 +186,7 @@ mcprism vet server.py            # 审查单个文件
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # 固定安装版本，不使用 latest
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.44 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.45 sh
 ```
 
 ```powershell
@@ -194,7 +194,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
-$env:MC_PRISM_VERSION = "v0.43.44"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.45"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
 ```sh
@@ -361,7 +361,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 以静态模式扫描两个本地 server：
 
 ```text
-◆ mcprism   v0.43.44 · 2026-12-01
+◆ mcprism   v0.43.45 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -425,7 +425,7 @@ mcprism vet ./mcp-server/src/tool.ts
 
 它能识别常见的 SDK 和框架：
 
-- JavaScript/TypeScript：`@modelcontextprotocol/server`（SDK v2）或 `@modelcontextprotocol/sdk`（SDK v1）的 `McpServer`，支持 `registerTool(...)`、旧式 `.tool(...)` 注册、底层 `Server.setRequestHandler`、简写或代码块回调，以及直接传入的稳定同文件或显式导入的具名 handler 函数。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
+- JavaScript/TypeScript：`@modelcontextprotocol/server`（SDK v2）或 `@modelcontextprotocol/sdk`（SDK v1）的 `McpServer`，支持 `registerTool(...)`、旧式 `.tool(...)` 注册、底层 `Server.setRequestHandler`、简写或代码块回调、直接传入的稳定具名 handler，以及通过显式模块命名空间导入的 handler。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
 - Python：`FastMCP` 的 `@mcp.tool()` 装饰器、底层 `call_tool` handler，以及 `.tool(...)`、`.add_tool(...)`、`.register_tool(...)` 直接传入的本地函数回调。
 - Go：mcp-go 的 `server.AddTool` / `mcp.AddTool` 内联回调、直接命名的
   handler、方法值，以及注册前赋给局部变量的简单别名或函数字面量；目录扫描
@@ -561,7 +561,7 @@ Roo Code 配置。全局扩展配置也会从 VS Code 兼容编辑器的存储�
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.44
+  rev: v0.43.45
   hooks:
     - id: mcprism
 ```
@@ -594,7 +594,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.44
+        uses: HUA503/mcprism@v0.43.45
         with:
           target: mcp.json
           source-target: ./server

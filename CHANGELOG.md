@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.45] - 2026-12-01
+
+### Improved
+
+- Follow JavaScript/TypeScript MCP handlers referenced through explicit ES
+  namespace imports or static CommonJS module imports.
+
 ## [0.43.44] - 2026-12-01
 
 ### Improved
