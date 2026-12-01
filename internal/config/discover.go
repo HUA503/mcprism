@@ -93,10 +93,19 @@ func globalCandidates() []candPath {
 	add("cline", "global", clineSettings)
 
 	// Cline / Roo Code（VS Code 衍生存储）
-	for _, editor := range []string{"Code", "Code - Insiders", "VSCodium"} {
+	for _, editor := range []string{"Code", "Code - Insiders", "Code - OSS", "VSCodium"} {
 		base := filepath.Join(cfgDir, editor, "User", "globalStorage")
 		add("cline", "global", filepath.Join(base, "saoudrizwan.claude-dev", "settings", "cline_mcp_settings.json"))
 		add("roo-code", "global", filepath.Join(base, "rooveterinaryinc.roo-cline", "settings", "mcp_settings.json"))
+
+		// VS Code's editor-managed MCP config is stored per user profile.
+		userDir := filepath.Join(cfgDir, editor, "User")
+		add("vscode", "global", filepath.Join(userDir, "mcp.json"))
+		if profiles, err := filepath.Glob(filepath.Join(userDir, "profiles", "*", "mcp.json")); err == nil {
+			for _, profile := range profiles {
+				add("vscode", "global", profile)
+			}
+		}
 	}
 
 	// Continue

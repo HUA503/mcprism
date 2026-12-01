@@ -4,12 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
-## [0.43.50] - 2026-12-01
+## [0.43.52] - 2026-12-01
 
 ### Improved
 
-- Clarify the GitHub Action description to surface inline CI annotations and
-  SARIF output for Marketplace and workflow discovery.
+- Auto-discover VS Code user-profile MCP configs across stable, Insiders,
+  Code - OSS, and VSCodium installations.
 
 ## [0.43.51] - 2026-12-01
 
@@ -17,6 +17,13 @@ semantic versioning.
 
 - Preserve Unicode characters when truncating long tool descriptions in runtime
   inspection output.
+
+## [0.43.50] - 2026-12-01
+
+### Improved
+
+- Clarify the GitHub Action description to surface inline CI annotations and
+  SARIF output for Marketplace and workflow discovery.
 
 ## [0.43.49] - 2026-12-01
 

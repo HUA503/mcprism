@@ -573,6 +573,11 @@ Cline CLI 会自动检查 `~/.cline/data/settings/cline_mcp_settings.json`。
 Roo Code 会自动发现项目中的 `.roo/mcp.json`；目录扫描也会将它识别为
 Roo Code 配置。全局扩展配置也会从 VS Code 兼容编辑器的存储位置读取。
 
+VS Code 编辑器管理的 MCP Server 也会从默认用户配置和
+`Code/User/profiles/` 下各配置档案的 `mcp.json` 自动发现；Insiders、Code -
+OSS 和 VSCodium 配置目录同样支持。Copilot 原生用户配置仍位于
+`~/.copilot/mcp-config.json`。
+
 ## CI/CD
 
 把 mcprism 配成 [pre-commit](https://pre-commit.com) 钩子，提交前自动检查改动的 MCP 配置：

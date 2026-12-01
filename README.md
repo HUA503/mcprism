@@ -840,6 +840,11 @@ Roo Code project discovery checks `.roo/mcp.json`; directory scans also label
 this path as a Roo Code config. Global extension settings are discovered from
 VS Code-compatible editor storage.
 
+VS Code's editor-managed MCP servers are also discovered from the default user
+config and profile-specific `mcp.json` files under `Code/User/profiles/` (and
+the corresponding Insiders, Code - OSS, and VSCodium config directories).
+Copilot's native user config remains `~/.copilot/mcp-config.json`.
+
 Cline CLI discovery checks `~/.cline/data/settings/cline_mcp_settings.json`.
 Set `CLINE_MCP_SETTINGS_PATH` when Cline uses a custom settings path. The
 scanner also checks the legacy VS Code extension storage locations.
