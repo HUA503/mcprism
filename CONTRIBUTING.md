@@ -30,7 +30,7 @@ internal/policy/        Profiles, overrides, suppressions and CI gates
 internal/report/        table / json / sarif / markdown / html / junit / csv / cyclonedx
 internal/tui/           Interactive terminal interface (bubbletea)
 internal/registry/      MCP Registry client and package audit
-internal/inventory/     Tool inventory lock files and drift checks
+internal/inventory/     MCP capability inventory locks and drift checks
 internal/baseline/      Finding baseline comparison
 editors/                VS Code and JetBrains integrations
 npm/                    Optional npm launcher for release binaries

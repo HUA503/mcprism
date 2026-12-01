@@ -28,7 +28,7 @@ internal/sast/          各语言源码分析与数据流追踪
 internal/policy/        profile、规则覆盖、抑制和 CI 门禁
 internal/report/        table、JSON、SARIF、Markdown、HTML、JUnit、CSV、CycloneDX
 internal/registry/      MCP Registry 客户端和 package 审计
-internal/inventory/     工具清单锁文件和变更检查
+internal/inventory/     MCP 能力清单锁文件和变更检查
 internal/baseline/      发现项基线比较
 internal/tui/           交互式终端界面
 editors/                VS Code 和 JetBrains 集成
