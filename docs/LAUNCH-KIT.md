@@ -5,12 +5,12 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.49](https://github.com/HUA503/mcprism/releases/tag/v0.43.49).**
+**Current release: [v0.43.50](https://github.com/HUA503/mcprism/releases/tag/v0.43.50).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.49 adds bounded GitHub Actions annotations, so CI findings appear on the workflow check without SARIF upload or `security-events: write`; SARIF upload remains available for Code Scanning history. v0.43.48 added `mcprism demo --source` so users can see a real source-code finding from the installed binary, without cloning the repo or running the sample. See the [v0.43.49 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.49).
+**Latest improvement:** v0.43.50 clarifies the GitHub Action description so its inline CI annotations and SARIF output are visible in Marketplace and workflow discovery. v0.43.49 added bounded annotations, so findings appear in the workflow check without SARIF upload or `security-events: write`; SARIF upload remains available for Code Scanning history. See the [v0.43.50 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.50).
 
 ## The hook
 

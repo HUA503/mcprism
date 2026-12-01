@@ -1,5 +1,5 @@
 name: mcprism MCP Server Security Scanner
-description: Scan MCP server configs, tool metadata, and source code; enforce policy and emit SARIF reports for CI upload.
+description: Scan MCP configs, source code, and metadata; annotate CI findings and emit SARIF reports.
 author: HUA503
 branding:
   icon: shield
