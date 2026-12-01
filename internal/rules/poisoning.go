@@ -191,10 +191,14 @@ func metadataPoisoningRules(in Input) []Finding {
 		var b strings.Builder
 		b.WriteString(p.Name)
 		b.WriteByte('\n')
+		b.WriteString(p.Title)
+		b.WriteByte('\n')
 		b.WriteString(p.Description)
 		for _, a := range p.Arguments {
 			b.WriteByte('\n')
 			b.WriteString(a.Name)
+			b.WriteByte(' ')
+			b.WriteString(a.Title)
 			b.WriteByte(' ')
 			b.WriteString(a.Description)
 		}

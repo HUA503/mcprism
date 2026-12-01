@@ -10,17 +10,17 @@ import (
 
 	"github.com/HUA503/mcprism/internal/config"
 	"github.com/HUA503/mcprism/internal/inventory"
-	"github.com/HUA503/mcprism/internal/protocol"
+	"github.com/HUA503/mcprism/internal/rules"
 	"github.com/spf13/cobra"
 )
 
-var errInventoryDrift = errors.New("tool inventory differs from the saved lock")
+var errInventoryDrift = errors.New("MCP inventory differs from the saved lock")
 
 func inventoryCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "inventory",
-		Short: "Save or verify a trusted snapshot of MCP tool definitions",
-		Long: "Inventory commands connect to the target and enumerate tool metadata.\n" +
+		Short: "Save or verify a trusted snapshot of MCP server definitions",
+		Long: "Inventory commands connect to the target and enumerate MCP tools, resources, resource templates, and prompts.\n" +
 			"They do not invoke tools. For stdio targets they launch the configured process;\n" +
 			"review the target first and use a sandbox for untrusted servers.",
 	}
@@ -34,7 +34,7 @@ func inventorySaveCmd() *cobra.Command {
 	var force bool
 	cmd := &cobra.Command{
 		Use:   "save <target>",
-		Short: "Save a privacy-preserving lock of a server's tool definitions",
+		Short: "Save a privacy-preserving lock of a server's MCP definitions",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if output == "" {
@@ -46,18 +46,20 @@ func inventorySaveCmd() *cobra.Command {
 			if err := validateInventoryTransport(transport); err != nil {
 				return err
 			}
-			server, tools, err := enumerateForInventory(args[0], transport, timeout)
+			server, snapshot, warnings, err := enumerateForInventory(args[0], transport, timeout)
 			if err != nil {
 				return err
 			}
-			lock, err := inventory.New(server.Name, tools)
+			lock, err := inventory.NewSnapshot(server.Name, snapshot)
 			if err != nil {
 				return err
 			}
+			printInventoryWarnings(warnings)
 			if err := inventory.Save(output, lock, force); err != nil {
 				return err
 			}
-			fmt.Fprintf(os.Stdout, "Saved tool inventory for %q (%d tools) to %s\n", lock.Server, len(lock.Tools), output)
+			fmt.Fprintf(os.Stdout, "Saved MCP inventory for %q (%d tools, %d resources, %d resource templates, %d prompts) to %s\n",
+				lock.Server, len(lock.Tools), len(lock.Resources), len(lock.ResourceTemplates), len(lock.Prompts), output)
 			return nil
 		},
 	}
@@ -73,7 +75,7 @@ func inventoryVerifyCmd() *cobra.Command {
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:   "verify <target>",
-		Short: "Fail if a server's tool definitions differ from a saved lock",
+		Short: "Fail if a server's MCP definitions differ from a saved lock",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if baseline == "" {
@@ -89,11 +91,11 @@ func inventoryVerifyCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			server, tools, err := enumerateForInventory(args[0], transport, timeout)
+			server, snapshot, warnings, err := enumerateForInventory(args[0], transport, timeout)
 			if err != nil {
 				return err
 			}
-			current, err := inventory.New(server.Name, tools)
+			current, err := inventory.NewSnapshot(server.Name, snapshot)
 			if err != nil {
 				return err
 			}
@@ -102,7 +104,9 @@ func inventoryVerifyCmd() *cobra.Command {
 				return err
 			}
 			if len(changes) == 0 {
-				fmt.Fprintf(os.Stdout, "Tool inventory matches the saved lock for %q (%d tools)\n", current.Server, len(current.Tools))
+				fmt.Fprintf(os.Stdout, "MCP inventory matches the saved lock for %q (%d tools, %d resources, %d resource templates, %d prompts)\n",
+					current.Server, len(current.Tools), len(current.Resources), len(current.ResourceTemplates), len(current.Prompts))
+				printInventoryWarnings(warnings)
 				return nil
 			}
 			for _, change := range changes {
@@ -113,37 +117,61 @@ func inventoryVerifyCmd() *cobra.Command {
 					fmt.Fprintf(os.Stdout, "ADDED   %q  %s\n", change.Name, shortFingerprint(change.Current))
 				case "removed":
 					fmt.Fprintf(os.Stdout, "REMOVED %q  %s\n", change.Name, shortFingerprint(change.Previous))
+				case "coverage":
+					fmt.Fprintf(os.Stdout, "COVERAGE %q  %s -> %s\n", change.Name, change.Previous, change.Current)
 				}
 			}
-			fmt.Fprintf(os.Stdout, "%d tool definition change(s) detected\n", len(changes))
+			printInventoryWarnings(warnings)
+			fmt.Fprintf(os.Stdout, "%d MCP inventory change(s) detected\n", len(changes))
 			return errInventoryDrift
 		},
 	}
-	cmd.Flags().StringVar(&baseline, "baseline", "", "saved tool inventory lock file")
+	cmd.Flags().StringVar(&baseline, "baseline", "", "saved MCP inventory lock file")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "connection and enumeration timeout")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
 	return cmd
 }
 
-func enumerateForInventory(target, transport string, timeout time.Duration) (*config.Server, []protocol.Tool, error) {
+func enumerateForInventory(target, transport string, timeout time.Duration) (*config.Server, inventory.Snapshot, []string, error) {
 	servers, _, err := collectMany([]string{target}, transport)
 	if err != nil {
-		return nil, nil, err
+		return nil, inventory.Snapshot{}, nil, fmt.Errorf("resolve inventory target: %s", rules.RedactSecrets(err.Error()))
 	}
 	if len(servers) != 1 {
-		return nil, nil, fmt.Errorf("inventory requires exactly one MCP server (found %d)", len(servers))
+		return nil, inventory.Snapshot{}, nil, fmt.Errorf("inventory requires exactly one MCP server (found %d)", len(servers))
 	}
 	server := servers[0]
 	in := probeServer(context.Background(), server, timeout, false)
 	if in.ConnectErr != nil {
-		return nil, nil, in.ConnectErr
+		return nil, inventory.Snapshot{}, nil, fmt.Errorf("connect to MCP server: %s", rules.RedactSecrets(in.ConnectErr.Error()))
 	}
+	surfaces := map[string]bool{"tools": true, "resources": true, "resourceTemplates": true, "prompts": true}
+	var warnings []string
 	for _, enumErr := range in.EnumErr {
-		if strings.HasPrefix(enumErr, "tools/list:") {
-			return nil, nil, fmt.Errorf("could not enumerate a complete tool inventory: %s", enumErr)
+		switch {
+		case strings.HasPrefix(enumErr, "tools/list:"):
+			return nil, inventory.Snapshot{}, nil, fmt.Errorf("could not enumerate a complete MCP inventory: %s", rules.RedactSecrets(enumErr))
+		case strings.HasPrefix(enumErr, "resources/list:"):
+			surfaces["resources"] = false
+			warnings = append(warnings, enumErr)
+		case strings.HasPrefix(enumErr, "resources/templates/list:"):
+			surfaces["resourceTemplates"] = false
+			warnings = append(warnings, enumErr)
+		case strings.HasPrefix(enumErr, "prompts/list:"):
+			surfaces["prompts"] = false
+			warnings = append(warnings, enumErr)
 		}
 	}
-	return server, in.Tools, nil
+	return server, inventory.Snapshot{
+		Tools: in.Tools, Resources: in.Resources, ResourceTemplates: in.ResourceTemplates,
+		Prompts: in.Prompts, Surfaces: surfaces,
+	}, warnings, nil
+}
+
+func printInventoryWarnings(warnings []string) {
+	for _, warning := range warnings {
+		fmt.Fprintf(os.Stderr, "Warning: incomplete inventory: %s\n", rules.RedactSecrets(warning))
+	}
 }
 
 func validateInventoryTransport(transport string) error {

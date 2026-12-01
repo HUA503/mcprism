@@ -10,6 +10,8 @@ semantic versioning.
 
 - Enumerate paginated MCP resource templates and check their metadata for
   prompt injection; include template counts in scan reports.
+- Extend inventory locks to detect changes to resources, resource templates,
+  and prompts without storing raw metadata or resource URIs.
 
 ## [0.43.61] - 2026-12-01
 

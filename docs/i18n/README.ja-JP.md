@@ -208,8 +208,8 @@ mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 
 # 確認済みツールの定義をロックして後続の変更を検知
-mcprism inventory save one-server.json --output server.tools.lock.json
-mcprism inventory verify one-server.json --baseline server.tools.lock.json
+mcprism inventory save one-server.json --output server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
 
 `--all` を付けると、検索結果のページを最後まで取得します。監査の一部が省略された場合に失敗させるには `--require-complete` を付けてください。これは公開メタデータのみを監査し、サーバーは起動しません。

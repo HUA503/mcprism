@@ -35,13 +35,14 @@ automatically discovers configs from Amp, Mistral Vibe, Kilo Code, Claude, Codex
 Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
 GitHub Copilot CLI, Trae, OpenClaw, Hermes Agent, and Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
-tool definitions; the lock stores tool names and fingerprints, not the
-definitions themselves. The GitHub Action can enforce that check in CI.
+tools, resources, resource templates, and prompts; the lock stores fingerprints
+and opaque resource IDs, not raw descriptions, schemas, or resource URIs. The
+GitHub Action can enforce that check in CI.
 Automatic config discovery includes GitHub Copilot CLI's user and
 repository-level MCP configurations, plus Zed's user, project, and
 agent-profile settings.
-Inventory commands connect to the server to enumerate tools, so run them on a
-dedicated runner without secrets.
+Inventory commands connect to the server to enumerate MCP capabilities, so run
+them on a dedicated runner without secrets.
 
 **Title candidates**
 - Show HN: mcprism, one Go binary to check MCP servers before an AI connects
@@ -77,17 +78,19 @@ mcprism checks a server before you connect:
 It's one Go binary with no runtime dependencies. Local config and source scans
 run offline; Registry commands fetch public metadata from the official MCP
 Registry, and live probing is opt-in. It never uploads local configs or reports.
-Policy-as-code and SARIF/JUnit/CycloneDX output make it usable in CI. Tool-definition locks can also fail CI on unreviewed drift.
+Policy-as-code and SARIF/JUnit/CycloneDX output make it usable in CI. MCP inventory locks can also fail CI on unreviewed drift.
 
 Local scans do not need an LLM, runtime dependencies, or a cloud account. Registry lookups are explicit and fetch public metadata from the official service.
 
-For ongoing review, save a tool inventory lock after checking a server, then
+For ongoing review, save an MCP inventory lock after checking a server, then
 compare it in CI:
 ````sh
-mcprism inventory save one-server.json --output one-server.tools.lock.json
-mcprism inventory verify one-server.json --baseline one-server.tools.lock.json
+mcprism inventory save one-server.json --output one-server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline one-server.mcp.lock.json
 ````
-The lock stores tool names and hashes only. Save and verify connect to the target to list its tools; they do not call tools, and stdio targets are launched. Use a sandbox or dedicated runner without secrets.
+The lock stores tool and prompt names, opaque resource IDs, and hashes, never raw metadata or resource URIs. Save and verify connect to the target to list capabilities; they do not call tools, and stdio targets are launched. Use a sandbox or dedicated runner without secrets.
+Version 1 locks tracked tools only and must be regenerated once before verifying
+with the current format.
 
 Registry results can be audited in batches with a completeness gate:
 ````sh
@@ -127,13 +130,13 @@ https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
 ```
 MCP is how Claude, Cursor and Copilot connect to third-party tools. A local MCP server is a package that runs on your machine as your user, inherits your env (cloud and API keys), can run shell and can talk to the network. The client starts it but doesn't audit it.
 
-mcprism scans the config and the server's tool list before you connect: remote-code-in-shell launch commands, injected instructions in tool descriptions, secrets by type and entropy, and network targets like 169.254.169.254. It outputs a score and grade mapped to OWASP MCP. Tool inventory locks can also detect changes to tools between trusted reviews.
+mcprism scans the config and the server's MCP capabilities before you connect: remote-code-in-shell launch commands, injected instructions in tool descriptions, secrets by type and entropy, and network targets like 169.254.169.254. It outputs a score and grade mapped to OWASP MCP. MCP inventory locks can also detect changes to tools, resources, templates, and prompts between trusted reviews.
 
 It's a single Go binary with no runtime dependencies. Local config and source
 scans run offline; registry checks fetch public metadata, and live probes are
 opt-in. It has policy-as-code and SARIF/JUnit output for CI. A clean scan is
 not proof of safety; it helps surface checkable risks before you trust a package.
-Tool inventory locks can flag changes to tool names, descriptions, annotations, and schemas.
+MCP inventory locks can flag changes to tool, resource, resource template, and prompt definitions.
 
 https://github.com/HUA503/mcprism
 ```
@@ -161,10 +164,10 @@ https://github.com/HUA503/mcprism
 Quick PSA. Every MCP server you add runs code on your machine with your keys in the environment. A bad one can run shell commands or read your AWS/OpenAI tokens and send them out, and the app doesn't check it for you.
 
 I wrote mcprism to check MCP servers before connecting them. It reviews the
-launch config and source code, can inspect tool metadata without invoking tools,
+launch config and source code, can inspect capability metadata without invoking tools,
 and gives each server a grade. Local scans are offline; Registry checks fetch
 public metadata, and live probing is opt-in. It is one Go binary and works in CI.
-For ongoing changes, save a tool inventory lock and verify it in CI; this opt-in
+For ongoing changes, save an MCP inventory lock and verify it in CI; this opt-in
 check connects to the server and should run without secrets.
 
 https://github.com/HUA503/mcprism
@@ -211,7 +214,7 @@ mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命�
 
 源码分析遇到文件大小、目录深度或总源码量限制时会明确列出跳过的路径；GitHub Action 也会显示覆盖警告数量，避免把受限扫描误当作完整扫描。
 
-单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存工具定义指纹，发现工具清单变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、Mistral Vibe、Kilo Code、Claude、Codex、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
+单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存 MCP 能力定义指纹，发现 tools、resources、资源模板和 prompts 的变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、Mistral Vibe、Kilo Code、Claude、Codex、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
 
 攻击面分析（含示例）：https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
 仓库：https://github.com/HUA503/mcprism
@@ -221,7 +224,7 @@ mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命�
 ```
 给 AI 接入的 MCP server 会以你的权限访问工具和数据，配置不当或恶意实现可能带来安全风险。
 
-mcprism 可以检查配置、部分源码和官方 MCP Registry 中公开的启动/远程连接信息，也能在用户显式开启时枚举工具元数据（不会调用工具）。本地配置和源码扫描离线运行；Registry 查询会访问官方目录；动态探测会连接目标。单个 Go 二进制，还可接入 CI；保存工具清单指纹后，也能在下次接入时发现工具定义变化。
+mcprism 可以检查配置、部分源码和官方 MCP Registry 中公开的启动/远程连接信息，也能在用户显式开启时枚举 MCP 能力元数据（不会调用工具）。本地配置和源码扫描离线运行；Registry 查询会访问官方目录；动态探测会连接目标。单个 Go 二进制，还可接入 CI；保存 MCP 能力指纹后，也能在下次接入时发现 tools、resources、资源模板和 prompts 的定义变化。
 https://github.com/HUA503/mcprism
 ```
 

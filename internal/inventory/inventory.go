@@ -1,5 +1,5 @@
-// Package inventory stores privacy-preserving fingerprints of MCP tool
-// definitions so users can detect changes between trusted reviews.
+// Package inventory stores privacy-preserving fingerprints of MCP capabilities
+// so users can detect changes between trusted reviews.
 package inventory
 
 import (
@@ -16,23 +16,44 @@ import (
 	"github.com/HUA503/mcprism/internal/protocol"
 )
 
-const FormatVersion = 1
+const FormatVersion = 2
 
-// Lock contains only a server label, tool names, and fingerprints. Descriptions,
-// schemas, and credentials are never copied into the lock file.
+var snapshotSurfaces = []string{"tools", "resources", "resourceTemplates", "prompts"}
+
+// Lock contains selected identifiers, availability, and fingerprints, never
+// descriptions, schemas, annotations, resource URIs, or credentials.
 type Lock struct {
-	Version int          `json:"version"`
-	Server  string       `json:"server"`
-	Tools   []ToolRecord `json:"tools"`
+	Version           int                      `json:"version"`
+	Server            string                   `json:"server"`
+	Surfaces          map[string]bool          `json:"surfaces,omitempty"`
+	Tools             []ToolRecord             `json:"tools"`
+	Resources         []ResourceRecord         `json:"resources,omitempty"`
+	ResourceTemplates []ResourceTemplateRecord `json:"resourceTemplates,omitempty"`
+	Prompts           []PromptRecord           `json:"prompts,omitempty"`
 }
 
-// ToolRecord identifies one tool definition without storing its contents.
-type ToolRecord struct {
+// DefinitionRecord identifies one MCP capability without storing its contents.
+type DefinitionRecord struct {
 	Name   string `json:"name"`
 	SHA256 string `json:"sha256"`
 }
 
-// Change describes one added, removed, or modified tool definition.
+type ToolRecord = DefinitionRecord
+type ResourceRecord = DefinitionRecord
+type ResourceTemplateRecord = DefinitionRecord
+type PromptRecord = DefinitionRecord
+
+// Snapshot contains one point-in-time enumeration. Surfaces distinguishes an
+// empty list from a method the server does not implement or could not list.
+type Snapshot struct {
+	Tools             []protocol.Tool
+	Resources         []protocol.Resource
+	ResourceTemplates []protocol.ResourceTemplate
+	Prompts           []protocol.Prompt
+	Surfaces          map[string]bool
+}
+
+// Change describes a definition change or a change in enumeration coverage.
 type Change struct {
 	Kind     string
 	Name     string
@@ -48,16 +69,87 @@ type fingerprintInput struct {
 	Description  string `json:"description"`
 	InputSchema  string `json:"inputSchema"`
 	OutputSchema string `json:"outputSchema"`
+	Icons        string `json:"icons"`
 	Annotations  string `json:"annotations"`
+}
+
+type resourceFingerprintInput struct {
+	URI         string `json:"uri"`
+	Name        string `json:"name"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	MIMEType    string `json:"mimeType"`
+	Icons       string `json:"icons"`
+	Annotations string `json:"annotations"`
+	Size        string `json:"size"`
+}
+
+type resourceTemplateFingerprintInput struct {
+	URITemplate string `json:"uriTemplate"`
+	Name        string `json:"name"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	MIMEType    string `json:"mimeType"`
+	Icons       string `json:"icons"`
+	Annotations string `json:"annotations"`
+}
+
+type promptArgumentFingerprintInput struct {
+	Name        string `json:"name"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Required    bool   `json:"required"`
+	Icons       string `json:"icons"`
+	Annotations string `json:"annotations"`
+}
+
+type promptFingerprintInput struct {
+	Name        string                           `json:"name"`
+	Title       string                           `json:"title"`
+	Description string                           `json:"description"`
+	Arguments   []promptArgumentFingerprintInput `json:"arguments"`
+	Icons       string                           `json:"icons"`
+	Annotations string                           `json:"annotations"`
 }
 
 // New fingerprints and sorts the tools for a server.
 func New(server string, tools []protocol.Tool) (Lock, error) {
+	return NewSnapshot(server, Snapshot{
+		Tools: tools,
+		Surfaces: map[string]bool{
+			"tools": true, "resources": false, "resourceTemplates": false, "prompts": false,
+		},
+	})
+}
+
+// NewSnapshot fingerprints each MCP capability list. Availability is kept
+// separately so an unavailable method cannot be confused with a valid empty list.
+func NewSnapshot(server string, snapshot Snapshot) (Lock, error) {
 	if server == "" {
 		return Lock{}, fmt.Errorf("server name is empty")
 	}
-	out := Lock{Version: FormatVersion, Server: server, Tools: make([]ToolRecord, 0, len(tools))}
-	for _, tool := range tools {
+	out := Lock{
+		Version: FormatVersion, Server: server,
+		Surfaces:          make(map[string]bool, len(snapshotSurfaces)),
+		Tools:             make([]ToolRecord, 0, len(snapshot.Tools)),
+		Resources:         make([]ResourceRecord, 0, len(snapshot.Resources)),
+		ResourceTemplates: make([]ResourceTemplateRecord, 0, len(snapshot.ResourceTemplates)),
+		Prompts:           make([]PromptRecord, 0, len(snapshot.Prompts)),
+	}
+	for _, surface := range snapshotSurfaces {
+		available, ok := snapshot.Surfaces[surface]
+		if !ok {
+			return Lock{}, fmt.Errorf("enumeration status for %q is missing", surface)
+		}
+		out.Surfaces[surface] = available
+		if !available && snapshotItemCount(snapshot, surface) > 0 {
+			return Lock{}, fmt.Errorf("surface %q has definitions but is marked unavailable", surface)
+		}
+	}
+	if !out.Surfaces["tools"] {
+		return Lock{}, fmt.Errorf("tools/list must be available to create an inventory")
+	}
+	for _, tool := range snapshot.Tools {
 		if tool.Name == "" {
 			return Lock{}, fmt.Errorf("tool has an empty name; refusing to create an incomplete lock")
 		}
@@ -73,23 +165,149 @@ func New(server string, tools []protocol.Tool) (Lock, error) {
 		if err != nil {
 			return Lock{}, fmt.Errorf("tool %q annotations: %w", tool.Name, err)
 		}
+		icons, err := canonicalJSON(tool.Icons)
+		if err != nil {
+			return Lock{}, fmt.Errorf("tool %q icons: %w", tool.Name, err)
+		}
 		material, err := json.Marshal(fingerprintInput{
 			Name: tool.Name, Title: tool.Title, Description: tool.Description,
-			InputSchema: input, OutputSchema: output, Annotations: annotations,
+			InputSchema: input, OutputSchema: output, Icons: icons, Annotations: annotations,
 		})
 		if err != nil {
 			return Lock{}, fmt.Errorf("fingerprint tool %q: %w", tool.Name, err)
 		}
-		sum := sha256.Sum256(material)
-		out.Tools = append(out.Tools, ToolRecord{Name: tool.Name, SHA256: hex.EncodeToString(sum[:])})
+		out.Tools = append(out.Tools, hashRecord(tool.Name, material))
 	}
-	sort.Slice(out.Tools, func(i, j int) bool {
-		if out.Tools[i].Name != out.Tools[j].Name {
-			return out.Tools[i].Name < out.Tools[j].Name
+	for _, resource := range snapshot.Resources {
+		if resource.URI == "" {
+			return Lock{}, fmt.Errorf("resource has an empty URI; refusing to create an incomplete lock")
 		}
-		return out.Tools[i].SHA256 < out.Tools[j].SHA256
-	})
+		identity := opaqueIdentity("resource", resource.URI)
+		annotations, err := canonicalJSON(resource.Annotations)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s annotations: %w", identity, err)
+		}
+		icons, err := canonicalJSON(resource.Icons)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s icons: %w", identity, err)
+		}
+		size, err := canonicalJSON(resource.Size)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s size: %w", identity, err)
+		}
+		material, err := json.Marshal(resourceFingerprintInput{
+			URI: resource.URI, Name: resource.Name, Title: resource.Title,
+			Description: resource.Description, MIMEType: resource.MIMEType,
+			Icons: icons, Annotations: annotations, Size: size,
+		})
+		if err != nil {
+			return Lock{}, fmt.Errorf("fingerprint %s: %w", identity, err)
+		}
+		out.Resources = append(out.Resources, hashRecord(identity, material))
+	}
+	for _, resource := range snapshot.ResourceTemplates {
+		if resource.URITemplate == "" {
+			return Lock{}, fmt.Errorf("resource template has an empty URI template; refusing to create an incomplete lock")
+		}
+		identity := opaqueIdentity("resource-template", resource.URITemplate)
+		annotations, err := canonicalJSON(resource.Annotations)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s annotations: %w", identity, err)
+		}
+		icons, err := canonicalJSON(resource.Icons)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s icons: %w", identity, err)
+		}
+		material, err := json.Marshal(resourceTemplateFingerprintInput{
+			URITemplate: resource.URITemplate, Name: resource.Name, Title: resource.Title,
+			Description: resource.Description, MIMEType: resource.MIMEType,
+			Icons: icons, Annotations: annotations,
+		})
+		if err != nil {
+			return Lock{}, fmt.Errorf("fingerprint %s: %w", identity, err)
+		}
+		out.ResourceTemplates = append(out.ResourceTemplates, hashRecord(identity, material))
+	}
+	for _, prompt := range snapshot.Prompts {
+		if prompt.Name == "" {
+			return Lock{}, fmt.Errorf("prompt has an empty name; refusing to create an incomplete lock")
+		}
+		annotations, err := canonicalJSON(prompt.Annotations)
+		if err != nil {
+			return Lock{}, fmt.Errorf("prompt %q annotations: %w", prompt.Name, err)
+		}
+		icons, err := canonicalJSON(prompt.Icons)
+		if err != nil {
+			return Lock{}, fmt.Errorf("prompt %q icons: %w", prompt.Name, err)
+		}
+		arguments := make([]promptArgumentFingerprintInput, 0, len(prompt.Arguments))
+		for _, arg := range prompt.Arguments {
+			if arg.Name == "" {
+				return Lock{}, fmt.Errorf("prompt %q has an argument with an empty name; refusing to create an incomplete lock", prompt.Name)
+			}
+			argAnnotations, err := canonicalJSON(arg.Annotations)
+			if err != nil {
+				return Lock{}, fmt.Errorf("prompt %q argument %q annotations: %w", prompt.Name, arg.Name, err)
+			}
+			argIcons, err := canonicalJSON(arg.Icons)
+			if err != nil {
+				return Lock{}, fmt.Errorf("prompt %q argument %q icons: %w", prompt.Name, arg.Name, err)
+			}
+			arguments = append(arguments, promptArgumentFingerprintInput{
+				Name: arg.Name, Title: arg.Title, Description: arg.Description,
+				Required: arg.Required, Icons: argIcons, Annotations: argAnnotations,
+			})
+		}
+		material, err := json.Marshal(promptFingerprintInput{
+			Name: prompt.Name, Title: prompt.Title, Description: prompt.Description,
+			Arguments: arguments, Icons: icons, Annotations: annotations,
+		})
+		if err != nil {
+			return Lock{}, fmt.Errorf("fingerprint prompt %q: %w", prompt.Name, err)
+		}
+		out.Prompts = append(out.Prompts, hashRecord(prompt.Name, material))
+	}
+	sortRecords(out.Tools)
+	sortRecords(out.Resources)
+	sortRecords(out.ResourceTemplates)
+	sortRecords(out.Prompts)
 	return out, nil
+}
+
+func snapshotItemCount(snapshot Snapshot, surface string) int {
+	switch surface {
+	case "tools":
+		return len(snapshot.Tools)
+	case "resources":
+		return len(snapshot.Resources)
+	case "resourceTemplates":
+		return len(snapshot.ResourceTemplates)
+	case "prompts":
+		return len(snapshot.Prompts)
+	default:
+		return 0
+	}
+}
+
+func hashRecord(name string, material []byte) DefinitionRecord {
+	sum := sha256.Sum256(material)
+	return DefinitionRecord{Name: name, SHA256: hex.EncodeToString(sum[:])}
+}
+
+func opaqueIdentity(kind, raw string) string {
+	sum := sha256.Sum256([]byte(raw))
+	return fmt.Sprintf("%s:%x", kind, sum[:16])
+}
+
+func recordLess(a, b DefinitionRecord) bool {
+	if a.Name != b.Name {
+		return a.Name < b.Name
+	}
+	return a.SHA256 < b.SHA256
+}
+
+func sortRecords(records []DefinitionRecord) {
+	sort.Slice(records, func(i, j int) bool { return recordLess(records[i], records[j]) })
 }
 
 // Compare returns deterministic changes between two locks.
@@ -103,9 +321,63 @@ func Compare(previous, current Lock) ([]Change, error) {
 	if previous.Server != current.Server {
 		return nil, fmt.Errorf("lock is for server %q, but current target is %q", previous.Server, current.Server)
 	}
+	if previous.Version < current.Version {
+		return nil, fmt.Errorf("baseline lock version %d tracks tools only; recreate it with inventory save --force to track all MCP metadata", previous.Version)
+	}
 
-	oldByName := group(previous.Tools)
-	newByName := group(current.Tools)
+	var changes []Change
+	for _, surface := range snapshotSurfaces {
+		oldAvailable := previous.Surfaces[surface]
+		newAvailable := current.Surfaces[surface]
+		if oldAvailable != newAvailable {
+			oldState, newState := "unavailable", "unavailable"
+			if oldAvailable {
+				oldState = "available"
+			}
+			if newAvailable {
+				newState = "available"
+			}
+			changes = append(changes, Change{Kind: "coverage", Name: surface, Previous: oldState, Current: newState})
+			continue
+		}
+		if !oldAvailable {
+			continue
+		}
+		changes = append(changes, compareRecords(surface, recordsFor(previous, surface), recordsFor(current, surface))...)
+	}
+	sort.Slice(changes, func(i, j int) bool {
+		if changes[i].Name != changes[j].Name {
+			return changes[i].Name < changes[j].Name
+		}
+		if changes[i].Kind != changes[j].Kind {
+			return changes[i].Kind < changes[j].Kind
+		}
+		if changes[i].Previous != changes[j].Previous {
+			return changes[i].Previous < changes[j].Previous
+		}
+		return changes[i].Current < changes[j].Current
+	})
+	return changes, nil
+}
+
+func recordsFor(lock Lock, surface string) []DefinitionRecord {
+	switch surface {
+	case "tools":
+		return lock.Tools
+	case "resources":
+		return lock.Resources
+	case "resourceTemplates":
+		return lock.ResourceTemplates
+	case "prompts":
+		return lock.Prompts
+	default:
+		return nil
+	}
+}
+
+func compareRecords(surface string, previous, current []DefinitionRecord) []Change {
+	oldByName := group(previous)
+	newByName := group(current)
 	names := make(map[string]bool, len(oldByName)+len(newByName))
 	for name := range oldByName {
 		names[name] = true
@@ -138,45 +410,58 @@ func Compare(previous, current Lock) ([]Change, error) {
 		sort.Strings(newRemaining)
 		pairs := min(len(oldRemaining), len(newRemaining))
 		for i := 0; i < pairs; i++ {
-			changes = append(changes, Change{Kind: "changed", Name: name, Previous: oldRemaining[i], Current: newRemaining[i]})
+			changes = append(changes, Change{Kind: "changed", Name: surface + ":" + name, Previous: oldRemaining[i], Current: newRemaining[i]})
 		}
 		for _, hash := range oldRemaining[pairs:] {
-			changes = append(changes, Change{Kind: "removed", Name: name, Previous: hash})
+			changes = append(changes, Change{Kind: "removed", Name: surface + ":" + name, Previous: hash})
 		}
 		for _, hash := range newRemaining[pairs:] {
-			changes = append(changes, Change{Kind: "added", Name: name, Current: hash})
+			changes = append(changes, Change{Kind: "added", Name: surface + ":" + name, Current: hash})
 		}
 	}
-	sort.Slice(changes, func(i, j int) bool {
-		if changes[i].Name != changes[j].Name {
-			return changes[i].Name < changes[j].Name
-		}
-		if changes[i].Kind != changes[j].Kind {
-			return changes[i].Kind < changes[j].Kind
-		}
-		if changes[i].Previous != changes[j].Previous {
-			return changes[i].Previous < changes[j].Previous
-		}
-		return changes[i].Current < changes[j].Current
-	})
-	return changes, nil
+	return changes
 }
 
 // Validate checks the supported lock format and every fingerprint.
 func Validate(lock Lock) error {
-	if lock.Version != FormatVersion {
-		return fmt.Errorf("unsupported lock version %d (supported: %d)", lock.Version, FormatVersion)
+	if lock.Version != 1 && lock.Version != FormatVersion {
+		return fmt.Errorf("unsupported lock version %d (supported: 1-%d)", lock.Version, FormatVersion)
 	}
 	if lock.Server == "" {
 		return fmt.Errorf("server name is empty")
 	}
-	for i, tool := range lock.Tools {
-		if tool.Name == "" {
-			return fmt.Errorf("tool %d has an empty name", i+1)
+	if lock.Version == 1 {
+		if len(lock.Surfaces) > 0 || len(lock.Resources) > 0 || len(lock.ResourceTemplates) > 0 || len(lock.Prompts) > 0 {
+			return fmt.Errorf("version 1 lock contains fields from a newer format")
 		}
-		sum, err := hex.DecodeString(tool.SHA256)
+		return validateRecords("tool", lock.Tools)
+	}
+	for _, surface := range snapshotSurfaces {
+		available, ok := lock.Surfaces[surface]
+		if !ok {
+			return fmt.Errorf("surface availability for %q is missing", surface)
+		}
+		if surface == "tools" && !available {
+			return fmt.Errorf("tools surface must be available")
+		}
+		if !available && len(recordsFor(lock, surface)) > 0 {
+			return fmt.Errorf("surface %q is unavailable but has definitions", surface)
+		}
+		if err := validateRecords(surface, recordsFor(lock, surface)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateRecords(kind string, records []DefinitionRecord) error {
+	for i, record := range records {
+		if record.Name == "" {
+			return fmt.Errorf("%s %d has an empty name", kind, i+1)
+		}
+		sum, err := hex.DecodeString(record.SHA256)
 		if err != nil || len(sum) != sha256.Size {
-			return fmt.Errorf("tool %q has an invalid SHA-256 fingerprint", tool.Name)
+			return fmt.Errorf("%s %q has an invalid SHA-256 fingerprint", kind, record.Name)
 		}
 	}
 	return nil
@@ -311,7 +596,7 @@ func canonicalJSON(raw json.RawMessage) (string, error) {
 	return string(data), nil
 }
 
-func group(tools []ToolRecord) map[string][]string {
+func group(tools []DefinitionRecord) map[string][]string {
 	out := make(map[string][]string)
 	for _, tool := range tools {
 		out[tool.Name] = append(out[tool.Name], tool.SHA256)

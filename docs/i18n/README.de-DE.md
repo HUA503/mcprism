@@ -208,8 +208,8 @@ mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 
 # Geprüfte Tool-Definitionen sperren und Änderungen erkennen
-mcprism inventory save one-server.json --output server.tools.lock.json
-mcprism inventory verify one-server.json --baseline server.tools.lock.json
+mcprism inventory save one-server.json --output server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
 
 Mit `--all` werden alle Ergebnisseiten durchlaufen. Ergänzen Sie `--require-complete`, damit ein unvollständiges Audit fehlschlägt. Geprüft werden nur öffentliche Metadaten; die Server werden nicht gestartet.

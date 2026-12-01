@@ -236,10 +236,10 @@ path setup. Scans are static and do not launch MCP servers.
 - Accepted-risk register. Suppress findings with a reason and an expiry, or
   accept a whole `--baseline` report so only new problems fail the build.
   Suppressed items stay visible in the report, and expired ones come back.
-- Tool inventory locks. Save tool names and SHA-256 fingerprints, then fail if a
-  reviewed server adds, removes or changes a tool definition. The lock does not
-  contain descriptions or schemas. Saving and verifying connect to the server to
-  enumerate tools; they never call a tool.
+- MCP inventory locks. Save SHA-256 fingerprints for tools, resources, resource
+  templates and prompts, then fail if definitions change. The lock keeps no raw
+  descriptions, schemas or resource URIs. Saving and verifying connect to the
+  server to enumerate capabilities; they never call tools.
 - Deterministic. 35 built-in rules map to OWASP MCP01–MCP07 where
   applicable. Config and source scans
   never touch the network; registry commands only fetch public metadata from
@@ -412,9 +412,9 @@ mcprism inspect mcp.json --read-content  # also inspect bounded prompt/resource 
 mcprism rules                # list built-in rules
 mcprism profiles             # list built-in profiles
 
-# Lock one reviewed server's tool definitions and detect later drift
-mcprism inventory save one-server.json --output server.tools.lock.json
-mcprism inventory verify one-server.json --baseline server.tools.lock.json
+# Lock one reviewed server's MCP definitions and detect later drift
+mcprism inventory save one-server.json --output server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
 
 By default, Registry batch audit checks one page (up to 100 results). Add `--all`
@@ -953,7 +953,7 @@ jobs:
           # fail-on-coverage-warning: true
           # Optional: this dynamically connects to one server; use an isolated runner without secrets.
           # inventory-target: mcp.json
-          # inventory-baseline: mcp.tools.lock.json
+          # inventory-baseline: mcp.lock.json
       - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
         if: always() && hashFiles('mcprism.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         with:
@@ -991,11 +991,13 @@ When the action is pinned to a release tag, it uses that matching binary
 version automatically. Pin to a full commit SHA for stricter supply-chain
 protection.
 
-To fail CI when one server's tool definitions change, create a reviewed lock with
-`mcprism inventory save mcp.json --output mcp.tools.lock.json`, then set both
+To fail CI when one server's MCP definitions change, create a reviewed lock with
+`mcprism inventory save mcp.json --output mcp.lock.json`, then set both
 `inventory-target` and `inventory-baseline` in the action. This opt-in check
-connects to the server to enumerate tools and may launch a stdio process; use a
+connects to the server to enumerate capabilities and may launch a stdio process; use a
 dedicated runner without secrets.
+Version 1 locks tracked tools only; regenerate them once with the current
+release before using `inventory verify`.
 The composite action supports Linux, macOS, and Windows GitHub-hosted runners.
 For Jenkins, GitLab, or other CI systems, use the CLI examples above.
 For a complete GitLab job that installs a pinned release and publishes a JUnit
@@ -1065,7 +1067,7 @@ target. Retrieved text stays local and is not saved in reports, although a
 matched evidence snippet can be included when a rule fires.
 
 **Do inventory save and verify start the target?**
-Yes. They connect to remote servers or start stdio processes to enumerate tool metadata. They never call the tools. Use a sandbox or a dedicated runner without secrets for untrusted targets; the lock contains tool names and hashes only.
+Yes. They connect to remote servers or start stdio processes to enumerate metadata. They never call tools. Use a sandbox or a dedicated runner without secrets for untrusted targets; the lock stores tool and prompt names, opaque resource IDs, and hashes, never raw metadata or resource URIs.
 
 **Does it send data anywhere?**
 There is no telemetry, and local configs or reports are never uploaded.

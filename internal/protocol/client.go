@@ -250,6 +250,7 @@ type Tool struct {
 	Description  string          `json:"description,omitempty"`
 	InputSchema  json.RawMessage `json:"inputSchema,omitempty"`
 	OutputSchema json.RawMessage `json:"outputSchema,omitempty"`
+	Icons        json.RawMessage `json:"icons,omitempty"`
 	Annotations  json.RawMessage `json:"annotations,omitempty"`
 }
 
@@ -317,20 +318,25 @@ func (c *Client) ListTools(ctx context.Context) ([]Tool, error) {
 
 // Resource 是一个 MCP 资源。
 type Resource struct {
-	URI         string `json:"uri"`
-	Name        string `json:"name,omitempty"`
-	Title       string `json:"title,omitempty"`
-	Description string `json:"description,omitempty"`
-	MIMEType    string `json:"mimeType,omitempty"`
+	URI         string          `json:"uri"`
+	Name        string          `json:"name,omitempty"`
+	Title       string          `json:"title,omitempty"`
+	Description string          `json:"description,omitempty"`
+	MIMEType    string          `json:"mimeType,omitempty"`
+	Icons       json.RawMessage `json:"icons,omitempty"`
+	Annotations json.RawMessage `json:"annotations,omitempty"`
+	Size        json.RawMessage `json:"size,omitempty"`
 }
 
 // ResourceTemplate is a parameterized MCP resource definition.
 type ResourceTemplate struct {
-	URITemplate string `json:"uriTemplate"`
-	Name        string `json:"name,omitempty"`
-	Title       string `json:"title,omitempty"`
-	Description string `json:"description,omitempty"`
-	MIMEType    string `json:"mimeType,omitempty"`
+	URITemplate string          `json:"uriTemplate"`
+	Name        string          `json:"name,omitempty"`
+	Title       string          `json:"title,omitempty"`
+	Description string          `json:"description,omitempty"`
+	MIMEType    string          `json:"mimeType,omitempty"`
+	Icons       json.RawMessage `json:"icons,omitempty"`
+	Annotations json.RawMessage `json:"annotations,omitempty"`
 }
 
 // ResourceContent contains one text or binary resource payload.
@@ -393,16 +399,22 @@ func (c *Client) ReadResource(ctx context.Context, uri string) ([]ResourceConten
 
 // PromptArgument 是 prompt 的参数声明。
 type PromptArgument struct {
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
-	Required    bool   `json:"required,omitempty"`
+	Name        string          `json:"name"`
+	Title       string          `json:"title,omitempty"`
+	Description string          `json:"description,omitempty"`
+	Required    bool            `json:"required,omitempty"`
+	Icons       json.RawMessage `json:"icons,omitempty"`
+	Annotations json.RawMessage `json:"annotations,omitempty"`
 }
 
 // Prompt 是一个 MCP 提示模板。
 type Prompt struct {
 	Name        string           `json:"name"`
+	Title       string           `json:"title,omitempty"`
 	Description string           `json:"description,omitempty"`
 	Arguments   []PromptArgument `json:"arguments,omitempty"`
+	Icons       json.RawMessage  `json:"icons,omitempty"`
+	Annotations json.RawMessage  `json:"annotations,omitempty"`
 }
 
 // PromptMessage is one rendered message from prompts/get.

@@ -319,14 +319,14 @@ mcprism inspect mcp.json --read-content  # 同时检查有限数量的正文
 mcprism rules                # 列出内置规则
 mcprism profiles             # 列出内置基线
 
-# 锁定一个已审查服务器的工具定义，并检测后续变化
-mcprism inventory save one-server.json --output server.tools.lock.json
-mcprism inventory verify one-server.json --baseline server.tools.lock.json
+# 锁定一个已审查服务器的 MCP 能力定义，并检测后续变化
+mcprism inventory save one-server.json --output server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
 
 Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 会继续按游标分页并审计所有匹配项；`--require-complete` 会在仍有配置无法审计时返回非零状态。解读报告前请检查标准错误输出中的警告，因为这些警告可能不会写入报告。
 
-`inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举工具，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件只保存工具名和哈希，不保存描述、schema 或配置值。首次审查通过后保存，升级后运行 verify；发现工具新增、删除或定义变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
+`inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举 tools、resources、资源模板和 prompts，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件保存工具/prompt 名称、资源的不透明标识和哈希，不保存原始描述、schema 或资源 URI。旧版只锁工具的 v1 文件需重新保存一次以纳入完整能力清单。首次审查通过后保存，升级后运行 verify；发现定义新增、删除或变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
 
 ### Shell 自动补全
 
@@ -642,7 +642,7 @@ jobs:
           # fail-on-coverage-warning: true
           # 可选：会动态连接单个 server；请使用不含密钥的隔离 runner。
           # inventory-target: mcp.json
-          # inventory-baseline: mcp.tools.lock.json
+          # inventory-baseline: mcp.lock.json
       - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
         if: always() && hashFiles('mcprism.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         with:
@@ -673,10 +673,10 @@ CLI 对应参数为 `mcprism vet ./server --fail-on-coverage-warning`。
 GitHub-hosted Linux/macOS runner 使用预装的 `jq` 统计 SARIF；Windows 使用 PowerShell 内置 JSON 解析。
 Action 固定到 release tag 时会自动使用同版本二进制。需要更强的供应链保护时，可将 Action 固定到完整 commit SHA。
 
-要在 CI 中发现单个 server 的工具定义变化，先运行
-`mcprism inventory save mcp.json --output mcp.tools.lock.json` 生成并审查锁文件，
+要在 CI 中发现单个 server 的 MCP 能力定义变化，先运行
+`mcprism inventory save mcp.json --output mcp.lock.json` 生成并审查锁文件，
 再同时设置 `inventory-target` 和 `inventory-baseline`。这是显式启用的动态检查，
-会连接 server 列出工具，也可能启动 stdio 进程；请使用不含密钥的专用 runner。
+会连接 server 列出 tools、resources、资源模板和 prompts，也可能启动 stdio 进程；请使用不含密钥的专用 runner。
 
 JUnit 输出可以直接用 Jenkins 和 GitLab 的测试报告步骤，CycloneDX 输出可以交给 SBOM 或漏洞跟踪系统。
 
@@ -717,7 +717,7 @@ flowchart TD
 它不会调用 `tools/call`。默认动态探测只初始化 server 并枚举能力。显式加上 `--read-content` 后，还会发送 `resources/read` 和 `prompts/get` 请求；server 可能返回文件或其他资源数据以及渲染后的提示词正文。只对可信目标开启。读取内容只在本地扫描，不会保存到报告；规则命中时报告可能包含匹配证据片段。
 
 **`inventory save` 和 `inventory verify` 会启动 server 吗？**
-会连接远程 server 或启动 stdio 进程来枚举工具，但不会调用工具。检查不可信目标时请使用沙箱或不含密钥的专用 runner；锁文件只保存工具名和哈希。
+会连接远程 server 或启动 stdio 进程来枚举 MCP 能力，但不会调用工具。检查不可信目标时请使用沙箱或不含密钥的专用 runner；锁文件不保存原始描述、schema 或资源 URI。
 
 **它会把数据发到别处吗？**
 没有遥测，也不会上传本地配置或报告。`registry search` 和 `registry audit` 会把搜索词发送给官方 MCP Registry，`registry scan` 会发送指定名称以获取公开元数据；其他静态扫描不会联网。动态扫描（`scan --dynamic` / `vet --probe`）会启动或连接你指定的 server，该进程可能执行代码或联网，请在沙箱里运行。探测会拒绝跨 host 重定向、拒绝连接云元数据/link-local 地址，默认也不会把你的 shell 环境传给被拉起的 server。`--read-content` 还会请求 server 读取资源和渲染 prompt，只应在确认这些操作适用时开启。
