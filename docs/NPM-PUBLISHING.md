@@ -27,12 +27,12 @@ so routine GitHub releases do not fail before npm account setup is complete.
    unauthenticated registry lookup currently returns 404, which alone does not
    prove that a name is available.
    A new package must exist before its package settings can configure a trusted
-   publisher. The current bootstrap version is `0.43.60`, matching the
+   publisher. The current bootstrap version is `0.43.61`, matching the
    existing GitHub release:
 
    ```sh
    cd npm
-   npm version 0.43.60 --no-git-tag-version --allow-same-version
+   npm version 0.43.61 --no-git-tag-version --allow-same-version
    npm pack --dry-run
    npm publish --access public
    ```
