@@ -408,6 +408,15 @@ Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:
     mcprism scan mcp.json --profile ci
 ```
 
+Für direkte Befunde im Workflow-Check verwenden Sie die GitHub Action. Sie gibt standardmäßig bis zu 25 Annotationen je Bericht aus; ein SARIF-Upload ist nur für dauerhaftes GitHub Code Scanning nötig:
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
 Per SARIF im GitHub-Code-Scanning veröffentlichen:
 
 ```yaml

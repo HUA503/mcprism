@@ -408,6 +408,15 @@ Bloquea servidores de riesgo en una canalización con el perfil `ci`:
     mcprism scan mcp.json --profile ci
 ```
 
+Para ver los hallazgos directamente en la comprobación del workflow, usa la acción de GitHub. Emite hasta 25 anotaciones por informe de forma predeterminada; subir SARIF solo hace falta para conservar los resultados en GitHub Code Scanning:
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
 Publica en el análisis de código de GitHub mediante SARIF:
 
 ```yaml
@@ -418,7 +427,7 @@ Publica en el análisis de código de GitHub mediante SARIF:
     sarif_file: mcp.sarif
 ```
 
-La salida JUNT funciona con los pasos de informe de pruebas de Jenkins y GitLab, y la salida CycloneDX puede entregarse a un seguimiento de SBOM o de vulnerabilidades.
+La salida JUnit funciona con los pasos de informe de pruebas de Jenkins y GitLab, y la salida CycloneDX puede entregarse a un seguimiento de SBOM o de vulnerabilidades.
 
 ## Cómo funciona
 

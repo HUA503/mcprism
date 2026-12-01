@@ -407,11 +407,20 @@ OpenCode도 지원합니다. `opencode.json(c)`의 `mcp.servers`를 읽고 사�
     mcprism scan mcp.json --profile ci
 ```
 
+워크플로 검사에서 결과를 바로 보려면 GitHub Action을 사용하세요. 기본적으로 보고서당 최대 25개의 주석을 출력하며, GitHub Code Scanning에 결과를 보관할 때만 SARIF 업로드가 필요합니다.
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
 SARIF로 GitHub 코드 스캐닝에 게시:
 
 ```yaml
 - name: Scan & upload
-  run: mcprism scan mcp -f sarif -o mcp.sarif
+  run: mcprism scan mcp.json -f sarif -o mcp.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with:
     sarif_file: mcp.sarif

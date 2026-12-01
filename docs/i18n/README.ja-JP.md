@@ -408,6 +408,15 @@ OpenCode にも対応しています。`opencode.json(c)` の `mcp.servers` を�
     mcprism scan mcp.json --profile ci
 ```
 
+ワークフローチェックに検出結果を直接表示するには、GitHub Action を使います。既定でレポートごとに最大 25 件の注釈を出力します。GitHub Code Scanning に結果を保存する場合のみ SARIF のアップロードが必要です。
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
 SARIF で GitHub コードスキャンに公開：
 
 ```yaml

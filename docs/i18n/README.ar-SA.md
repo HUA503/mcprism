@@ -493,6 +493,19 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 <div dir="rtl">
 
+لعرض النتائج مباشرةً في فحص سير العمل، استخدم GitHub Action. تُصدر افتراضيًا ما يصل إلى 25 تعليقًا لكل تقرير؛ ولا يلزم رفع SARIF إلا للاحتفاظ بالنتائج في GitHub Code Scanning.
+
+</div>
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
+<div dir="rtl">
+
 انشر في فحص كود GitHub عبر SARIF:
 
 </div>

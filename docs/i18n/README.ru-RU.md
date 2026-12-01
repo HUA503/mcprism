@@ -408,6 +408,15 @@ Gemini CLI также автоматически обнаруживается в
     mcprism scan mcp.json --profile ci
 ```
 
+Чтобы видеть результаты прямо в проверках workflow, используйте GitHub Action. По умолчанию она добавляет до 25 аннотаций на каждый отчёт; загружать SARIF нужно только для сохранения результатов в GitHub Code Scanning:
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
 Публикуйте в сканирование кода GitHub через SARIF:
 
 ```yaml

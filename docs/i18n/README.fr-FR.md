@@ -408,6 +408,15 @@ Bloquez les serveurs risqués dans un pipeline avec le profil `ci` :
     mcprism scan mcp.json --profile ci
 ```
 
+Pour afficher directement les résultats dans la vérification du workflow, utilisez l'action GitHub. Elle émet jusqu'à 25 annotations par rapport par défaut ; l'envoi du SARIF n'est nécessaire que pour conserver les résultats dans GitHub Code Scanning :
+
+```yaml
+- uses: HUA503/mcprism@v0.43.49
+  with:
+    target: mcp.json
+    fail-on: high
+```
+
 Publiez dans l'analyse de code GitHub via SARIF :
 
 ```yaml
