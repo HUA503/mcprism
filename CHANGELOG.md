@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.58] - 2026-12-01
+
+### Improved
+
+- Discover Amp Skill MCP servers from Claude-compatible skill directories,
+  custom `amp.skills.path` roots, and global plugin caches.
+
 ## [0.43.57] - 2026-12-01
 
 ### Added

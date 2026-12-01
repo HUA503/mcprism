@@ -575,7 +575,7 @@ OpenClaw 从 `~/.openclaw/openclaw.json` 自动发现 MCP 服务；可通过 `OP
 
 Hermes Agent 使用 `~/.hermes/config.yaml` 中的 `mcp_servers`。mcprism 也会扫描 `~/.hermes/profiles/*/config.yaml`，以及通过 `HERMES_HOME` 指定的自定义配置目录。支持 stdio、Streamable HTTP 和显式指定的 SSE 服务。
 
-Amp 会从 `~/.config/amp/settings.json(c)` 和项目 `.amp/settings.json(c)` 读取配置。mcprism 也会扫描 Amp Skill 同目录的 `mcp.json`，以及 `SKILL.md` YAML frontmatter 中的 `mcpServers`；包含项目 `.agents/skills/` 和本机 `~/.config/agents/skills/`、`~/.agents/skills/`、`~/.config/amp/skills/`。支持本地命令及远程 `url`/`headers` 配置。
+Amp 会从 `~/.config/amp/settings.json(c)` 和项目 `.amp/settings.json(c)` 读取配置。mcprism 也会扫描 Amp Skill 同目录的 `mcp.json`，以及 `SKILL.md` YAML frontmatter 中的 `mcpServers`；包含项目 `.agents/skills/`、Claude 兼容 Skill 目录和本机 `~/.config/agents/skills/`、`~/.agents/skills/`、`~/.config/amp/skills/`。设置中的 `amp.skills.path` 自定义目录也会自动发现。支持本地命令及远程 `url`/`headers` 配置。
 
 Cline CLI 会自动检查 `~/.cline/data/settings/cline_mcp_settings.json`。
 如果 Cline 使用自定义路径，可设置 `CLINE_MCP_SETTINGS_PATH`；旧版 VS Code

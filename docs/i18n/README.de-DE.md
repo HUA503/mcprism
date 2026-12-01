@@ -405,6 +405,8 @@ OpenClaw wird ebenfalls unterstützt: erkannt werden `~/.openclaw/openclaw.json`
 
 Hermes Agent wird ebenfalls unterstützt: MCP-Server werden aus `mcp_servers` in `~/.hermes/config.yaml` gelesen; Profile und ein benutzerdefinierter Pfad über `HERMES_HOME` werden ebenfalls erkannt.
 
+mcprism unterstützt auch Amp: Benutzer- und Projekteinstellungen sowie MCP-Server aus `mcp.json` und dem YAML-Frontmatter von Skills werden erkannt. Zusätzlich werden Claude-kompatible Skill-Verzeichnisse und weitere Pfade aus `amp.skills.path` durchsucht.
+
 ## CI/CD
 
 Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:

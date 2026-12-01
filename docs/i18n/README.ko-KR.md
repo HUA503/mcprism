@@ -404,6 +404,8 @@ OpenClaw도 지원합니다. `~/.openclaw/openclaw.json`, `OPENCLAW_CONFIG_PATH`
 
 Hermes Agent도 지원합니다. `~/.hermes/config.yaml`의 `mcp_servers`를 읽고 프로필 및 `HERMES_HOME`으로 지정한 사용자 지정 경로도 검색합니다.
 
+mcprism는 Amp도 지원합니다. 사용자 및 프로젝트 설정과 Skill의 `mcp.json`, YAML frontmatter에 정의된 MCP 서버를 검색합니다. Claude 호환 Skill 디렉터리와 `amp.skills.path`에 지정한 추가 경로도 확인합니다.
+
 ## CI/CD
 
 `ci` 프로필으로 파이프라인에서 위험한 서버를 차단:

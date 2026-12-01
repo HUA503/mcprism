@@ -20,8 +20,10 @@ type candPath struct {
 // configs when includeGlobal is true.
 func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 	var paths []candPath
+	var globalPaths []candPath
 	if includeGlobal {
-		paths = globalCandidates()
+		globalPaths = globalCandidates()
+		paths = append(paths, globalPaths...)
 	}
 	if projectDir != "" {
 		paths = append(paths, projectCandidates(projectDir)...)
@@ -32,8 +34,26 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 			filepath.Join(home, ".config", "agents", "skills"),
 			filepath.Join(home, ".agents", "skills"),
 			filepath.Join(home, ".config", "amp", "skills"),
+			filepath.Join(home, ".claude", "skills"),
+			filepath.Join(home, ".claude", "plugins", "cache"),
 		} {
 			paths = append(paths, ampSkillCandidates(root, "global")...)
+		}
+		workspaceRoot := projectDir
+		if workspaceRoot == "" {
+			workspaceRoot, _ = os.Getwd()
+		}
+		for _, candidate := range globalPaths {
+			if candidate.client != "amp" {
+				continue
+			}
+			if data, err := os.ReadFile(candidate.path); err == nil {
+				if roots, err := ampSkillPaths(data, workspaceRoot); err == nil {
+					for _, root := range roots {
+						paths = append(paths, ampSkillCandidates(root, "global")...)
+					}
+				}
+			}
 		}
 	}
 
@@ -353,6 +373,14 @@ func ampSkillCandidates(root, scope string) []candPath {
 		}
 		if strings.EqualFold(entry.Name(), "SKILL.md") {
 			out = append(out, candPath{path, "amp", scope})
+		} else if strings.EqualFold(entry.Name(), "mcp.json") {
+			skillPath := filepath.Join(filepath.Dir(path), "SKILL.md")
+			if data, err := os.ReadFile(skillPath); err == nil {
+				if _, present, err := ampSkillMCPFrontmatter(data); err == nil && present {
+					return nil
+				}
+				out = append(out, candPath{path, "amp", scope})
+			}
 		}
 		return nil
 	})
@@ -394,6 +422,16 @@ func projectCandidates(dir string) []candPath {
 		)
 		for _, skillsDir := range []string{".agents/skills", ".claude/skills", ".amp/skills"} {
 			out = append(out, ampSkillCandidates(filepath.Join(d, skillsDir), "project")...)
+		}
+		for _, settingsName := range []string{"settings.json", "settings.jsonc"} {
+			settingsPath := filepath.Join(d, ".amp", settingsName)
+			if data, err := os.ReadFile(settingsPath); err == nil {
+				if roots, err := ampSkillPaths(data, d); err == nil {
+					for _, root := range roots {
+						out = append(out, ampSkillCandidates(root, "project")...)
+					}
+				}
+			}
 		}
 		for _, pattern := range []string{"*.yaml", "*.yml", "*.json", "*.jsonc"} {
 			if configs, err := filepath.Glob(filepath.Join(d, ".continue", "mcpServers", pattern)); err == nil {

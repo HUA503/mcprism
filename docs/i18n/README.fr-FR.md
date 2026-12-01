@@ -405,6 +405,8 @@ OpenClaw est également pris en charge : mcprism détecte `~/.openclaw/openclaw.
 
 Hermes Agent est également pris en charge : les serveurs MCP sont lus dans `mcp_servers` de `~/.hermes/config.yaml`, ainsi que dans les profils et un chemin personnalisé défini par `HERMES_HOME`.
 
+mcprism prend aussi en charge Amp : il détecte les configurations utilisateur et projet, ainsi que les serveurs MCP définis dans `mcp.json` ou le frontmatter YAML des Skills. Il analyse également les répertoires de Skills compatibles avec Claude et les chemins supplémentaires définis par `amp.skills.path`.
+
 ## CI/CD
 
 Bloquez les serveurs risqués dans un pipeline avec le profil `ci` :

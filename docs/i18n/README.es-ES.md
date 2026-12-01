@@ -405,6 +405,8 @@ También se admite OpenClaw: se detecta `~/.openclaw/openclaw.json`, la ruta per
 
 También se admite Hermes Agent: se leen los servidores MCP de `mcp_servers` en `~/.hermes/config.yaml`, incluidos los perfiles y la ruta personalizada indicada por `HERMES_HOME`.
 
+mcprism también admite Amp: detecta la configuración de usuario y proyecto, además de servidores MCP en `mcp.json` y en el frontmatter YAML de los Skills. También revisa directorios de Skills compatibles con Claude y las rutas adicionales indicadas en `amp.skills.path`.
+
 ## CI/CD
 
 Bloquea servidores de riesgo en una canalización con el perfil `ci`:

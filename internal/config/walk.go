@@ -33,7 +33,7 @@ func skipDirName(name string) bool {
 
 // WalkDir recursively finds and parses MCP config files under root. It looks
 // for the common config names, Codex TOML config files, Gemini CLI settings,
-// Goose, Hermes Agent, OpenClaw, OpenCode, JetBrains Air, Trae and Continue configs,
+// Amp settings and Skills, Goose, Hermes Agent, OpenClaw, OpenCode, JetBrains Air, Trae and Continue configs,
 // and any *.mcp.json file,
 // skipping dependency and build directories.
 func WalkDir(root string) ([]*ClientFile, error) {

@@ -486,6 +486,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يدعم Hermes Agent أيضًا: تُقرأ خوادم MCP من `mcp_servers` في `~/.hermes/config.yaml`، مع اكتشاف ملفات الملفات الشخصية والمسار المخصص عبر `HERMES_HOME`.
 
+يدعم mcprism أيضًا Amp: يكتشف إعدادات المستخدم والمشروع، وخوادم MCP في `mcp.json` وبيانات YAML الوصفية لملفات Skill. كما يفحص مسارات Skills المتوافقة مع Claude والمسارات الإضافية المحددة في `amp.skills.path`.
+
 ## CI/CD
 
 احجب الخوادم الخطرة داخل خط الأنابيب باستخدام الملف الشخصي `ci`:

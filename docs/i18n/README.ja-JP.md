@@ -405,6 +405,8 @@ OpenClaw にも対応しています。`~/.openclaw/openclaw.json`、`OPENCLAW_C
 
 Hermes Agent にも対応しています。`~/.hermes/config.yaml` の `mcp_servers` を読み取り、プロファイルと `HERMES_HOME` で指定されたカスタムパスも検出します。
 
+Amp にも対応しています。ユーザーおよびプロジェクトの設定に加え、Skill の `mcp.json` と YAML frontmatter に定義された MCP サーバーを検出します。Claude 互換の Skill ディレクトリと `amp.skills.path` の追加パスも検索します。
+
 ## CI/CD
 
 `ci` プロファイルでパイプライン内の危険なサーバーをブロック：

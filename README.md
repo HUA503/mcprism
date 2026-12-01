@@ -855,7 +855,9 @@ Amp settings are discovered from `~/.config/amp/settings.json(c)` and project
 `mcp.json` files and `mcpServers` in `SKILL.md` YAML frontmatter, including
 project skills under `.agents/skills/` and local skills under
 `~/.config/agents/skills/`, `~/.agents/skills/`, and `~/.config/amp/skills/`.
-Local command definitions and remote `url`/`headers` entries are supported.
+Claude-compatible Skill directories are also checked. Additional skill roots
+configured through `amp.skills.path` are discovered in user and workspace
+settings. Local command definitions and remote `url`/`headers` entries are supported.
 
 Roo Code project discovery checks `.roo/mcp.json`; directory scans also label
 this path as a Roo Code config. Global extension settings are discovered from
