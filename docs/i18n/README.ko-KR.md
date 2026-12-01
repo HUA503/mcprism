@@ -249,7 +249,7 @@ mcprism profiles             # 내장 프로필 나열
 정적 모드로 두 개의 로컬 서버를 스캔:
 
 ```text
-◆ mcprism   v0.43.37 · 2026-12-01
+◆ mcprism   v0.43.38 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
