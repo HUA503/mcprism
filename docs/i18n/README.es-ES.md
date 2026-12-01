@@ -250,7 +250,7 @@ Añade el comando al perfil del shell para habilitarlo en las próximas sesiones
 Escaneo de dos servidores locales en modo estático:
 
 ```text
-◆ mcprism   v0.43.59 · 2026-12-01
+◆ mcprism   v0.43.60 · 2026-12-01
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -425,7 +425,7 @@ Bloquea servidores de riesgo en una canalización con el perfil `ci`:
 Para ver los hallazgos directamente en la comprobación del workflow, usa la acción de GitHub. Emite hasta 25 anotaciones por informe de forma predeterminada; subir SARIF solo hace falta para conservar los resultados en GitHub Code Scanning:
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.59
+- uses: HUA503/mcprism@v0.43.60
   with:
     target: mcp.json
     fail-on: high
