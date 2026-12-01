@@ -1718,6 +1718,7 @@ type handlerBlock struct {
 	receiverTypes   map[string]string
 	goImports       map[string][]string
 	goAllParams     []string
+	goRequestParam  string
 	goImportDepth   int
 	goSourceBytes   int64
 	goReturnType    string

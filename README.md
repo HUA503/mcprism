@@ -605,7 +605,9 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   follows unique free functions and methods with inferable receiver types
   across files in the same package, plus exported helpers imported from local
   packages in the scanned Go module (up to eight package hops, 64 files and
-  16 MiB per entry). JS/TS
+  16 MiB per entry). For recognized MCP tool handlers, the `CallToolRequest`
+  is treated as untrusted when passed to a resolved helper, so argument
+  extraction inside that helper can still be traced to a sink. JS/TS
   recognizes function declarations and block-bodied arrow helpers. JS/TS
   follows named, namespace and default ES imports (including default-plus-named
   imports), static CommonJS `require()` calls and direct named calls through a

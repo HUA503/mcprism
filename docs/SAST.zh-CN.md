@@ -16,7 +16,7 @@ mcprism vet ./path/to/server --format sarif --output mcprism.sarif
 
 MCP806 报告中的代码片段会将匹配到的凭据替换为 `[REDACTED]`，避免分享扫描报告时再次暴露密钥。
 
-分析器是轻量、离线的模式匹配和有限数据流追踪，不是完整的 AST 或全程序污点分析器。Go 使用标准库 parser 识别函数边界；不同语言的分析能力并不相同。对多种语言，mcprism 能追踪局部别名、传给明确 helper 的参数和部分跨文件 helper 链，但不会建立任意调用图。
+分析器是轻量、离线的模式匹配和有限数据流追踪，不是完整的 AST 或全程序污点分析器。Go 使用标准库 parser 识别函数边界；不同语言的分析能力并不相同。对多种语言，mcprism 能追踪局部别名、传给明确 helper 的参数和部分跨文件 helper 链，但不会建立任意调用图。对已识别的 Go MCP handler，传给已解析 helper 的 `CallToolRequest` 会作为不可信输入继续追踪，因此 helper 内部提取的工具参数仍能流向危险 sink。
 
 ## 已知边界
 

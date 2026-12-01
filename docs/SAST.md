@@ -166,6 +166,9 @@ across files in the same package.
 It also resolves exported MCP handlers and follows exported functions imported
 from local packages in the same Go module, plus the helper chains they call,
 within the traversal limits above.
+For recognized MCP tool handlers, the `CallToolRequest` parameter is treated
+as untrusted when passed to a resolved helper, so argument extraction inside
+that helper can still be traced to a sink.
 Simple local function aliases assigned in an analyzed block are resolved to
 unique same-package or explicitly imported helpers, including alias chains.
 Imported aliases use the same module, file-count and traversal-depth limits as

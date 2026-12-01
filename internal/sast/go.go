@@ -564,6 +564,7 @@ func extractGoPackageFunctions(path string) (string, map[string]handlerBlock) {
 			block := goFunctionBlock(string(src), fset, fn, filePath, imports)
 			block.receiverTypes = fileReceiverTypes
 			block.goToolHandler = goMCPToolHandler(fn.Type, file)
+			block.goRequestParam = goMCPRequestParam(fn.Type, file)
 			if fn.Recv == nil {
 				name := fn.Name.Name
 				counts[name]++
@@ -849,7 +850,8 @@ func resolveGoMCPCallback(expr ast.Expr, bindings map[string]goCallbackBinding, 
 		close := fset.Position(handler.Body.Rbrace).Offset
 		return handlerBlock{
 			name: "tool", params: params, goAllParams: append([]string(nil), params...),
-			lines: linesRange(src, open, close), goImports: goImportAliasesFromAST(file),
+			goRequestParam: goMCPRequestParam(handler.Type, file),
+			lines:          linesRange(src, open, close), goImports: goImportAliasesFromAST(file),
 		}, true
 	case *ast.SelectorExpr:
 		return resolveGoMCPSelectorHandler(handler, imports, functions, receiverTypes, index)
@@ -944,6 +946,13 @@ func goMCPToolHandler(fn *ast.FuncType, file *ast.File) bool {
 	return ok && mcpAliases[requestPackage.Name]
 }
 
+func goMCPRequestParam(fn *ast.FuncType, file *ast.File) string {
+	if !goMCPToolHandler(fn, file) {
+		return ""
+	}
+	return fn.Params.List[1].Names[0].Name
+}
+
 func extractGoFunctions(src string) map[string]handlerBlock {
 	functions := map[string]handlerBlock{}
 	ambiguous := map[string]bool{}
@@ -963,6 +972,7 @@ func extractGoFunctions(src string) map[string]handlerBlock {
 		block := goFunctionBlock(src, fset, fn, "", imports)
 		block.receiverTypes = goReceiverTypesFromAST(file, goFunctionReturnTypes(file))
 		block.goToolHandler = goMCPToolHandler(fn.Type, file)
+		block.goRequestParam = goMCPRequestParam(fn.Type, file)
 		if fn.Recv != nil {
 			key := goMethodKey(block.receiverType, fn.Name.Name)
 			if key != "" && !ambiguousMethods[key] {
@@ -1222,6 +1232,9 @@ func scanReachableGo(path string, entry handlerBlock, functions map[string]handl
 			}
 		}
 		seed := goTaintedNamesWithHelpers(block.lines, block.params, blockFunctions, block.goAllParams)
+		if block.goRequestParam != "" {
+			seed[block.goRequestParam] = true
+		}
 		blockKey := block.name
 		if block.path != "" {
 			blockKey = filepath.Clean(block.path) + "::" + block.name

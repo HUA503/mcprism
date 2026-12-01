@@ -478,6 +478,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 引擎使用模式匹配，不依赖第三方解析器，因此二进制保持小巧、自包含。JS/TS、Python、Go 和 Rust 会追踪简单局部别名及传入明确 helper 的参数；Go 可跨同一 package 追踪唯一普通函数，以及 receiver 类型能从同文件声明、字面量、唯一的同 package 构造函数返回类型或当前方法 receiver 推断的方法（包括 handler 闭包捕获的对象）；目录扫描时，还会根据 `go.mod` 解析扫描树内本地 package 的显式导入，并追踪已导出的函数和已知 receiver 类型上的方法及其 helper 链（每个入口最多 8 层、64 个源码文件、16 MiB）。Python 可沿同目录模块及 `__init__.py` 标记父包中的显式导入和 helper 调用链追踪；JS/TS 可跟踪扫描目录内的显式相对模块导入和 helper 调用链（均有深度、文件数和源码大小上限）。扫描单个文件时，导入范围限制在该文件所在目录。Rust 在 Cargo 项目目录扫描时，会跟踪通过 `crate`、`self`、`super` 显式导入或直接限定调用的同包唯一自由函数（每个入口最多 8 层、64 个源码文件、16 MiB），支持简单分组 `use` 和别名；不解析重导出、宏或 trait 分派。请注意下面这些边界，不要把“没报问题”理解成“证明安全”：
 
+对于识别出的 Go MCP handler，传给已解析 helper 的 `CallToolRequest` 会按不可信输入追踪；即使工具参数是在 helper 内部提取，也会继续检查它是否流入危险操作。
+
 Python 的 sink 规则会识别 `os`、`subprocess`、`requests`、`httpx`、`urllib`、`pathlib`、`pickle`、`marshal` 和 `yaml` 的显式模块/函数导入别名，也会跟踪 `run = subprocess.run` 这类简单的本地函数别名及其赋值链；动态表达式或被重新赋值为其他值的变量不会跟踪。
 
 JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`http`、`https`、`got`、`request`、`node-fetch`、`undici`、`net` 和 `tls` 的具名 ES 导入及解构式 CommonJS 导入别名；支持的请求库还可通过静态模块别名调用。网络目标检查覆盖 `net.connect`、`net.createConnection` 和 `tls.connect`。

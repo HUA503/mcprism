@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.41] - 2026-12-01
+
+### Improved
+
+- Continue Go MCP request taint into resolved helpers, catching tool arguments
+  extracted inside a helper instead of only in the registered handler.
+
 ## [0.43.40] - 2026-12-01
 
 ### Improved
