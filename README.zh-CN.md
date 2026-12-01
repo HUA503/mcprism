@@ -273,6 +273,9 @@ mcprism scan
 # 查看自动发现能找到哪些 MCP 配置
 mcprism doctor
 
+# 以 JSON 输出发现清单，供脚本和编辑器读取
+mcprism doctor --format json
+
 # 扫描指定配置文件
 mcprism scan ~/.claude.json
 mcprism scan ~/.codex/config.toml
@@ -331,6 +334,8 @@ mcprism profiles             # 列出内置基线
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
+
+`doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。该命令不会启动 server，也不会连接 URL。
 
 Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 会继续按游标分页并审计所有匹配项；`--require-complete` 会在仍有配置无法审计时返回非零状态。解读报告前请检查标准错误输出中的警告，因为这些警告可能不会写入报告。
 

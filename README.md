@@ -368,6 +368,9 @@ mcprism scan
 # See which MCP configs auto-discovery can find
 mcprism doctor
 
+# Emit the same discovery inventory as JSON for scripts and editors
+mcprism doctor --format json
+
 # A specific config file
 mcprism scan ~/.claude.json
 mcprism scan ~/.codex/config.toml
@@ -426,6 +429,10 @@ mcprism profiles             # list built-in profiles
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
+
+`doctor --format json` reports the project path, whether global client configs
+were included, and each discovered config's client, scope, server count, and
+path. It does not launch servers or connect to URLs.
 
 By default, Registry batch audit checks one page (up to 100 results). Add `--all`
 to follow pagination and audit every matching entry. `--require-complete` also

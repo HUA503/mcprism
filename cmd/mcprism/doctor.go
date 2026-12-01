@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,6 +13,7 @@ import (
 func doctorCmd() *cobra.Command {
 	var project string
 	var projectOnly bool
+	var format string
 	cmd := &cobra.Command{
 		Use:   "doctor",
 		Short: "Explain which MCP configs mcprism discovers",
@@ -21,6 +23,9 @@ or connects to a URL. It honors environment variables used to locate client
 configs, but does not resolve server credential variables.`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
+			if format != "table" && format != "json" {
+				return fmt.Errorf("unknown format %q (expected table or json)", format)
+			}
 			projectDir := project
 			if projectDir == "" {
 				var err error
@@ -49,6 +54,38 @@ configs, but does not resolve server credential variables.`,
 			for _, file := range files {
 				serverCount += len(file.Servers)
 			}
+			if format == "json" {
+				type configFile struct {
+					Client      string `json:"client"`
+					Scope       string `json:"scope"`
+					ServerCount int    `json:"serverCount"`
+					Path        string `json:"path"`
+				}
+				output := struct {
+					Version             string       `json:"version"`
+					Project             string       `json:"project"`
+					GlobalClientConfigs bool         `json:"globalClientConfigs"`
+					FileCount           int          `json:"fileCount"`
+					ServerCount         int          `json:"serverCount"`
+					ConfigFiles         []configFile `json:"configFiles"`
+				}{
+					Version:             version,
+					Project:             projectDir,
+					GlobalClientConfigs: !projectOnly,
+					FileCount:           len(files),
+					ServerCount:         serverCount,
+					ConfigFiles:         make([]configFile, 0, len(files)),
+				}
+				for _, file := range files {
+					output.ConfigFiles = append(output.ConfigFiles, configFile{
+						Client: file.Client, Scope: file.Scope,
+						ServerCount: len(file.Servers), Path: file.Path,
+					})
+				}
+				encoder := json.NewEncoder(os.Stdout)
+				encoder.SetIndent("", "  ")
+				return encoder.Encode(output)
+			}
 
 			fmt.Printf("mcprism %s · config discovery\n", version)
 			fmt.Printf("Project: %s\n", projectDir)
@@ -74,5 +111,6 @@ configs, but does not resolve server credential variables.`,
 	}
 	cmd.Flags().StringVar(&project, "project", "", "project directory for project-level config discovery")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
+	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json")
 	return cmd
 }
