@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.41 improves Go SAST coverage when a tool's `CallToolRequest` is passed into a helper and the helper itself extracts the arguments, so those values can still be followed to dangerous operations. See the [v0.43.41 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.41).
+**Latest improvement:** v0.43.42 extends JS/TS source review to concise arrow callbacks used by `McpServer.registerTool`, so expression-bodied handlers are scanned alongside block-bodied callbacks. See the [v0.43.42 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.42).
 
 ## The hook
 

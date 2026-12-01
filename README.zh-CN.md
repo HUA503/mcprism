@@ -425,7 +425,7 @@ mcprism vet ./mcp-server/src/tool.ts
 
 它能识别常见的 SDK 和框架：
 
-- JavaScript/TypeScript：`@modelcontextprotocol/sdk` 的 `McpServer`、底层的 `Server.setRequestHandler`，以及各类 `.tool(...)` 注册。
+- JavaScript/TypeScript：`@modelcontextprotocol/server`（SDK v2）或 `@modelcontextprotocol/sdk`（SDK v1）的 `McpServer`，支持 `registerTool(...)`、旧式 `.tool(...)` 注册和底层 `Server.setRequestHandler`，以及简写或代码块形式的回调。
 - Python：`FastMCP` 的 `@mcp.tool()` 装饰器、底层 `call_tool` handler，以及 `.tool(...)`、`.add_tool(...)`、`.register_tool(...)` 直接传入的本地函数回调。
 - Go：mcp-go 的 `server.AddTool` / `mcp.AddTool` 内联回调、直接命名的
   handler、方法值，以及注册前赋给局部变量的简单别名或函数字面量；目录扫描

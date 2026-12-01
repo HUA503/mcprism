@@ -891,15 +891,33 @@ func jsHandlerBody(src string, from, to int) ([]srcLine, []string) {
 	seg := src[from:to]
 	if ai := strings.Index(seg, "=>"); ai >= 0 {
 		params := jsArrowParams(seg[:ai])
-		bo := indexByteFrom(src, from+ai+2, '{', to)
-		if bo < 0 {
+		bodyStart := from + ai + 2
+		for bodyStart < to && unicode.IsSpace(rune(src[bodyStart])) {
+			bodyStart++
+		}
+		if bodyStart >= to {
 			return nil, nil
 		}
-		bc := matchClose(src, bo, '{', '}')
-		if bc < 0 {
-			return nil, nil
+		switch src[bodyStart] {
+		case '{':
+			bodyEnd := matchClose(src, bodyStart, '{', '}')
+			if bodyEnd < 0 {
+				return nil, nil
+			}
+			return linesRange(src, bodyStart, bodyEnd), params
+		case '(':
+			bodyEnd := matchClose(src, bodyStart, '(', ')')
+			if bodyEnd < 0 {
+				return nil, nil
+			}
+			return linesRange(src, bodyStart, bodyEnd), params
+		default:
+			// In SDK registration APIs the handler is the final call argument.
+			// Keep concise expression bodies through the registration's closing
+			// parenthesis so calls such as `async args => fetch(args.url)` are
+			// analyzed just like block-bodied callbacks.
+			return linesRange(src, bodyStart, to), params
 		}
-		return linesRange(src, bo, bc), params
 	}
 	if fi := strings.Index(seg, "function"); fi >= 0 {
 		po := indexByteFrom(src, from+fi, '(', to)

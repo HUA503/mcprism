@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.42] - 2026-12-01
+
+### Improved
+
+- Extract concise JavaScript/TypeScript arrow callbacks from MCP tool
+  registrations, including current `registerTool` calls, so expression-bodied
+  handlers are included in source review.
+
 ## [0.43.41] - 2026-12-01
 
 ### Improved

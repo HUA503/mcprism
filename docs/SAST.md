@@ -36,7 +36,7 @@ local username or temp-directory layout.
 
 | Language | Entry points recognized |
 |---|---|
-| JavaScript / TypeScript | `McpServer.tool(...)`, `Server.setRequestHandler(CallToolRequestSchema, ...)`, generic `.tool(...)` registrations |
+| JavaScript / TypeScript | `McpServer.registerTool(...)` / `.tool(...)`, `Server.setRequestHandler(CallToolRequestSchema, ...)`, generic `.registerTool(...)` / `.tool(...)` registrations |
 | Python | `FastMCP` `@mcp.tool()`, low-level `call_tool` handler, and direct local function callbacks passed to `.tool(...)`, `.add_tool(...)` or `.register_tool(...)` |
 | Go | mcp-go `server.AddTool(...)` / `mcp.AddTool(...)` inline callbacks, directly named handlers, method values, and simple local aliases or function literals assigned before registration; directory scans also resolve exported handlers from local packages in the scan tree |
 | Rust | official `rmcp` SDK methods marked with `#[tool]` |
@@ -153,9 +153,12 @@ are skipped. It does not resolve other bean wiring, reflection, interface
 dispatch, static imports or returned values. Cross-file indexing is bounded to
 64 Java files and 16 MiB per scan. JavaScript/TypeScript, Python and Go analysis
 follows simple local assignments and propagates taint through arguments passed
-to unambiguous helper functions. JavaScript/TypeScript helper tracking covers
-function declarations, block-bodied `const`/`let`/`var` arrow functions, and
-simple local aliases to uniquely indexed helper functions. Reassigned or
+to unambiguous helper functions. JavaScript/TypeScript handler extraction
+recognizes `McpServer.registerTool` and legacy `.tool` registrations, along
+with low-level request handlers. It captures both block-bodied and concise
+arrow callbacks. Helper tracking covers function declarations, block-bodied
+`const`/`let`/`var` arrow functions, and simple local aliases to uniquely
+indexed helper functions. Reassigned or
 ambiguous aliases are skipped. Go uses the standard
 library parser to identify function boundaries and MCP tool registrations,
 including directly named handlers and method values with the standard request
