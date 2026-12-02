@@ -122,6 +122,13 @@ pre code { font: inherit; }
 .code-block > p { margin: 15px 22px 0; color: #aeb5c4; font-size: .75rem; }
 .code-block > p + pre { padding-top: 9px; }
 
+.next-step { display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: clamp(38px, 8vw, 100px); padding-block: 76px; border-bottom: 1px solid var(--line); }
+.next-step h2 { max-width: 580px; }
+.next-step > div:first-child > p:not(.eyebrow) { max-width: 640px; margin-bottom: 0; color: var(--muted); }
+.next-command { display: grid; gap: 8px; padding: 19px 21px; border: 1px solid var(--line); border-left: 3px solid var(--green); background: var(--white); }
+.next-command span { color: var(--muted); font-size: .76rem; }
+.next-command code { color: var(--ink); font: .92rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+
 .ci-section { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: clamp(42px, 9vw, 120px); }
 .ci-code { width: 100%; }
 .closing { display: flex; align-items: center; gap: 22px; padding-block: 30px 52px; border-top: 1px solid var(--line); }
@@ -140,6 +147,7 @@ pre code { font: inherit; }
   .hero-visual { max-width: 700px; }
   .trust-items { grid-template-columns: repeat(2, 1fr); }
   .try-layout, .ci-section { grid-template-columns: 1fr; gap: 36px; }
+  .next-step { grid-template-columns: 1fr; gap: 24px; padding-block: 65px; }
   .limits-section { grid-template-columns: 1fr; gap: 4px; padding-bottom: 68px; }
   .inventory-section { padding-block: 66px; }
   .inventory-layout { grid-template-columns: 1fr; gap: 22px; }
