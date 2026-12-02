@@ -408,6 +408,8 @@ mcprism는 Amp도 지원합니다. 사용자 및 프로젝트 설정과 Skill의
 
 mcprism는 Kilo Code도 지원하며 `mcp` 키의 전역 및 프로젝트 설정을 검색합니다. 명령 배열, `environment` 변수, 원격 서버의 URL과 헤더도 분석합니다.
 
+Kimi Code CLI도 지원합니다. 사용자 설정은 `$KIMI_CODE_HOME/mcp.json`(기본값 `~/.kimi-code/mcp.json`), 프로젝트 설정은 `.kimi-code/mcp.json`에서 찾습니다. 활성화 상태나 도구 필터만 바꾸는 프로젝트 항목은 사용자 설정의 연결 정보를 상속하므로 독립 서버로 분석하지 않습니다. 구버전 Kimi CLI는 `$KIMI_SHARE_DIR/mcp.json`(기본값 `~/.kimi/mcp.json`)을 사용합니다.
+
 mcprism는 Mistral Vibe도 지원합니다. `~/.vibe/config.toml`과 프로젝트 `.vibe/config.toml`의 `[[mcp_servers]]` 테이블에서 MCP 서버를 검색합니다. `VIBE_HOME`으로 전역 설정 디렉터리를 변경할 수 있습니다.
 
 ## CI/CD

@@ -409,6 +409,8 @@ Amp にも対応しています。ユーザーおよびプロジェクトの設�
 
 Kilo Code にも対応しています。`mcp` キーのユーザー設定とプロジェクト設定を検出し、コマンド配列、`environment` 変数、リモートサーバーの URL とヘッダーを解析します。
 
+Kimi Code CLI にも対応しています。ユーザー設定は `$KIMI_CODE_HOME/mcp.json`（既定値 `~/.kimi-code/mcp.json`）、プロジェクト設定は `.kimi-code/mcp.json` から検出します。有効・無効やツールフィルターだけを変更するプロジェクト項目は、ユーザー設定の接続情報を継承するため、独立したサーバーとしては分析しません。旧 Kimi CLI は `$KIMI_SHARE_DIR/mcp.json`（既定値 `~/.kimi/mcp.json`）を使用します。
+
 Mistral Vibe にも対応しています。ユーザー設定 `~/.vibe/config.toml` とプロジェクト設定 `.vibe/config.toml` の `[[mcp_servers]]` テーブルを検出します。`VIBE_HOME` でユーザー設定ディレクトリを変更できます。
 
 ## CI/CD

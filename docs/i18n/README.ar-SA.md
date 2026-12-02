@@ -490,6 +490,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يدعم mcprism أيضًا Kilo Code، ويكتشف الإعدادات العامة وإعدادات المشروع تحت المفتاح `mcp`، بما في ذلك مصفوفات الأوامر ومتغيرات `environment` وعناوين الخوادم البعيدة.
 
+يدعم mcprism أيضًا Kimi Code CLI: يكتشف إعداد المستخدم من `$KIMI_CODE_HOME/mcp.json` (افتراضيًا `~/.kimi-code/mcp.json`) وإعداد المشروع من `.kimi-code/mcp.json`. ترث إدخالات المشروع التي تغيّر حالة التمكين أو مرشحات الأدوات فقط اتصالَ المستخدم، ولا تُفحص كخوادم مستقلة. يستخدم إصدار Kimi CLI الأقدم `$KIMI_SHARE_DIR/mcp.json` (افتراضيًا `~/.kimi/mcp.json`).
+
 يدعم mcprism أيضًا Mistral Vibe: تُكتشف خوادم MCP من `[[mcp_servers]]` في `~/.vibe/config.toml` و`.vibe/config.toml` للمشروع. استخدم `VIBE_HOME` لتغيير مجلد الإعدادات العام.
 
 ## CI/CD

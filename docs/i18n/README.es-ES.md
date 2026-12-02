@@ -409,6 +409,8 @@ mcprism también admite Amp: detecta la configuración de usuario y proyecto, ad
 
 mcprism también admite Kilo Code y detecta sus configuraciones globales y de proyecto bajo la clave `mcp`, incluidas las matrices de comandos, las variables `environment` y las URL y cabeceras de servidores remotos.
 
+Kimi Code CLI también es compatible: detecta la configuración de usuario en `$KIMI_CODE_HOME/mcp.json` (por defecto, `~/.kimi-code/mcp.json`) y la configuración del proyecto en `.kimi-code/mcp.json`. Las entradas del proyecto que solo cambian la activación o los filtros de herramientas heredan la conexión del usuario y no se analizan como servidores independientes. La versión anterior de Kimi CLI usa `$KIMI_SHARE_DIR/mcp.json` (por defecto, `~/.kimi/mcp.json`).
+
 mcprism también admite Mistral Vibe: detecta los servidores MCP de las tablas `[[mcp_servers]]` en `~/.vibe/config.toml` y `.vibe/config.toml` del proyecto. Usa `VIBE_HOME` para cambiar el directorio de configuración global.
 
 ## CI/CD
