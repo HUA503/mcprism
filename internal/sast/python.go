@@ -257,6 +257,53 @@ func pythonCommandArgument(args, keyword string) string {
 	return ""
 }
 
+func pythonAsyncioLoopReceivers(text string, imports pythonImports) map[string]bool {
+	getters := []string{"asyncio.get_event_loop", "asyncio.get_running_loop"}
+	receivers := map[string]bool{}
+	ambiguous := map[string]bool{}
+	for _, line := range strings.Split(text, "\n") {
+		match := pyAssignmentTargetRe.FindStringSubmatch(line)
+		if match == nil {
+			continue
+		}
+		name, expression := match[1], strings.TrimSpace(match[2])
+		isLoop := false
+		for _, call := range pythonCalls(expression, imports, getters...) {
+			open := call.end - 1
+			close := matchClose(expression, open, '(', ')')
+			if close >= 0 && strings.TrimSpace(expression[:call.start]) == "" && strings.TrimSpace(expression[close+1:]) == "" {
+				isLoop = true
+				break
+			}
+		}
+		if ambiguous[name] {
+			continue
+		}
+		if prior, exists := receivers[name]; exists {
+			if prior != isLoop || !isLoop {
+				delete(receivers, name)
+				ambiguous[name] = true
+			}
+			continue
+		}
+		if isLoop {
+			receivers[name] = true
+		}
+	}
+	return receivers
+}
+
+func pythonPositionalArguments(args string) []string {
+	var positional []string
+	for _, arg := range splitCallArgs(args) {
+		if pyKeywordArgRe.MatchString(arg) {
+			continue
+		}
+		positional = append(positional, strings.TrimSpace(arg))
+	}
+	return positional
+}
+
 // pythonHTTPClientReceivers recognizes explicitly constructed HTTP clients;
 // unknown receivers are left alone to avoid treating arbitrary .get() methods
 // as network sinks.
@@ -1233,6 +1280,37 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 		case pyControllable(rest, b.params):
 			out = append(out, issue(path, "MCP801", "Tool input passed into subprocess arguments", SeverityMedium, line, code,
 				"Validate arguments against an allow-list to prevent argument injection."))
+		}
+	}
+	for receiver := range pythonAsyncioLoopReceivers(text, imports) {
+		methodRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(receiver) + `\s*\.\s*(subprocess_shell|subprocess_exec)\s*\(`)
+		for _, match := range methodRe.FindAllStringSubmatchIndex(text, -1) {
+			open := match[1] - 1
+			close := matchClose(text, open, '(', ')')
+			if close < 0 {
+				continue
+			}
+			args := pythonPositionalArguments(text[open+1 : close])
+			if len(args) < 2 {
+				continue
+			}
+			line := off2line(match[0])
+			code := lineText(b, line)
+			if text[match[2]:match[3]] == "subprocess_shell" { // The second positional argument is cmd.
+				if pyControllable(args[1], b.params) {
+					out = append(out, issue(path, "MCP801", "Tool argument passed to an async OS shell", SeverityCritical, line, code,
+						"Do not build a shell command from tool input. Use subprocess_exec with a fixed program and validated arguments."))
+				}
+				continue
+			}
+			switch {
+			case pyControllable(args[1], b.params):
+				out = append(out, issue(path, "MCP801", "Tool input chooses an executable", SeverityCritical, line, code,
+					"Fix the executable and validate tool input against an allow-list."))
+			case pyControllable(strings.Join(args[2:], ","), b.params):
+				out = append(out, issue(path, "MCP801", "Tool input passed into subprocess arguments", SeverityMedium, line, code,
+					"Validate arguments against an allow-list to prevent argument injection."))
+			}
 		}
 	}
 

@@ -17,6 +17,9 @@ mcprism vet ./path/to/server --format sarif --output mcprism.sarif
 Python 检查也覆盖 `asyncio.create_subprocess_shell` 和
 `asyncio.create_subprocess_exec`：由工具参数控制的 shell 命令字符串会报为
 严重命令执行风险；exec 形式则区分工具是否能选择可执行程序或只控制参数。
+当 event loop 变量来自 `asyncio.get_event_loop()` 或
+`asyncio.get_running_loop()` 时，也会检查低层接口
+`loop.subprocess_shell` 和 `loop.subprocess_exec`。
 
 JS/TS 支持新版 `McpServer.registerTool(...)`、旧式 `.tool(...)` 及底层 request handler，并可提取代码块和简写箭头回调、直接传入的稳定具名 handler，以及通过显式模块命名空间导入的 handler。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
 

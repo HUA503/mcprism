@@ -14,6 +14,8 @@ semantic versioning.
   server definitions.
 - Detect tool-controlled commands passed to Python's async subprocess APIs,
   including shell injection through `asyncio.create_subprocess_shell`.
+- Detect tool-controlled commands passed through Python event-loop subprocess
+  methods `loop.subprocess_shell` and `loop.subprocess_exec`.
 
 ### Fixed
 

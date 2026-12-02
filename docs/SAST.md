@@ -114,7 +114,10 @@ receivers, including methods called inside their `with` blocks. Generic
 argument. Process checks include `asyncio.create_subprocess_shell` and
 `asyncio.create_subprocess_exec`; tool-controlled shell command strings are
 reported as critical shell execution, while the exec form distinguishes a
-tool-controlled executable from tool-controlled arguments.
+tool-controlled executable from tool-controlled arguments. The low-level
+`loop.subprocess_shell` and `loop.subprocess_exec` methods are checked when the
+event loop comes from `asyncio.get_event_loop()` or
+`asyncio.get_running_loop()`.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,
