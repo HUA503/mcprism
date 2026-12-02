@@ -827,6 +827,10 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 
 ## Supported clients & transports
 
+Open WebUI keeps MCP connections in its admin UI, not a local config file, so
+they are not auto-discovered. See the [Open WebUI review guide](docs/OPEN-WEBUI.md)
+to inspect a Streamable HTTP endpoint directly.
+
 Kimi Code CLI reads user servers from `$KIMI_CODE_HOME/mcp.json` (default
 `~/.kimi-code/mcp.json`) and project servers from `.kimi-code/mcp.json`.
 Project entries that only change enablement or tool filters inherit their

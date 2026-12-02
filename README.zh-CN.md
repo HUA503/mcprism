@@ -583,6 +583,8 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 
 ## 支持的客户端与传输
 
+Open WebUI 将 MCP 连接保存在管理员界面，而非本地配置文件，因此 mcprism 不会自动发现它们。可参阅[Open WebUI 审查指南](docs/OPEN-WEBUI.zh-CN.md)，直接检查 Streamable HTTP 端点。
+
 Kimi Code CLI 会读取用户级 `$KIMI_CODE_HOME/mcp.json`（默认 `~/.kimi-code/mcp.json`）和项目级 `.kimi-code/mcp.json`。项目配置中仅修改启用状态或工具筛选的条目会继承用户配置里的连接信息，不会被单独当作 MCP Server 报告。旧版 Kimi CLI 则读取 `$KIMI_SHARE_DIR/mcp.json`（默认 `~/.kimi/mcp.json`）。
 mcprism 也会读取 Kimi Code 已启用插件的 `kimi.plugin.json`（或 `.kimi-plugin/plugin.json`）中的 MCP Server；已禁用的插件及插件内单独禁用的 Server 会跳过。
 
