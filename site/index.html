@@ -142,12 +142,12 @@ mcprism inventory verify mcp.json \
         <div class="wrap try-layout">
           <div>
             <p class="eyebrow">No MCP setup required</p>
-            <h2>See a scan before you install anything.</h2>
-            <p>The built-in demo uses fixed examples. It runs offline, never reads your client configs, and never starts an MCP server.</p>
+            <h2>Try an offline scan in two commands.</h2>
+            <p>The built-in demo uses fixed examples. It runs offline, needs no MCP client or Node.js, never reads your client configs, and never starts a server.</p>
             <div class="quick-command">
-              <span>One command · Node.js 18.19+</span>
-              <code>npx --yes mcprism@latest demo</code>
-              <small>No global install. First run downloads the official release binary and verifies its SHA-256; the demo itself is offline.</small>
+              <span>No Node.js required · Windows, macOS, Linux</span>
+              <code>Install the binary, then run <b>mcprism demo</b></code>
+              <small>Use the official platform installer shown here. The demo itself is offline.</small>
             </div>
             <a class="text-link" href="https://github.com/HUA503/mcprism/releases/latest">All install options and releases <span aria-hidden="true">↗</span></a>
           </div>
@@ -194,7 +194,7 @@ scoop install mcprism/mcprism</code></pre>
         </div>
         <div class="next-command">
           <span>Scan your configured MCP clients</span>
-          <code>npx --yes mcprism@latest scan</code>
+          <code>mcprism scan</code>
         </div>
       </section>
 
@@ -207,7 +207,7 @@ scoop install mcprism/mcprism</code></pre>
         </div>
         <div class="code-block ci-code">
           <div class="code-title"><span></span><span></span><span></span><small>.github/workflows/security.yml</small></div>
-          <pre><code>- uses: HUA503/mcprism@v0.43.62
+          <pre><code>- uses: HUA503/mcprism@v0.43.63
   with:
     target: mcp.json
     fail-on: high</code></pre>
