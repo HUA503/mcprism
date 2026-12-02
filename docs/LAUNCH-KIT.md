@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.67](https://github.com/HUA503/mcprism/releases/tag/v0.43.67) adds Go, JavaScript and Python source examples to the offline demo, full MCP Registry search pagination, and safer handling of malformed discovered configs. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.68](https://github.com/HUA503/mcprism/releases/tag/v0.43.68) adds rule descriptions, remediation guidance and OWASP MCP tags to SARIF findings, making GitHub code-scanning results easier to understand and filter. The release also brings the translated quick starts and landing pages up to date. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
 ## The hook
 
