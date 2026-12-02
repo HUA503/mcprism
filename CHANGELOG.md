@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.67] - 2026-12-03
+
 ### Added
 
 - Show Go, JavaScript and Python source scanning in `mcprism demo --source`.
