@@ -1,8 +1,8 @@
 class Mcprism < Formula
   desc "Security scanner for Model Context Protocol servers"
   homepage "https://github.com/HUA503/mcprism"
-  url "https://github.com/HUA503/mcprism/archive/refs/tags/v0.43.65.tar.gz"
-  sha256 "93787f003df293b8c1d51a7f05892ec9eb73050cb36357d4b3b7e593bd90ed26"
+  url "https://github.com/HUA503/mcprism/archive/refs/tags/v0.43.66.tar.gz"
+  sha256 "4a20b050e6eb3d25bc3372bb1fe96ec54dbbd3dd83583da417854c273cc60743"
   license "MIT"
 
   depends_on "go" => :build
