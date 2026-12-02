@@ -516,15 +516,20 @@ mcprism은 기능을 나열만 하므로 분석에 부작용이 없습니다. �
 
 - [ ] MCP 사양이 발전함에 따라 더 많은 규칙과 더 적은 거짓 양성
 - [x] MCP 레지스트리 / 마켓플레이스 스캔
-- [ ] 정책 재정의를 넘어선 사용자 정의 규칙
+- [x] 정책 파일의 사용자 정의 정규식 검사
 - [x] pre-commit 훅
 - [x] SARIF 출력을 지원하는 GitHub Actions 연동
-- [ ] 에디터 연동(VS Code, JetBrains)
+- [x] 워크스페이스 검사용 VS Code 확장
+- [x] JetBrains 에디터 통합
 - [x] Scoop 패키지
 - [x] Homebrew formula
 - [x] Nix 패키지
 - [x] `rmcp` 도구 Rust SAST
-- [x] Java 및 C# 초기 SAST 지원 추가
+- [x] 공식 C# SDK `[McpServerTool]` 메서드의 초기 SAST 지원
+- [x] 구체 타입 호출을 통한 고유한 C# helper의 파일 간 추적
+- [x] Kotlin SDK `server.addTool` 콜백과 동일 파일 및 import 경로의 제한된 helper 체인
+- [x] Swift SDK `withMethodHandler(CallTool.self)` 도구 handler의 초기 SAST
+- [x] Swift Package Manager target 검사에서 고유한 최상위 helper를 파일 간 추적
 - [ ] 동적 디스패치, 반환값, 복잡한 객체 그래프까지 데이터 흐름 분석을 확장합니다. 현재 파일 간 및 helper 추적은 범위와 언어별 제한이 있습니다. [자세히](../SAST.md)
 - [ ] 라이브 탐색용 내장 샌드박스 래퍼
 

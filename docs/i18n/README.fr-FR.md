@@ -517,15 +517,20 @@ Non. mcprism signale les risques connus et observables. Il ne peut pas prouver q
 
 - [ ] Plus de règles et moins de faux positifs au fil de l'évolution de la spécification MCP
 - [x] Analyse des registres / places de marché MCP
-- [ ] Règles définies par l'utilisateur au-delà des surcharges de politique
+- [x] Vérifications regex personnalisées dans les fichiers de politique
 - [x] Hook pre-commit
 - [x] Intégration GitHub Actions et sortie SARIF
-- [ ] Intégrations d’éditeurs (VS Code, JetBrains)
+- [x] Extension VS Code pour l'analyse des espaces de travail
+- [x] Intégration à l'éditeur JetBrains
 - [x] Paquet Scoop
 - [x] Formule Homebrew
 - [x] Paquet Nix
 - [x] SAST Rust pour les outils `rmcp`
-- [x] Ajouter une prise en charge SAST initiale de Java et C#
+- [x] Prise en charge SAST initiale des méthodes `[McpServerTool]` du SDK officiel C#
+- [x] Suivi inter-fichiers des helpers C# résolus sans ambiguïté via des appels de types concrets
+- [x] Callbacks `server.addTool` du SDK Kotlin et chaînes de helpers bornées dans le fichier et via les imports
+- [x] Analyse SAST initiale des handlers d'outils du SDK Swift avec `withMethodHandler(CallTool.self)`
+- [x] Suivi inter-fichiers des helpers de premier niveau uniques dans les cibles Swift Package Manager
 - [ ] Étendre l’analyse des flux de données aux appels dynamiques, aux valeurs de retour et aux graphes d’objets complexes ; le suivi actuel entre fichiers et fonctions auxiliaires reste limité et dépend du langage. [Détails](../SAST.md)
 - [ ] Wrapper de sandbox intégré pour les sondes en direct
 

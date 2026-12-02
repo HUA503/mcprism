@@ -517,15 +517,20 @@ mcprism は能力を列挙するだけなので、解析に副作用はありま
 
 - [ ] MCP 仕様の進展に合わせてルールを追加し誤検出を減らす
 - [x] MCP レジストリ / マーケットプレイスのスキャン
-- [ ] ポリシー上書きを超えたユーザー定義ルール
+- [x] ポリシーファイル内のユーザー定義正規表現チェック
 - [x] pre-commit フック
 - [x] GitHub Actions と SARIF 出力
-- [ ] エディタ連携（VS Code、JetBrains）
+- [x] ワークスペーススキャン用 VS Code 拡張機能
+- [x] JetBrains エディタ連携
 - [x] Scoop パッケージ
 - [x] Homebrew formula
 - [x] Nix パッケージ
 - [x] `rmcp` ツールの Rust SAST
-- [x] Java と C# の初期 SAST 対応を追加
+- [x] 公式 C# SDK の `[McpServerTool]` メソッドに対する初期 SAST
+- [x] 具体的な型を使った呼び出しを通じ、特定できた C# helper をファイル間で追跡
+- [x] Kotlin SDK の `server.addTool` コールバックと、同一ファイル・import 経由の範囲を限定した helper 追跡
+- [x] Swift SDK の `withMethodHandler(CallTool.self)` ツールハンドラーに対する初期 SAST
+- [x] Swift Package Manager の target スキャンで一意なトップレベル helper をファイル間追跡
 - [ ] 動的ディスパッチ、戻り値、複雑なオブジェクトグラフへのデータフロー解析を拡張する。現在のファイル間・helper 追跡には範囲と言語ごとの制限があります。[詳細](../SAST.md)
 - [ ] ライブ探査用の組み込みサンドボックス
 

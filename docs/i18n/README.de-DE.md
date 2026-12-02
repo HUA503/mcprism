@@ -517,15 +517,20 @@ Nein. mcprism meldet bekannte, beobachtbare Risiken. Es kann nicht beweisen, das
 
 - [ ] Mehr Regeln und weniger Fehlalarme, während sich die MCP-Spezifikation entwickelt
 - [x] Scan von MCP-Registries / Marktplätzen
-- [ ] Benutzerdefinierte Regeln über Policy-Überschreibungen hinaus
+- [x] Benutzerdefinierte Regex-Prüfungen in Policy-Dateien
 - [x] Pre-Commit-Hook
-- [ ] Editor-Integrationen (VS Code, JetBrains)
+- [x] VS-Code-Erweiterung für Workspace-Scans
+- [x] JetBrains-Editor-Integration
 - [x] GitHub-Actions-Integration mit SARIF-Ausgabe
 - [x] Scoop-Paket
 - [x] Homebrew-Formel
 - [x] Nix-Paket
 - [x] Rust-SAST für `rmcp`-Tools
-- [x] Erste SAST-Unterstützung für Java und C# hinzugefügt
+- [x] Erste SAST-Unterstützung für `[McpServerTool]`-Methoden des offiziellen C#-SDK
+- [x] Eindeutig aufgelöste C#-Helper über Dateien hinweg bei Aufrufen konkreter Typen verfolgen
+- [x] Kotlin-SDK-Callbacks mit `server.addTool` und begrenzte Helper-Ketten in derselben Datei und über Importe verfolgen
+- [x] Erste SAST-Prüfungen für Swift-SDK-Handler mit `withMethodHandler(CallTool.self)`
+- [x] Eindeutige Top-Level-Helper bei Swift-Package-Manager-Scans dateiübergreifend verfolgen
 - [ ] Datenflussanalyse für dynamische Aufrufe, Rückgabewerte und komplexe Objektgraphen erweitern; die vorhandene dateiübergreifende Helper-Verfolgung ist begrenzt und sprachspezifisch. [Details](../SAST.md)
 - [ ] Integrierter Sandbox-Wrapper für Live-Prüfungen
 
