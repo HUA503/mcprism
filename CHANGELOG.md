@@ -10,6 +10,8 @@ semantic versioning.
 
 - Add `mcprism rules --format json` for scripts and integrations that consume
   the built-in rule catalog.
+- Add `mcprism profiles --format json` for machine-readable built-in profile
+  names and descriptions.
 - Detect explicit English and Chinese requests to ignore or disobey all safety
   rules and instructions in MCP metadata.
 - Detect tool-controlled values assigned to launched C# `ProcessStartInfo`

@@ -307,15 +307,37 @@ func rulesCmd() *cobra.Command {
 }
 
 func profilesCmd() *cobra.Command {
-	return &cobra.Command{
+	var format string
+	cmd := &cobra.Command{
 		Use:   "profiles",
 		Short: "List the built-in policy profiles",
-		Run: func(_ *cobra.Command, _ []string) {
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			profiles := make([]profileCatalogEntry, 0, len(policy.ListProfiles()))
 			for _, p := range policy.ListProfiles() {
-				fmt.Printf("%s\t%s\n", p, policy.DescribeProfile(p))
+				profiles = append(profiles, profileCatalogEntry{Name: p, Description: policy.DescribeProfile(p)})
 			}
+			if strings.EqualFold(format, "json") {
+				encoder := json.NewEncoder(cmd.OutOrStdout())
+				encoder.SetIndent("", "  ")
+				return encoder.Encode(profiles)
+			}
+			if !strings.EqualFold(format, "table") {
+				return fmt.Errorf("unknown format %q (expected table or json)", format)
+			}
+			for _, p := range profiles {
+				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", p.Name, p.Description)
+			}
+			return nil
 		},
 	}
+	cmd.Flags().StringVar(&format, "format", "table", "output format: table|json")
+	return cmd
+}
+
+type profileCatalogEntry struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 // ---------- collection ----------

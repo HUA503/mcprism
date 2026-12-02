@@ -452,6 +452,7 @@ mcprism inspect mcp.json --read-content  # also inspect bounded prompt/resource 
 mcprism rules                # list built-in rules
 mcprism rules --format json  # export rule IDs, categories and default severities
 mcprism profiles             # list built-in profiles
+mcprism profiles --format json  # export profile names and descriptions
 
 # Lock one reviewed server's MCP definitions and detect later drift
 mcprism inventory save one-server.json --output server.mcp.lock.json
