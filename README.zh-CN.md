@@ -212,6 +212,9 @@ irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
 $env:MC_PRISM_VERSION = "v0.43.63"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+
+# 同一会话中之后若要安装最新版，先清除版本设置
+Remove-Item Env:MC_PRISM_VERSION
 ```
 
 ```sh
