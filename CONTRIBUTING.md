@@ -22,7 +22,7 @@ go test ./...                  # unit tests
 
 ```
 cmd/mcprism/            CLI entry point (cobra)
-internal/config/        MCP config model, JSON/JSONC/TOML parsing, auto-discovery
+internal/config/        MCP config model, JSON/JSONC/TOML/YAML parsing, auto-discovery
 internal/protocol/      MCP client: JSON-RPC, stdio / Streamable HTTP / SSE
 internal/rules/         Config, capability, metadata and prompt-injection rules
 internal/sast/          Language-specific source analysis and taint tracking

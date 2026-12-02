@@ -37,7 +37,7 @@ assets/             logo, screenshots, comparison image
 `config.Server` is the normalized description of one MCP server: launch command
 and args, environment variables, or a remote URL and transport. The package
 parses the JSON/JSONC shapes used by the different clients (the `mcpServers`
-object and the array form), Codex TOML, and Continue YAML; discovers configs in
+object and the array form), Codex TOML, LibreChat and Continue YAML; discovers configs in
 well-known locations; and can walk a directory tree looking for config files
 (`WalkDir`).
 

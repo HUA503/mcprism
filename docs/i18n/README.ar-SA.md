@@ -469,6 +469,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 يقرأ mcprism تكوين MCP بصيغ JSON/JSONC الذي تستخدمه Claude Desktop وClaude Code وGitHub Copilot CLI وZed وCursor وVS Code (GitHub Copilot Chat) وWindsurf وCline وContinue وأدوات مشابهة، سواء على هيئة كائن `mcpServers` أو مصفوفة. يدعم وسائل نقل MCP الثلاث جميعها: stdio وStreamable HTTP وHTTP+SSE القديم.
 
+يكتشف أيضًا `mcpServers` في المستوى الأعلى من `librechat.yaml` الخاص بـ LibreChat. يقرأ stdio وSSE وHTTP (بما في ذلك Streamable HTTP)، ويفحص الترويسات ومفاتيح API الإدارية بحثًا عن بيانات اعتماد مضمنة. يتجاهل WebSocket ولا ينزّل عنوان URL المحدد في `CONFIG_PATH`.
+
 كما يكتشف ملفات MCP التي يديرها VS Code في ملف المستخدم الافتراضي وملفات `mcp.json` الخاصة بملفات التعريف ضمن `Code/User/profiles/`، بما في ذلك Insiders وCode - OSS وVSCodium. يظل ملف Copilot الأصلي للمستخدم في `~/.copilot/mcp-config.json`.
 
 يكتشف أيضًا إعداد Continue بصيغة YAML في `~/.continue/config.yaml`، وملفات JSON/JSONC وYAML في `~/.continue/mcpServers/` ومجلدات المشاريع `.continue/mcpServers/`.

@@ -388,6 +388,8 @@ La liste complète avec la correspondance OWASP est dans [docs/RULES.md](../RULE
 
 mcprism lit la configuration MCP JSON/JSONC utilisée par Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue et outils similaires, sous formes d'objet `mcpServers` et de tableau. Il gère les trois transports MCP : stdio, Streamable HTTP et l'ancien HTTP+SSE.
 
+Il détecte aussi `mcpServers` à la racine de `librechat.yaml` pour LibreChat. Il lit stdio, SSE et HTTP (y compris Streamable HTTP), et recherche les identifiants codés en dur dans les en-têtes et les clés API administrateur. WebSocket est ignoré ; une URL dans `CONFIG_PATH` n'est pas téléchargée.
+
 Les serveurs MCP gérés par VS Code sont également détectés dans la configuration utilisateur par défaut et les fichiers `mcp.json` propres à chaque profil sous `Code/User/profiles/`. Insiders, Code - OSS et VSCodium sont aussi pris en charge. La configuration utilisateur native de Copilot reste `~/.copilot/mcp-config.json`.
 
 Les fichiers YAML de Continue sont également détectés dans `~/.continue/config.yaml` ; ses fichiers JSON/JSONC et YAML sont détectés dans `~/.continue/mcpServers/` et les répertoires de projet `.continue/mcpServers/`.

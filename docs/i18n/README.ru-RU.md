@@ -388,6 +388,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 mcprism читает конфигурацию MCP в JSON/JSONC, которую используют Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue и похожие инструменты, — и как объект `mcpServers`, и как массив. Поддерживаются все три транспорта MCP: stdio, Streamable HTTP и устаревший HTTP+SSE.
 
+Также обнаруживается объект `mcpServers` верхнего уровня в `librechat.yaml` для LibreChat. Поддерживаются stdio, SSE и HTTP (включая Streamable HTTP); заголовки и административные API-ключи проверяются на встроенные учётные данные. WebSocket пропускается; URL из `CONFIG_PATH` не загружается.
+
 Также обнаруживаются серверы MCP, которыми управляет VS Code: в стандартной пользовательской конфигурации и в файлах `mcp.json` отдельных профилей под `Code/User/profiles/`. Поддерживаются Insiders, Code - OSS и VSCodium. Нативная пользовательская конфигурация Copilot по-прежнему находится в `~/.copilot/mcp-config.json`.
 
 Также обнаруживаются YAML-конфигурации Continue в `~/.continue/config.yaml`, а JSON/JSONC- и YAML-файлы серверов — в `~/.continue/mcpServers/` и проектных `.continue/mcpServers/`.
