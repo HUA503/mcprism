@@ -66,7 +66,7 @@ MCP is built into Claude, Cursor, VS Code and others. Adding a tool usually mean
 mcprism auto-discovers MCP configs from major clients, including Amp, Mistral Vibe, Kilo Code, Claude, Codex,
 Cursor, VS Code, Windsurf, Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity,
 OpenCode, Kiro, Amazon
-Q, GitHub Copilot CLI, Trae, and Zed, so you can scan servers you configured without
+Q, GitHub Copilot CLI, Trae, LM Studio, and Zed, so you can scan servers you configured without
 copying them into a separate file. Codex and ChatGPT desktop plugin bundles
 with MCP servers are also discovered from the installed plugin cache.
 
@@ -217,7 +217,7 @@ mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命�
 
 源码分析遇到文件大小、目录深度或总源码量限制时会明确列出跳过的路径；GitHub Action 也会显示覆盖警告数量，避免把受限扫描误当作完整扫描。
 
-单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存 MCP 能力定义指纹，发现 tools、resources、资源模板和 prompts 的变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、Mistral Vibe、Kilo Code、Claude、Codex（含 Codex 和 ChatGPT 桌面端已安装插件内置的 MCP server）、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
+单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存 MCP 能力定义指纹，发现 tools、resources、资源模板和 prompts 的变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、Mistral Vibe、Kilo Code、Claude、Codex（含 Codex 和 ChatGPT 桌面端已安装插件内置的 MCP server）、LM Studio、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
 
 攻击面分析（含示例）：https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
 仓库：https://github.com/HUA503/mcprism

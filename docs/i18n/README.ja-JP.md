@@ -394,7 +394,7 @@ Continue の YAML 設定は `~/.continue/config.yaml` から、サーバーの J
 Goose の YAML MCP 拡張も検出します。macOS/Linux では `~/.config/goose/config.yaml`、Windows では `%APPDATA%/Block/goose/config/config.yaml` のトップレベル `extensions` を読み取ります。Linux では `XDG_CONFIG_HOME` で既定ディレクトリを変更できます。
 
 Codex の MCP TOML 設定にも対応しています。グローバル設定では `$CODEX_HOME/config.toml`（未設定時は `~/.codex/config.toml`）、プロジェクト設定では `.codex/config.toml` と `config.toml` を検出します。
-システム設定も検出します。Unix では `/etc/codex/config.toml`、Windows では `%ProgramData%/OpenAI/Codex/config.toml` を確認します。Codex と ChatGPT デスクトップアプリにインストール済みのプラグインに同梱された MCP サーバーも `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`（または `~/.codex/plugins/cache/...`）から検出します。`mcp.json` がない場合に限り、旧形式の `.mcp.json` を確認します。
+システム設定も検出します。Unix では `/etc/codex/config.toml`、Windows では `%ProgramData%/OpenAI/Codex/config.toml` を確認します。Codex と ChatGPT デスクトップアプリにインストール済みのプラグインに同梱された MCP サーバーも `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`（または `~/.codex/plugins/cache/...`）から検出します。`mcp.json` がない場合に限り、旧形式の `.mcp.json` を確認します。LM Studio は macOS/Linux では `~/.lmstudio/mcp.json`、Windows では `%USERPROFILE%/.lmstudio/mcp.json` を使用します。
 
 
 Gemini CLI のユーザー設定（`~/.gemini/settings.json`）、プロジェクト設定（`.gemini/settings.json`）、システム設定も自動検出します。

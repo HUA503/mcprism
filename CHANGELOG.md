@@ -10,6 +10,8 @@ semantic versioning.
 
 - Discover MCP servers bundled in installed Codex and ChatGPT desktop plugins,
   including portable `mcp.json` and the legacy `.mcp.json` format.
+- Auto-discover LM Studio MCP servers from its user-level `mcp.json` on
+  Windows, macOS, and Linux.
 
 ## [0.43.62] - 2026-12-01
 

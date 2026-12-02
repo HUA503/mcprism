@@ -139,6 +139,9 @@ func globalCandidates() []candPath {
 	// Cursor 全局
 	add("cursor", "global", filepath.Join(home, ".cursor", "mcp.json"))
 
+	// LM Studio follows Cursor's mcp.json format in its user data directory.
+	add("lm-studio", "global", filepath.Join(home, ".lmstudio", "mcp.json"))
+
 	// Windsurf
 	add("windsurf", "global", filepath.Join(home, ".codeium", "windsurf", "mcp_config.json"))
 
