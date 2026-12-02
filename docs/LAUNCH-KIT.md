@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** See the [latest release notes](https://github.com/HUA503/mcprism/releases/latest) for new client discovery, scanner coverage, and distribution improvements.
+**Latest improvement:** [v0.43.65](https://github.com/HUA503/mcprism/releases/tag/v0.43.65) adds automatic LibreChat config scanning, including credential checks for configured headers and admin API keys. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
 ## The hook
 
@@ -31,7 +31,7 @@ calling tools. It brings policy and CI checks to MCP server review, and
 Go source analysis follows tool-controlled inputs through exported helpers
 in local module packages; Rust directory scans follow explicitly imported
 helpers inside the same Cargo package. Both have bounded traversal. It
-automatically discovers configs from Amp, Mistral Vibe, Kilo Code, Claude, Codex, Cursor, VS Code, Windsurf,
+automatically discovers configs from Amp, LibreChat, Mistral Vibe, Kilo Code, Claude, Codex, Cursor, VS Code, Windsurf,
 Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
 GitHub Copilot CLI, Trae, OpenClaw, Hermes Agent, and Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
@@ -63,7 +63,7 @@ Hi HN. I built mcprism, a security scanner for MCP (Model Context Protocol) serv
 
 MCP is built into Claude, Cursor, VS Code and others. Adding a tool usually means running a third-party package on your machine - npx -y @someone/..., a pip/uv package, or a remote URL. That process runs as your user, inherits your environment (often AWS, GitHub and OpenAI keys), can run shell commands, and can reach the network. A typo-squatted or republished package is a supply-chain problem, and the client doesn't review it.
 
-mcprism auto-discovers MCP configs from major clients, including Amp, Mistral Vibe, Kilo Code, Claude, Codex,
+mcprism auto-discovers MCP configs from major clients, including Amp, LibreChat, Mistral Vibe, Kilo Code, Claude, Codex,
 Cursor, VS Code, Windsurf, Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity,
 OpenCode, Kiro, Amazon
 Q, GitHub Copilot CLI, Trae, LM Studio, Jan, Warp, AnythingLLM Desktop, and Zed, so you can
@@ -72,6 +72,10 @@ with MCP servers are also discovered from the installed plugin cache.
 Cherry Studio users can export MCP servers to JSON. The official
 `mcp-servers.json` export is auto-discovered from the project directory and its
 ancestors; its internal application state is not read.
+Open WebUI stores MCP connections in the instance's admin UI rather than a
+local file, so it is not auto-discovered. Admins can still review a Streamable
+HTTP endpoint with the guide:
+https://github.com/HUA503/mcprism/blob/main/docs/OPEN-WEBUI.md
 
 mcprism checks a server before you connect:
 - reads the launch command and args, flags remote code piped into a shell
@@ -108,6 +112,7 @@ These commands fetch public metadata from the official Registry. They do not
 start or connect to the listed MCP server.
 
 Attack-surface writeup with examples: https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
+Latest release: https://github.com/HUA503/mcprism/releases/tag/v0.43.65
 Source and binaries: https://github.com/HUA503/mcprism
 
 I'd like feedback on false positives and on rules you'd want. Happy to answer questions.
@@ -220,9 +225,11 @@ mcprism 可以在连接前静态扫描 server 配置和源码：识别管道执�
 
 源码分析遇到文件大小、目录深度或总源码量限制时会明确列出跳过的路径；GitHub Action 也会显示覆盖警告数量，避免把受限扫描误当作完整扫描。
 
-单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存 MCP 能力定义指纹，发现 tools、resources、资源模板和 prompts 的变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、Mistral Vibe、Kilo Code、Claude、Codex（含 Codex 和 ChatGPT 桌面端已安装插件内置的 MCP server）、LM Studio、Jan、Warp、AnythingLLM Desktop、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
+单个 Go 二进制，无运行时依赖。本地配置和源码扫描离线运行；Registry 命令会查询官方目录的公开元数据，动态探测则需显式开启。支持 YAML 策略和 SARIF/JUnit/CycloneDX，可放进 CI 按评级设门禁。还可保存 MCP 能力定义指纹，发现 tools、resources、资源模板和 prompts 的变化，并在 CI 中拦截未经审查的变化。`mcprism scan` 可检查 Amp、LibreChat、Mistral Vibe、Kilo Code、Claude、Codex（含 Codex 和 ChatGPT 桌面端已安装插件内置的 MCP server）、LM Studio、Jan、Warp、AnythingLLM Desktop、Cursor、VS Code、Windsurf、Cline、Roo Code、Gemini CLI、OpenCode、OpenClaw、Hermes Agent、Kiro、Amazon Q、GitHub Copilot CLI、Trae 等客户端的 MCP 配置；Trae 项目配置使用 `.trae/mcp.json`，需在 IDE 中开启 **Enable Project MCP**；`mcprism vet` 可在添加前审查一个包、URL、启动命令或本地源码目录。
 
 Cherry Studio 的 MCP server 可从“设置 → MCP → MCP 服务器 → 添加 → 导出为 JSON”导出。将官方 `mcp-servers.json` 文件放在项目目录或其父目录后，`mcprism scan` 会自动发现；应用内部状态不会被读取。
+
+Open WebUI 将 MCP 连接保存在管理员界面而非本地配置文件，mcprism 不会自动发现；管理员可按[审查指南](https://github.com/HUA503/mcprism/blob/main/docs/OPEN-WEBUI.zh-CN.md)检查 Streamable HTTP 端点。
 
 中文攻击面分析（含示例）：https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.zh-CN.md
 安装原生二进制并离线体验 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
@@ -234,7 +241,7 @@ Cherry Studio 的 MCP server 可从“设置 → MCP → MCP 服务器 → 添�
 给 AI 接入的 MCP server 会以你的权限访问工具和数据，配置不当或恶意实现可能带来安全风险。
 
 mcprism 可以检查配置、部分源码和官方 MCP Registry 中公开的启动/远程连接信息，也能在用户显式开启时枚举 MCP 能力元数据（不会调用工具）。本地配置和源码扫描离线运行；Registry 查询会访问官方目录；动态探测会连接目标。单个 Go 二进制，还可接入 CI；保存 MCP 能力指纹后，也能在下次接入时发现 tools、resources、资源模板和 prompts 的定义变化。
-无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
+v0.43.65 最新版、无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
 https://github.com/HUA503/mcprism
 ```
 
@@ -263,12 +270,12 @@ https://github.com/HUA503/mcprism
 | V2EX |  |  |  |
 | [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) provides install, safe demo and feedback links; keep bugs and security reports in their dedicated forms. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | Optional launcher. Stable releases do not publish npm; a selected existing version can be published manually with the `release.yml` workflow. | Distribution |
-| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) open; all 11 checks, including installation validation and CLA, pass; moderator approval pending | The branch contains v0.43.63 x64 and ARM64 manifests with English and Simplified Chinese metadata, while the latest GitHub release is v0.43.64. The PR title and description still say v0.43.62. Do not advertise `winget install` until the PR is accepted. | Distribution |
+| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) open; moderator approval pending (checked Dec 3, 2026) | The PR branch contains v0.43.63 x64 and ARM64 manifests; its title and description say v0.43.62, while the latest GitHub release is v0.43.65. Do not advertise `winget install` until the PR is accepted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
-| [Project website](https://hua503.github.io/mcprism/) | Live Dec 2, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
+| [Project website](https://hua503.github.io/mcprism/) | Live Dec 3, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions; release workflow now triggers a deployment after updating version pins. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
 | GitHub Actions Marketplace | Pending repository-owner publication | The root `action.yml` is ready; publish through GitHub's release UI, accept the Developer Agreement, choose a category, and complete 2FA. Add the listing link to the README once it is live. See [GitHub's publishing guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace). | Distribution |
-| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open (checked Dec 1, 2026; updated Nov 29) | Branch includes the current upstream main commit, satisfying the maintainer's Nov 10 rebase request; refreshed all eight languages and clarified static-default / opt-in live behavior; awaiting review | MCP Scanners |
+| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open and mergeable (checked Dec 3, 2026; updated Nov 29) | Branch includes the current upstream main commit, satisfying the maintainer's Nov 10 rebase request; refreshed all eight languages and clarified static-default / opt-in live behavior; awaiting review | MCP Scanners |
 | [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Closed by maintainer Nov 30, 2026 | Revisit only after meeting the published criteria: 50+ stars, at least 3 months of project history, and a commit within the prior 6 months; current repo has 4 stars | Tools and code |
-| [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Dec 2, 2026; last updated Sep 30) | Proposal still links to v0.2.0; refresh its evidence to v0.43.64 when updating the submission. Do not open a PR before `approved-for-pr`. | Emerging list |
+| [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Dec 3, 2026; last updated Sep 30) | Proposal still links to v0.2.0; refresh its evidence to v0.43.65 only if maintainers approve the proposal. Do not open a PR before `approved-for-pr`. | Emerging list |
 | mcp.so / Glama |  |  | These catalog servers; list only if a tools section applies |
