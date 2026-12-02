@@ -111,7 +111,10 @@ and `httpx` convenience methods, `aiohttp.request`, and direct
 `requests.Session`, `httpx.Client` / `AsyncClient`, and `aiohttp.ClientSession`
 receivers, including methods called inside their `with` blocks. Generic
 `request(method, url)` and `stream(method, url)` calls are checked at the URL
-argument.
+argument. Process checks include `asyncio.create_subprocess_shell` and
+`asyncio.create_subprocess_exec`; tool-controlled shell command strings are
+reported as critical shell execution, while the exec form distinguishes a
+tool-controlled executable from tool-controlled arguments.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,

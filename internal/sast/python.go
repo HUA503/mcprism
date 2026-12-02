@@ -244,6 +244,19 @@ func pythonHTTPURLArgument(args, target string) string {
 	return positional[index]
 }
 
+func pythonCommandArgument(args, keyword string) string {
+	for _, arg := range splitCallArgs(args) {
+		if match := pyKeywordArgRe.FindStringSubmatch(arg); match != nil {
+			if match[1] == keyword {
+				return strings.TrimSpace(match[2])
+			}
+			continue
+		}
+		return strings.TrimSpace(arg)
+	}
+	return ""
+}
+
 // pythonHTTPClientReceivers recognizes explicitly constructed HTTP clients;
 // unknown receivers are left alone to avoid treating arbitrary .get() methods
 // as network sinks.
@@ -1174,7 +1187,11 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 	off2line := func(off int) int { return baseLine + strings.Count(text[:off], "\n") }
 
 	// 1. process execution
-	cmdTargets := []string{"os.system", "os.popen", "subprocess.run", "subprocess.call", "subprocess.Popen", "subprocess.check_output", "subprocess.check_call"}
+	cmdTargets := []string{
+		"os.system", "os.popen", "subprocess.run", "subprocess.call", "subprocess.Popen",
+		"subprocess.check_output", "subprocess.check_call",
+		"asyncio.create_subprocess_shell", "asyncio.create_subprocess_exec",
+	}
 	for _, call := range pythonCalls(text, imports, cmdTargets...) {
 		open := call.end - 1
 		close := matchClose(text, open, '(', ')')
@@ -1190,6 +1207,22 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 			if pyControllable(firstArg, b.params) {
 				out = append(out, issue(path, "MCP801", "Tool argument passed to an OS shell", SeverityCritical, line, code,
 					"Don't run a shell over agent input. Use subprocess with a fixed command and an argument list, or an allow-list."))
+			}
+		case call.canonical == "asyncio.create_subprocess_shell":
+			command := pythonCommandArgument(arg, "cmd")
+			if pyControllable(command, b.params) {
+				out = append(out, issue(path, "MCP801", "Tool argument passed to an async OS shell", SeverityCritical, line, code,
+					"Do not build a shell command from tool input. Use create_subprocess_exec with a fixed program and validated arguments."))
+			}
+		case call.canonical == "asyncio.create_subprocess_exec":
+			program := pythonCommandArgument(arg, "program")
+			switch {
+			case pyControllable(program, b.params):
+				out = append(out, issue(path, "MCP801", "Tool input chooses an executable", SeverityCritical, line, code,
+					"Fix the executable and validate tool input against an allow-list."))
+			case pyControllable(arg, b.params):
+				out = append(out, issue(path, "MCP801", "Tool input passed into subprocess arguments", SeverityMedium, line, code,
+					"Validate arguments against an allow-list to prevent argument injection."))
 			}
 		case strings.Contains(arg, "shell=True") && pyControllable(arg, b.params):
 			out = append(out, issue(path, "MCP801", "shell=True used with tool input", SeverityCritical, line, code,

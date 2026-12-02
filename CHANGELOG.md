@@ -12,6 +12,8 @@ semantic versioning.
   `~/.factory/mcp.json` and `.factory/mcp.json`.
 - Discover Visual Studio's Windows user `.mcp.json` and solution `.vs/mcp.json`
   server definitions.
+- Detect tool-controlled commands passed to Python's async subprocess APIs,
+  including shell injection through `asyncio.create_subprocess_shell`.
 
 ### Fixed
 
