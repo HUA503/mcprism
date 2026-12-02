@@ -268,7 +268,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) provides install, safe demo and feedback links; keep bugs and security reports in their dedicated forms. | Community |
+| [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) now leads with native Windows/macOS/Linux installs and an offline demo; npm is optional. Bugs and security reports link to their dedicated forms. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | Optional launcher. Stable releases do not publish npm; a selected existing version can be published manually with the `release.yml` workflow. | Distribution |
 | WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) open; moderator approval pending (checked Dec 3, 2026) | Updated the first-submission PR to v0.43.66 with x64 and ARM64 manifests. `winget validate` passes locally; installation has not been tested. Do not advertise `winget install` until the PR is accepted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
