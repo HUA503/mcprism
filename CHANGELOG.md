@@ -15,6 +15,8 @@ semantic versioning.
   the built-in rule catalog.
 - Add `mcprism profiles --format json` for machine-readable built-in profile
   names and descriptions.
+- Add `mcprism registry search --all` to follow pagination through all matching
+  official Registry entries.
 - Detect explicit English and Chinese requests to ignore or disobey all safety
   rules and instructions in MCP metadata.
 - Detect English and Chinese MCP metadata instructions that tell the agent to

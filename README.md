@@ -445,6 +445,7 @@ mcprism vet --probe --read-content -- npx -y some-mcp-server
 
 # Search and statically scan one server from the official MCP Registry
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # follow all result pages
 mcprism registry scan io.github.user/server-name
 
 # Batch-audit up to 20 matching entries with one combined report

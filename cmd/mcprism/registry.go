@@ -24,6 +24,7 @@ func registryCmd() *cobra.Command {
 func registrySearchCmd() *cobra.Command {
 	var format string
 	var limit int
+	var all bool
 	cmd := &cobra.Command{
 		Use:   "search <query>",
 		Short: "Search the official MCP Registry",
@@ -32,7 +33,13 @@ func registrySearchCmd() *cobra.Command {
 			if format != "table" && format != "json" {
 				return fmt.Errorf("unknown format %q (expected table or json)", format)
 			}
-			entries, err := registry.Search(context.Background(), args[0], limit)
+			var entries []registry.Entry
+			var err error
+			if all {
+				entries, err = registry.SearchAll(context.Background(), args[0], limit)
+			} else {
+				entries, err = registry.Search(context.Background(), args[0], limit)
+			}
 			if err != nil {
 				return err
 			}
@@ -52,7 +59,8 @@ func registrySearchCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json")
-	cmd.Flags().IntVar(&limit, "limit", 20, "maximum results to return (1-100)")
+	cmd.Flags().IntVar(&limit, "limit", 20, "results per page (1-100)")
+	cmd.Flags().BoolVar(&all, "all", false, "follow pagination and return every matching result")
 	return cmd
 }
 

@@ -345,6 +345,7 @@ mcprism vet --probe --read-content -- npx -y some-mcp-server
 
 # 搜索并静态扫描官方 MCP Registry 中的单个 server
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # 翻完所有结果页
 mcprism registry scan io.github.user/server-name
 
 # 批量审计最多 20 个匹配条目，并生成一份合并报告
