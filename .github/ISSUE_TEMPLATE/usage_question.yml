@@ -5,11 +5,14 @@ body:
   - type: markdown
     attributes:
       value: |
+        Prefer a quick try without Node.js? Start with the [offline demo](https://hua503.github.io/mcprism/#try-it); it uses the native binary and does not need an MCP server.
         Start with the [English Quick start](https://github.com/HUA503/mcprism#quick-start)
         or [简体中文快速开始](https://github.com/HUA503/mcprism/blob/main/README.zh-CN.md#快速开始),
         then see the [English FAQ](https://github.com/HUA503/mcprism#faq)
         or [中文常见问题](https://github.com/HUA503/mcprism/blob/main/README.zh-CN.md#常见问题).
         If your question reveals a bug or missing explanation, this form helps us improve the project.
+
+        **中文：** 无需安装 Node.js，可先通过[官网离线体验](https://hua503.github.io/mcprism/zh-cn/#try-it)试用原生二进制；示例不需要 MCP Server。
 
         You can write your question in English or Chinese. / 你可以用中文或英文提问。
 
