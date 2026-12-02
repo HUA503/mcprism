@@ -380,7 +380,7 @@ Replace the filename with the archive for your platform. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, ...
+# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find

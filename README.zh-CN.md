@@ -282,7 +282,7 @@ gh attestation verify mcprism_linux_amd64.tar.gz \
 ## 快速开始
 
 ```sh
-# 自动发现 Amp、Mistral Vibe、Kilo Code、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Roo Code 等客户端的配置
+# 自动发现 Amp、Mistral Vibe、Kilo Code、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Jan、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
