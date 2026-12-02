@@ -81,12 +81,13 @@ func versionCmd() *cobra.Command {
 
 func scanCmd() *cobra.Command {
 	var (
-		o           auditOpts
-		project     string
-		transport   string
-		projectOnly bool
-		dynamic     bool
-		noDynamic   bool // deprecated: probing is now opt-in by default
+		o                        auditOpts
+		project                  string
+		transport                string
+		projectOnly              bool
+		allowIncompleteDiscovery bool
+		dynamic                  bool
+		noDynamic                bool // deprecated: probing is now opt-in by default
 	)
 	cmd := &cobra.Command{
 		Use:   "scan [target ...]",
@@ -114,9 +115,10 @@ also request listed resource and prompt text for injection checks.`,
 			}
 			var servers []*config.Server
 			var files []string
+			var incompleteDiscovery bool
 			var err error
 			if len(args) == 0 {
-				servers, files, err = discoverAll(project, !projectOnly)
+				servers, files, incompleteDiscovery, err = discoverAll(project, !projectOnly, allowIncompleteDiscovery)
 			} else {
 				servers, files, err = collectMany(args, transport)
 			}
@@ -124,12 +126,21 @@ also request listed resource and prompt text for injection checks.`,
 				return err
 			}
 			if len(servers) == 0 {
+				if incompleteDiscovery {
+					return fmt.Errorf("%w: no readable configs were found; run 'mcprism doctor' for details", errDiscoveryIncomplete)
+				}
 				if len(args) == 0 {
 					return fmt.Errorf("no MCP servers found during auto-discovery; run 'mcprism doctor' to inspect config discovery, pass a config file/directory/URL, or run 'mcprism demo'")
 				}
 				return fmt.Errorf("no MCP servers found in the supplied targets; check that they contain supported server definitions, or run 'mcprism demo'")
 			}
-			return audit(servers, files, dynamic, o)
+			if err := audit(servers, files, dynamic, o); err != nil {
+				return err
+			}
+			if incompleteDiscovery {
+				return fmt.Errorf("%w; results may be incomplete", errDiscoveryIncomplete)
+			}
+			return nil
 		},
 	}
 
@@ -139,6 +150,7 @@ also request listed resource and prompt text for injection checks.`,
 	_ = cmd.Flags().MarkHidden("no-dynamic")
 	cmd.Flags().StringVar(&project, "project", "", "project directory for project-level config discovery")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
+	cmd.Flags().BoolVar(&allowIncompleteDiscovery, "allow-incomplete-discovery", false, "continue auditing readable configs when auto-discovery finds parse errors (still exits non-zero)")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
 	return cmd
 }
@@ -396,34 +408,36 @@ func collectMany(targets []string, transport string) ([]*config.Server, []string
 	return servers, files, nil
 }
 
-func discoverAll(projectDir string, includeGlobal bool) ([]*config.Server, []string, error) {
+func discoverAll(projectDir string, includeGlobal, allowIncomplete bool) ([]*config.Server, []string, bool, error) {
 	if projectDir == "" {
 		var err error
 		projectDir, err = os.Getwd()
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, false, err
 		}
 	}
 	projectDir, err := filepath.Abs(projectDir)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, false, err
 	}
 	info, err := os.Stat(projectDir)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, false, err
 	}
 	if !info.IsDir() {
-		return nil, nil, fmt.Errorf("project path %q is not a directory", projectDir)
+		return nil, nil, false, fmt.Errorf("project path %q is not a directory", projectDir)
 	}
 	cfs, warnings, err := config.DiscoverWithWarnings(projectDir, includeGlobal)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, false, err
 	}
 	if len(warnings) > 0 {
 		for _, warning := range warnings {
 			fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %s\n", warning.Path, warning.Message)
 		}
-		return nil, nil, fmt.Errorf("%w: %d discovered config file(s) could not be parsed; run 'mcprism doctor' for details", errDiscoveryIncomplete, len(warnings))
+		if !allowIncomplete {
+			return nil, nil, false, fmt.Errorf("%w: %d discovered config file(s) could not be parsed; run 'mcprism doctor' for details", errDiscoveryIncomplete, len(warnings))
+		}
 	}
 	var servers []*config.Server
 	var files []string
@@ -432,7 +446,7 @@ func discoverAll(projectDir string, includeGlobal bool) ([]*config.Server, []str
 		files = append(files, cf.Path)
 	}
 	sort.Strings(files)
-	return servers, files, nil
+	return servers, files, len(warnings) > 0, nil
 }
 
 func probeServer(parent context.Context, srv *config.Server, timeout time.Duration, readContent bool) rules.Input {

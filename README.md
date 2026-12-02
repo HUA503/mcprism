@@ -396,6 +396,9 @@ mcprism scan
 # See which MCP configs auto-discovery can find
 mcprism doctor
 
+# Continue with readable configs if another discovered config is malformed
+mcprism scan --allow-incomplete-discovery
+
 # Emit the same discovery inventory as JSON for scripts and editors
 mcprism doctor --format json
 
@@ -468,8 +471,9 @@ servers or connect to URLs.
 
 An automatic `scan` stops without writing an audit report if any discovered
 MCP config cannot be parsed, so a partial discovery cannot look like a clean
-result. Run `mcprism doctor` to see which file needs attention, fix it, then
-scan again.
+result. Run `mcprism doctor` to see which file needs attention. To audit the
+readable configs while you fix it, pass `--allow-incomplete-discovery`; mcprism
+still exits non-zero and prints the parse warnings.
 
 When asking for help, review diagnostic output before sharing it. Auto-discovery
 and doctor warnings omit parser excerpts, but explicit target parse errors and
@@ -506,6 +510,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--fail-on-coverage-warning` | Fail when source analysis reports incomplete coverage because files or helpers were skipped |
 | `--timeout` | Per-server handshake timeout (default `10s`) |
 | `--project-only` (`scan`) | Auto-discover project configs and skip known global client paths, including matching files in ancestor folders. Use `--project DIR` to start discovery from another directory. |
+| `--allow-incomplete-discovery` (`scan`) | Continue auditing readable configs after an auto-discovery parse error; prints warnings and exits 1 to mark the result incomplete. |
 | `-i, --interactive` | Browse findings in a TUI |
 | `--transport` | Force `http` (Streamable HTTP) or `sse` (legacy) for URLs |
 | `--dynamic` (`scan`) | Probe live servers: launch/connect and enumerate tools, resources, resource templates and prompts. Starts the target process, which may run code or reach the network; run it in a sandbox |

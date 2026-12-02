@@ -296,6 +296,9 @@ mcprism scan
 # 查看自动发现能找到哪些 MCP 配置
 mcprism doctor
 
+# 其他配置损坏时，继续扫描可读取的配置
+mcprism scan --allow-incomplete-discovery
+
 # 以 JSON 输出发现清单，供脚本和编辑器读取
 mcprism doctor --format json
 
@@ -362,7 +365,7 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 `doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。文本和 JSON 格式都会用通用警告标出无法解析的配置，不会输出解析器摘录或配置内容。该命令不会启动 server，也不会连接 URL。
 
-自动执行 `scan` 时，只要发现有 MCP 配置无法解析，就会停止且不生成审计报告，避免把不完整的发现结果误认为安全。运行 `mcprism doctor` 查看出错文件，修复后再扫描。
+自动执行 `scan` 时，只要发现有 MCP 配置无法解析，就会停止且不生成审计报告，避免把不完整的发现结果误认为安全。运行 `mcprism doctor` 查看出错文件；修复期间也可以加 `--allow-incomplete-discovery` 继续扫描其余可读配置，但命令仍会打印警告并以非零状态结束。
 
 寻求帮助时，请先检查诊断输出再分享。自动发现和 doctor 警告不会输出解析器摘录；显式指定目标时，解析错误仍可能包含配置值。所有 doctor 格式都可能包含私有文件路径，分享前请删除凭据和敏感路径。
 
@@ -393,6 +396,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | `--fail-on-coverage-warning` | 源码分析因跳过文件或 helper 而不完整时判定失败 |
 | `--timeout` | 单个 server 的握手超时（默认 `10s`） |
 | `--project-only`（`scan`） | 只自动发现项目配置；即使用户配置位于项目父目录，也会跳过已识别的全局配置路径。用 `--project DIR` 指定起始目录。 |
+| `--allow-incomplete-discovery`（`scan`） | 自动发现遇到无法解析的配置时，继续扫描其余可读配置；会打印警告并以退出码 1 标记结果不完整。 |
 | `-i, --interactive` | 在 TUI 中浏览发现 |
 | `--transport` | 对 URL 强制使用 `http`（Streamable HTTP）或 `sse`（旧版） |
 | `--dynamic`（`scan`） | 动态探测在线 server：启动/连接并列出 tools/resources/资源模板/prompts。会启动目标进程，可能执行代码或联网，请在沙箱里运行 |

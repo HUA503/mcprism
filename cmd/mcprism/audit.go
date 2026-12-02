@@ -41,7 +41,7 @@ const probeConcurrency = 4
 
 var errAuditFailed = errors.New("audit findings exceed the configured threshold")
 var errCoverageIncomplete = errors.New("SAST coverage warnings exceed the configured threshold")
-var errDiscoveryIncomplete = errors.New("config discovery is incomplete; no audit report was generated")
+var errDiscoveryIncomplete = errors.New("config discovery was incomplete")
 
 // addAuditFlags 注册 scan 与 vet 共用的标志。
 func addAuditFlags(cmd *cobra.Command, o *auditOpts) {

@@ -27,6 +27,8 @@ semantic versioning.
 
 - Stop automatic scans when a discovered MCP config cannot be parsed, so
   incomplete config discovery cannot appear as a clean audit.
+- Add `scan --allow-incomplete-discovery` to audit readable configs while
+  preserving a non-zero exit status for parse failures.
 - Use generic parse warnings for `doctor` table/JSON output and automatic
   discovery, so parser errors cannot echo configuration excerpts.
 - Request owner-only permissions for newly written scan reports on Unix-like
