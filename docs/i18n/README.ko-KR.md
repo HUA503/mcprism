@@ -58,6 +58,12 @@ mcprism demo
 내장 데모는 오프라인으로 실행되며 사용자 설정을 읽거나 서버를 시작하지
 않습니다. 실제로 구성한 MCP 서버를 검사하려면 `mcprism scan`을 실행하세요.
 
+내장된 Go, JavaScript, Python 코드 예제를 오프라인으로 검사하려면:
+
+```sh
+mcprism demo --source
+```
+
 ## 한 줄로 서버 하나 검사하기
 
 어떤 구성에도 추가하지 않고 시작 명령, URL, 패키지, 디스크의 코드를 확인합니다.
@@ -203,6 +209,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # 실제로 시작해 도구 나
 # 참조
 # 공식 MCP Registry 검색 및 공개 메타데이터 정적 감사
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # 모든 결과 페이지 가져오기
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 

@@ -76,6 +76,12 @@ mcprism demo
 يعمل العرض التوضيحي المضمّن دون اتصال، ولا يقرأ إعداداتك ولا يشغّل أي خادم.
 لفحص خوادم MCP التي أعددتها فعليًا، شغّل `mcprism scan`.
 
+لفحص أمثلة Go وJavaScript وPython المضمّنة دون اتصال:
+
+```sh
+mcprism demo --source
+```
+
 </div>
 
 <div dir="rtl">
@@ -247,6 +253,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # إطلاق فعلي وتعدا
 # مرجع
 # ابحث في MCP Registry الرسمي وافحص البيانات العامة الثابتة
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # جلب جميع صفحات النتائج
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 

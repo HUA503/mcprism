@@ -59,6 +59,12 @@ La demostración incluida funciona sin conexión, no lee tu configuración ni
 inicia ningún servidor. Para analizar los servidores MCP que tienes configurados,
 ejecuta `mcprism scan`.
 
+Analiza sin conexión los ejemplos integrados de código Go, JavaScript y Python:
+
+```sh
+mcprism demo --source
+```
+
 ## Revisar un servidor en una línea
 
 Revisa un comando de inicio, una URL, un paquete o código en el disco sin añadirlo a ninguna configuración:
@@ -204,6 +210,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # iniciar de verdad y listar her
 # Referencia
 # Buscar y auditar estáticamente metadatos del MCP Registry oficial
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # recorrer todas las páginas de resultados
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 

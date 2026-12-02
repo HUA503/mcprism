@@ -59,6 +59,12 @@ Die integrierte Demo funktioniert offline, liest keine Ihrer Konfigurationen
 und startet keinen Server. Für Ihre tatsächlich konfigurierten MCP-Server
 führen Sie `mcprism scan` aus.
 
+Prüfen Sie eingebettete Beispiele für Go, JavaScript und Python offline:
+
+```sh
+mcprism demo --source
+```
+
 ## Einen Server in einer Zeile prüfen
 
 Prüfen Sie einen Startbefehl, eine URL, ein Paket oder Code auf der Platte, ohne ihn zu einer Konfiguration hinzuzufügen:
@@ -204,6 +210,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # wirklich starten und Tools auf
 # Referenz
 # Offizielle MCP Registry durchsuchen und Metadaten statisch prüfen
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # alle Ergebnisseiten abrufen
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 

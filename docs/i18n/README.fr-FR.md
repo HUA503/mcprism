@@ -59,6 +59,12 @@ La démo intégrée fonctionne hors ligne, ne lit aucune de vos configurations e
 ne démarre aucun serveur. Pour analyser les serveurs MCP réellement configurés,
 exécutez `mcprism scan`.
 
+Analysez hors ligne les exemples de code Go, JavaScript et Python intégrés :
+
+```sh
+mcprism demo --source
+```
+
 ## Vérifier un serveur en une ligne
 
 Vérifiez une commande de lancement, une URL, un paquet ou un code sur le disque sans l'ajouter à une configuration :
@@ -204,6 +210,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # lancer réellement et lister l
 # Référence
 # Rechercher et auditer statiquement les métadonnées du MCP Registry officiel
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # parcourir toutes les pages de résultats
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 

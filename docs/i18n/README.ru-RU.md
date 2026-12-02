@@ -59,6 +59,12 @@ mcprism demo
 серверы. Чтобы проверить реально настроенные MCP-серверы, выполните
 `mcprism scan`.
 
+Чтобы проверить встроенные примеры кода Go, JavaScript и Python офлайн:
+
+```sh
+mcprism demo --source
+```
+
 ## Проверить сервер одной строкой
 
 Проверьте команду запуска, URL, пакет или код на диске, не добавляя его ни в какую конфигурацию:
@@ -204,6 +210,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # реально запусти�
 # Справка
 # Поиск и статическая проверка публичных метаданных MCP Registry
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # получить все страницы результатов
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 

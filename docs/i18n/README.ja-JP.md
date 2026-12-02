@@ -59,6 +59,12 @@ mcprism demo
 しません。実際に設定済みの MCP サーバーをスキャンするには
 `mcprism scan` を実行してください。
 
+組み込みの Go、JavaScript、Python コード例をオフラインでスキャンするには：
+
+```sh
+mcprism demo --source
+```
+
 ## 1 行でサーバーを審査
 
 設定に追加することなく、起動コマンド、URL、パッケージ、または手元のコードを確認します。
@@ -204,6 +210,7 @@ mcprism vet --probe -- npx -y some-mcp-server   # 実際に起動してツール
 # 参考情報
 # 公式 MCP Registry を検索し、公開メタデータを静的監査
 mcprism registry search filesystem
+mcprism registry search filesystem --all --limit 100 # すべての検索結果ページを取得
 mcprism registry scan io.github.user/server-name
 mcprism registry audit filesystem --all --limit 100 --require-complete --format sarif --output registry.sarif
 
