@@ -215,7 +215,9 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 mcprism inspect mcp.json     # 서버의 도구/리소스/프롬프트 나열
 mcprism rules                # 내장 규칙 나열
+mcprism rules --format json  # 스크립트용 규칙 JSON 출력
 mcprism profiles             # 내장 프로필 나열
+mcprism profiles --format json  # 프로필 이름과 설명을 JSON으로 출력
 ```
 
 ### 셸 자동 완성

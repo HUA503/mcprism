@@ -216,7 +216,9 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 mcprism inspect mcp.json     # サーバーのツール/リソース/プロンプトを一覧
 mcprism rules                # 組み込みルールを一覧
+mcprism rules --format json  # スクリプト向けにルールを JSON で出力
 mcprism profiles             # 組み込みプロファイルを一覧
+mcprism profiles --format json  # プロファイル名と説明を JSON で出力
 ```
 
 ### シェル補完

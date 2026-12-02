@@ -259,7 +259,9 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 mcprism inspect mcp.json     # تعداد أدوات/موارد/أوامر الخادم
 mcprism rules                # تعداد القواعد المدمجة
+mcprism rules --format json  # تصدير القواعد بتنسيق JSON للبرامج النصية
 mcprism profiles             # تعداد الملفات الشخصية المدمجة
+mcprism profiles --format json  # تصدير أسماء الملفات الشخصية وأوصافها بصيغة JSON
 ```
 
 ### إكمال أوامر الصدفة

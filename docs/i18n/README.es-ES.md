@@ -216,7 +216,9 @@ Añade `--all` para recorrer todas las páginas de resultados. Añade `--require
 
 mcprism inspect mcp.json     # listar herramientas/recursos/indicaciones de un servidor
 mcprism rules                # listar las reglas integradas
+mcprism rules --format json  # exportar las reglas en JSON para scripts
 mcprism profiles             # listar los perfiles integrados
+mcprism profiles --format json  # exportar nombres y descripciones en JSON
 ```
 
 ### Autocompletado del shell

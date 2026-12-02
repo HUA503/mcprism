@@ -216,7 +216,9 @@ Mit `--all` werden alle Ergebnisseiten durchlaufen. Ergänzen Sie `--require-com
 
 mcprism inspect mcp.json     # Tools/Ressourcen/Prompts eines Servers auflisten
 mcprism rules                # eingebaute Regeln auflisten
+mcprism rules --format json  # Regeln als JSON für Skripte ausgeben
 mcprism profiles             # eingebaute Profile auflisten
+mcprism profiles --format json  # Profilnamen und Beschreibungen als JSON ausgeben
 ```
 
 ### Shell-Vervollständigung

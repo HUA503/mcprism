@@ -216,7 +216,9 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 mcprism inspect mcp.json     # перечислить инструменты/ресурсы/подсказки сервера
 mcprism rules                # перечислить встроенные правила
+mcprism rules --format json  # вывести правила в JSON для скриптов
 mcprism profiles             # перечислить встроенные профили
+mcprism profiles --format json  # вывести имена и описания профилей в JSON
 ```
 
 ### Автодополнение командной оболочки
