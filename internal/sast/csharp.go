@@ -66,6 +66,7 @@ var (
 	csharpVarNewTypeRe    = regexp.MustCompile(`\bvar\s+([A-Za-z_][\w]*)\s*=\s*new\s+([A-Za-z_][\w]*)\b`)
 	csharpAssignRe        = regexp.MustCompile(`(?:^|[;{}\n])\s*(?:(?:var|dynamic|readonly)\s+|[\w.<>,?\[\]]+\s+)?([A-Za-z_][\w]*)\s*=\s*([^;{}]+);`)
 	csharpProcessRe       = regexp.MustCompile(`(?:Process\s*\.\s*Start|new\s+ProcessStartInfo)\s*\(`)
+	csharpProcessStartRe  = regexp.MustCompile(`\bProcess\s*\.\s*Start\s*\(`)
 	csharpNetworkRe       = regexp.MustCompile(`(?:new\s+Uri|WebRequest\s*\.\s*Create|new\s+HttpRequestMessage|\b[A-Za-z_][\w]*\s*\.\s*(?:GetAsync|PostAsync|PutAsync|PatchAsync|DeleteAsync|SendAsync|GetStringAsync|GetByteArrayAsync|GetStreamAsync|GetFromJsonAsync|PostAsJsonAsync|PutAsJsonAsync|PatchAsJsonAsync)(?:\s*<[^>]+>)?)\s*\(`)
 	csharpFileRe          = regexp.MustCompile(`(?:File\s*\.\s*(?:Open\w*|Read\w*|Write\w*|Append\w*|Create\w*|Copy|Move|Delete)|Directory\s*\.\s*(?:Get\w*|Enumerate\w*|Create\w*|Move|Delete)|new\s+(?:FileStream|FileInfo|DirectoryInfo))\s*\(`)
 	csharpEvalRe          = regexp.MustCompile(`CSharpScript\s*\.\s*(?:EvaluateAsync|RunAsync|Create)\s*\(`)
@@ -333,6 +334,57 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 			issues = append(issues, Issue{RuleID: ruleID, Title: title, Severity: severity, File: path, Line: line, Code: code, Advice: advice})
 		}
 	}
+	addMutableProcessStartInfoSink := func() {
+		for _, launch := range csharpProcessStartRe.FindAllStringIndex(body, -1) {
+			open := strings.LastIndexByte(body[launch[0]:launch[1]], '(') + launch[0]
+			close := matchClose(body, open, '(', ')')
+			if close < 0 {
+				continue
+			}
+			args := splitJavaTopLevel(body[open+1 : close])
+			if len(args) == 0 {
+				continue
+			}
+			receiver := strings.TrimSpace(args[0])
+			if receiverTypes[receiver] != "ProcessStartInfo" {
+				continue
+			}
+			receiverPattern := regexp.QuoteMeta(receiver)
+			fileNameRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*FileName\s*(?:=|\+=)\s*([^;\n]+)`)
+			argumentsRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*Arguments\s*(?:=|\+=)\s*([^;\n]+)`)
+			argumentListRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*ArgumentList\s*\.\s*(?:Add|AddRange)\s*\(`)
+			fileNameTainted, argumentsTainted := false, false
+			for _, mutation := range fileNameRe.FindAllStringSubmatch(body, -1) {
+				fileNameTainted = fileNameTainted || exprIsTainted(mutation[1])
+			}
+			for _, mutation := range argumentsRe.FindAllStringSubmatch(body, -1) {
+				argumentsTainted = argumentsTainted || exprIsTainted(mutation[1])
+			}
+			for _, mutation := range argumentListRe.FindAllStringIndex(body, -1) {
+				argOpen := strings.LastIndexByte(body[mutation[0]:mutation[1]], '(') + mutation[0]
+				argClose := matchClose(body, argOpen, '(', ')')
+				if argClose < 0 {
+					continue
+				}
+				for _, arg := range splitJavaTopLevel(body[argOpen+1 : argClose]) {
+					argumentsTainted = argumentsTainted || exprIsTainted(arg)
+				}
+			}
+			if !fileNameTainted && !argumentsTainted {
+				continue
+			}
+			line := handler.startLine + strings.Count(body[:launch[0]], "\n")
+			code := ""
+			if line > 0 && line <= len(sourceLines) {
+				code = trimCode(sourceLines[line-1])
+			}
+			severity := SeverityMedium
+			if fileNameTainted {
+				severity = SeverityCritical
+			}
+			issues = append(issues, Issue{RuleID: "MCP801", Title: "Agent-controlled input reaches C# process execution", Severity: severity, File: path, Line: line, Code: code, Advice: "Do not pass tool arguments to Process.Start or ProcessStartInfo. Use a fixed executable and validate each argument against an allow-list."})
+		}
+	}
 	addNetworkSink := func() {
 		for _, match := range csharpNetworkRe.FindAllStringIndex(body, -1) {
 			open := strings.LastIndexByte(body[match[0]:match[1]], '(')
@@ -421,6 +473,7 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 	}
 	addSink(csharpProcessRe, "MCP801", "Agent-controlled input reaches C# process execution", SeverityCritical,
 		"Do not pass tool arguments to Process.Start or ProcessStartInfo. Use a fixed executable and validate each argument against an allow-list.")
+	addMutableProcessStartInfoSink()
 	addNetworkSink()
 	addSink(csharpFileRe, "MCP803", "Agent-controlled input reaches a C# filesystem path", SeverityHigh,
 		"Resolve the path against a fixed base directory and verify the normalized path remains inside that directory.")

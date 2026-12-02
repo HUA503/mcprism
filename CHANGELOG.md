@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Detect tool-controlled values assigned to launched C# `ProcessStartInfo`
+  objects through `FileName`, `Arguments` and `ArgumentList`.
+
 ## [0.43.66] - 2026-12-03
 
 ### Added
