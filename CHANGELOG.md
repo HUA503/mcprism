@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.66] - 2026-12-03
+
 ### Added
 
 - Auto-discover Factory Droid user and project MCP configs from
