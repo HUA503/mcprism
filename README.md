@@ -454,6 +454,11 @@ path. Its `warnings` array identifies discovered configs that could not be
 parsed without echoing parser excerpts or config contents. It does not launch
 servers or connect to URLs.
 
+When asking for help, review diagnostic output before sharing it. The default
+text output can include parser errors containing configuration values, and both
+formats can include private file paths. Remove credentials and sensitive paths
+from the output; JSON warnings avoid parser excerpts but are not anonymous.
+
 By default, Registry batch audit checks one page (up to 100 results). Add `--all`
 to follow pagination and audit every matching entry. `--require-complete` also
 fails if an entry cannot be audited; review stderr warnings because they may not

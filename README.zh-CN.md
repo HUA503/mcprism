@@ -352,6 +352,8 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 `doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。`warnings` 数组会标出无法解析的配置，但不会把解析器摘录或配置内容写进 JSON。该命令不会启动 server，也不会连接 URL。
 
+寻求帮助时，请先检查诊断输出再分享。默认文本输出中的解析错误可能包含配置值，两种格式也都可能包含私有文件路径。请删除凭据和敏感路径；JSON 警告虽然不包含解析器摘录，但并非匿名数据。
+
 Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 会继续按游标分页并审计所有匹配项；`--require-complete` 会在仍有配置无法审计时返回非零状态。解读报告前请检查标准错误输出中的警告，因为这些警告可能不会写入报告。
 
 `inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举 tools、resources、资源模板和 prompts，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件保存工具/prompt 名称、资源的不透明标识和哈希，不保存原始描述、schema 或资源 URI。旧版只锁工具的 v1 文件需重新保存一次以纳入完整能力清单。首次审查通过后保存，升级后运行 verify；发现定义新增、删除或变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
