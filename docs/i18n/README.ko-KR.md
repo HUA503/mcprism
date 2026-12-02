@@ -258,7 +258,7 @@ mcprism profiles --format json  # 프로필 이름과 설명을 JSON으로 출�
 정적 모드로 두 개의 로컬 서버를 스캔:
 
 ```text
-◆ mcprism   v0.43.68 · 2026-12-03
+◆ mcprism   v0.43.69 · 2026-12-03
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -439,7 +439,7 @@ mcprism는 Mistral Vibe도 지원합니다. `~/.vibe/config.toml`과 프로젝�
 워크플로 검사에서 결과를 바로 보려면 GitHub Action을 사용하세요. 기본적으로 보고서당 최대 25개의 주석을 출력하며, GitHub Code Scanning에 결과를 보관할 때만 SARIF 업로드가 필요합니다.
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.68
+- uses: HUA503/mcprism@v0.43.69
   with:
     target: mcp.json
     fail-on: high
