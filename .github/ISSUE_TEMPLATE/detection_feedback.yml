@@ -41,6 +41,12 @@ body:
     attributes:
       label: Source language or config format / 源码语言或配置格式
       placeholder: e.g. Python, TypeScript, JSONC
+  - type: input
+    id: target-context
+    attributes:
+      label: MCP client or scan target (if relevant) / MCP 客户端或扫描目标（如相关）
+      description: Include the client and version for config findings, or the target type for source findings. / 配置问题请填写客户端和版本；源码问题请说明目标类型。
+      placeholder: e.g. Claude Desktop 1.x config, local TypeScript source
   - type: textarea
     id: sanitized-sample
     attributes:

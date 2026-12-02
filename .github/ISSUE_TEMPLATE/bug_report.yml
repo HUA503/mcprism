@@ -36,6 +36,11 @@ body:
       placeholder: e.g. Ubuntu 24.04 arm64, macOS 15 amd64, Windows 11
     validations:
       required: true
+  - type: input
+    id: mcp-client
+    attributes:
+      label: MCP client and version (if relevant) / MCP 客户端及版本（如相关）
+      description: For example, Claude Desktop 1.x, Cursor 2.x, or "not applicable" for source-only issues. / 例如 Claude Desktop 1.x、Cursor 2.x；仅涉及源码的问题可填“不适用”。
   - type: textarea
     id: config
     attributes:

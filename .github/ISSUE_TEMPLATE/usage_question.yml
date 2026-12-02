@@ -50,6 +50,11 @@ body:
     attributes:
       label: OS and architecture (if relevant) / 操作系统和架构（如相关）
       placeholder: e.g. Windows 11 x64, Ubuntu 24.04 arm64
+  - type: input
+    id: mcp-client
+    attributes:
+      label: MCP client and version (if relevant) / MCP 客户端及版本（如相关）
+      placeholder: e.g. Claude Desktop 1.x, Cursor 2.x, or not applicable
   - type: textarea
     id: sanitized-details
     attributes:
