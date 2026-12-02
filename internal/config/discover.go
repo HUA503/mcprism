@@ -248,6 +248,20 @@ func globalCandidates() []candPath {
 		add("opencode", "global", filepath.Join(openCodeUserDir, name))
 	}
 
+	// Kimi Code CLI stores MCP servers in mcp.json under its data root.
+	kimiCodeHome := os.Getenv("KIMI_CODE_HOME")
+	if kimiCodeHome == "" {
+		kimiCodeHome = filepath.Join(home, ".kimi-code")
+	}
+	add("kimi-code", "global", filepath.Join(kimiCodeHome, "mcp.json"))
+
+	// The legacy Kimi CLI uses a separate data root and config file.
+	kimiShareDir := os.Getenv("KIMI_SHARE_DIR")
+	if kimiShareDir == "" {
+		kimiShareDir = filepath.Join(home, ".kimi")
+	}
+	add("kimi-cli", "global", filepath.Join(kimiShareDir, "mcp.json"))
+
 	// Kilo Code stores MCP servers in its main kilo.json(c) settings file.
 	for _, name := range []string{"kilo.json", "kilo.jsonc", "config.json"} {
 		add("kilo-code", "global", filepath.Join(home, ".config", "kilo", name))
@@ -580,6 +594,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".continue", "config.yaml"), "continue", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yml"), "continue", "project"},
 			candPath{filepath.Join(d, ".hermes", "config.yaml"), "hermes-agent", "project"},
+			candPath{filepath.Join(d, ".kimi-code", "mcp.json"), "kimi-code", "project"},
 		)
 		for _, skillsDir := range []string{".agents/skills", ".claude/skills", ".amp/skills"} {
 			out = append(out, ampSkillCandidates(filepath.Join(d, skillsDir), "project")...)

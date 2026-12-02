@@ -282,7 +282,7 @@ gh attestation verify mcprism_linux_amd64.tar.gz \
 ## 快速开始
 
 ```sh
-# 自动发现 Amp、Mistral Vibe、Kilo Code、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Jan、Warp、Roo Code 等客户端的配置
+# 自动发现 Amp、Mistral Vibe、Kilo Code、Kimi Code、Kimi CLI、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Jan、Warp、Roo Code 等客户端的配置
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -572,6 +572,8 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 | `csv` | 电子表格和 GRC 流程 |
 
 ## 支持的客户端与传输
+
+Kimi Code CLI 会读取用户级 `$KIMI_CODE_HOME/mcp.json`（默认 `~/.kimi-code/mcp.json`）和项目级 `.kimi-code/mcp.json`。项目配置中仅修改启用状态或工具筛选的条目会继承用户配置里的连接信息，不会被单独当作 MCP Server 报告。旧版 Kimi CLI 则读取 `$KIMI_SHARE_DIR/mcp.json`（默认 `~/.kimi/mcp.json`）。
 
 mcprism 也支持 Kilo Code 的 `mcp` 配置。用户级配置位于 `~/.config/kilo/kilo.json`/`kilo.jsonc`，项目级配置位于 `kilo.json`/`kilo.jsonc` 或 `.kilo/kilo.json`/`kilo.jsonc`。解析器会识别命令数组、`environment` 环境变量和远程 `url`/`headers`。
 

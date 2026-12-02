@@ -380,7 +380,7 @@ Replace the filename with the archive for your platform. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, ...
+# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -812,7 +812,14 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 
 ## Supported clients & transports
 
-mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Claude Desktop, Claude Code,
+Kimi Code CLI reads user servers from `$KIMI_CODE_HOME/mcp.json` (default
+`~/.kimi-code/mcp.json`) and project servers from `.kimi-code/mcp.json`.
+Project entries that only change enablement or tool filters inherit their
+connection from the user config and are not reported as standalone servers.
+The legacy Kimi CLI reads `$KIMI_SHARE_DIR/mcp.json` (default `~/.kimi/mcp.json`).
+
+mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Kimi Code CLI,
+Kimi CLI, Claude Desktop, Claude Code,
 GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
 LM Studio, Jan, Warp, AnythingLLM Desktop, VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`

@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Auto-discover Kimi Code CLI user and project MCP configs, plus legacy Kimi
+  CLI user configs, following their documented data-directory overrides.
+
 ## [0.43.63] - 2026-12-02
 
 ### Added

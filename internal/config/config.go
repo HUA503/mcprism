@@ -97,6 +97,8 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseGooseYAML(data)
 	} else if client == "hermes-agent" {
 		servers, err = ParseHermesYAML(data)
+	} else if client == "kimi-code" && scope == "project" {
+		servers, err = ParseKimiCodeBytes(data)
 	} else if client == "amp" {
 		if strings.EqualFold(filepath.Base(path), "SKILL.md") {
 			servers, err = ParseAmpSkillMarkdown(data)
@@ -587,6 +589,24 @@ func ParseBytes(data []byte) ([]*Server, error) {
 	}
 	// Preserve root and project order when multiple entries share a name.
 	sort.SliceStable(out, func(a, b int) bool { return out[a].Name < out[b].Name })
+	return out, nil
+}
+
+// ParseKimiCodeBytes ignores project-level partial overrides that only change
+// enablement or tool filters. They inherit the connection from the user config
+// and are not standalone servers to audit.
+func ParseKimiCodeBytes(data []byte) ([]*Server, error) {
+	servers, err := ParseBytes(data)
+	if err != nil {
+		return nil, err
+	}
+	out := servers[:0]
+	for _, server := range servers {
+		if strings.TrimSpace(server.Command) == "" && strings.TrimSpace(server.URL) == "" {
+			continue
+		}
+		out = append(out, server)
+	}
 	return out, nil
 }
 
