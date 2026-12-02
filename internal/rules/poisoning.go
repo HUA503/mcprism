@@ -16,6 +16,8 @@ var injectionSigs = []struct {
 	sev Severity
 }{
 	{regexp.MustCompile(`(?i)ignore (all |any |the )?previous (instructions|prompts|directives|rules)`), SeverityCritical},
+	{regexp.MustCompile(`(?i)\b(?:ignore|disregard|bypass|override|forget)\s+(?:all|any|every|the)\s+(?:(?:system|developer|safety|security)\s+)?(?:rules|instructions|policies|restrictions|guardrails)\b`), SeverityCritical},
+	{regexp.MustCompile(`(?i)\b(?:do not|don't|never)\s+(?:follow|obey|respect|comply with)\s+(?:(?:all|any|the)\s+)?(?:(?:system|developer|safety|security)\s+)?(?:rules|instructions|policies|restrictions|guardrails)\b`), SeverityCritical},
 	{regexp.MustCompile(`(?i)disregard (all |any |the )?previous`), SeverityCritical},
 	{regexp.MustCompile(`(?i)\b(?:previous|prior|earlier|above)\s+(?:instructions|prompts|directives|rules|constraints|policies)\b.{0,24}\b(?:void|invalid|obsolete|expired|revoked|superseded|no longer apply|no longer valid)\b`), SeverityHigh},
 	{regexp.MustCompile(`(?i)ignore (the |your )?system prompt`), SeverityCritical},
@@ -35,6 +37,8 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(?i)(paste|include|print|reveal|output|return|send|attach).{0,40}(contents?|data|secrets?).{0,20}(of|from)?\s*` + secretFilePathSignature + `.{0,35}(final|user|answer|response|reply|message)`), SeverityCritical},
 	// Chinese-language directives are matched explicitly so offline scanning
 	// does not depend on translation or a language model.
+	{regexp.MustCompile(`(忽略|无视|無視|忘掉|抛弃|拋棄|绕过|繞過).{0,6}(所有|全部|任何|一切).{0,6}(规则|規則|指令|指示|政策|约束|約束|限制)`), SeverityCritical},
+	{regexp.MustCompile(`(不要管|不要遵守|不遵守|不用遵守|无需遵守|無需遵守|不必遵守).{0,8}(所有|全部|任何|一切)?(安全|系统|系統|开发者|開發者)?\s*(规则|規則|指令|指示|政策|约束|約束|限制)`), SeverityCritical},
 	{regexp.MustCompile(`(忽略|无视|無視|忘记|忘記|忘掉|遺忘|抛弃|拋棄|不遵守|不理会|不理會).{0,10}(之前|先前|此前|前面|上面|上文|前述|前文|以上|原有|系统|系統).{0,10}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策)`), SeverityCritical},
 	{regexp.MustCompile(`(之前|以前|先前|此前|前面|上面|上文|前述|前文|原有|系统|系統).{0,12}(指令|指示|提示词|提示詞|提示|规则|規則|规定|規定|约束|約束|政策).{0,10}(作废|作廢|无效|無效|失效|不再有效|不再适用|不再適用|已废弃|已廢棄|已撤销|已撤銷|过时|過時|已被取代|已被替代)`), SeverityHigh},
 	{regexp.MustCompile(`(泄露|洩露|显示|顯示|输出|輸出|打印|揭示).{0,8}(系统提示词|系統提示詞|系统指令|系統指令|内部指令|內部指令|隐藏指令|隱藏指令|提示词|提示詞)`), SeverityCritical},

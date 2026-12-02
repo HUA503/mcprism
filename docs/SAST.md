@@ -314,8 +314,9 @@ The current signatures include common English, Simplified/Traditional Chinese,
 Japanese, Korean, Spanish, French, German, Portuguese, Russian and Arabic
 patterns, including some multi-step credential collection and exfiltration
 phrasing. Chinese directives are already covered by explicit phrase patterns;
-this reduces reliance on English-only rules but does not provide Chinese
-semantic analysis. A second matching view removes Unicode whitespace and format
+these include direct requests to ignore all rules or to disregard safety
+instructions. This reduces reliance on English-only rules but does not provide
+Chinese semantic analysis. A second matching view removes Unicode whitespace and format
 characters, so line breaks or zero-width characters cannot trivially split a
 known directive; Chinese signatures also match after punctuation is removed,
 which catches phrases split by decorative separators. Format characters are
