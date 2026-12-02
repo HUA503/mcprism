@@ -52,8 +52,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			}
 			return nil
 		}
-		isCodexConfig := d.Name() == "config.toml" &&
-			(filepath.Dir(p) == root || filepath.Base(filepath.Dir(p)) == ".codex")
+		isCodexConfig := d.Name() == "config.toml" && filepath.Base(filepath.Dir(p)) == ".codex"
 		isMistralVibeConfig := d.Name() == "config.toml" && filepath.Base(filepath.Dir(p)) == ".vibe"
 		isMistralVibePlugin := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(filepath.Dir(p))) == "plugins" && filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(p)))) == ".vibe"
 		isGeminiConfig := d.Name() == "settings.json" &&

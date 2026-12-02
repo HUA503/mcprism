@@ -868,7 +868,7 @@ three MCP transports: stdio, Streamable HTTP, and the legacy HTTP+SSE.
 Codex discovery checks the system config (`/etc/codex/config.toml` on Unix or
 `%ProgramData%/OpenAI/Codex/config.toml` on Windows), the user config
 (`$CODEX_HOME/config.toml` or `~/.codex/config.toml`), and project configs
-(`.codex/config.toml` and `config.toml`). Values referenced by Codex's
+(`.codex/config.toml`). Values referenced by Codex's
 `bearer_token_env_var` are only read when you explicitly enable a live probe
 with `--dynamic`. Codex and ChatGPT desktop plugins are also checked for bundled
 MCP servers in `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`

@@ -666,7 +666,6 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".opencode", "opencode.jsonc"), "opencode", "project"},
 			candPath{filepath.Join(d, ".codex", "config.toml"), "codex", "project"},
 			candPath{filepath.Join(d, ".vibe", "config.toml"), "mistral-vibe", "project"},
-			candPath{filepath.Join(d, "config.toml"), "codex", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yaml"), "continue", "project"},
 			candPath{filepath.Join(d, ".continue", "config.yml"), "continue", "project"},
 			candPath{filepath.Join(d, ".hermes", "config.yaml"), "hermes-agent", "project"},
