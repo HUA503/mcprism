@@ -16,10 +16,11 @@ type junitTestSuites struct {
 }
 
 type junitSuite struct {
-	Name     string      `xml:"name,attr"`
-	Tests    int         `xml:"tests,attr"`
-	Failures int         `xml:"failures,attr"`
-	Cases    []junitCase `xml:"testcase"`
+	Name      string      `xml:"name,attr"`
+	Tests     int         `xml:"tests,attr"`
+	Failures  int         `xml:"failures,attr"`
+	Cases     []junitCase `xml:"testcase"`
+	SystemOut string      `xml:"system-out,omitempty"`
 }
 
 type junitCase struct {
@@ -40,6 +41,9 @@ func RenderJUnit(r *Report) ([]byte, error) {
 	ts := junitTestSuites{Name: "mcprism"}
 	for _, res := range r.Results {
 		s := junitSuite{Name: res.Server.Name}
+		if len(res.CoverageWarnings) > 0 {
+			s.SystemOut = "SAST coverage warnings; results may be incomplete:\n" + strings.Join(res.CoverageWarnings, "\n")
+		}
 		for _, fnd := range res.Findings {
 			c := junitCase{Classname: res.Server.Name, Name: fnd.RuleID + " - " + fnd.Title}
 			if junitIsFailure(fnd.Severity) {
