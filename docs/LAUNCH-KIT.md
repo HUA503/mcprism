@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.61 reduces JavaScript/TypeScript SAST false positives by tracking helper results through simple return paths. v0.43.60 added Mistral Vibe MCP config discovery; v0.43.59 added Kilo Code support. See the [v0.43.61 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.61).
+**Latest improvement:** v0.43.62 adds machine-readable `doctor` output with structured discovery warnings, expands runtime inventory to paginated resource templates, and detects changes to those templates in inventory locks. See the [v0.43.62 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.62).
 
 ## The hook
 
@@ -253,8 +253,8 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| npm | Pending initial publication | The v0.43.61 launcher package is prepared, and `release.yml` supports OIDC publishing after the first package exists. Complete the initial publish, configure npm trusted publishing, then enable `NPM_PUBLISH`; promote `npx mcprism` after the registry lists it. | Distribution |
-| WinGet | Initial PR #494059 open; author CLA and Microsoft review pending | The v0.43.61 PR adds the validated x64 and ARM64 manifests with English and Simplified Chinese metadata. Do not advertise `winget install` until the PR is accepted. | Distribution |
+| npm | Pending initial publication | The v0.43.62 launcher package is prepared, and `release.yml` supports OIDC publishing after the first package exists. Complete the initial publish, configure npm trusted publishing, then enable `NPM_PUBLISH`; promote `npx mcprism` after the registry lists it. | Distribution |
+| WinGet | Initial PR #494059 open; author CLA and Microsoft review pending | The PR branch now contains v0.43.62 x64 and ARM64 manifests with English and Simplified Chinese metadata. Do not advertise `winget install` until the PR is accepted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
 | GitHub Actions Marketplace | Pending repository-owner publication | The root `action.yml` is ready; publish through GitHub's release UI, accept the Developer Agreement, choose a category, and complete 2FA. Add the listing link to the README once it is live. See [GitHub's publishing guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace). | Distribution |
