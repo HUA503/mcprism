@@ -353,6 +353,9 @@ fixed Go dependency hash.
 
 ### Optional npm launcher (Node.js 18.19+)
 
+The npm package can lag behind the latest GitHub release. Check its version
+with `npm view mcprism version` before choosing this installation method.
+
 Try mcprism without a global install, or install the command once:
 
 ```sh

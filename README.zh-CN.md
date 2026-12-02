@@ -260,6 +260,9 @@ GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。H
 
 ### 可选：npm 启动器（Node.js 18.19+）
 
+npm 包的版本可能落后于 GitHub 最新发布版。选择此安装方式前，可以用
+`npm view mcprism version` 查看当前 npm 版本。
+
 无需全局安装即可体验，也可以一次安装命令：
 
 ```sh
