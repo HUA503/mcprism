@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.69] - 2026-12-03
+
 ### Added
 
 - Add `scan --client` to limit automatic discovery to one AI client's configs.
