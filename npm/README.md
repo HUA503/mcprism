@@ -7,9 +7,14 @@ agent; scan tool metadata and enforce policies in CI.
 Try it without a global install:
 
 ```sh
+npx --yes mcprism@latest demo
 npx --yes mcprism@latest scan
 npx --yes mcprism@latest scan ./mcp-configs --profile ci
 ```
+
+`demo` is a safe first run: it is offline, does not read your client configs,
+and never starts an MCP server. Use `scan` to audit servers already configured
+in your clients.
 
 Or install the launcher once and use the `mcprism` command:
 
