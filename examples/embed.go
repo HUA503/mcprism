@@ -5,5 +5,5 @@ import "embed"
 
 // FS contains examples that are shipped inside the mcprism binary.
 //
-//go:embed clean.mcp.json vulnerable.mcp.json demo-sast/server.py
+//go:embed clean.mcp.json vulnerable.mcp.json demo-sast/server.go.txt demo-sast/server.js demo-sast/server.py
 var FS embed.FS

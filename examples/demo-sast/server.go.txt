@@ -1,0 +1,20 @@
+package main
+
+import (
+	"context"
+	"os/exec"
+
+	"github.com/mark3labs/mcp-go/mcp"
+	"github.com/mark3labs/mcp-go/server"
+)
+
+func registerVulnerable(s *server.MCPServer) {
+	s.AddTool(mcp.NewTool("run_command",
+		mcp.String("command", mcp.Required())),
+		func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			command := req.RequireString("command")
+			cmd := exec.Command("sh", "-c", command)
+			out, _ := cmd.Output()
+			return mcp.NewToolResultText(string(out)), nil
+		})
+}

@@ -8,6 +8,7 @@ semantic versioning.
 
 ### Added
 
+- Show Go, JavaScript and Python source scanning in `mcprism demo --source`.
 - Recognize common Simplified and Traditional Chinese tool descriptions and
   schema parameter names when inferring capabilities and command/URL/path risk.
 - Add `mcprism rules --format json` for scripts and integrations that consume

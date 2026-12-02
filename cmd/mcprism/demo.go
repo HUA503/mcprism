@@ -21,9 +21,10 @@ func demoCmd() *cobra.Command {
 		Long: `Run an offline scan of built-in MCP configuration examples.
 The demo does not read your configuration, start a server, or make network
 requests. Findings in the vulnerable example are expected; the command exits
-successfully after it renders the report. With --source, it also writes one
-embedded vulnerable source sample to a temporary directory, scans it statically,
-and removes the directory before exiting. The sample code is never executed.`,
+successfully after it renders the report. With --source, it also writes
+embedded vulnerable Go, JavaScript and Python source samples to a temporary
+directory, scans them statically, and removes the directory before exiting.
+The sample code is never executed.`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			names := []string{"clean.mcp.json", "vulnerable.mcp.json"}
@@ -48,24 +49,31 @@ and removes the directory before exiting. The sample code is never executed.`,
 				sources = append(sources, source)
 			}
 			if includeSource {
-				data, err := examples.FS.ReadFile("demo-sast/server.py")
-				if err != nil {
-					return fmt.Errorf("load built-in source demo: %w", err)
-				}
 				dir, err := os.MkdirTemp("", "mcprism-demo-source-")
 				if err != nil {
 					return fmt.Errorf("create temporary source demo: %w", err)
 				}
 				defer os.RemoveAll(dir)
-				path := filepath.Join(dir, "server.py")
-				if err := os.WriteFile(path, data, 0o600); err != nil {
-					return fmt.Errorf("write temporary source demo: %w", err)
+				for _, sample := range []struct{ embedded, filename string }{
+					{embedded: "server.go.txt", filename: "server.go"},
+					{embedded: "server.js", filename: "server.js"},
+					{embedded: "server.py", filename: "server.py"},
+				} {
+					embeddedPath := filepath.ToSlash(filepath.Join("demo-sast", sample.embedded))
+					data, err := examples.FS.ReadFile(embeddedPath)
+					if err != nil {
+						return fmt.Errorf("load built-in source demo %s: %w", sample.filename, err)
+					}
+					path := filepath.Join(dir, sample.filename)
+					if err := os.WriteFile(path, data, 0o600); err != nil {
+						return fmt.Errorf("write temporary source demo %s: %w", sample.filename, err)
+					}
 				}
 				servers = append(servers, &config.Server{
-					Name: "vulnerable-source-example", ProjectDir: dir,
+					Name: "vulnerable-source-examples", ProjectDir: dir,
 					Client: "demo", Scope: "example",
 				})
-				sources = append(sources, "embedded:examples/demo-sast/server.py")
+				sources = append(sources, "embedded:examples/demo-sast (Go, JavaScript, Python)")
 			}
 
 			err := audit(servers, sources, false, auditOpts{
@@ -81,6 +89,6 @@ and removes the directory before exiting. The sample code is never executed.`,
 	}
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json|sarif|md|html|junit|cyclonedx|csv")
 	cmd.Flags().StringVarP(&output, "output", "o", "", "write the report to a file instead of stdout")
-	cmd.Flags().BoolVar(&includeSource, "source", false, "also scan the built-in vulnerable source-code example")
+	cmd.Flags().BoolVar(&includeSource, "source", false, "also scan built-in vulnerable Go, JavaScript, and Python source examples")
 	return cmd
 }
