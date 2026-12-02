@@ -466,6 +466,11 @@ path. Both table and JSON warnings identify discovered configs that could not
 be parsed without echoing parser excerpts or config contents. It does not launch
 servers or connect to URLs.
 
+An automatic `scan` stops without writing an audit report if any discovered
+MCP config cannot be parsed, so a partial discovery cannot look like a clean
+result. Run `mcprism doctor` to see which file needs attention, fix it, then
+scan again.
+
 When asking for help, review diagnostic output before sharing it. Auto-discovery
 and doctor warnings omit parser excerpts, but explicit target parse errors and
 all doctor formats can include private file paths. Remove credentials and
@@ -521,7 +526,7 @@ from command errors.
 | Exit code | Meaning |
 |---|---|
 | `0` | Audit completed and passed the configured gates. |
-| `1` | A policy, `--fail-on`, or `--fail-on-coverage-warning` gate failed. The report is still written. |
+| `1` | A policy or configured gate failed, or auto-discovery found an MCP config it could not parse. Discovery failures stop before a report is written. |
 | `2` | The command failed, for example due to an invalid flag, a malformed config file in an explicit directory scan, or a report write error. |
 
 ## Example output

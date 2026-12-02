@@ -61,7 +61,7 @@ func exitCode(err error) int {
 	switch {
 	case err == nil:
 		return 0
-	case errors.Is(err, errAuditFailed), errors.Is(err, errCoverageIncomplete), errors.Is(err, errInventoryDrift):
+	case errors.Is(err, errAuditFailed), errors.Is(err, errCoverageIncomplete), errors.Is(err, errInventoryDrift), errors.Is(err, errDiscoveryIncomplete):
 		return 1
 	default:
 		fmt.Fprintln(os.Stderr, "Error:", err)
@@ -415,9 +415,15 @@ func discoverAll(projectDir string, includeGlobal bool) ([]*config.Server, []str
 	if !info.IsDir() {
 		return nil, nil, fmt.Errorf("project path %q is not a directory", projectDir)
 	}
-	cfs, err := config.Discover(projectDir, includeGlobal)
+	cfs, warnings, err := config.DiscoverWithWarnings(projectDir, includeGlobal)
 	if err != nil {
 		return nil, nil, err
+	}
+	if len(warnings) > 0 {
+		for _, warning := range warnings {
+			fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %s\n", warning.Path, warning.Message)
+		}
+		return nil, nil, fmt.Errorf("%w: %d discovered config file(s) could not be parsed; run 'mcprism doctor' for details", errDiscoveryIncomplete, len(warnings))
 	}
 	var servers []*config.Server
 	var files []string
