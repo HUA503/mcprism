@@ -13,6 +13,11 @@ semantic versioning.
 - Discover Visual Studio's Windows user `.mcp.json` and solution `.vs/mcp.json`
   server definitions.
 
+### Fixed
+
+- Keep user-level MCP configs out of `--project-only` scans when a project is
+  nested beneath the home directory and a client uses the same relative path.
+
 ## [0.43.65] - 2026-12-03
 
 ### Added

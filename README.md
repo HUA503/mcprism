@@ -497,7 +497,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--fail-on` | Fail the audit on active findings at or above `critical` / `high` / `medium` / `low` |
 | `--fail-on-coverage-warning` | Fail when source analysis reports incomplete coverage because files or helpers were skipped |
 | `--timeout` | Per-server handshake timeout (default `10s`) |
-| `--project-only` (`scan`) | Auto-discover project configs and skip global client configs. Use `--project DIR` to start discovery from another directory. |
+| `--project-only` (`scan`) | Auto-discover project configs and skip known global client paths, including matching files in ancestor folders. Use `--project DIR` to start discovery from another directory. |
 | `-i, --interactive` | Browse findings in a TUI |
 | `--transport` | Force `http` (Streamable HTTP) or `sse` (legacy) for URLs |
 | `--dynamic` (`scan`) | Probe live servers: launch/connect and enumerate tools, resources, resource templates and prompts. Starts the target process, which may run code or reach the network; run it in a sandbox |

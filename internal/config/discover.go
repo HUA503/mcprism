@@ -50,10 +50,9 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 // failures as structured warnings instead of writing them to stderr.
 func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile, []DiscoveryWarning, error) {
 	var paths []candPath
-	var globalPaths []candPath
+	globalPaths := globalCandidates()
 	kimiPlugins := map[string]kimiPluginOptions{}
 	if includeGlobal {
-		globalPaths = globalCandidates()
 		home, _ := os.UserHomeDir()
 		kimiCodeHome := os.Getenv("KIMI_CODE_HOME")
 		if kimiCodeHome == "" {
@@ -64,8 +63,29 @@ func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile,
 		kimiPlugins = pluginOptions
 		paths = append(paths, globalPaths...)
 	}
+	globalPathSet := make(map[string]struct{}, len(globalPaths))
+	for _, candidate := range globalPaths {
+		globalPathSet[candidatePathKey(candidate.path)] = struct{}{}
+	}
+	home, _ := os.UserHomeDir()
+	for _, root := range []string{
+		filepath.Join(home, ".config", "agents", "skills"),
+		filepath.Join(home, ".agents", "skills"),
+		filepath.Join(home, ".config", "amp", "skills"),
+		filepath.Join(home, ".claude", "skills"),
+		filepath.Join(home, ".claude", "plugins", "cache"),
+	} {
+		for _, candidate := range ampSkillCandidates(root, "global") {
+			globalPathSet[candidatePathKey(candidate.path)] = struct{}{}
+		}
+	}
 	if projectDir != "" {
-		paths = append(paths, projectCandidates(projectDir)...)
+		for _, candidate := range projectCandidates(projectDir) {
+			if _, isGlobal := globalPathSet[candidatePathKey(candidate.path)]; isGlobal {
+				continue
+			}
+			paths = append(paths, candidate)
+		}
 	}
 	if includeGlobal {
 		home, _ := os.UserHomeDir()
@@ -649,13 +669,12 @@ func addJanDataFolderFromSettings(settingsPath string, add func(string)) {
 
 func projectCandidates(dir string) []candPath {
 	var out []candPath
-	home, _ := os.UserHomeDir()
-	home, _ = filepath.Abs(home)
 	d := dir
 	for d != "" {
 		out = append(out,
 			candPath{filepath.Join(d, "librechat.yaml"), "librechat", "project"},
 			candPath{filepath.Join(d, "mcp-servers.json"), "cherry-studio", "project"},
+			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
 			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},
 			candPath{filepath.Join(d, ".vs", "mcp.json"), "visual-studio", "project"},
 			candPath{filepath.Join(d, ".junie", "mcp", "mcp.json"), "junie", "project"},
@@ -690,18 +709,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".hermes", "config.yaml"), "hermes-agent", "project"},
 			candPath{filepath.Join(d, ".kimi-code", "mcp.json"), "kimi-code", "project"},
 		)
-		// Factory Droid supports .factory/mcp.json at project and ancestor
-		// folder scope. Its ~/.factory/mcp.json is handled as a user config
-		// above, and must not leak into --project-only discovery.
-		dAbs, _ := filepath.Abs(d)
-		if !sameDirectory(dAbs, home) {
-			// The root .mcp.json may be Visual Studio's global config.
-			// Do not treat a user's home file as a project file in --project-only.
-			out = append(out, candPath{filepath.Join(d, ".mcp.json"), "generic", "project"})
-		}
-		if !sameDirectory(dAbs, home) {
-			out = append(out, candPath{filepath.Join(d, ".factory", "mcp.json"), "factory-droid", "project"})
-		}
+		out = append(out, candPath{filepath.Join(d, ".factory", "mcp.json"), "factory-droid", "project"})
 		for _, skillsDir := range []string{".agents/skills", ".claude/skills", ".amp/skills"} {
 			out = append(out, ampSkillCandidates(filepath.Join(d, skillsDir), "project")...)
 		}
@@ -741,13 +749,13 @@ func projectCandidates(dir string) []candPath {
 	return out
 }
 
-func sameDirectory(a, b string) bool {
-	if a == "" || b == "" {
-		return false
+func candidatePathKey(path string) string {
+	if absolute, err := filepath.Abs(path); err == nil {
+		path = absolute
 	}
-	a, b = filepath.Clean(a), filepath.Clean(b)
+	path = filepath.Clean(path)
 	if runtime.GOOS == "windows" {
-		return strings.EqualFold(a, b)
+		path = strings.ToLower(path)
 	}
-	return a == b
+	return path
 }

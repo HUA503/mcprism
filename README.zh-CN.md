@@ -388,7 +388,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | `--fail-on` | 有未被抑制的发现达到指定严重级别时判定审查失败，可选 `critical` / `high` / `medium` / `low` |
 | `--fail-on-coverage-warning` | 源码分析因跳过文件或 helper 而不完整时判定失败 |
 | `--timeout` | 单个 server 的握手超时（默认 `10s`） |
-| `--project-only`（`scan`） | 只自动发现项目级配置，跳过用户级配置。用 `--project DIR` 指定起始目录。 |
+| `--project-only`（`scan`） | 只自动发现项目配置；即使用户配置位于项目父目录，也会跳过已识别的全局配置路径。用 `--project DIR` 指定起始目录。 |
 | `-i, --interactive` | 在 TUI 中浏览发现 |
 | `--transport` | 对 URL 强制使用 `http`（Streamable HTTP）或 `sse`（旧版） |
 | `--dynamic`（`scan`） | 动态探测在线 server：启动/连接并列出 tools/resources/资源模板/prompts。会启动目标进程，可能执行代码或联网，请在沙箱里运行 |
