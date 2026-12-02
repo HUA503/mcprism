@@ -574,6 +574,7 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 ## 支持的客户端与传输
 
 Kimi Code CLI 会读取用户级 `$KIMI_CODE_HOME/mcp.json`（默认 `~/.kimi-code/mcp.json`）和项目级 `.kimi-code/mcp.json`。项目配置中仅修改启用状态或工具筛选的条目会继承用户配置里的连接信息，不会被单独当作 MCP Server 报告。旧版 Kimi CLI 则读取 `$KIMI_SHARE_DIR/mcp.json`（默认 `~/.kimi/mcp.json`）。
+mcprism 也会读取 Kimi Code 已启用插件的 `kimi.plugin.json`（或 `.kimi-plugin/plugin.json`）中的 MCP Server；已禁用的插件及插件内单独禁用的 Server 会跳过。
 
 mcprism 也支持 Kilo Code 的 `mcp` 配置。用户级配置位于 `~/.config/kilo/kilo.json`/`kilo.jsonc`，项目级配置位于 `kilo.json`/`kilo.jsonc` 或 `.kilo/kilo.json`/`kilo.jsonc`。解析器会识别命令数组、`environment` 环境变量和远程 `url`/`headers`。
 

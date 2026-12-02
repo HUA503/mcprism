@@ -817,6 +817,9 @@ Kimi Code CLI reads user servers from `$KIMI_CODE_HOME/mcp.json` (default
 Project entries that only change enablement or tool filters inherit their
 connection from the user config and are not reported as standalone servers.
 The legacy Kimi CLI reads `$KIMI_SHARE_DIR/mcp.json` (default `~/.kimi/mcp.json`).
+Enabled Kimi Code plugins are also scanned through `plugins/installed.json` and
+their `kimi.plugin.json` (or `.kimi-plugin/plugin.json`) manifests. Disabled
+plugins and disabled plugin MCP servers are skipped.
 
 mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Kimi Code CLI,
 Kimi CLI, Claude Desktop, Claude Code,

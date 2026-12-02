@@ -10,6 +10,8 @@ semantic versioning.
 
 - Auto-discover Kimi Code CLI user and project MCP configs, plus legacy Kimi
   CLI user configs, following their documented data-directory overrides.
+- Discover MCP servers declared by enabled Kimi Code plugins, honoring plugin
+  and per-server disabled states.
 
 ## [0.43.63] - 2026-12-02
 

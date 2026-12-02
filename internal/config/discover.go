@@ -18,6 +18,12 @@ type candPath struct {
 	scope  string
 }
 
+type kimiPluginOptions struct {
+	id          string
+	enabled     bool
+	serverState map[string]bool
+}
+
 // DiscoveryWarning describes a candidate config that was found but could not
 // be parsed. Message stays generic so machine-readable output never echoes
 // arbitrary config text from parser errors.
@@ -45,8 +51,17 @@ func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile, []DiscoveryWarning, error) {
 	var paths []candPath
 	var globalPaths []candPath
+	kimiPlugins := map[string]kimiPluginOptions{}
 	if includeGlobal {
 		globalPaths = globalCandidates()
+		home, _ := os.UserHomeDir()
+		kimiCodeHome := os.Getenv("KIMI_CODE_HOME")
+		if kimiCodeHome == "" {
+			kimiCodeHome = filepath.Join(home, ".kimi-code")
+		}
+		pluginPaths, pluginOptions := kimiCodePluginCandidates(kimiCodeHome)
+		globalPaths = append(globalPaths, pluginPaths...)
+		kimiPlugins = pluginOptions
 		paths = append(paths, globalPaths...)
 	}
 	if projectDir != "" {
@@ -106,6 +121,10 @@ func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile,
 				Path: p.path, Message: "Could not parse discovered MCP config.", cause: err,
 			})
 			continue
+		}
+		if p.client == "kimi-code-plugin" {
+			options := kimiPlugins[p.path]
+			cf.Servers = filterKimiPluginServers(cf.Servers, options.id, options.enabled, options.serverState)
 		}
 		if len(cf.Servers) > 0 {
 			files = append(files, cf)
@@ -254,7 +273,6 @@ func globalCandidates() []candPath {
 		kimiCodeHome = filepath.Join(home, ".kimi-code")
 	}
 	add("kimi-code", "global", filepath.Join(kimiCodeHome, "mcp.json"))
-
 	// The legacy Kimi CLI uses a separate data root and config file.
 	kimiShareDir := os.Getenv("KIMI_SHARE_DIR")
 	if kimiShareDir == "" {
@@ -451,6 +469,63 @@ func globalCandidates() []candPath {
 	}
 
 	return out
+}
+
+type kimiInstalledFile struct {
+	Plugins []struct {
+		ID           string `json:"id"`
+		Root         string `json:"root"`
+		Enabled      bool   `json:"enabled"`
+		Capabilities struct {
+			MCPServers map[string]struct {
+				Enabled bool `json:"enabled"`
+			} `json:"mcpServers"`
+		} `json:"capabilities"`
+	} `json:"plugins"`
+}
+
+func kimiCodePluginCandidates(kimiCodeHome string) ([]candPath, map[string]kimiPluginOptions) {
+	optionsByPath := map[string]kimiPluginOptions{}
+	data, err := os.ReadFile(filepath.Join(kimiCodeHome, "plugins", "installed.json"))
+	if err != nil {
+		return nil, optionsByPath
+	}
+	var installed kimiInstalledFile
+	if json.Unmarshal(data, &installed) != nil {
+		return nil, optionsByPath
+	}
+	var out []candPath
+	for _, plugin := range installed.Plugins {
+		if !plugin.Enabled || strings.TrimSpace(plugin.ID) == "" || strings.TrimSpace(plugin.Root) == "" {
+			continue
+		}
+		manifest := filepath.Join(plugin.Root, "kimi.plugin.json")
+		if _, err := os.Stat(manifest); err != nil {
+			manifest = filepath.Join(plugin.Root, ".kimi-plugin", "plugin.json")
+		}
+		states := make(map[string]bool, len(plugin.Capabilities.MCPServers))
+		for name, state := range plugin.Capabilities.MCPServers {
+			states[name] = state.Enabled
+		}
+		out = append(out, candPath{manifest, "kimi-code-plugin", "global"})
+		optionsByPath[manifest] = kimiPluginOptions{id: plugin.ID, enabled: plugin.Enabled, serverState: states}
+	}
+	return out, optionsByPath
+}
+
+func filterKimiPluginServers(servers []*Server, pluginID string, pluginEnabled bool, states map[string]bool) []*Server {
+	if !pluginEnabled {
+		return nil
+	}
+	filtered := servers[:0]
+	for _, server := range servers {
+		if enabled, overridden := states[server.Name]; overridden && !enabled {
+			continue
+		}
+		server.Name = pluginID + "/" + server.Name
+		filtered = append(filtered, server)
+	}
+	return filtered
 }
 
 func ampSkillCandidates(root, scope string) []candPath {

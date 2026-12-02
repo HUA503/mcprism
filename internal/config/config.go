@@ -97,6 +97,8 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseGooseYAML(data)
 	} else if client == "hermes-agent" {
 		servers, err = ParseHermesYAML(data)
+	} else if client == "kimi-code-plugin" {
+		servers, err = ParseKimiPluginBytes(data, "")
 	} else if client == "kimi-code" && scope == "project" {
 		servers, err = ParseKimiCodeBytes(data)
 	} else if client == "amp" {
@@ -608,6 +610,44 @@ func ParseKimiCodeBytes(data []byte) ([]*Server, error) {
 		out = append(out, server)
 	}
 	return out, nil
+}
+
+// ParseKimiPluginBytes extracts MCP server declarations from a Kimi Code
+// plugin manifest. Plugin-specific enablement is applied by discovery.
+func ParseKimiPluginBytes(data []byte, pluginID string) ([]*Server, error) {
+	var manifest struct {
+		MCPServers map[string]json.RawMessage `json:"mcpServers"`
+	}
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		return nil, err
+	}
+	servers := make([]*Server, 0, len(manifest.MCPServers))
+	names := make([]string, 0, len(manifest.MCPServers))
+	for name := range manifest.MCPServers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		raw := manifest.MCPServers[name]
+		var state struct {
+			Enabled *bool `json:"enabled"`
+		}
+		if err := json.Unmarshal(raw, &state); err != nil {
+			continue
+		}
+		if state.Enabled != nil && !*state.Enabled {
+			continue
+		}
+		server, err := decodeServer(name, raw)
+		if err != nil {
+			continue
+		}
+		if pluginID != "" {
+			server.Name = pluginID + "/" + name
+		}
+		servers = append(servers, server)
+	}
+	return servers, nil
 }
 
 // serverDTO 用于解码单个 server 定义。
