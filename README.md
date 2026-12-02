@@ -316,6 +316,11 @@ per-user install directory to PATH. You can also download a binary from the
 (Linux/macOS/Windows, amd64 and arm64, plus Linux ARMv7), or install it with
 [Scoop](https://scoop.sh):
 
+```powershell
+scoop bucket add mcprism https://github.com/HUA503/mcprism
+scoop install mcprism/mcprism
+```
+
 Both installer scripts accept `MC_PRISM_VERSION` to install a specific release
 (with or without the leading `v`); leave it unset or set it to `latest` to use
 the latest release. The selected release's checksum is verified before install.
@@ -331,11 +336,6 @@ On Linux and macOS, the installer uses `~/.local/bin` when `/usr/local/bin` is
 not writable. If it reports that the directory is not on PATH, add that
 directory to PATH or run `~/.local/bin/mcprism scan` directly.
 
-```powershell
-scoop bucket add mcprism https://github.com/HUA503/mcprism
-scoop install mcprism/mcprism
-```
-
 With Nix flakes, install the latest package from `main` on Linux or macOS (x86_64 and aarch64):
 
 ```sh
@@ -345,7 +345,7 @@ nix run github:HUA503/mcprism -- scan
 
 GoReleaser updates the Scoop manifest during each stable release. Homebrew
 builds from the tagged source and updates its formula during the release flow.
-The Nix flake builds from the tagged source with a locked nixpkgs input and a
+The Nix flake builds from the selected source revision with a locked nixpkgs input and a
 fixed Go dependency hash.
 
 ### Optional npm launcher (Node.js 18.19+)

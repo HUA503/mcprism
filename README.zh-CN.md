@@ -229,6 +229,11 @@ brew install HUA503/mcprism/mcprism
 PowerShell 安装脚本会校验发布包的 SHA-256，并将用户级安装目录加入 PATH。
 Windows 用户也可以通过 [Scoop](https://scoop.sh) 安装：
 
+```powershell
+scoop bucket add mcprism https://github.com/HUA503/mcprism
+scoop install mcprism/mcprism
+```
+
 两个安装脚本都支持通过 `MC_PRISM_VERSION` 固定安装某个版本（可带或不带
 开头的 `v`）；不设置该变量或将其设为 `latest` 时会安装最新版本。安装前
 都会验证对应版本发布包的 SHA-256。遇到临时下载失败时，安装脚本会最多重试三次。
@@ -240,11 +245,6 @@ Windows 用户也可以通过 [Scoop](https://scoop.sh) 安装：
 在 Linux 和 macOS 上，如果 `/usr/local/bin` 不可写，安装脚本会改装到
 `~/.local/bin`。如果提示该目录不在 PATH 中，请将它加入 PATH，或直接运行
 `~/.local/bin/mcprism scan`。
-
-```powershell
-scoop bucket add mcprism https://github.com/HUA503/mcprism
-scoop install mcprism/mcprism
-```
 
 使用 Nix flakes 可在 Linux 或 macOS（x86_64、aarch64）上安装 `main` 分支的最新版本：
 
