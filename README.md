@@ -124,6 +124,14 @@ On Windows PowerShell, use `New-Item -ItemType Directory -Force bin` and
 To auto-discover only project configs from your current directory and its
 parents, run `mcprism scan --project-only`.
 
+To scan one AI client's discovered configs, run `mcprism doctor` to see its
+client name, then pass that name to `--client`:
+
+```sh
+mcprism doctor
+mcprism scan --client claude-code
+```
+
 ### Block risky MCP configs in GitHub Actions
 
 If you maintain a project that includes an MCP config, add this step to an
@@ -510,6 +518,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--fail-on` | Fail the audit on active findings at or above `critical` / `high` / `medium` / `low` |
 | `--fail-on-coverage-warning` | Fail when source analysis reports incomplete coverage because files or helpers were skipped |
 | `--timeout` | Per-server handshake timeout (default `10s`) |
+| `--client` (`scan`) | Auto-discover one client only. Use `mcprism doctor` to list client names; this flag cannot be combined with explicit targets. |
 | `--project-only` (`scan`) | Auto-discover project configs and skip known global client paths, including matching files in ancestor folders. Use `--project DIR` to start discovery from another directory. |
 | `--allow-incomplete-discovery` (`scan`) | Continue auditing readable configs after an auto-discovery parse error; prints warnings and exits 1 to mark the result incomplete. |
 | `-i, --interactive` | Browse findings in a TUI |

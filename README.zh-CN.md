@@ -90,6 +90,14 @@ Windows PowerShell 请先运行 `New-Item -ItemType Directory -Force bin`，再�
 
 要从当前目录向上查找项目级配置并跳过个人配置，运行 `mcprism scan --project-only`。
 
+只扫描某一个 AI 客户端自动发现的配置时，先运行 `mcprism doctor` 查看客户端名称，
+再把名称传给 `--client`：
+
+```sh
+mcprism doctor
+mcprism scan --client claude-code
+```
+
 ### 在 GitHub Actions 中拦截高风险配置
 
 如果你的项目包含 MCP 配置，把下面步骤加到现有 workflow，即可在发现高风险项时让构建失败：
@@ -396,6 +404,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | `--fail-on` | 有未被抑制的发现达到指定严重级别时判定审查失败，可选 `critical` / `high` / `medium` / `low` |
 | `--fail-on-coverage-warning` | 源码分析因跳过文件或 helper 而不完整时判定失败 |
 | `--timeout` | 单个 server 的握手超时（默认 `10s`） |
+| `--client`（`scan`） | 只自动发现指定客户端；运行 `mcprism doctor` 查看客户端名称，不能和显式目标一起使用。 |
 | `--project-only`（`scan`） | 只自动发现项目配置；即使用户配置位于项目父目录，也会跳过已识别的全局配置路径。用 `--project DIR` 指定起始目录。 |
 | `--allow-incomplete-discovery`（`scan`） | 自动发现遇到无法解析的配置时，继续扫描其余可读配置；会打印警告并以退出码 1 标记结果不完整。 |
 | `-i, --interactive` | 在 TUI 中浏览发现 |
