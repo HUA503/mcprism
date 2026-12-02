@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Added
 
+- Document how to scan Cherry Studio's exported MCP server JSON without
+  implying unsupported automatic discovery.
 - Discover MCP servers bundled in installed Codex and ChatGPT desktop plugins,
   including portable `mcp.json` and the legacy `.mcp.json` format.
 - Auto-discover LM Studio MCP servers from its user-level `mcp.json` on
