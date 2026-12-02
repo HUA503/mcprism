@@ -33,7 +33,6 @@ type DiscoveryWarning struct {
 	Scope   string `json:"scope"`
 	Path    string `json:"path"`
 	Message string `json:"message"`
-	cause   error
 }
 
 // Discover finds project configs in projectDir and its ancestors, and user
@@ -41,7 +40,7 @@ type DiscoveryWarning struct {
 func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 	files, warnings, err := DiscoverWithWarnings(projectDir, includeGlobal)
 	for _, warning := range warnings {
-		fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %v\n", warning.Path, warning.cause)
+		fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %s\n", warning.Path, warning.Message)
 	}
 	return files, err
 }
@@ -138,7 +137,7 @@ func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile,
 			// excerpts in machine-readable output.
 			warnings = append(warnings, DiscoveryWarning{
 				Code: "CONFIG_PARSE_FAILED", Client: p.client, Scope: p.scope,
-				Path: p.path, Message: "Could not parse discovered MCP config.", cause: err,
+				Path: p.path, Message: "Could not parse discovered MCP config.",
 			})
 			continue
 		}

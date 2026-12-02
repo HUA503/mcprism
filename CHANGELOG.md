@@ -16,8 +16,8 @@ semantic versioning.
 
 ### Changed
 
-- Sanitize `doctor` parse warnings in both table and JSON output so diagnostics
-  do not echo raw parser errors or configuration excerpts.
+- Use generic parse warnings for `doctor` table/JSON output and automatic
+  discovery, so parser errors cannot echo configuration excerpts.
 
 ## [0.43.66] - 2026-12-03
 

@@ -463,11 +463,10 @@ path. Both table and JSON warnings identify discovered configs that could not
 be parsed without echoing parser excerpts or config contents. It does not launch
 servers or connect to URLs.
 
-When asking for help, review diagnostic output before sharing it. Other text-mode
-scan commands can include parser errors containing configuration values, and
-both doctor formats can include private file paths. Remove credentials and
-sensitive paths from the output; doctor warnings omit parser excerpts but are
-not anonymous.
+When asking for help, review diagnostic output before sharing it. Auto-discovery
+and doctor warnings omit parser excerpts, but explicit target parse errors and
+all doctor formats can include private file paths. Remove credentials and
+sensitive paths from the output before sharing it.
 
 By default, Registry batch audit checks one page (up to 100 results). Add `--all`
 to follow pagination and audit every matching entry. `--require-complete` also
