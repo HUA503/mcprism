@@ -8,8 +8,8 @@ semantic versioning.
 
 ### Added
 
-- Discover MCP servers bundled in installed Codex plugins, including portable
-  `mcp.json` and the legacy `.mcp.json` format.
+- Discover MCP servers bundled in installed Codex and ChatGPT desktop plugins,
+  including portable `mcp.json` and the legacy `.mcp.json` format.
 
 ## [0.43.62] - 2026-12-01
 

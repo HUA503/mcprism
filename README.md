@@ -13,9 +13,10 @@ and databases. Because it may run commands or read files, mcprism reviews its
 configuration and local source code and reports potential risks. Run
 `mcprism scan` to check servers already configured in your AI client, or
 `mcprism doctor` if discovery finds no servers. Use `mcprism vet ...` to review
-one before adding it. Optional live inspection lists tools without calling
-them; add `--read-content` to scan bounded prompt/resource text too. If you do
-not use MCP servers, you probably do not need mcprism yet.
+one before adding it. It also checks MCP servers bundled with plugins installed
+in the Codex and ChatGPT desktop apps. Optional live inspection lists tools
+without calling them; add `--read-content` to scan bounded prompt/resource text
+too. If you do not use MCP servers, you probably do not need mcprism yet.
 
 Prefer to review source in your editor? The [VS Code extension](editors/vscode/README.md)
 puts findings in the Problems panel, and the [JetBrains plugin](editors/jetbrains/README.md)
@@ -843,8 +844,8 @@ Codex discovery checks the system config (`/etc/codex/config.toml` on Unix or
 (`$CODEX_HOME/config.toml` or `~/.codex/config.toml`), and project configs
 (`.codex/config.toml` and `config.toml`). Values referenced by Codex's
 `bearer_token_env_var` are only read when you explicitly enable a live probe
-with `--dynamic`. Installed Codex plugins are also checked for bundled MCP
-servers in `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`
+with `--dynamic`. Codex and ChatGPT desktop plugins are also checked for bundled
+MCP servers in `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`
 (or `~/.codex/plugins/cache/...`); legacy `.mcp.json` is used when `mcp.json`
 is absent.
 

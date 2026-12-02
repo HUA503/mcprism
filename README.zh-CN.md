@@ -10,7 +10,7 @@
 
 MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和数据。它可能运行命令或读取文件，因此 mcprism 会检查它的配置和本地源码，并报告潜在风险。
 
-运行 `mcprism scan` 检查 AI 客户端里已配置的 server；如果没有发现配置，用 `mcprism doctor` 查看发现结果；用 `mcprism vet ...` 单独审查准备接入的 server。动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt/resource 正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
+运行 `mcprism scan` 检查 AI 客户端里已配置的 server；如果没有发现配置，用 `mcprism doctor` 查看发现结果；用 `mcprism vet ...` 单独审查准备接入的 server。它也会检查通过 Codex 和 ChatGPT 桌面端安装的插件所附带的 MCP 配置。动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt/resource 正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
 
 习惯在编辑器里审查源码？安装 [VS Code 扩展](editors/vscode/README.md) 或 [JetBrains 插件](editors/jetbrains/README.md)，扫描发现会显示在编辑器面板中，且扫描不会启动 MCP Server。
 
@@ -595,7 +595,7 @@ JetBrains Air IDE 的用户级 MCP 配置位于 `~/.jetbrains/mcp/mcp.json`；Ai
 项目可通过 `.air/mcp.json` 共享 MCP server 配置。扫描时会将其标记为
 JetBrains Air 配置。
 
-Codex 自动发现会检查系统配置（Unix 上为 `/etc/codex/config.toml`，Windows 上为 `%ProgramData%/OpenAI/Codex/config.toml`）、用户配置（`$CODEX_HOME/config.toml`，未设置时为 `~/.codex/config.toml`），以及项目配置（`.codex/config.toml` 和 `config.toml`）。`bearer_token_env_var` 引用的环境变量仅在显式使用 `--dynamic` 动态探测时读取。它也会检查已安装 Codex 插件内置的 MCP server：优先读取 `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`（默认在 `~/.codex/plugins/cache/`）；没有 `mcp.json` 时才读取旧版 `.mcp.json`。
+Codex 自动发现会检查系统配置（Unix 上为 `/etc/codex/config.toml`，Windows 上为 `%ProgramData%/OpenAI/Codex/config.toml`）、用户配置（`$CODEX_HOME/config.toml`，未设置时为 `~/.codex/config.toml`），以及项目配置（`.codex/config.toml` 和 `config.toml`）。`bearer_token_env_var` 引用的环境变量仅在显式使用 `--dynamic` 动态探测时读取。它也会检查 Codex 和 ChatGPT 桌面端已安装插件内置的 MCP server：优先读取 `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`（默认在 `~/.codex/plugins/cache/`）；没有 `mcp.json` 时才读取旧版 `.mcp.json`。
 
 Gemini CLI 还会自动发现系统默认配置和系统设置：Linux 路径为 `/etc/gemini-cli/system-defaults.json` 与 `/etc/gemini-cli/settings.json`，macOS 路径为 `/Library/Application Support/GeminiCli/system-defaults.json` 与 `/Library/Application Support/GeminiCli/settings.json`，Windows 路径为 `%ProgramData%/gemini-cli/system-defaults.json` 与 `%ProgramData%/gemini-cli/settings.json`。可用 `GEMINI_CLI_SYSTEM_DEFAULTS_PATH` 和 `GEMINI_CLI_SYSTEM_SETTINGS_PATH` 分别覆盖系统路径。
 
