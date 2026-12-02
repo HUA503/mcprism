@@ -53,7 +53,8 @@ h1 { max-width: 670px; margin-bottom: 24px; font-size: clamp(2.85rem, 5.1vw, 4.6
 
 .hero-visual { position: relative; margin: 0; padding: 19px 0 0 19px; }
 .hero-visual::before { position: absolute; z-index: -1; inset: 0 -20px 32px 43px; content: ""; border: 1px solid #d5d8e3; background: #ebeef5; }
-.hero-visual > img { width: 100%; border: 1px solid #c9cedc; box-shadow: 0 18px 48px #30344720; }
+.hero-visual > picture { display: block; }
+.hero-visual > picture > img { width: 100%; border: 1px solid #c9cedc; box-shadow: 0 18px 48px #30344720; }
 .spectrum { position: absolute; z-index: 2; top: 5px; left: 0; display: flex; gap: 4px; }
 .spectrum i { display: block; width: 34px; height: 5px; border-radius: 4px; background: #f38ba8; }
 .spectrum i:nth-child(2) { background: #fab387; }
