@@ -98,8 +98,11 @@ try {
     if (-not ($pathEntries | Where-Object { $_.TrimEnd("\") -ieq $installDirectory.TrimEnd("\") })) {
         $updatedPath = (@($pathEntries) + $installDirectory) -join ";"
         [Environment]::SetEnvironmentVariable("Path", $updatedPath, "User")
-        $env:Path = "$installDirectory;$env:Path"
         Write-Output "Added $installDirectory to your user PATH. Open a new terminal to use it."
+    }
+    $sessionPathEntries = @($env:Path -split ";" | Where-Object { $_ })
+    if (-not ($sessionPathEntries | Where-Object { $_.TrimEnd("\") -ieq $installDirectory.TrimEnd("\") })) {
+        $env:Path = "$installDirectory;$env:Path"
     }
 
     Write-Output "Installed mcprism to $installDirectory"
