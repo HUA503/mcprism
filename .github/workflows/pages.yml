@@ -10,6 +10,9 @@ on:
       - "assets/tui.png"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["release"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -22,6 +25,13 @@ concurrency:
 
 jobs:
   deploy:
+    # The release workflow updates version pins with GITHUB_TOKEN, whose push
+    # does not trigger another push workflow. Deploy after successful releases.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-latest
     environment:
       name: github-pages
