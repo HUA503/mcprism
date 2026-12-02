@@ -115,6 +115,26 @@
         </div>
       </section>
 
+      <section class="inventory-section">
+        <div class="wrap inventory-layout">
+          <div class="inventory-copy">
+            <p class="eyebrow">持续审查</p>
+            <h2>及时发现已审查的 Server 发生变化。</h2>
+            <p>审查通过后保存能力锁，再放进 CI 验证。mcprism 会比较 tools、resources、templates 和 prompts，及时发现新增或变更的能力。</p>
+            <p class="inventory-privacy">能力锁只保存名称、不透明的 resource ID 和指纹，不保存原始描述、schema 或 resource URI。</p>
+            <p class="inventory-safety">inventory 命令会连接目标并枚举能力，但不会调用工具。请在不含机密的专用 CI runner 上运行。</p>
+          </div>
+          <div class="code-block inventory-code">
+            <div class="code-title"><span></span><span></span><span></span><small>审查一次，每次变更都验证</small></div>
+            <pre><code>mcprism inventory save mcp.json \
+  --output mcp.lock.json
+
+mcprism inventory verify mcp.json \
+  --baseline mcp.lock.json</code></pre>
+          </div>
+        </div>
+      </section>
+
       <section class="try-section" id="try-it">
         <div class="wrap try-layout">
           <div>

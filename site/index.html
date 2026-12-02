@@ -112,6 +112,26 @@
         </div>
       </section>
 
+      <section class="inventory-section">
+        <div class="wrap inventory-layout">
+          <div class="inventory-copy">
+            <p class="eyebrow">For ongoing review</p>
+            <h2>Notice when an approved server changes.</h2>
+            <p>Save a capability lock after reviewing a server, then verify it in CI. mcprism compares tools, resources, templates, and prompts so new or changed capabilities do not slip through unnoticed.</p>
+            <p class="inventory-privacy">The lock stores names, opaque resource IDs, and fingerprints—not raw descriptions, schemas, or resource URIs.</p>
+            <p class="inventory-safety">Inventory commands connect to the target to list capabilities, but never call tools. Run them on a dedicated CI runner without secrets.</p>
+          </div>
+          <div class="code-block inventory-code">
+            <div class="code-title"><span></span><span></span><span></span><small>review once, verify every change</small></div>
+            <pre><code>mcprism inventory save mcp.json \
+  --output mcp.lock.json
+
+mcprism inventory verify mcp.json \
+  --baseline mcp.lock.json</code></pre>
+          </div>
+        </div>
+      </section>
+
       <section class="try-section" id="try-it">
         <div class="wrap try-layout">
           <div>
