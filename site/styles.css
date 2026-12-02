@@ -85,6 +85,12 @@ h3 { margin-bottom: 9px; font-size: 1.22rem; letter-spacing: -.025em; }
 .scan-views p { min-height: 78px; margin-bottom: 17px; color: var(--muted); font-size: .91rem; }
 .scan-views code { color: var(--violet); font-size: .85rem; font-weight: 650; }
 
+.limits-section { display: grid; grid-template-columns: .8fr 1.2fr; align-items: start; gap: clamp(42px, 9vw, 120px); padding-block: 0 92px; }
+.limits-section .eyebrow { margin-bottom: 12px; }
+.limits-section h2 { max-width: 430px; font-size: clamp(1.75rem, 2.8vw, 2.4rem); }
+.limits-copy { padding: 8px 0 8px 22px; border-left: 2px solid var(--coral); }
+.limits-copy p { max-width: 700px; margin-bottom: 15px; color: var(--muted); }
+
 .try-section { padding-block: 88px; color: var(--white); background: var(--code); }
 .try-layout { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: clamp(44px, 8vw, 105px); }
 .try-section .eyebrow { color: #cba6f7; }
@@ -122,6 +128,7 @@ pre code { font: inherit; }
   .hero-visual { max-width: 700px; }
   .trust-items { grid-template-columns: repeat(2, 1fr); }
   .try-layout, .ci-section { grid-template-columns: 1fr; gap: 36px; }
+  .limits-section { grid-template-columns: 1fr; gap: 4px; padding-bottom: 68px; }
   .ci-section { padding-block: 74px; }
 }
 @media (max-width: 620px) {
