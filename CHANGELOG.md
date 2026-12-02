@@ -9,7 +9,8 @@ semantic versioning.
 ### Added
 
 - Auto-discover Jan Desktop and Jan Agent MCP servers from Jan's shared data
-  directory on Windows, macOS, and Linux.
+  directory on Windows, macOS, and Linux, following relocated data folders and
+  the Jan-specific environment overrides.
 - Document how to scan Cherry Studio's exported MCP server JSON without
   implying unsupported automatic discovery.
 - Discover MCP servers bundled in installed Codex and ChatGPT desktop plugins,

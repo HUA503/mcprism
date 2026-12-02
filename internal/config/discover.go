@@ -1,8 +1,10 @@
 package config
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -143,14 +145,9 @@ func globalCandidates() []candPath {
 	add("lm-studio", "global", filepath.Join(home, ".lmstudio", "mcp.json"))
 
 	// Jan Desktop and Jan Agent share mcp_config.json in Jan's data folder.
-	janDataDir := filepath.Join(home, ".local", "share", "Jan", "data")
-	switch runtime.GOOS {
-	case "darwin":
-		janDataDir = filepath.Join(home, "Library", "Application Support", "Jan", "data")
-	case "windows":
-		janDataDir = filepath.Join(cfgDir, "Jan", "data")
+	for _, path := range janMCPConfigPaths(home, cfgDir) {
+		add("jan", "global", path)
 	}
-	add("jan", "global", filepath.Join(janDataDir, "mcp_config.json"))
 
 	// AnythingLLM Desktop stores its MCP config under the application storage directory.
 	anythingLLMStorage := filepath.Join(cfgDir, "anythingllm-desktop", "storage")
@@ -463,6 +460,77 @@ func ampSkillCandidates(root, scope string) []candPath {
 		return nil
 	})
 	return out
+}
+
+// janMCPConfigPaths returns Jan's default MCP config locations and follows the
+// app's own data-folder setting when Jan has been relocated. Jan's settings
+// file is small, user-owned JSON; only absolute data_folder values are used.
+func janMCPConfigPaths(home, cfgDir string) []string {
+	dataRoot := filepath.Join(home, ".local", "share")
+	switch runtime.GOOS {
+	case "darwin":
+		dataRoot = filepath.Join(home, "Library", "Application Support")
+	case "windows":
+		dataRoot = cfgDir
+	default:
+		if xdgDataHome := os.Getenv("XDG_DATA_HOME"); filepath.IsAbs(xdgDataHome) {
+			dataRoot = xdgDataHome
+		}
+	}
+
+	roots := []string{dataRoot}
+	// Flatpak uses a sandboxed XDG data root instead of the host's default.
+	if runtime.GOOS == "linux" {
+		roots = append(roots, filepath.Join(home, ".var", "app", "ai.jan.Jan", "data"))
+	}
+	if janDataRoot := os.Getenv("JAN_DATA_ROOT"); filepath.IsAbs(janDataRoot) {
+		roots = append(roots, janDataRoot)
+	}
+
+	var paths []string
+	seen := make(map[string]bool)
+	add := func(path string) {
+		if path == "" || seen[path] {
+			return
+		}
+		seen[path] = true
+		paths = append(paths, path)
+	}
+
+	// JAN_DATA_FOLDER overrides Jan's settings file and names the active data
+	// directory itself.
+	if janDataFolder := os.Getenv("JAN_DATA_FOLDER"); filepath.IsAbs(janDataFolder) {
+		add(filepath.Join(janDataFolder, "mcp_config.json"))
+	}
+
+	for _, root := range roots {
+		settings := filepath.Join(root, "Jan", "settings.json")
+		add(filepath.Join(root, "Jan", "data", "mcp_config.json"))
+		if runtime.GOOS == "linux" {
+			// Older native Linux installs stored the app configuration under
+			// XDG_CONFIG_HOME/Jan while keeping MCP data under XDG_DATA_HOME.
+			if xdgConfigHome := os.Getenv("XDG_CONFIG_HOME"); filepath.IsAbs(xdgConfigHome) {
+				addJanDataFolderFromSettings(filepath.Join(xdgConfigHome, "Jan", "settings.json"), add)
+			}
+			addJanDataFolderFromSettings(filepath.Join(home, ".config", "Jan", "settings.json"), add)
+		}
+		addJanDataFolderFromSettings(settings, add)
+	}
+	return paths
+}
+
+func addJanDataFolderFromSettings(settingsPath string, add func(string)) {
+	file, err := os.Open(settingsPath)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	var settings struct {
+		DataFolder string `json:"data_folder"`
+	}
+	if json.NewDecoder(io.LimitReader(file, 64<<10)).Decode(&settings) == nil && filepath.IsAbs(settings.DataFolder) {
+		add(filepath.Join(settings.DataFolder, "mcp_config.json"))
+	}
 }
 
 func projectCandidates(dir string) []candPath {

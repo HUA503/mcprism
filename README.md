@@ -854,8 +854,9 @@ LM Studio uses the user-level `~/.lmstudio/mcp.json` on macOS and Linux and
 Jan Desktop and Jan Agent share `mcp_config.json` in Jan's data directory:
 `~/Library/Application Support/Jan/data` on macOS,
 `~/.local/share/Jan/data` on Linux, and `%APPDATA%/Jan/data` on Windows.
-If Jan is configured to use a custom data directory, scan that directory's
-`mcp_config.json` directly.
+mcprism follows Jan's `data_folder` setting and the `JAN_DATA_ROOT` or
+`JAN_DATA_FOLDER` environment overrides. Linux Flatpak installs are also
+discovered from `~/.var/app/ai.jan.Jan/data/Jan/data`.
 AnythingLLM Desktop uses `plugins/anythingllm_mcp_servers.json` in its storage
 directory: `~/Library/Application Support/anythingllm-desktop/storage` on
 macOS, `~/.config/anythingllm-desktop/storage` on Linux, and
