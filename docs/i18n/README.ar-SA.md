@@ -467,7 +467,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 ## العملاء ووسائل النقل المدعومة
 
-يقرأ mcprism تكوين MCP بصيغ JSON/JSONC الذي تستخدمه Claude Desktop وClaude Code وGitHub Copilot CLI وZed وCursor وVS Code (GitHub Copilot Chat) وWindsurf وCline وContinue وأدوات مشابهة، سواء على هيئة كائن `mcpServers` أو مصفوفة. يدعم وسائل نقل MCP الثلاث جميعها: stdio وStreamable HTTP وHTTP+SSE القديم.
+يقرأ mcprism تكوين MCP بصيغ JSON/JSONC الذي تستخدمه Claude Desktop وClaude Code وFactory Droid وGitHub Copilot CLI وZed وCursor وVS Code (GitHub Copilot Chat) وWindsurf وCline وContinue وأدوات مشابهة، سواء على هيئة كائن `mcpServers` أو مصفوفة. يدعم وسائل نقل MCP الثلاث جميعها: stdio وStreamable HTTP وHTTP+SSE القديم.
 
 يكتشف أيضًا `mcpServers` في المستوى الأعلى من `librechat.yaml` الخاص بـ LibreChat. يقرأ stdio وSSE وHTTP (بما في ذلك Streamable HTTP)، ويفحص الترويسات ومفاتيح API الإدارية بحثًا عن بيانات اعتماد مضمنة. يتجاهل WebSocket ولا ينزّل عنوان URL المحدد في `CONFIG_PATH`.
 

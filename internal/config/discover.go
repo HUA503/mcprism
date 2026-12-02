@@ -166,6 +166,9 @@ func globalCandidates() []candPath {
 	// Claude Code（顶层 mcpServers + projects.<path>.mcpServers）
 	add("claude-code", "global", filepath.Join(home, ".claude.json"))
 
+	// Factory Droid stores user MCP servers in ~/.factory/mcp.json.
+	add("factory-droid", "global", filepath.Join(home, ".factory", "mcp.json"))
+
 	// Cursor 全局
 	add("cursor", "global", filepath.Join(home, ".cursor", "mcp.json"))
 
@@ -642,6 +645,8 @@ func addJanDataFolderFromSettings(settingsPath string, add func(string)) {
 
 func projectCandidates(dir string) []candPath {
 	var out []candPath
+	home, _ := os.UserHomeDir()
+	home, _ = filepath.Abs(home)
 	d := dir
 	for d != "" {
 		out = append(out,
@@ -681,6 +686,13 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, ".hermes", "config.yaml"), "hermes-agent", "project"},
 			candPath{filepath.Join(d, ".kimi-code", "mcp.json"), "kimi-code", "project"},
 		)
+		// Factory Droid supports .factory/mcp.json at project and ancestor
+		// folder scope. Its ~/.factory/mcp.json is handled as a user config
+		// above, and must not leak into --project-only discovery.
+		dAbs, _ := filepath.Abs(d)
+		if !sameDirectory(dAbs, home) {
+			out = append(out, candPath{filepath.Join(d, ".factory", "mcp.json"), "factory-droid", "project"})
+		}
 		for _, skillsDir := range []string{".agents/skills", ".claude/skills", ".amp/skills"} {
 			out = append(out, ampSkillCandidates(filepath.Join(d, skillsDir), "project")...)
 		}
@@ -718,4 +730,15 @@ func projectCandidates(dir string) []candPath {
 		d = parent
 	}
 	return out
+}
+
+func sameDirectory(a, b string) bool {
+	if a == "" || b == "" {
+		return false
+	}
+	a, b = filepath.Clean(a), filepath.Clean(b)
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
 }

@@ -290,7 +290,7 @@ gh attestation verify mcprism_linux_amd64.tar.gz \
 ## 快速开始
 
 ```sh
-# 自动发现 Amp、LibreChat、Mistral Vibe、Kilo Code、Kimi Code、Kimi CLI、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Jan、Warp、Roo Code 等客户端配置，以及 Cherry Studio 的 mcp-servers.json 导出
+# 自动发现 Amp、LibreChat、Mistral Vibe、Kilo Code、Kimi Code、Kimi CLI、Factory Droid、Claude、Codex、Antigravity、Qwen Code、Kiro、Trae、Amazon Q、GitHub Copilot CLI、Goose、Zed、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、Jan、Warp、Roo Code 等客户端配置，以及 Cherry Studio 的 mcp-servers.json 导出
 mcprism scan
 
 # 查看自动发现能找到哪些 MCP 配置
@@ -611,6 +611,10 @@ Junie CLI 和 JetBrains IDE 插件的用户级配置位于 `~/.junie/mcp/mcp.jso
 JetBrains Air IDE 的用户级 MCP 配置位于 `~/.jetbrains/mcp/mcp.json`；Air
 项目可通过 `.air/mcp.json` 共享 MCP server 配置。扫描时会将其标记为
 JetBrains Air 配置。
+
+Factory Droid 的用户级配置位于 `~/.factory/mcp.json`；项目及其父目录中的
+`.factory/mcp.json` 可共享 server 配置。`mcprism scan --project-only` 不会读取
+用户级配置。
 
 Codex 自动发现会检查系统配置（Unix 上为 `/etc/codex/config.toml`，Windows 上为 `%ProgramData%/OpenAI/Codex/config.toml`）、用户配置（`$CODEX_HOME/config.toml`，未设置时为 `~/.codex/config.toml`），以及项目配置（`.codex/config.toml`）。`bearer_token_env_var` 引用的环境变量仅在显式使用 `--dynamic` 动态探测时读取。它也会检查 Codex 和 ChatGPT 桌面端已安装插件内置的 MCP server：优先读取 `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`（默认在 `~/.codex/plugins/cache/`）；没有 `mcp.json` 时才读取旧版 `.mcp.json`。LM Studio 则使用用户级 `~/.lmstudio/mcp.json`（Windows 为 `%USERPROFILE%/.lmstudio/mcp.json`）。Jan Desktop 和 Jan Agent 共用 Jan 数据目录中的 `mcp_config.json`：macOS 为 `~/Library/Application Support/Jan/data`，Linux 为 `~/.local/share/Jan/data`，Windows 为 `%APPDATA%/Jan/data`。mcprism 会读取 Jan 的 `data_folder` 设置，并遵循 `JAN_DATA_ROOT`、`JAN_DATA_FOLDER` 环境变量；Linux Flatpak 默认目录为 `~/.var/app/ai.jan.Jan/data/Jan/data`。Warp 文件配置会从 `~/.warp/.mcp.json`、`~/.warp-oss/.mcp.json` 和 `~/.agents/.mcp.json` 自动发现；macOS 也会扫描 Warp Agent CLI 的 `~/.warp_cli/.mcp.json`，项目扫描会读取 `.agents/.mcp.json`。AnythingLLM Desktop 会读取应用存储目录下的 `plugins/anythingllm_mcp_servers.json`：macOS 为 `~/Library/Application Support/anythingllm-desktop/storage`，Linux 为 `~/.config/anythingllm-desktop/storage`，Windows 为 `%APPDATA%/anythingllm-desktop/storage`。
 

@@ -386,7 +386,7 @@ Die vollständige Liste mit OWASP-Abgleich steht in [docs/RULES.md](../RULES.md)
 
 ## Unterstützte Clients und Transports
 
-mcprism liest die JSON/JSONC-MCP-Konfiguration, die Claude Desktop, Claude Code, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue und ähnliche Tools verwenden, sowohl als `mcpServers`-Objekt als auch als Array. Alle drei MCP-Transports werden unterstützt: stdio, Streamable HTTP und das ältere HTTP+SSE.
+mcprism liest die JSON/JSONC-MCP-Konfiguration, die Claude Desktop, Claude Code, Factory Droid, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue und ähnliche Tools verwenden, sowohl als `mcpServers`-Objekt als auch als Array. Alle drei MCP-Transports werden unterstützt: stdio, Streamable HTTP und das ältere HTTP+SSE.
 
 Auch das oberste `mcpServers`-Objekt in LibreChats `librechat.yaml` wird erkannt. mcprism liest stdio, SSE und HTTP (einschließlich Streamable HTTP) und prüft Header sowie Admin-API-Schlüssel auf fest codierte Zugangsdaten. WebSocket wird übersprungen; eine URL in `CONFIG_PATH` wird nicht heruntergeladen.
 

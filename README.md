@@ -389,7 +389,7 @@ command above.
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, LibreChat, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
+# Auto-discover configs for Amp, LibreChat, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Factory Droid, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -840,9 +840,13 @@ Enabled Kimi Code plugins are also scanned through `plugins/installed.json` and
 their `kimi.plugin.json` (or `.kimi-plugin/plugin.json`) manifests. Disabled
 plugins and disabled plugin MCP servers are skipped.
 
+Factory Droid stores user servers in `~/.factory/mcp.json` and shared servers
+in `.factory/mcp.json` at the project root or an ancestor folder. mcprism scans
+both scopes; the user file is skipped by `--project-only`.
+
 mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Kimi Code CLI,
 Kimi CLI, Claude Desktop, Claude Code,
-GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
+Factory Droid, GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
 LM Studio, Jan, Warp, AnythingLLM Desktop, VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global

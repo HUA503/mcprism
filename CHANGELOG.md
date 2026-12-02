@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Auto-discover Factory Droid user and project MCP configs from
+  `~/.factory/mcp.json` and `.factory/mcp.json`.
+
 ## [0.43.65] - 2026-12-03
 
 ### Added
