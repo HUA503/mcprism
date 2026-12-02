@@ -226,14 +226,14 @@ delegates, reflection, dependency-injection wiring, returned values, unqualified
 cross-file calls or interface dispatch through injected services; ambiguous
 type/method names are skipped. C# parsing is lexical and may miss syntax hidden
 by complex attributes or newer language constructs.
-For process execution, it also checks tainted values assigned to a known
-`ProcessStartInfo` object's `FileName`, `Arguments` or `ArgumentList` when that
-same object is passed to `Process.Start`, or when those values are assigned
-through a known `Process` receiver's `StartInfo` before `process.Start()`. Tainted
-executable names are critical; tainted arguments are medium severity. This
-mutation tracking follows simple local references and explicit
-`process.StartInfo = info` assignments when the receiver types are known; it
-does not resolve general aliases or object fields.
+For process execution, it also checks tainted values set in a known
+`ProcessStartInfo` object's initializer or later through `FileName`, `Arguments`
+or `ArgumentList` when that same object is passed to `Process.Start`, or when
+those values are set through a known `Process` receiver's `StartInfo` before
+`process.Start()`. Tainted executable names are critical; tainted arguments are
+medium severity. This tracking follows simple local references and explicit
+`process.StartInfo = info` assignments or `Process` object initializers when
+receiver types are known; it does not resolve general aliases or object fields.
 Network-target checks include `HttpClient` verbs such as `GetAsync`,
 `PatchAsync` and `GetFromJsonAsync`, plus the `PostAsJsonAsync`,
 `PutAsJsonAsync` and `PatchAsJsonAsync` JSON extensions. For these calls the

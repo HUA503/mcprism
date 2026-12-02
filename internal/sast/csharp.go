@@ -376,6 +376,29 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 					argumentsTainted = argumentsTainted || exprIsTainted(arg)
 				}
 			}
+			// ProcessStartInfo commonly sets these properties in an object
+			// initializer instead of with later assignments.
+			initializerRe := regexp.MustCompile(`\b` + receiverPattern + `\s*=\s*new(?:\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)*ProcessStartInfo|\s*\(\s*\))\s*(?:\([^;{}]*\))?\s*\{`)
+			for _, initializer := range initializerRe.FindAllStringIndex(beforeLaunch, -1) {
+				open := strings.LastIndexByte(beforeLaunch[initializer[0]:initializer[1]], '{') + initializer[0]
+				close := matchClose(beforeLaunch, open, '{', '}')
+				if close < 0 {
+					continue
+				}
+				members := beforeLaunch[open+1 : close]
+				fileNameInitRe := regexp.MustCompile(`\bFileName\s*=\s*([^,}]+)`)
+				argumentsInitRe := regexp.MustCompile(`\bArguments\s*=\s*([^,}]+)`)
+				argumentListInitRe := regexp.MustCompile(`\bArgumentList\s*=\s*\{([^}]*)\}`)
+				for _, value := range fileNameInitRe.FindAllStringSubmatch(members, -1) {
+					fileNameTainted = fileNameTainted || exprIsTainted(value[1])
+				}
+				for _, value := range argumentsInitRe.FindAllStringSubmatch(members, -1) {
+					argumentsTainted = argumentsTainted || exprIsTainted(value[1])
+				}
+				for _, value := range argumentListInitRe.FindAllStringSubmatch(members, -1) {
+					argumentsTainted = argumentsTainted || exprIsTainted(value[1])
+				}
+			}
 			return fileNameTainted, argumentsTainted
 		}
 		for _, launch := range csharpProcessStartRe.FindAllStringIndex(body, -1) {
@@ -431,6 +454,25 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 				taintedFileName, taintedArguments := propertyTaint(info, launch[0])
 				fileNameTainted = fileNameTainted || taintedFileName
 				argumentsTainted = argumentsTainted || taintedArguments
+			}
+			processInitializerRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(process) + `\s*=\s*new(?:\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)*Process|\s*\(\s*\))\s*(?:\([^;{}]*\))?\s*\{`)
+			for _, initializer := range processInitializerRe.FindAllStringIndex(beforeLaunch, -1) {
+				open := strings.LastIndexByte(beforeLaunch[initializer[0]:initializer[1]], '{') + initializer[0]
+				close := matchClose(beforeLaunch, open, '{', '}')
+				if close < 0 {
+					continue
+				}
+				members := beforeLaunch[open+1 : close]
+				startInfoInitRe := regexp.MustCompile(`\bStartInfo\s*=\s*([A-Za-z_][A-Za-z0-9_]*)`)
+				for _, assignment := range startInfoInitRe.FindAllStringSubmatch(members, -1) {
+					info := assignment[1]
+					if receiverTypes[info] != "ProcessStartInfo" {
+						continue
+					}
+					taintedFileName, taintedArguments := propertyTaint(info, launch[0])
+					fileNameTainted = fileNameTainted || taintedFileName
+					argumentsTainted = argumentsTainted || taintedArguments
+				}
 			}
 			appendFinding(launch[0], fileNameTainted, argumentsTainted)
 		}

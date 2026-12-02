@@ -21,7 +21,7 @@ Python 检查也覆盖 `asyncio.create_subprocess_shell` 和
 `asyncio.get_running_loop()` 时，也会检查低层接口
 `loop.subprocess_shell` 和 `loop.subprocess_exec`。
 同时检查标准库 `os.exec*`、`os.spawn*` 和 `os.posix_spawn*` 接口，区分由工具参数控制的可执行路径和进程参数。
-Java SAST 也会检查已声明为 `ProcessBuilder` 的对象后续调用 `.command(...)` 设置命令的写法；工具参数控制可执行文件时报严重风险，控制固定命令的后续参数时报中危风险。C# SAST 会追踪已识别的 `ProcessStartInfo` 对象后续设置的 `FileName`、`Arguments` 和 `ArgumentList`，当该对象传给 `Process.Start(info)`，或通过已识别的 `Process` 对象设置 `process.StartInfo` 后调用 `process.Start()` 时报告；也会跟踪类型明确的 `process.StartInfo = info` 赋值。工具参数控制启动文件时报严重风险，控制参数时报中危风险；其他对象别名和字段不在追踪范围内。
+Java SAST 也会检查已声明为 `ProcessBuilder` 的对象后续调用 `.command(...)` 设置命令的写法；工具参数控制可执行文件时报严重风险，控制固定命令的后续参数时报中危风险。C# SAST 会检查已识别的 `ProcessStartInfo` 对象初始化器及后续对 `FileName`、`Arguments` 和 `ArgumentList` 的设置，当该对象传给 `Process.Start(info)`，或通过已识别的 `Process` 对象设置 `process.StartInfo` 后调用 `process.Start()` 时报告；也会跟踪类型明确的 `process.StartInfo = info` 赋值和 `Process` 对象初始化器。工具参数控制启动文件时报严重风险，控制参数时报中危风险；其他对象别名和字段不在追踪范围内。
 
 JS/TS 支持新版 `McpServer.registerTool(...)`、旧式 `.tool(...)` 及底层 request handler，并可提取代码块和简写箭头回调、直接传入的稳定具名 handler，以及通过显式模块命名空间导入的 handler。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
 

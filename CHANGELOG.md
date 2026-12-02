@@ -9,8 +9,8 @@ semantic versioning.
 ### Added
 
 - Detect tool-controlled values assigned to launched C# `ProcessStartInfo`
-  objects through `FileName`, `Arguments` and `ArgumentList`, including the
-  `Process.StartInfo` plus instance `Process.Start()` launch pattern.
+  objects through initializers, `FileName`, `Arguments` and `ArgumentList`,
+  including `Process.StartInfo` plus instance `Process.Start()` launches.
 
 ## [0.43.66] - 2026-12-03
 
