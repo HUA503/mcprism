@@ -6,10 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.65] - 2026-12-03
+
 ### Added
 
 - Discover LibreChat `librechat.yaml` MCP servers in projects and from a local
   `CONFIG_PATH`, including credential checks for headers and admin API keys.
+- Add English and Chinese guidance for manually reviewing Open WebUI MCP
+  endpoints, which are stored in the instance's admin UI rather than local files.
 
 ### Fixed
 
