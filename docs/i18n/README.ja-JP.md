@@ -250,6 +250,7 @@ mcprism profiles --format json  # プロファイル名と説明を JSON で出�
 | `--no-dynamic` | 静的解析のみ。プロセスを起動せず接続もしない |
 | `--fail-on` | `critical` / `high` / `medium` / `low` で非ゼロ終了 |
 | `--timeout` | サーバーごとのハンドシェイクタイムアウト（既定 `10s`） |
+| `--client`（`scan`） | 自動検出するクライアントを 1 つに限定します。名前は `mcprism doctor` で確認でき、明示的な対象とは併用できません。 |
 | `-i, --interactive` | TUI で検出項目を閲覧 |
 | `--transport` | URL に対して `http`（Streamable HTTP）または `sse`（旧版）を強制 |
 | `--probe`（`vet`） | 実際に起動/接続してツールを列挙。対象を実行するためサンドボックス推奨 |

@@ -250,6 +250,7 @@ Añade el comando al perfil del shell para habilitarlo en las próximas sesiones
 | `--no-dynamic` | Solo análisis estático; no lanza procesos ni conecta |
 | `--fail-on` | Código de salida distinto de cero en `critical` / `high` / `medium` / `low` |
 | `--timeout` | Tiempo límite del saludo por servidor (por defecto `10s`) |
+| `--client` (`scan`) | Detectar solo las configuraciones de un cliente; `mcprism doctor` muestra los nombres. No se puede combinar con destinos explícitos. |
 | `-i, --interactive` | Recorrer los hallazgos en un TUI |
 | `--transport` | Forzar `http` (Streamable HTTP) o `sse` (heredado) para las URL |
 | `--probe` (`vet`) | Iniciar/conectar de verdad y enumerar herramientas; ejecuta el destino, mejor en un espacio aislado |

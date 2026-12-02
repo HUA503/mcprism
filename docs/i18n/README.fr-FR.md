@@ -250,6 +250,7 @@ Ajoutez la commande à votre profil shell pour l’activer dans les prochaines s
 | `--no-dynamic` | Analyse statique uniquement ; ne lance aucun processus et ne se connecte pas |
 | `--fail-on` | Code de sortie non nul sur `critical` / `high` / `medium` / `low` |
 | `--timeout` | Délai de poignée de main par serveur (défaut `10s`) |
+| `--client` (`scan`) | Découvrir uniquement les configurations d’un client ; `mcprism doctor` en affiche les noms. Incompatible avec des cibles explicites. |
 | `-i, --interactive` | Parcourir les constats dans un TUI |
 | `--transport` | Forcer `http` (Streamable HTTP) ou `sse` (ancien) pour les URL |
 | `--probe` (`vet`) | Lancer/connecter réellement et énumérer les outils ; exécute la cible, préférez un bac à sable |

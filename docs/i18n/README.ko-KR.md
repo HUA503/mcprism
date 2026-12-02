@@ -249,6 +249,7 @@ mcprism profiles --format json  # 프로필 이름과 설명을 JSON으로 출�
 | `--no-dynamic` | 정적 분석만; 프로세스를 시작하지 않고 연결도 안 함 |
 | `--fail-on` | `critical` / `high` / `medium` / `low`에서 0이 아닌 종료 코드 |
 | `--timeout` | 서버별 핸드셰이크 시간 초과(기본 `10s`) |
+| `--client`(`scan`) | 자동 검색할 클라이언트를 하나로 제한합니다. `mcprism doctor`에서 이름을 확인하고, 명시적 대상과 함께 사용할 수 없습니다. |
 | `-i, --interactive` | TUI에서 발견 항목 탐색 |
 | `--transport` | URL에 `http`(Streamable HTTP) 또는 `sse`(레거시) 강제 |
 | `--probe`(`vet`) | 실제로 시작/연결해 도구를 나열. 대상을 실행하므로 샌드박스 권장 |

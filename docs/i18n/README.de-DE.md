@@ -250,6 +250,7 @@ Fügen Sie den Befehl zum Shell-Profil hinzu, damit er in neuen Sitzungen verfü
 | `--no-dynamic` | Nur statische Prüfung; keinen Prozess starten und nicht verbinden |
 | `--fail-on` | Exit-Code ungleich null bei `critical` / `high` / `medium` / `low` |
 | `--timeout` | Handshake-Timeout pro Server (Standard `10s`) |
+| `--client` (`scan`) | Nur die Konfigurationen eines automatisch erkannten Clients prüfen. `mcprism doctor` zeigt die Client-Namen; nicht mit expliziten Zielen kombinierbar. |
 | `-i, --interactive` | Befunde in einem TUI durchgehen |
 | `--transport` | Für URLs `http` (Streamable HTTP) oder `sse` (veraltet) erzwingen |
 | `--probe` (`vet`) | Wirklich starten/verbinden und Tools auflisten; führt das Ziel aus, besser in einer Sandbox |
