@@ -386,7 +386,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 ## 対応クライアントとトランスポート
 
-mcprism は Claude Desktop、Claude Code、Factory Droid、GitHub Copilot CLI、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Continue などが使う JSON/JSONC MCP 設定を読み取り、`mcpServers` オブジェクトと配列の両形式に対応します。3 種類すべての MCP トランスポート（stdio、Streamable HTTP、旧 HTTP+SSE）をサポートします。
+mcprism は Claude Desktop、Claude Code、Factory Droid、Visual Studio、GitHub Copilot CLI、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Continue などが使う JSON/JSONC MCP 設定を読み取り、`mcpServers` オブジェクトと配列の両形式に対応します。3 種類すべての MCP トランスポート（stdio、Streamable HTTP、旧 HTTP+SSE）をサポートします。
 
 LibreChat の `librechat.yaml` にあるトップレベルの `mcpServers` も検出します。stdio、SSE、HTTP（Streamable HTTP を含む）を読み取り、ヘッダーと管理者 API キーのハードコードを検査します。WebSocket はスキップし、`CONFIG_PATH` が URL の場合はダウンロードしません。
 

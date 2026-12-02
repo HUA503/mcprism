@@ -386,7 +386,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 ## Поддерживаемые клиенты и транспорты
 
-mcprism читает конфигурацию MCP в JSON/JSONC, которую используют Claude Desktop, Claude Code, Factory Droid, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue и похожие инструменты, — и как объект `mcpServers`, и как массив. Поддерживаются все три транспорта MCP: stdio, Streamable HTTP и устаревший HTTP+SSE.
+mcprism читает конфигурацию MCP в JSON/JSONC, которую используют Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue и похожие инструменты, — и как объект `mcpServers`, и как массив. Поддерживаются все три транспорта MCP: stdio, Streamable HTTP и устаревший HTTP+SSE.
 
 Также обнаруживается объект `mcpServers` верхнего уровня в `librechat.yaml` для LibreChat. Поддерживаются stdio, SSE и HTTP (включая Streamable HTTP); заголовки и административные API-ключи проверяются на встроенные учётные данные. WebSocket пропускается; URL из `CONFIG_PATH` не загружается.
 

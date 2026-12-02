@@ -165,6 +165,10 @@ func globalCandidates() []candPath {
 
 	// Claude Code（顶层 mcpServers + projects.<path>.mcpServers）
 	add("claude-code", "global", filepath.Join(home, ".claude.json"))
+	if runtime.GOOS == "windows" {
+		// Visual Studio uses a per-user .mcp.json in addition to solution files.
+		add("visual-studio", "global", filepath.Join(home, ".mcp.json"))
+	}
 
 	// Factory Droid stores user MCP servers in ~/.factory/mcp.json.
 	add("factory-droid", "global", filepath.Join(home, ".factory", "mcp.json"))
@@ -652,8 +656,8 @@ func projectCandidates(dir string) []candPath {
 		out = append(out,
 			candPath{filepath.Join(d, "librechat.yaml"), "librechat", "project"},
 			candPath{filepath.Join(d, "mcp-servers.json"), "cherry-studio", "project"},
-			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
 			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},
+			candPath{filepath.Join(d, ".vs", "mcp.json"), "visual-studio", "project"},
 			candPath{filepath.Join(d, ".junie", "mcp", "mcp.json"), "junie", "project"},
 			candPath{filepath.Join(d, ".air", "mcp.json"), "jetbrains-air", "project"},
 			candPath{filepath.Join(d, ".github", "mcp.json"), "github-copilot-cli", "project"},
@@ -690,6 +694,11 @@ func projectCandidates(dir string) []candPath {
 		// folder scope. Its ~/.factory/mcp.json is handled as a user config
 		// above, and must not leak into --project-only discovery.
 		dAbs, _ := filepath.Abs(d)
+		if !sameDirectory(dAbs, home) {
+			// The root .mcp.json may be Visual Studio's global config.
+			// Do not treat a user's home file as a project file in --project-only.
+			out = append(out, candPath{filepath.Join(d, ".mcp.json"), "generic", "project"})
+		}
 		if !sameDirectory(dAbs, home) {
 			out = append(out, candPath{filepath.Join(d, ".factory", "mcp.json"), "factory-droid", "project"})
 		}

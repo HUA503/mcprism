@@ -10,6 +10,8 @@ semantic versioning.
 
 - Auto-discover Factory Droid user and project MCP configs from
   `~/.factory/mcp.json` and `.factory/mcp.json`.
+- Discover Visual Studio's Windows user `.mcp.json` and solution `.vs/mcp.json`
+  server definitions.
 
 ## [0.43.65] - 2026-12-03
 

@@ -385,7 +385,7 @@ JS/TS, Python, Go, Rust 분석은 단순한 로컬 별칭과 명확한 helper �
 
 ## 지원 클라이언트와 전송
 
-mcprism은 Claude Desktop, Claude Code, Factory Droid, GitHub Copilot CLI, Zed, Cursor, VS Code(GitHub Copilot Chat), Windsurf, Cline, Continue 등이 쓰는 JSON/JSONC MCP 구성을 읽고 `mcpServers` 객체와 배열 형식 모두 지원합니다. 세 가지 MCP 전송(stdio, Streamable HTTP, 레거시 HTTP+SSE)을 모두 지원합니다.
+mcprism은 Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code(GitHub Copilot Chat), Windsurf, Cline, Continue 등이 쓰는 JSON/JSONC MCP 구성을 읽고 `mcpServers` 객체와 배열 형식 모두 지원합니다. 세 가지 MCP 전송(stdio, Streamable HTTP, 레거시 HTTP+SSE)을 모두 지원합니다.
 
 LibreChat의 `librechat.yaml` 최상위 `mcpServers`도 검색합니다. stdio, SSE, HTTP(Streamable HTTP 포함)를 읽고 헤더와 관리자 API 키의 하드코딩 여부를 검사합니다. WebSocket은 건너뛰며 `CONFIG_PATH`가 URL이면 다운로드하지 않습니다.
 
