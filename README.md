@@ -389,7 +389,7 @@ command above.
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, ...
+# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
 mcprism scan
 
 # See which MCP configs auto-discovery can find
