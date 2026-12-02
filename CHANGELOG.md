@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Restrict Codex project auto-discovery to `.codex/config.toml`, avoiding
+  unrelated root-level `config.toml` files.
+
 ## [0.43.64] - 2026-12-02
 
 ### Added
