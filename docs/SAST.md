@@ -117,7 +117,9 @@ reported as critical shell execution, while the exec form distinguishes a
 tool-controlled executable from tool-controlled arguments. The low-level
 `loop.subprocess_shell` and `loop.subprocess_exec` methods are checked when the
 event loop comes from `asyncio.get_event_loop()` or
-`asyncio.get_running_loop()`.
+`asyncio.get_running_loop()`. Process checks also cover the standard-library
+`os.exec*`, `os.spawn*`, and `os.posix_spawn*` families, distinguishing
+tool-controlled executable paths from tool-controlled process arguments.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,

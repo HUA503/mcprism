@@ -16,6 +16,8 @@ semantic versioning.
   including shell injection through `asyncio.create_subprocess_shell`.
 - Detect tool-controlled commands passed through Python event-loop subprocess
   methods `loop.subprocess_shell` and `loop.subprocess_exec`.
+- Detect tool-controlled executables and arguments passed to Python's
+  `os.exec*`, `os.spawn*`, and `os.posix_spawn*` APIs.
 
 ### Fixed
 

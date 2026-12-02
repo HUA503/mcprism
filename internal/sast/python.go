@@ -304,6 +304,27 @@ func pythonPositionalArguments(args string) []string {
 	return positional
 }
 
+func pythonOSProcessTargets() []string {
+	return []string{
+		"os.execl", "os.execle", "os.execlp", "os.execlpe",
+		"os.execv", "os.execve", "os.execvp", "os.execvpe",
+		"os.spawnl", "os.spawnle", "os.spawnlp", "os.spawnlpe",
+		"os.spawnv", "os.spawnve", "os.spawnvp", "os.spawnvpe",
+		"os.posix_spawn", "os.posix_spawnp",
+	}
+}
+
+func pythonOSProcessArgumentIndexes(call string) (pathIndex, argsIndex int, ok bool) {
+	switch {
+	case strings.HasPrefix(call, "os.spawn"):
+		return 1, 2, true // mode, file, args...
+	case strings.HasPrefix(call, "os.exec"), strings.HasPrefix(call, "os.posix_spawn"):
+		return 0, 1, true // file/path, args...
+	default:
+		return 0, 0, false
+	}
+}
+
 // pythonHTTPClientReceivers recognizes explicitly constructed HTTP clients;
 // unknown receivers are left alone to avoid treating arbitrary .get() methods
 // as network sinks.
@@ -1280,6 +1301,28 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 		case pyControllable(rest, b.params):
 			out = append(out, issue(path, "MCP801", "Tool input passed into subprocess arguments", SeverityMedium, line, code,
 				"Validate arguments against an allow-list to prevent argument injection."))
+		}
+	}
+	for _, call := range pythonCalls(text, imports, pythonOSProcessTargets()...) {
+		open := call.end - 1
+		close := matchClose(text, open, '(', ')')
+		if close < 0 {
+			continue
+		}
+		args := pythonPositionalArguments(text[open+1 : close])
+		pathIndex, argsIndex, ok := pythonOSProcessArgumentIndexes(call.canonical)
+		if !ok || len(args) <= argsIndex {
+			continue
+		}
+		line := off2line(call.start)
+		code := lineText(b, line)
+		switch {
+		case pyControllable(args[pathIndex], b.params):
+			out = append(out, issue(path, "MCP801", "Tool input chooses an executable", SeverityCritical, line, code,
+				"Fix the executable and validate tool input against an allow-list."))
+		case pyControllable(strings.Join(args[argsIndex:], ","), b.params):
+			out = append(out, issue(path, "MCP801", "Tool input passed into process arguments", SeverityMedium, line, code,
+				"Validate process arguments against an allow-list to prevent argument injection."))
 		}
 	}
 	for receiver := range pythonAsyncioLoopReceivers(text, imports) {
