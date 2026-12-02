@@ -1040,8 +1040,8 @@ func jsParamList(s string) []string {
 }
 
 // extractJSFunctions indexes unambiguous same-file function declarations and
-// block-bodied arrow helpers. Duplicate names are omitted to avoid following an
-// ambiguous call into an unrelated function.
+// arrow helpers with block or concise expression bodies. Duplicate names are
+// omitted to avoid following an ambiguous call into an unrelated function.
 func extractJSFunctions(src string) map[string]handlerBlock {
 	functions := map[string]handlerBlock{}
 	ambiguous := map[string]bool{}
@@ -1078,7 +1078,8 @@ func extractJSFunctions(src string) map[string]handlerBlock {
 	}
 
 	// Parse const/let/var arrow helpers without trying to parse TypeScript's full
-	// type grammar. Only identifier-named, block-bodied functions are indexed.
+	// type grammar. Only identifier-named helpers with a simple, statically
+	// bounded body are indexed.
 	arrowHead := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=`)
 	for _, m := range arrowHead.FindAllStringSubmatchIndex(structure, -1) {
 		name := masked[m[2]:m[3]]
@@ -1122,16 +1123,84 @@ func extractJSFunctions(src string) map[string]handlerBlock {
 		for bodyOpen < len(masked) && (masked[bodyOpen] == ' ' || masked[bodyOpen] == '\t' || masked[bodyOpen] == '\r' || masked[bodyOpen] == '\n') {
 			bodyOpen++
 		}
-		if bodyOpen >= len(masked) || masked[bodyOpen] != '{' {
+		if bodyOpen >= len(masked) {
 			continue
 		}
-		bodyClose := matchClose(masked, bodyOpen, '{', '}')
-		if bodyClose < 0 {
+		if masked[bodyOpen] == '{' {
+			bodyClose := matchClose(masked, bodyOpen, '{', '}')
+			if bodyClose < 0 {
+				continue
+			}
+			add(name, params, bodyOpen+1, bodyClose)
 			continue
 		}
-		add(name, params, bodyOpen+1, bodyClose)
+		bodyEnd := jsArrowExpressionEnd(masked, bodyOpen)
+		if bodyEnd <= bodyOpen || strings.TrimSpace(masked[bodyOpen:bodyEnd]) == "" {
+			continue
+		}
+		line := strings.Count(src[:bodyOpen], "\n") + 1
+		body := strings.TrimSpace(src[bodyOpen:bodyEnd])
+		if name == "" || ambiguous[name] {
+			continue
+		}
+		if _, exists := functions[name]; exists {
+			delete(functions, name)
+			ambiguous[name] = true
+			continue
+		}
+		functions[name] = handlerBlock{
+			name: name, params: params, jsParams: append([]string(nil), params...),
+			lines: []srcLine{{num: line, text: "return " + body}},
+		}
 	}
 	return functions
+}
+
+// jsArrowExpressionEnd finds the end of a concise arrow body. Delimiters inside
+// calls, arrays, objects and parenthesized expressions do not terminate it.
+// Newlines and statement/list delimiters at depth zero keep the analysis local
+// to a single expression instead of swallowing neighboring declarations.
+func jsArrowExpressionEnd(structure string, start int) int {
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	for i := start; i < len(structure); i++ {
+		switch structure[i] {
+		case '(', '[', '{':
+			switch structure[i] {
+			case '(':
+				parenDepth++
+			case '[':
+				bracketDepth++
+			case '{':
+				braceDepth++
+			}
+		case ')':
+			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+				return i
+			}
+			parenDepth--
+		case ']':
+			if bracketDepth == 0 && parenDepth == 0 && braceDepth == 0 {
+				return i
+			}
+			bracketDepth--
+		case '}':
+			if braceDepth == 0 && parenDepth == 0 && bracketDepth == 0 {
+				return i
+			}
+			braceDepth--
+		case ';', ',', '\n', '\r':
+			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+				return i
+			}
+		}
+		if parenDepth < 0 || bracketDepth < 0 || braceDepth < 0 {
+			return -1
+		}
+	}
+	if parenDepth != 0 || bracketDepth != 0 || braceDepth != 0 {
+		return -1
+	}
+	return len(structure)
 }
 
 func isJSIdentByte(b byte) bool {

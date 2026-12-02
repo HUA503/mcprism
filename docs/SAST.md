@@ -243,6 +243,8 @@ JS/TS follows named, namespace and default ES imports, destructured CommonJS
 `require()` imports, and direct named calls through a statically required
 CommonJS module object when they reference exported helpers from relative
 modules under the scan root. It continues through helper calls in those modules.
+Same-file and imported helpers may use either block bodies or concise
+single-expression arrow bodies, such as `const run = (input) => execSync(input)`.
 Single-file scans use the file's parent directory as the root. Python and JS/TS
 cross-module traversal is bounded by eight imports deep, 64 source files and
 16 MiB of source per analyzed entry file. Rust recognizes the official `rmcp` `#[tool]` macro and

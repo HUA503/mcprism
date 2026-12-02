@@ -15,6 +15,11 @@ semantic versioning.
 - Attach a portable signed provenance bundle to each release so users can
   verify downloaded artifacts without querying the GitHub attestations API.
 
+### Improved
+
+- Follow JavaScript/TypeScript concise arrow helpers during bounded taint
+  analysis, including helpers imported from local modules.
+
 ## [0.43.63] - 2026-12-02
 
 ### Added
