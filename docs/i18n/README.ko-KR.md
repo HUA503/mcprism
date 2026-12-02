@@ -393,7 +393,7 @@ Continue YAML은 `~/.continue/config.yaml`에서, 서버 JSON/JSONC 및 YAML 파
 Goose의 YAML MCP 확장도 `extensions` 키에서 검색합니다. macOS/Linux 경로는 `~/.config/goose/config.yaml`, Windows 경로는 `%APPDATA%/Block/goose/config/config.yaml`입니다. Linux에서는 `XDG_CONFIG_HOME`으로 기본 디렉터리를 바꿀 수 있습니다.
 
 Codex MCP TOML 설정도 지원합니다. 전역 설정은 `$CODEX_HOME/config.toml`(미설정 시 `~/.codex/config.toml`)을 검색하고, 프로젝트 설정은 `.codex/config.toml`과 `config.toml`을 검색합니다.
-시스템 설정도 확인합니다. Unix에서는 `/etc/codex/config.toml`, Windows에서는 `%ProgramData%/OpenAI/Codex/config.toml`을 검색합니다. Codex와 ChatGPT 데스크톱 앱에 설치된 플러그인에 포함된 MCP 서버도 `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`(또는 `~/.codex/plugins/cache/...`)에서 검색합니다. `mcp.json`이 없을 때만 이전 형식인 `.mcp.json`을 사용합니다. LM Studio는 macOS/Linux에서 `~/.lmstudio/mcp.json`, Windows에서 `%USERPROFILE%/.lmstudio/mcp.json`을 사용합니다.
+시스템 설정도 확인합니다. Unix에서는 `/etc/codex/config.toml`, Windows에서는 `%ProgramData%/OpenAI/Codex/config.toml`을 검색합니다. Codex와 ChatGPT 데스크톱 앱에 설치된 플러그인에 포함된 MCP 서버도 `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`(또는 `~/.codex/plugins/cache/...`)에서 검색합니다. `mcp.json`이 없을 때만 이전 형식인 `.mcp.json`을 사용합니다. LM Studio는 macOS/Linux에서 `~/.lmstudio/mcp.json`, Windows에서 `%USERPROFILE%/.lmstudio/mcp.json`을 사용합니다. AnythingLLM Desktop은 저장소 디렉터리의 `plugins/anythingllm_mcp_servers.json`을 사용합니다. macOS는 `~/Library/Application Support/anythingllm-desktop/storage`, Linux는 `~/.config/anythingllm-desktop/storage`, Windows는 `%APPDATA%/anythingllm-desktop/storage`입니다.
 
 
 Gemini CLI 사용자 설정(`~/.gemini/settings.json`), 프로젝트 설정(`.gemini/settings.json`), 시스템 설정도 자동으로 검색합니다.

@@ -813,7 +813,7 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 
 mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Claude Desktop, Claude Code,
 GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
-LM Studio, VS Code (GitHub Copilot Chat), Windsurf,
+LM Studio, AnythingLLM Desktop, VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global
 `~/.aws/amazonq/agents/default.json` and project `.amazonq/default.json`
@@ -850,6 +850,10 @@ MCP servers in `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.j
 is absent.
 LM Studio uses the user-level `~/.lmstudio/mcp.json` on macOS and Linux and
 `%USERPROFILE%/.lmstudio/mcp.json` on Windows.
+AnythingLLM Desktop uses `plugins/anythingllm_mcp_servers.json` in its storage
+directory: `~/Library/Application Support/anythingllm-desktop/storage` on
+macOS, `~/.config/anythingllm-desktop/storage` on Linux, and
+`%APPDATA%/anythingllm-desktop/storage` on Windows.
 
 Gemini CLI discovery also checks system defaults and settings. The paths are
 `/etc/gemini-cli/system-defaults.json` and `/etc/gemini-cli/settings.json` on

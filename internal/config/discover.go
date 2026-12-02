@@ -142,6 +142,13 @@ func globalCandidates() []candPath {
 	// LM Studio follows Cursor's mcp.json format in its user data directory.
 	add("lm-studio", "global", filepath.Join(home, ".lmstudio", "mcp.json"))
 
+	// AnythingLLM Desktop stores its MCP config under the application storage directory.
+	anythingLLMStorage := filepath.Join(cfgDir, "anythingllm-desktop", "storage")
+	if runtime.GOOS == "darwin" {
+		anythingLLMStorage = filepath.Join(home, "Library", "Application Support", "anythingllm-desktop", "storage")
+	}
+	add("anythingllm", "global", filepath.Join(anythingLLMStorage, "plugins", "anythingllm_mcp_servers.json"))
+
 	// Windsurf
 	add("windsurf", "global", filepath.Join(home, ".codeium", "windsurf", "mcp_config.json"))
 

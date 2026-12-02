@@ -12,6 +12,8 @@ semantic versioning.
   including portable `mcp.json` and the legacy `.mcp.json` format.
 - Auto-discover LM Studio MCP servers from its user-level `mcp.json` on
   Windows, macOS, and Linux.
+- Auto-discover AnythingLLM Desktop MCP servers from its application storage
+  directory on Windows, macOS, and Linux.
 
 ## [0.43.62] - 2026-12-01
 
