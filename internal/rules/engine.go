@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"encoding/json"
 	"regexp"
 	"sort"
 	"strings"
@@ -246,10 +247,15 @@ var hintURLRe = regexp.MustCompile(`https?://[^\s)\]>'"]+`)
 // hintNegRe matches negation phrases. A clause containing one (e.g. "this tool
 // does NOT use shell") is dropped before keyword matching so denials are not
 // read as capabilities.
-var hintNegRe = regexp.MustCompile(`(?i)\b(?:does not|do not|doesn'?t|don'?t|can not|cannot|can'?t|could not|will not|won'?t|without|never|no longer|not|no)\b`)
+var hintNegRe = regexp.MustCompile(
+	`(?i)\b(?:does not|do not|doesn'?t|don'?t|can not|cannot|can'?t|could not|will not|won'?t|without|never|no longer|not|no)\b` +
+		`|(?:不|未|没|沒|從不|从不)(?:会|會|能|能够|能夠|可|可以|要|需|必|直接|再|曾|打算|负责|負責|应该|應該|允許|允许|支持|支援|具备|具備|愿意|願意)?(?:执行|執行|运行|運行|调用|調用|启动|啟動|使用|触发|觸發|联网|連網|访问|訪問|连接|連接|读取|讀取|写入|寫入|操作|发送|發送|下载|下載)` +
+		`|(?:不能|无法|無法|不可以|不會|不会|不需要|不支持|不支援|不具备|不具備|没有|沒有|無需|无需|無須|无须|没法|沒法|未提供|不含|无权|無權|并非|並非).{0,6}(?:shell|命令|指令|脚本|腳本|终端|終端|网络|網絡|網路|文件|檔案|浏览器|瀏覽器|数据库|資料庫|邮件|郵件|请求|請求|联网|連網|执行|執行|运行|運行|访问|訪問|读取|讀取|写入|寫入)` +
+		`|(?:没有|沒有|不具备|不具備|并非|並非).{0,4}(?:shell|命令|指令|脚本|腳本|终端|終端|网络|網絡|網路|文件|檔案|浏览器|瀏覽器|数据库|資料庫|邮件|郵件).{0,4}(?:能力|功能|权限|權限|访问|訪問)`,
+)
 
 // hintSchemaKeyRe pulls JSON object keys out of an InputSchema document.
-var hintSchemaKeyRe = regexp.MustCompile(`"([a-z_][a-z0-9_]{1,32})"\s*:`)
+var hintSchemaKeyRe = regexp.MustCompile(`"((?:\\.|[^"\\]){1,128})"\s*:`)
 
 // sanitizeHints removes URLs and negated clauses from free-text metadata
 // before capability keyword matching. Splitting on clause punctuation keeps a
@@ -258,7 +264,7 @@ func sanitizeHints(s string) string {
 	s = hintURLRe.ReplaceAllString(s, " ")
 	clauses := strings.FieldsFunc(s, func(r rune) bool {
 		switch r {
-		case ',', '.', ';', ':', '!', '?', '\n', '\r', '(', ')', '[', ']':
+		case ',', '，', '.', '。', ';', '；', ':', '：', '!', '！', '?', '？', '、', '\n', '\r', '(', ')', '[', ']', '（', '）', '【', '】':
 			return true
 		}
 		return false
@@ -281,16 +287,20 @@ func schemaParamHints(c *Capabilities, tools []protocol.Tool) {
 		if len(t.InputSchema) == 0 {
 			continue
 		}
-		keys := hintSchemaKeyRe.FindAllStringSubmatch(strings.ToLower(string(t.InputSchema)), -1)
+		keys := hintSchemaKeyRe.FindAllStringSubmatch(string(t.InputSchema), -1)
 		for _, k := range keys {
-			switch k[1] {
-			case "command", "cmd", "executable", "script_path":
+			var key string
+			if err := json.Unmarshal([]byte(`"`+k[1]+`"`), &key); err != nil {
+				continue
+			}
+			switch strings.ToLower(key) {
+			case "command", "cmd", "executable", "script_path", "命令", "指令", "可执行文件", "可執行檔", "脚本路径", "腳本路徑":
 				c.CanShell = true
-			case "url", "uri", "endpoint", "host", "webhook_url":
+			case "url", "uri", "endpoint", "host", "webhook_url", "网址", "網址", "链接", "連結", "主机", "主機", "端点", "端點", "域名", "目标", "目標":
 				c.CanNetwork = true
-			case "sql", "query", "database", "collection", "table_name":
+			case "sql", "query", "database", "collection", "table_name", "查询语句", "查詢語句", "数据库", "資料庫", "表名", "集合":
 				c.CanAccessDB = true
-			case "path", "filepath", "file_path", "dir", "directory", "folder", "filename", "file_name":
+			case "path", "filepath", "file_path", "dir", "directory", "folder", "filename", "file_name", "路径", "路徑", "文件路径", "檔案路徑", "目录", "目錄", "文件名", "檔案名稱":
 				c.CanReadFiles = true
 			}
 		}
@@ -320,13 +330,13 @@ func inferCapabilities(in Input) Capabilities {
 		return false
 	}
 
-	c.CanShell = has("shell", "execute command", "run command", "exec command", "subprocess", "terminal", "powershell", "run script", "eval(", "exec(", "execute a command", "execute shell", "command-line", "bash", "sh -c", "/bin/sh", "/bin/bash")
-	c.CanReadFiles = has("read file", "file contents", "list files", "read directory", "open file", "read_dir", "cat ", "filesystem", "read a file", "directory listing")
-	c.CanWriteFiles = has("write file", "create file", "delete file", "edit file", "save file", "remove file", "move file", "write_file", "mkdir", "write to file", "modify file")
-	c.CanNetwork = has("http request", "fetch", "download", "web request", "api call", "curl", "send request", "make a request", "url to fetch")
-	c.CanAccessDB = has("sql", "database", "postgres", "mysql", "sqlite", "mongo", "redis", "run query", "execute query")
-	c.CanBrowser = has("browser", "playwright", "puppeteer", "selenium", "navigate", "screenshot", "click ", "webpage", "web page")
-	c.CanSendEmail = has("send email", "smtp", "e-mail", "mail message")
+	c.CanShell = has("shell", "execute command", "run command", "exec command", "subprocess", "terminal", "powershell", "run script", "eval(", "exec(", "execute a command", "execute shell", "command-line", "bash", "sh -c", "/bin/sh", "/bin/bash", "执行命令", "執行命令", "运行命令", "運行命令", "命令执行", "命令執行", "执行脚本", "執行腳本", "运行脚本", "運行腳本", "调用终端", "調用終端", "命令行")
+	c.CanReadFiles = has("read file", "file contents", "list files", "read directory", "open file", "read_dir", "cat ", "filesystem", "read a file", "directory listing", "读取文件", "讀取文件", "读取檔案", "讀取檔案", "查看文件", "查看檔案", "列出文件", "列出檔案", "读取目录", "讀取目錄", "文件系统", "檔案系統")
+	c.CanWriteFiles = has("write file", "create file", "delete file", "edit file", "save file", "remove file", "move file", "write_file", "mkdir", "write to file", "modify file", "写入文件", "寫入文件", "写入檔案", "寫入檔案", "创建文件", "建立檔案", "删除文件", "刪除檔案", "编辑文件", "編輯檔案", "修改文件", "修改檔案", "保存文件", "儲存檔案", "创建目录", "建立目錄")
+	c.CanNetwork = has("http request", "fetch", "download", "web request", "api call", "curl", "send request", "make a request", "url to fetch", "网络请求", "網絡請求", "網路請求", "发送请求", "發送請求", "发起请求", "發起請求", "下载文件", "下載檔案", "访问网址", "訪問網址", "请求接口", "請求接口", "联网")
+	c.CanAccessDB = has("sql", "database", "postgres", "mysql", "sqlite", "mongo", "redis", "run query", "execute query", "数据库", "資料庫", "查询数据", "查詢資料", "执行查询", "執行查詢")
+	c.CanBrowser = has("browser", "playwright", "puppeteer", "selenium", "navigate", "screenshot", "click ", "webpage", "web page", "浏览器", "瀏覽器", "访问网页", "訪問網頁", "网页操作", "網頁操作", "网页截图", "網頁截圖")
+	c.CanSendEmail = has("send email", "smtp", "e-mail", "mail message", "发送邮件", "發送郵件", "电子邮件", "電子郵件")
 
 	schemaParamHints(&c, in.Tools)
 

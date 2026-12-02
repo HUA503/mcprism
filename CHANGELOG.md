@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Added
 
+- Recognize common Simplified and Traditional Chinese tool descriptions and
+  schema parameter names when inferring capabilities and command/URL/path risk.
 - Add `mcprism rules --format json` for scripts and integrations that consume
   the built-in rule catalog.
 - Add `mcprism profiles --format json` for machine-readable built-in profile

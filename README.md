@@ -791,7 +791,8 @@ analyzer and manual review. Rule details and more examples are in
   checks cover resource and prompt-template metadata.
 - Free-form schema parameters. A live server with no source available is
   checked by parameter name for command, URL (SSRF) and path risk when the
-  parameter accepts any string.
+  parameter accepts any string. Common Simplified and Traditional Chinese
+  descriptions and parameter names are recognized alongside English.
 - Dangerous capability combinations, such as shell plus network, file read
   plus network, or file write plus shell.
 - Network targets. Cloud metadata endpoints (`169.254.169.254`) and

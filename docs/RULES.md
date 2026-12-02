@@ -44,6 +44,11 @@ disabled, reweighted or suppressed through policy; see POLICIES.md.
 | MCP305 | MCP02 | Medium | Free-form URL parameter (SSRF) in a connected tool's InputSchema |
 | MCP306 | MCP02 | Medium | Free-form path parameter in a connected tool's InputSchema |
 
+Capability hints and risky schema parameter names also recognize common
+Simplified and Traditional Chinese terms. This remains heuristic matching;
+unlisted phrasing may be missed, and descriptions should not be treated as
+proof of the server's implementation.
+
 ## Supply chain
 
 | Rule | OWASP | Default | What it detects |

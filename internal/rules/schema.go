@@ -92,9 +92,9 @@ func schemaHeuristicRules(in Input) []Finding {
 }
 
 var (
-	commandParamKeywords = []string{"command", "cmd", "exec", "program", "script", "shell"}
-	urlParamKeywords     = []string{"url", "uri", "host", "endpoint", "domain", "webhook", "link", "site", "target"}
-	pathParamKeywords    = []string{"path", "file", "dir", "folder"}
+	commandParamKeywords = []string{"command", "cmd", "exec", "program", "script", "shell", "命令", "指令", "程序", "脚本", "腳本"}
+	urlParamKeywords     = []string{"url", "uri", "host", "endpoint", "domain", "webhook", "link", "site", "target", "网址", "網址", "链接", "連結", "主机", "主機", "域名", "端点", "端點"}
+	pathParamKeywords    = []string{"path", "file", "dir", "folder", "路径", "路徑", "文件", "檔案", "目录", "目錄", "文件夹", "資料夾"}
 )
 
 // splitParamName breaks a parameter name into lowercase words at underscores,
@@ -125,9 +125,18 @@ func splitParamName(s string) []string {
 func nameMatches(words, keywords []string) bool {
 	for _, w := range words {
 		for _, k := range keywords {
-			if w == k || strings.HasPrefix(w, k) {
+			if w == k || strings.HasPrefix(w, k) || (containsHan(k) && strings.Contains(w, k)) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+func containsHan(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Han, r) {
+			return true
 		}
 	}
 	return false

@@ -66,11 +66,14 @@ func capabilityRules(in Input, c Capabilities) []Finding {
 }
 
 func toolRunsArbitraryCommand(t protocol.Tool) bool {
-	text := strings.ToLower(t.Name + " " + t.Description)
+	text := sanitizeHints(strings.ToLower(t.Name + " " + t.Description))
 	words := []string{
 		"run command", "execute command", "shell command", "execute a command",
 		"run shell", "execute shell", "run a shell", "subprocess", "terminal",
 		"bash -c", "command line", "exec command",
+		"执行命令", "執行命令", "运行命令", "運行命令", "执行任意命令",
+		"執行任意命令", "运行任意命令", "運行任意命令", "命令执行", "命令執行",
+		"执行脚本", "執行腳本", "运行脚本", "運行腳本", "调用终端", "調用終端",
 	}
 	hits := false
 	for _, w := range words {
@@ -85,6 +88,10 @@ func toolRunsArbitraryCommand(t protocol.Tool) bool {
 	schema := strings.ToLower(string(t.InputSchema))
 	if strings.TrimSpace(schema) == "" || schema == "null" {
 		return true // 无 schema 却声称执行命令
+	}
+	if strings.Contains(schema, `"命令"`) || strings.Contains(schema, `"指令"`) ||
+		strings.Contains(schema, `"脚本"`) || strings.Contains(schema, `"腳本"`) {
+		return true
 	}
 	return strings.Contains(schema, "command") || strings.Contains(schema, "\"cmd\"") || strings.Contains(schema, "script")
 }
