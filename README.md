@@ -1153,8 +1153,9 @@ so only run servers you trust.
 ## Community and support
 
 Ask usage questions, share workflows, or discuss ideas in
-[GitHub Discussions](https://github.com/HUA503/mcprism/discussions). For
-reproducible bugs or detection feedback, use the
+[GitHub Discussions](https://github.com/HUA503/mcprism/discussions); start with
+the [bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263)
+if you are new. For reproducible bugs or detection feedback, use the
 [issue forms](https://github.com/HUA503/mcprism/issues/new/choose). Report
 security vulnerabilities in mcprism privately using [SECURITY.md](SECURITY.md).
 Please remove credentials, private URLs, and sensitive paths before sharing

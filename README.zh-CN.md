@@ -775,7 +775,8 @@ flowchart TD
 ## 社区与支持
 
 使用问题、工作流分享或功能想法欢迎发到
-[GitHub Discussions](https://github.com/HUA503/mcprism/discussions)，可以用中文或英文交流。
+[GitHub Discussions](https://github.com/HUA503/mcprism/discussions)，可以用中文或英文交流；
+新用户可先看[双语入门帖](https://github.com/HUA503/mcprism/discussions/263)。
 可复现的缺陷或检测规则误报/漏报请使用[问题表单](https://github.com/HUA503/mcprism/issues/new/choose)。
 若发现 mcprism 本身的安全漏洞，请按照 [SECURITY.md](SECURITY.md) 私下报告。
 分享示例前请删除凭据、私有 URL 和敏感路径。

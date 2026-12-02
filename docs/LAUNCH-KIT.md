@@ -253,7 +253,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| GitHub Discussions | Enabled Dec 2, 2026 | README links in English and Simplified Chinese invite usage questions, workflow examples, and feature ideas; keep bug and private security reports in their dedicated forms. | Community |
+| [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) provides install, safe demo and feedback links; keep bugs and security reports in their dedicated forms. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | `npx mcprism@latest demo` is available. `NPM_PUBLISH=true` is enabled; the next stable release will publish through GitHub Actions OIDC. | Distribution |
 | WinGet | Initial PR #494059 open; author CLA and Microsoft review pending | The PR branch now contains v0.43.62 x64 and ARM64 manifests with English and Simplified Chinese metadata. Do not advertise `winget install` until the PR is accepted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |

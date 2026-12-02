@@ -48,7 +48,9 @@ The standalone Go binary and package-manager options are documented in the
 security reporting, see [GitHub](https://github.com/HUA503/mcprism).
 
 For usage questions, workflows, or feature ideas, visit
-[GitHub Discussions](https://github.com/HUA503/mcprism/discussions). Report
-reproducible bugs through the [issue forms](https://github.com/HUA503/mcprism/issues/new/choose);
+[GitHub Discussions](https://github.com/HUA503/mcprism/discussions) or start with
+the [getting-started thread](https://github.com/HUA503/mcprism/discussions/263).
+Report reproducible bugs through the
+[issue forms](https://github.com/HUA503/mcprism/issues/new/choose);
 report security vulnerabilities privately using the
 [security instructions](https://github.com/HUA503/mcprism/blob/main/SECURITY.md).
