@@ -13,7 +13,7 @@ Si vous utilisez des serveurs MCP avec Claude, Cursor, VS Code ou un autre clien
 mcprism est un scanner de sécurité pour les serveurs [Model Context Protocol](https://modelcontextprotocol.io/). Il examine un serveur sous trois angles :
 
 1. **Configuration** — la façon dont un client le lance ou y accède : paquets épinglés à une version, transport en clair, identifiants dans la configuration, cibles vers les métadonnées cloud et les réseaux privés.
-2. **Code source** — quand l'implémentation est sur le disque, il lit les gestionnaires d'outils JS/TS/Python/Go/Rust et suit les arguments contrôlables par un agent jusqu'à des points de sortie dangereux : exécution de processus, requêtes sortantes (SSRF) et chemins de fichiers, ainsi qu'eval, la désérialisation dangereuse et les secrets codés en dur.
+2. **Code source** — quand l'implémentation est sur le disque, il lit les gestionnaires d'outils JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# et suit les arguments contrôlables par un agent jusqu'à des points de sortie dangereux : exécution de processus, requêtes sortantes (SSRF) et chemins de fichiers, ainsi qu'eval, la désérialisation dangereuse et les secrets codés en dur.
 3. **Exécution** — il effectue la poignée de main MCP pour lister les outils, ressources et invites, et vérifie l'empoisonnement des métadonnées d'outils. Il n'appelle jamais un outil.
 
 Chaque serveur reçoit des constats, un score de 0 à 100 et une note de A à F. mcprism est un binaire Go unique sans dépendance d'exécution. Les analyses locales de configuration et de code source fonctionnent hors ligne ; les commandes Registry récupèrent des métadonnées publiques depuis le MCP Registry officiel.
@@ -103,7 +103,7 @@ mcprism vet server.py            # vérifier un fichier
 ## Fonctions
 
 - Un seul binaire. Pas d'installation Python ou Node, pas de clé d'API LLM, pas de compte.
-- Vérifications statique, source et en direct. Il lit la configuration, examine le source JS/TS/Python/Go/Rust quand une arborescence est présente, et effectue la poignée de main MCP pour lister les outils, ressources et invites. Il n'appelle jamais un outil.
+- Vérifications statique, source et en direct. Il lit la configuration, examine le source JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# quand une arborescence est présente, et effectue la poignée de main MCP pour lister les outils, ressources et invites. Il n'appelle jamais un outil.
 - Politique sous forme de code. Activez/désactivez des règles, changez les sévérités, autorisez ou refusez des paquets, commandes et domaines, et exigez l'isolation réseau. Les profils intégrés offrent les bases `default`, `strict` et `ci`.
 - Registre des risques acceptés. Supprimez des constats avec une raison et une date d'expiration. Les éléments supprimés restent visibles dans le rapport et reviennent à expiration.
 - Verrouillage de l’inventaire des capacités MCP. Il conserve les empreintes SHA-256 des définitions approuvées des tools, resources, resource templates et prompts ; toute modification fait échouer la vérification. Le verrou conserve les noms et des identifiants opaques de ressources, jamais les métadonnées brutes ni les URI de ressources. L’enregistrement et la vérification se connectent au serveur pour énumérer les capacités, sans appeler d’outil.
@@ -308,6 +308,7 @@ Il reconnaît les SDK et frameworks courants :
 
 - JavaScript/TypeScript : le `McpServer` de `@modelcontextprotocol/sdk`, le `Server.setRequestHandler` bas niveau et les inscriptions `.tool(...)`.
 - Python : le décorateur `@mcp.tool()` de `FastMCP` et le gestionnaire `call_tool` bas niveau.
+- Les points d’entrée MCP de Go et Rust, ainsi que ceux des SDK officiels de Kotlin, Swift, Java et C#, sont également reconnus ; la couverture varie selon le langage. Consultez le [guide SAST](../SAST.md) pour connaître les détails et les limites.
 
 Pour chaque outil, il considère les arguments du gestionnaire comme contrôlés par un attaquant et applique une analyse heuristique pour les suivre jusqu'à un point de sortie. Les constats nomment le fichier et la ligne, montrent le code et expliquent comment corriger :
 
@@ -364,7 +365,7 @@ Le moteur est fondé sur des motifs avec un suivi borné de propagation et sans 
 - Cibles réseau. Points de métadonnées cloud (`169.254.169.254`) et plages privées/boucle locale.
 - Risque de chaîne d'approvisionnement : paquets non épinglés, noms de type typosquat et code exécuté directement depuis une URL distante.
 - Violations de politique : paquets/commandes/domaines refusés et isolation réseau rompue.
-- Défauts de code source dans les gestionnaires JS/TS/Python/Go/Rust : arguments d'outils atteignant des points de commande, réseau et fichier, eval/exec, désérialisation dangereuse et secrets codés en dur. Voir [Revue de code source](#revue-de-code-source-sast).
+- Défauts de code source dans les gestionnaires JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# : arguments d'outils atteignant des points de commande, réseau et fichier, eval/exec, désérialisation dangereuse et secrets codés en dur. Voir [Revue de code source](#revue-de-code-source-sast).
 - La prise en charge de Rust se limite aux méthodes officielles `rmcp #[tool]` et aux contrôles de processus, d’URL `reqwest`, de fichiers et de secrets.
 - Collisions de noms d'outils entre serveurs et échecs de connexion classifiés (DNS / TLS / refus / délai / commande absente).
 

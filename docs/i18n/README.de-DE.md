@@ -13,7 +13,7 @@ Wenn Sie MCP-Server mit Claude, Cursor, VS Code oder einem anderen KI-Client nut
 mcprism ist ein Sicherheits-Scanner für [Model Context Protocol](https://modelcontextprotocol.io/)-Server. Er betrachtet einen Server aus drei Blickwinkeln:
 
 1. **Konfiguration** — wie ein Client ihn startet oder verbindet: versionsfixierte Pakete, unverschlüsselte Übertragung, Anmeldedaten in der Konfiguration sowie Ziele auf Cloud-Metadaten und private Netzwerke.
-2. **Quellcode** — liegt die Implementierung auf der Platte, liest er JS/TS/Python/Go/Rust-Tool-Handler und verfolgt von einem Agenten steuerbare Argumente bis zu gefährlichen Senken: Prozessausführung, ausgehende Anfragen (SSRF) und Dateisystempfade, außerdem eval, unsichere Deserialisierung und fest codierte Geheimnisse.
+2. **Quellcode** — liegt die Implementierung auf der Platte, liest er JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#-Tool-Handler und verfolgt von einem Agenten steuerbare Argumente bis zu gefährlichen Senken: Prozessausführung, ausgehende Anfragen (SSRF) und Dateisystempfade, außerdem eval, unsichere Deserialisierung und fest codierte Geheimnisse.
 3. **Laufzeit** — er führt den MCP-Handshake durch, listet Tools, Ressourcen und Prompts auf und prüft das Poisoning der Tool-Metadaten. Er ruft nie ein Tool auf.
 
 Jeder Server erhält Befunde, eine Punktzahl von 0 bis 100 und eine Note von A bis F. mcprism ist eine einzelne Go-Binärdatei ohne Laufzeitabhängigkeiten. Lokale Konfigurations- und Quellcodeprüfungen laufen offline; Registry-Befehle rufen öffentliche Metadaten aus der offiziellen MCP Registry ab.
@@ -103,7 +103,7 @@ mcprism vet server.py            # eine Datei prüfen
 ## Funktionen
 
 - Eine einzelne Binärdatei. Kein Python- oder Node-Setup, kein LLM-API-Schlüssel, kein Konto.
-- Statische, Quell- und Live-Prüfung. Liest die Konfiguration, prüft JS/TS/Python/Go/Rust-Quellcode, wenn ein Checkout vorhanden ist, und führt den MCP-Handshake durch, um Tools, Ressourcen und Prompts aufzulisten. Er ruft nie ein Tool auf.
+- Statische, Quell- und Live-Prüfung. Liest die Konfiguration, prüft JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#-Quellcode, wenn ein Checkout vorhanden ist, und führt den MCP-Handshake durch, um Tools, Ressourcen und Prompts aufzulisten. Er ruft nie ein Tool auf.
 - Policy als Code. Regeln ein-/ausschalten, Schweregrade ändern, Pakete/Befehle/Domains erlauben oder ablehnen und Netzwerkisolation verlangen. Die eingebauten Profile bieten die Baselines `default`, `strict` und `ci`.
 - Risikoakzeptanz-Register. Befunde mit Grund und Ablaufdatum unterdrücken. Unterdrückte Einträge bleiben im Bericht sichtbar und kehren nach Ablauf zurück.
 - MCP-Fähigkeiten sperren. Speichert SHA-256-Fingerprints geprüfter Definitionen für tools, resources, resource templates und prompts; Änderungen lassen die Prüfung fehlschlagen. Die Sperrdatei enthält Namen und undurchsichtige Ressourcen-IDs, aber keine Rohmetadaten oder Ressourcen-URIs. Speichern und Prüfen verbinden sich zum Auflisten der Fähigkeiten mit dem Server, rufen aber kein Tool auf.
@@ -308,6 +308,7 @@ Er erkennt gängige SDKs und Frameworks:
 
 - JavaScript/TypeScript: den `McpServer` des `@modelcontextprotocol/sdk`, das niedrigstufige `Server.setRequestHandler` und verschiedene `.tool(...)`-Registrierungen.
 - Python: den `@mcp.tool()`-Dekorator von `FastMCP` und den niedrigstufigen `call_tool`-Handler.
+- Zusätzlich werden MCP-Einstiegspunkte für Go und Rust sowie offizielle SDK-Einstiegspunkte für Kotlin, Swift, Java und C# erkannt; der Umfang variiert je Sprache. Genaue Unterstützung und Grenzen stehen im [SAST-Leitfaden](../SAST.md).
 
 Für jedes Tool behandelt er die Handler-Argumente als von einem Angreifer steuerbar und verfolgt sie mit heuristischer Analyse bis zu einer Senke. Befunde nennen Datei und Zeile, zeigen den Code und erklären die Korrektur:
 
@@ -364,7 +365,7 @@ Die Engine arbeitet musterbasiert mit einer Ebene Taint-Verfolgung und ohne Drit
 - Netzwerkziele. Cloud-Metadaten-Endpunkte (`169.254.169.254`) und private/Loopback-Bereiche.
 - Lieferkettenrisiken: nicht fixierte Pakete, typosquat-ähnliche Namen und Code, der direkt von einer Remote-URL ausgeführt wird.
 - Policy-Verstöße: abgelehnte Pakete/Befehle/Domains und verletzte Netzwerkisolation.
-- Quellcode-Fehler in JS/TS/Python/Go/Rust-Handlern: Tool-Argumente, die Befehls-, Netzwerk- und Dateisenken erreichen, eval/exec, unsichere Deserialisierung und fest codierte Geheimnisse. Siehe [Quellcode-Prüfung](#quellcode-prüfung-sast).
+- Quellcode-Fehler in JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#-Handlern: Tool-Argumente, die Befehls-, Netzwerk- und Dateisenken erreichen, eval/exec, unsichere Deserialisierung und fest codierte Geheimnisse. Siehe [Quellcode-Prüfung](#quellcode-prüfung-sast).
 - Rust-Unterstützung ist auf offizielle `rmcp #[tool]`-Methoden sowie Prozess-, `reqwest`-URL-, Dateisystem- und Geheimnisprüfungen beschränkt.
 - Tool-Namenskollisionen zwischen Servern und klassifizierte Verbindungsfehler (DNS / TLS / abgelehnt / Timeout / kein Befehl).
 
