@@ -148,7 +148,7 @@ mcprism inventory verify mcp.json \
           <div>
             <p class="eyebrow">No MCP setup required</p>
             <h2>Try an offline scan in two commands.</h2>
-            <p>The built-in demo uses fixed examples. It runs offline, needs no MCP client or Node.js, never reads your client configs, and never starts a server.</p>
+            <p>The built-in demo uses fixed examples. It runs offline, needs no MCP client or Node.js, never reads your client configs, and never starts a server. Add <code>--source</code> to analyze bundled vulnerable Go, JavaScript, and Python handlers without running them.</p>
             <div class="quick-command">
               <span>No Node.js required · Windows, macOS, Linux</span>
               <code>Install the binary, then run <b>mcprism demo</b></code>
@@ -164,6 +164,9 @@ mcprism demo</code></pre>
             <p>Windows PowerShell</p>
             <pre><code>irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 mcprism demo</code></pre>
+            <div class="code-divider"></div>
+            <p>Optional · scan bundled source examples</p>
+            <pre><code>mcprism demo --source</code></pre>
           </div>
         </div>
         <p class="install-trust wrap">Prefer to inspect the installer first? Review the <a href="https://github.com/HUA503/mcprism/blob/main/install.sh">shell script</a> or <a href="https://github.com/HUA503/mcprism/blob/main/install.ps1">PowerShell script</a>. Both verify the downloaded archive against that release's SHA-256 checksums before installing. You can also <a href="https://github.com/HUA503/mcprism/releases/latest">download a platform archive and checksums manually</a>.</p>

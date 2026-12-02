@@ -148,7 +148,7 @@ mcprism inventory verify mcp.json \
           <div>
             <p class="eyebrow">无需配置 MCP</p>
             <h2>两条命令，离线体验一次扫描。</h2>
-            <p>内置 demo 使用固定示例，完全离线运行；无需 MCP 客户端或 Node.js，不读取你的客户端配置，也不会启动 MCP Server。</p>
+            <p>内置 demo 使用固定示例，完全离线运行；无需 MCP 客户端或 Node.js，不读取你的客户端配置，也不会启动 MCP Server。加上 <code>--source</code> 还可分析内置的 Go、JavaScript 和 Python 漏洞处理函数，不会执行它们。</p>
             <div class="quick-command">
               <span>无需 Node.js · 支持 Windows、macOS、Linux</span>
               <code>安装二进制文件后运行 <b>mcprism demo</b></code>
@@ -164,6 +164,9 @@ mcprism demo</code></pre>
             <p>Windows PowerShell</p>
             <pre><code>irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 mcprism demo</code></pre>
+            <div class="code-divider"></div>
+            <p>可选 · 扫描内置源码示例</p>
+            <pre><code>mcprism demo --source</code></pre>
           </div>
         </div>
         <p class="install-trust wrap">想先检查安装脚本？可查看 <a href="https://github.com/HUA503/mcprism/blob/main/install.sh">Shell 脚本</a>或 <a href="https://github.com/HUA503/mcprism/blob/main/install.ps1">PowerShell 脚本</a>。脚本会先用对应版本的 SHA-256 校验文件核对下载的压缩包，再进行安装。你也可以从 <a href="https://github.com/HUA503/mcprism/releases/latest">最新 Release 手动下载对应平台的压缩包和校验文件</a>。</p>
