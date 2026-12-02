@@ -142,6 +142,16 @@ func globalCandidates() []candPath {
 	// LM Studio follows Cursor's mcp.json format in its user data directory.
 	add("lm-studio", "global", filepath.Join(home, ".lmstudio", "mcp.json"))
 
+	// Jan Desktop and Jan Agent share mcp_config.json in Jan's data folder.
+	janDataDir := filepath.Join(home, ".local", "share", "Jan", "data")
+	switch runtime.GOOS {
+	case "darwin":
+		janDataDir = filepath.Join(home, "Library", "Application Support", "Jan", "data")
+	case "windows":
+		janDataDir = filepath.Join(cfgDir, "Jan", "data")
+	}
+	add("jan", "global", filepath.Join(janDataDir, "mcp_config.json"))
+
 	// AnythingLLM Desktop stores its MCP config under the application storage directory.
 	anythingLLMStorage := filepath.Join(cfgDir, "anythingllm-desktop", "storage")
 	if runtime.GOOS == "darwin" {
