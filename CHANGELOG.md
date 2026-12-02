@@ -6,13 +6,19 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.68] - 2026-12-03
+
+### Added
+
+- Add SARIF rule descriptions, remediation help and `security` / OWASP MCP tags
+  for richer filtering and guidance in GitHub code scanning.
+
 ### Changed
 
 - Bring translated quick-start guides up to date with offline source demos and
   paginated MCP Registry search.
 - Show the optional offline source demo on both landing-page languages.
 - Synchronize translated roadmap statuses and recent language-analysis milestones.
-- Add rule help and OWASP MCP filter tags to SARIF output for GitHub code scanning.
 
 ## [0.43.67] - 2026-12-03
 
