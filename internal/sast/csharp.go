@@ -351,24 +351,28 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 			}
 			issues = append(issues, Issue{RuleID: "MCP801", Title: "Agent-controlled input reaches C# process execution", Severity: severity, File: path, Line: line, Code: code, Advice: "Do not pass tool arguments to Process.Start or ProcessStartInfo. Use a fixed executable and validate each argument against an allow-list."})
 		}
-		propertyTaint := func(receiver string) (fileNameTainted, argumentsTainted bool) {
+		propertyTaint := func(receiver string, end int) (fileNameTainted, argumentsTainted bool) {
+			if end < 0 || end > len(body) {
+				end = len(body)
+			}
+			beforeLaunch := body[:end]
 			receiverPattern := regexp.QuoteMeta(receiver)
 			fileNameRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*FileName\s*(?:=|\+=)\s*([^;\n]+)`)
 			argumentsRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*Arguments\s*(?:=|\+=)\s*([^;\n]+)`)
 			argumentListRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*ArgumentList\s*\.\s*(?:Add|AddRange)\s*\(`)
-			for _, mutation := range fileNameRe.FindAllStringSubmatch(body, -1) {
+			for _, mutation := range fileNameRe.FindAllStringSubmatch(beforeLaunch, -1) {
 				fileNameTainted = fileNameTainted || exprIsTainted(mutation[1])
 			}
-			for _, mutation := range argumentsRe.FindAllStringSubmatch(body, -1) {
+			for _, mutation := range argumentsRe.FindAllStringSubmatch(beforeLaunch, -1) {
 				argumentsTainted = argumentsTainted || exprIsTainted(mutation[1])
 			}
-			for _, mutation := range argumentListRe.FindAllStringIndex(body, -1) {
+			for _, mutation := range argumentListRe.FindAllStringIndex(beforeLaunch, -1) {
 				argOpen := strings.LastIndexByte(body[mutation[0]:mutation[1]], '(') + mutation[0]
-				argClose := matchClose(body, argOpen, '(', ')')
+				argClose := matchClose(beforeLaunch, argOpen, '(', ')')
 				if argClose < 0 {
 					continue
 				}
-				for _, arg := range splitJavaTopLevel(body[argOpen+1 : argClose]) {
+				for _, arg := range splitJavaTopLevel(beforeLaunch[argOpen+1 : argClose]) {
 					argumentsTainted = argumentsTainted || exprIsTainted(arg)
 				}
 			}
@@ -388,7 +392,7 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 			if receiverTypes[receiver] != "ProcessStartInfo" {
 				continue
 			}
-			fileNameTainted, argumentsTainted := propertyTaint(receiver)
+			fileNameTainted, argumentsTainted := propertyTaint(receiver, launch[0])
 			appendFinding(launch[0], fileNameTainted, argumentsTainted)
 		}
 		for _, launch := range csharpInstanceStartRe.FindAllStringSubmatchIndex(body, -1) {
@@ -401,21 +405,32 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 			argumentsRe := regexp.MustCompile(`\b` + processStartInfo + `\s*\.\s*Arguments\s*(?:=|\+=)\s*([^;\n]+)`)
 			argumentListRe := regexp.MustCompile(`\b` + processStartInfo + `\s*\.\s*ArgumentList\s*\.\s*(?:Add|AddRange)\s*\(`)
 			fileNameTainted, argumentsTainted := false, false
-			for _, mutation := range fileNameRe.FindAllStringSubmatch(body, -1) {
+			beforeLaunch := body[:launch[0]]
+			for _, mutation := range fileNameRe.FindAllStringSubmatch(beforeLaunch, -1) {
 				fileNameTainted = fileNameTainted || exprIsTainted(mutation[1])
 			}
-			for _, mutation := range argumentsRe.FindAllStringSubmatch(body, -1) {
+			for _, mutation := range argumentsRe.FindAllStringSubmatch(beforeLaunch, -1) {
 				argumentsTainted = argumentsTainted || exprIsTainted(mutation[1])
 			}
-			for _, mutation := range argumentListRe.FindAllStringIndex(body, -1) {
+			for _, mutation := range argumentListRe.FindAllStringIndex(beforeLaunch, -1) {
 				argOpen := strings.LastIndexByte(body[mutation[0]:mutation[1]], '(') + mutation[0]
-				argClose := matchClose(body, argOpen, '(', ')')
+				argClose := matchClose(beforeLaunch, argOpen, '(', ')')
 				if argClose < 0 {
 					continue
 				}
-				for _, arg := range splitJavaTopLevel(body[argOpen+1 : argClose]) {
+				for _, arg := range splitJavaTopLevel(beforeLaunch[argOpen+1 : argClose]) {
 					argumentsTainted = argumentsTainted || exprIsTainted(arg)
 				}
+			}
+			assignedInfoRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(process) + `\s*\.\s*StartInfo\s*=\s*([A-Za-z_][A-Za-z0-9_]*)`)
+			for _, assignment := range assignedInfoRe.FindAllStringSubmatch(beforeLaunch, -1) {
+				info := assignment[1]
+				if receiverTypes[info] != "ProcessStartInfo" {
+					continue
+				}
+				taintedFileName, taintedArguments := propertyTaint(info, launch[0])
+				fileNameTainted = fileNameTainted || taintedFileName
+				argumentsTainted = argumentsTainted || taintedArguments
 			}
 			appendFinding(launch[0], fileNameTainted, argumentsTainted)
 		}

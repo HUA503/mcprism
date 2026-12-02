@@ -231,8 +231,9 @@ For process execution, it also checks tainted values assigned to a known
 same object is passed to `Process.Start`, or when those values are assigned
 through a known `Process` receiver's `StartInfo` before `process.Start()`. Tainted
 executable names are critical; tainted arguments are medium severity. This
-mutation tracking is limited to simple local object references and does not
-follow aliases or object fields.
+mutation tracking follows simple local references and explicit
+`process.StartInfo = info` assignments when the receiver types are known; it
+does not resolve general aliases or object fields.
 Network-target checks include `HttpClient` verbs such as `GetAsync`,
 `PatchAsync` and `GetFromJsonAsync`, plus the `PostAsJsonAsync`,
 `PutAsJsonAsync` and `PatchAsJsonAsync` JSON extensions. For these calls the
