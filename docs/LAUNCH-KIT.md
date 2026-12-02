@@ -232,7 +232,7 @@ https://github.com/HUA503/mcprism
 2. **Post to one or two places where your account has history.** Start with Show HN and one Reddit sub; don't cross-post the same text across many subs the same day.
 3. **Timing.** Choose a weekday window when your target audience is likely to be online, then stay available to answer questions. Test timing with actual engagement rather than relying on a fixed schedule.
 4. **Post X with the GIF**, and reply with the thread if you have follow-ups.
-5. **Set the repository social preview.** Upload [`assets/social-preview.jpg`](../assets/social-preview.jpg) under **Settings → General → Social preview**. The card is 1280 × 640 and under 1 MB. Pair shared posts with the release link, then verify the rendered preview.
+5. **Use the repository social preview.** GitHub's repository page currently serves the social preview (verified Dec 3, 2026). The source image is [`assets/social-preview.jpg`](../assets/social-preview.jpg), 1280 × 640 and under 1 MB. Pair shared posts with the release link and check the card after publishing.
 6. **Watch the proposal issue** at
    https://github.com/bh-rat/awesome-mcp-enterprise/issues/154. It is still open
    and has no approval label. Update its release and project evidence only after
