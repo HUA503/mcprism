@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hua503.github.io/mcprism/sitemap.xml

@@ -56,6 +56,7 @@ jobs:
           mkdir -p _site/assets _site/zh-cn
           cp site/index.html site/styles.css _site/
           cp site/zh-cn/index.html _site/zh-cn/
+          cp site/robots.txt site/sitemap.xml _site/
           cp assets/logo.svg assets/demo.gif _site/assets/
       - name: Upload Pages artifact
         if: steps.pages-status.outputs.enabled == 'true'
