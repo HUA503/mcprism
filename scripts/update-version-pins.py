@@ -68,9 +68,12 @@ def main() -> None:
     write_text_preserving_newlines(gitlab, content)
     changed.append(gitlab)
 
-    readmes = [ROOT / "README.md", ROOT / "README.zh-CN.md"]
-    readmes.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
-    for path in readmes:
+    version_docs = [ROOT / "README.md", ROOT / "README.zh-CN.md"]
+    version_docs.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
+    # Keep the website's copyable GitHub Action examples aligned with the
+    # versioned examples in the READMEs.
+    version_docs.extend(sorted((ROOT / "site").rglob("*.html")))
+    for path in version_docs:
         content = read_text_preserving_newlines(path)
         # Update only mcprism pins. A global semver replacement also changes
         # unrelated examples (for example actions/checkout version comments)

@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.64] - 2026-12-02
+
 ### Added
 
 - Auto-discover Kimi Code CLI user and project MCP configs, plus legacy Kimi
@@ -21,6 +23,7 @@ semantic versioning.
 
 - Follow JavaScript/TypeScript concise arrow helpers during bounded taint
   analysis, including helpers imported from local modules.
+- Update website GitHub Action examples together with release version pins.
 
 ## [0.43.63] - 2026-12-02
 

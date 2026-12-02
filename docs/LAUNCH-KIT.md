@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** v0.43.63 discovers MCP configs from Jan Desktop/Agent and Warp, including Jan's relocated data directory and Warp Agent CLI on macOS. It also discovers MCP servers bundled with Codex and ChatGPT desktop plugins. See the [v0.43.63 release notes](https://github.com/HUA503/mcprism/releases/tag/v0.43.63).
+**Latest improvement:** See the [latest release notes](https://github.com/HUA503/mcprism/releases/latest) for new client discovery, scanner coverage, and distribution improvements.
 
 ## The hook
 
