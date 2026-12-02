@@ -144,6 +144,15 @@ func globalCandidates() []candPath {
 			out = append(out, candPath{path, client, scope})
 		}
 	}
+	// LibreChat uses CONFIG_PATH for a custom config file. Do not fetch URL
+	// values from this setting; mcprism keeps config discovery local/offline.
+	if configPath := strings.TrimSpace(os.Getenv("CONFIG_PATH")); configPath != "" &&
+		!strings.HasPrefix(strings.ToLower(configPath), "http://") &&
+		!strings.HasPrefix(strings.ToLower(configPath), "https://") {
+		if absolutePath, err := filepath.Abs(configPath); err == nil {
+			add("librechat", "global", absolutePath)
+		}
+	}
 
 	// Claude Desktop
 	switch runtime.GOOS {
@@ -636,6 +645,7 @@ func projectCandidates(dir string) []candPath {
 	d := dir
 	for d != "" {
 		out = append(out,
+			candPath{filepath.Join(d, "librechat.yaml"), "librechat", "project"},
 			candPath{filepath.Join(d, "mcp-servers.json"), "cherry-studio", "project"},
 			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
 			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},

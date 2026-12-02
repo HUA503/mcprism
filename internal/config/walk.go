@@ -34,7 +34,7 @@ func skipDirName(name string) bool {
 }
 
 // WalkDir recursively finds and parses MCP config files under root. It looks
-// for the common config names, Codex and Mistral Vibe TOML config files,
+// for the common config names, LibreChat YAML, Codex and Mistral Vibe TOML config files,
 // Mistral Vibe plugins, Gemini CLI settings, Amp and Kilo Code settings,
 // Amp Skills, Goose, Hermes Agent, OpenClaw,
 // OpenCode, JetBrains Air, Trae and Continue configs,
@@ -52,6 +52,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			}
 			return nil
 		}
+		isLibreChatConfig := strings.EqualFold(d.Name(), "librechat.yaml")
 		isCodexConfig := d.Name() == "config.toml" && filepath.Base(filepath.Dir(p)) == ".codex"
 		isMistralVibeConfig := d.Name() == "config.toml" && filepath.Base(filepath.Dir(p)) == ".vibe"
 		isMistralVibePlugin := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(filepath.Dir(p))) == "plugins" && filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(p)))) == ".vibe"
@@ -76,11 +77,13 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isContinueConfig := isContinueConfigPath(p)
 		isGooseConfig := isGooseConfigPath(p)
 		isHermesConfig := isHermesConfigPath(p)
-		if !isConfigName(d.Name()) && !isCodexConfig && !isMistralVibeConfig && !isMistralVibePlugin && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isKiloConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
+		if !isConfigName(d.Name()) && !isLibreChatConfig && !isCodexConfig && !isMistralVibeConfig && !isMistralVibePlugin && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isKiloConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
 			return nil
 		}
 		client := "walk"
-		if filepath.Ext(p) == ".toml" {
+		if isLibreChatConfig {
+			client = "librechat"
+		} else if filepath.Ext(p) == ".toml" {
 			client = "codex"
 			if isMistralVibeConfig {
 				client = "mistral-vibe"

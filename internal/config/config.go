@@ -1,6 +1,6 @@
 // Package config 定义 MCP server 配置模型，并负责解析各类 MCP 客户端配置文件。
 //
-// mcprism 同时理解多种主流 MCP 客户端的配置格式（Amp、Kilo Code、Claude Desktop、Claude Code、
+// mcprism 同时理解多种主流 MCP 客户端的配置格式（LibreChat、Amp、Kilo Code、Claude Desktop、Claude Code、
 // Mistral Vibe、Codex、Gemini CLI、OpenClaw、Hermes Agent、OpenCode、LM Studio、AnythingLLM、Cursor、VS Code/Copilot、Windsurf、Cline 等），包括 JSON、TOML 和 YAML。
 package config
 
@@ -93,7 +93,9 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		return nil, err
 	}
 	var servers []*Server
-	if client == "goose" {
+	if client == "librechat" || strings.EqualFold(filepath.Base(path), "librechat.yaml") {
+		servers, err = ParseLibreChatYAML(data)
+	} else if client == "goose" {
 		servers, err = ParseGooseYAML(data)
 	} else if client == "hermes-agent" {
 		servers, err = ParseHermesYAML(data)

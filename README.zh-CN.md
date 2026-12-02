@@ -588,6 +588,8 @@ mcprism 也会读取 Kimi Code 已启用插件的 `kimi.plugin.json`（或 `.kim
 
 mcprism 也支持 Kilo Code 的 `mcp` 配置。用户级配置位于 `~/.config/kilo/kilo.json`/`kilo.jsonc`，项目级配置位于 `kilo.json`/`kilo.jsonc` 或 `.kilo/kilo.json`/`kilo.jsonc`。解析器会识别命令数组、`environment` 环境变量和远程 `url`/`headers`。
 
+LibreChat 使用 `librechat.yaml` 顶层的 `mcpServers`。mcprism 会扫描项目中的该文件，也会读取 `CONFIG_PATH` 指向的本地配置文件；支持 stdio、SSE 和 HTTP（含 Streamable HTTP），并检查 headers 与管理员 API key。WebSocket 配置会跳过；若 `CONFIG_PATH` 是 URL，则不会联网下载。
+
 Mistral Vibe 的 `[[mcp_servers]]` 会从用户级 `~/.vibe/config.toml` 和项目级 `.vibe/config.toml` 自动发现；可用 `VIBE_HOME` 修改用户配置目录。插件目录内的 `mcp.json` 也会扫描。支持 stdio、HTTP、Streamable HTTP、静态 headers，以及以环境变量名称引用的 API key。
 
 Trae 项目级 MCP 配置会从 `.trae/mcp.json` 自动发现；要让 Trae IDE 加载该配置，还需在 IDE 设置中启用 **Enable Project MCP**。

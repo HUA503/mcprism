@@ -853,6 +853,11 @@ Goose uses YAML too: its user MCP extensions are read from
 `~/.config/goose/config.yaml` (or `%APPDATA%/Block/goose/config/config.yaml`
 on Windows) under the top-level `extensions` key. On Linux,
 `XDG_CONFIG_HOME` overrides the default `~/.config` directory.
+LibreChat uses the top-level `mcpServers` mapping in `librechat.yaml`; project
+files and the local file named by `CONFIG_PATH` are discovered. mcprism reads
+stdio, SSE, and HTTP entries (including Streamable HTTP), checks configured
+headers and admin API keys, and skips WebSocket entries. URL-valued `CONFIG_PATH`
+settings are not downloaded.
 Trae project servers are discovered from `.trae/mcp.json`; Trae requires its
 **Enable Project MCP** setting for the IDE itself to load that project config.
 Zed uses `context_servers`

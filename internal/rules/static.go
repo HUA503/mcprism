@@ -35,41 +35,10 @@ func staticConfigRules(in Input) []Finding {
 
 	// 1. 环境变量中的凭据：已知 token 类型 > secret-like 变量名 > 高熵疑似
 	for k, v := range s.Env {
-		if v == "" || isVarReference(v) || isPlaceholder(v) {
-			continue
-		}
-		loc := "env." + k
-		if kind, ok := detectKnownToken(v); ok {
-			f = append(f, Finding{
-				RuleID: "MCP101", Title: "Known credential type embedded in configuration",
-				Severity: SeverityCritical, OWASP: "MCP01", Server: s.Name, Location: loc,
-				Evidence:    k + "=" + maskSecret(v) + " (" + kind + ")",
-				Description: "A recognizable credential is embedded in the configuration and handed to the process. The server, or a compromised dependency, can read and exfiltrate it.",
-				Advice:      "Reference the secret from your environment or a secret manager instead of hardcoding it; rotate any credential that was committed.",
-				References:  []string{"https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/"},
-			})
-			continue
-		}
-		if secretKeyRe.MatchString(k) {
-			f = append(f, Finding{
-				RuleID: "MCP101", Title: "Long-lived credential embedded in configuration",
-				Severity: SeverityHigh, OWASP: "MCP01", Server: s.Name, Location: loc,
-				Evidence:    k + "=" + maskSecret(v),
-				Description: "A secret is embedded in the server configuration and handed to the process. The server, or a compromised dependency, can read it from its environment and exfiltrate it.",
-				Advice:      "Reference the secret from your environment or a secret manager instead of hardcoding it; rotate any credential that was committed.",
-				References:  []string{"https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/"},
-			})
-			continue
-		}
-		if len(v) >= 20 && shannonEntropy(v) >= 4.5 {
-			f = append(f, Finding{
-				RuleID: "MCP108", Title: "High-entropy value that may be a secret",
-				Severity: SeverityMedium, OWASP: "MCP01", Server: s.Name, Location: loc,
-				Evidence:    k + "=" + maskSecret(v),
-				Description: "The value has high character entropy, which is typical of generated credentials or API keys, even though the variable name does not advertise it.",
-				Advice:      "Check whether this is a secret and, if so, move it to a secret manager and rotate it. Non-sensitive values can be suppressed with a documented reason.",
-			})
-		}
+		f = append(f, configCredentialFindings(s.Name, "env."+k, k, v, "environment")...)
+	}
+	for k, v := range s.Headers {
+		f = append(f, configCredentialFindings(s.Name, "header."+k, k, v, "request header")...)
 	}
 
 	// 2. 明文 HTTP
@@ -153,10 +122,62 @@ func staticConfigRules(in Input) []Finding {
 	return f
 }
 
+func configCredentialFindings(server, location, key, value, channel string) []Finding {
+	if value == "" || isVarReference(value) || isPlaceholder(value) {
+		return nil
+	}
+	token := strings.TrimSpace(value)
+	for _, prefix := range []string{"Bearer ", "Basic "} {
+		if strings.HasPrefix(strings.ToLower(token), strings.ToLower(prefix)) {
+			token = strings.TrimSpace(token[len(prefix):])
+			break
+		}
+	}
+	if kind, ok := detectKnownToken(token); ok {
+		return []Finding{{
+			RuleID: "MCP101", Title: "Known credential type embedded in configuration",
+			Severity: SeverityCritical, OWASP: "MCP01", Server: server, Location: location,
+			Evidence:    key + "=" + maskSecret(value) + " (" + kind + ")",
+			Description: "A recognizable credential is embedded in the configuration and placed in a " + channel + ". The server or anyone with access to the configuration can read and use it.",
+			Advice:      "Reference the secret from an environment variable or secret manager instead of hardcoding it; rotate any credential that was committed.",
+			References:  []string{"https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/"},
+		}}
+	}
+	if secretKeyRe.MatchString(key) {
+		return []Finding{{
+			RuleID: "MCP101", Title: "Long-lived credential embedded in configuration",
+			Severity: SeverityHigh, OWASP: "MCP01", Server: server, Location: location,
+			Evidence:    key + "=" + maskSecret(value),
+			Description: "A secret is embedded in the configuration and placed in a " + channel + ". The server or anyone with access to the configuration can read and use it.",
+			Advice:      "Reference the secret from an environment variable or secret manager instead of hardcoding it; rotate any credential that was committed.",
+			References:  []string{"https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/"},
+		}}
+	}
+	if len(value) >= 20 && shannonEntropy(value) >= 4.5 {
+		return []Finding{{
+			RuleID: "MCP108", Title: "High-entropy value that may be a secret",
+			Severity: SeverityMedium, OWASP: "MCP01", Server: server, Location: location,
+			Evidence:    key + "=" + maskSecret(value),
+			Description: "The value has high character entropy, which is typical of generated credentials or API keys, even though the configuration key does not advertise it.",
+			Advice:      "Check whether this is a secret and, if so, move it to a secret manager and rotate it. Non-sensitive values can be suppressed with a documented reason.",
+		}}
+	}
+	return nil
+}
+
 // ---------- helpers ----------
 
 func isVarReference(v string) bool {
-	return strings.HasPrefix(v, "${") && strings.HasSuffix(v, "}") || strings.HasPrefix(v, "$")
+	v = strings.TrimSpace(v)
+	for _, prefix := range []string{"Bearer ", "Basic "} {
+		if strings.HasPrefix(strings.ToLower(v), strings.ToLower(prefix)) {
+			v = strings.TrimSpace(v[len(prefix):])
+			break
+		}
+	}
+	return strings.HasPrefix(v, "${") && strings.HasSuffix(v, "}") ||
+		strings.HasPrefix(v, "{{") && strings.HasSuffix(v, "}}") ||
+		strings.HasPrefix(v, "$")
 }
 
 func isPlaceholder(v string) bool {

@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Discover LibreChat `librechat.yaml` MCP servers in projects and from a local
+  `CONFIG_PATH`, including credential checks for headers and admin API keys.
+
 ### Fixed
 
 - Restrict Codex project auto-discovery to `.codex/config.toml`, avoiding
