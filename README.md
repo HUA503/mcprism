@@ -382,6 +382,9 @@ gh attestation verify mcprism_linux_amd64.tar.gz \
 
 Replace the filename with the archive for your platform. See
 [SECURITY.md](SECURITY.md) for details.
+Releases that include `mcprism.intoto.jsonl` also let you verify against the
+downloaded bundle directly by adding `--bundle mcprism.intoto.jsonl` to the
+command above.
 
 ## Quick start
 

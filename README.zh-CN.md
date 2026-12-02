@@ -284,6 +284,8 @@ gh attestation verify mcprism_linux_amd64.tar.gz \
 ```
 
 请将文件名换成对应平台的压缩包。详细说明见[安全政策](SECURITY.md)。
+如果该版本同时提供 `mcprism.intoto.jsonl`，也可以在上述命令中添加
+`--bundle mcprism.intoto.jsonl`，直接使用下载的证明文件验证。
 
 ## 快速开始
 

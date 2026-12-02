@@ -12,6 +12,8 @@ semantic versioning.
   CLI user configs, following their documented data-directory overrides.
 - Discover MCP servers declared by enabled Kimi Code plugins, honoring plugin
   and per-server disabled states.
+- Attach a portable signed provenance bundle to each release so users can
+  verify downloaded artifacts without querying the GitHub attestations API.
 
 ## [0.43.63] - 2026-12-02
 

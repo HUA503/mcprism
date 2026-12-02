@@ -77,9 +77,20 @@ jobs:
           sha256sum "$plugin_zip" >> dist/checksums.txt
           gh release upload "$GITHUB_REF_NAME" "$plugin_zip" dist/checksums.txt --clobber
       - name: Attest release archives
+        id: attest-release
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: dist/checksums.txt
+      - name: Attach portable provenance bundle to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          BUNDLE_PATH: ${{ steps.attest-release.outputs.bundle-path }}
+        run: |
+          test -s "$BUNDLE_PATH"
+          jq --compact-output . "$BUNDLE_PATH" > dist/mcprism.intoto.jsonl
+          test -s dist/mcprism.intoto.jsonl
+          gh release upload "$RELEASE_TAG" dist/mcprism.intoto.jsonl --clobber
       - name: Update package manifests and release pins
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
