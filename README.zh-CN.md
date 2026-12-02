@@ -24,6 +24,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 
 [![CI](https://github.com/HUA503/mcprism/actions/workflows/ci.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/HUA503/mcprism?color=a6e3a1&label=release)](https://github.com/HUA503/mcprism/releases)
+[![npm](https://img.shields.io/npm/v/mcprism?logo=npm)](https://www.npmjs.com/package/mcprism)
 [![Go Report Card](https://goreportcard.com/badge/github.com/HUA503/mcprism)](https://goreportcard.com/report/github.com/HUA503/mcprism)
 [![Go version](https://img.shields.io/badge/go-1.25-89b4fa?logo=go&logoColor=white)](https://go.dev)
 [![License](https://img.shields.io/github/license/HUA503/mcprism?color=cba6f7)](LICENSE)
@@ -212,6 +213,19 @@ irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 # 固定安装版本，不使用 latest
 $env:MC_PRISM_VERSION = "v0.43.62"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
+
+### npm（Node.js 18.19+）
+
+无需全局安装即可体验，也可以一次安装命令：
+
+```sh
+npx mcprism@latest demo
+npm install --global mcprism
+mcprism scan
+```
+
+npm 包只是轻量启动器。首次运行时，它会从 GitHub Release 下载对应平台的原生
+二进制，校验 SHA-256 后缓存供后续使用；不包含 npm 依赖，也不运行安装脚本。
 
 ```sh
 # 用 Go 安装
