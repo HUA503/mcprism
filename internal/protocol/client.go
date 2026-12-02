@@ -150,7 +150,11 @@ func (c *Client) Initialize(ctx context.Context) (*InitializeResult, error) {
 
 	// Older servers do not know server/discover. On stdio they may return an
 	// unknown-method error or stay silent until the bounded probe times out.
-	return c.initializeLegacy(ctx, PreferredVersion)
+	result, err := c.initializeLegacy(ctx, PreferredVersion)
+	if err != nil && probeErr != nil {
+		return nil, fmt.Errorf("MCP protocol discovery failed: %v; legacy initialization failed: %w", probeErr, err)
+	}
+	return result, err
 }
 
 const unsupportedProtocolVersionCode = -32022
