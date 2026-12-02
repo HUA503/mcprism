@@ -253,7 +253,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026 | `npx mcprism@latest demo` is available. Configure the `release.yml` trusted publisher and set `NPM_PUBLISH=true` before the next stable release to enable OIDC publishing. | Distribution |
+| [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | `npx mcprism@latest demo` is available. `NPM_PUBLISH=true` is enabled; the next stable release will publish through GitHub Actions OIDC. | Distribution |
 | WinGet | Initial PR #494059 open; author CLA and Microsoft review pending | The PR branch now contains v0.43.62 x64 and ARM64 manifests with English and Simplified Chinese metadata. Do not advertise `winget install` until the PR is accepted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
