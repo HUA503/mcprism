@@ -18,6 +18,8 @@ semantic versioning.
 
 - Use generic parse warnings for `doctor` table/JSON output and automatic
   discovery, so parser errors cannot echo configuration excerpts.
+- Request owner-only permissions for newly written scan reports on Unix-like
+  systems because they can contain local paths, MCP metadata and scan evidence.
 
 ## [0.43.66] - 2026-12-03
 
