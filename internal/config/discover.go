@@ -141,6 +141,15 @@ func globalCandidates() []candPath {
 	// Cursor 全局
 	add("cursor", "global", filepath.Join(home, ".cursor", "mcp.json"))
 
+	// Warp file-based MCP configs are shared across platforms from the home dir.
+	add("warp", "global", filepath.Join(home, ".warp", ".mcp.json"))
+	add("warp", "global", filepath.Join(home, ".warp-oss", ".mcp.json"))
+	add("warp", "global", filepath.Join(home, ".agents", ".mcp.json"))
+	if runtime.GOOS == "darwin" {
+		// Warp Agent CLI documents a separate global config on macOS.
+		add("warp", "global", filepath.Join(home, ".warp_cli", ".mcp.json"))
+	}
+
 	// LM Studio follows Cursor's mcp.json format in its user data directory.
 	add("lm-studio", "global", filepath.Join(home, ".lmstudio", "mcp.json"))
 
@@ -539,6 +548,7 @@ func projectCandidates(dir string) []candPath {
 	for d != "" {
 		out = append(out,
 			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
+			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},
 			candPath{filepath.Join(d, ".junie", "mcp", "mcp.json"), "junie", "project"},
 			candPath{filepath.Join(d, ".air", "mcp.json"), "jetbrains-air", "project"},
 			candPath{filepath.Join(d, ".github", "mcp.json"), "github-copilot-cli", "project"},

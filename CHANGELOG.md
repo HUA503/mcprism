@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Added
 
+- Auto-discover Warp desktop, Warp Agent CLI on macOS, and `.agents/.mcp.json`
+  MCP configs.
 - Auto-discover Jan Desktop and Jan Agent MCP servers from Jan's shared data
   directory on Windows, macOS, and Linux, following relocated data folders and
   the Jan-specific environment overrides.

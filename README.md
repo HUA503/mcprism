@@ -380,7 +380,7 @@ Replace the filename with the archive for your platform. See
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, ...
+# Auto-discover configs for Amp, Mistral Vibe, Kilo Code, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, ...
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -814,7 +814,7 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 
 mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Claude Desktop, Claude Code,
 GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
-LM Studio, Jan, AnythingLLM Desktop, VS Code (GitHub Copilot Chat), Windsurf,
+LM Studio, Jan, Warp, AnythingLLM Desktop, VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global
 `~/.aws/amazonq/agents/default.json` and project `.amazonq/default.json`
@@ -857,6 +857,11 @@ Jan Desktop and Jan Agent share `mcp_config.json` in Jan's data directory:
 mcprism follows Jan's `data_folder` setting and the `JAN_DATA_ROOT` or
 `JAN_DATA_FOLDER` environment overrides. Linux Flatpak installs are also
 discovered from `~/.var/app/ai.jan.Jan/data/Jan/data`.
+Warp file-based servers are discovered from `~/.warp/.mcp.json` (also used by
+Preview), `~/.warp-oss/.mcp.json` for OSS, and the shared
+`~/.agents/.mcp.json`. The Warp Agent CLI's separate `~/.warp_cli/.mcp.json`
+is also discovered on macOS. Project servers in `.agents/.mcp.json` are found
+when scanning a project.
 AnythingLLM Desktop uses `plugins/anythingllm_mcp_servers.json` in its storage
 directory: `~/Library/Application Support/anythingllm-desktop/storage` on
 macOS, `~/.config/anythingllm-desktop/storage` on Linux, and
