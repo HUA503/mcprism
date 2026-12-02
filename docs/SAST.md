@@ -346,6 +346,11 @@ Severity: critical. CWE-78.
 An argument the agent controls is used as the command, or passed to a shell. A
 prompt-injected agent can run arbitrary commands on the host.
 
+Java analysis also checks `ProcessBuilder.command(...)` when the receiver has
+the `ProcessBuilder` type, including commands set after constructing an empty
+builder. A tool-controlled executable is critical; controlled trailing
+arguments to a fixed executable are medium.
+
 Vulnerable (JavaScript):
 
 ```js

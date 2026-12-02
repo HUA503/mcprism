@@ -653,6 +653,47 @@ func scanJavaHandler(path string, sourceLines []string, handler javaHandler, fun
 	}
 	addSink(javaProcessSinkRe, "MCP801", "Agent-controlled input reaches Java process execution", SeverityCritical,
 		"Do not pass tool arguments to ProcessBuilder or Runtime.exec. Use a fixed executable and validate each argument against an allow-list.")
+	javaBuilderCommandRe := regexp.MustCompile(`\b([A-Za-z_$][\w$]*)\s*\.\s*command\s*\(`)
+	for _, match := range javaBuilderCommandRe.FindAllStringSubmatchIndex(body, -1) {
+		receiver := body[match[2]:match[3]]
+		typ := javaReceiverType(body, receiver)
+		if typ != "ProcessBuilder" && handler.receiverTypes[receiver] != "ProcessBuilder" {
+			inferredBuilder := regexp.MustCompile(`\b` + regexp.QuoteMeta(receiver) + `\s*=\s*new\s+ProcessBuilder\s*\(`).MatchString(body)
+			if !inferredBuilder {
+				continue
+			}
+		}
+		open := match[1] - 1
+		close := matchClose(body, open, '(', ')')
+		if close < 0 {
+			continue
+		}
+		args := splitJavaTopLevel(body[open+1 : close])
+		if len(args) == 0 {
+			continue
+		}
+		controlledCommand := false
+		for _, arg := range args {
+			if exprIsTainted(arg) {
+				controlledCommand = true
+				break
+			}
+		}
+		if !controlledCommand {
+			continue
+		}
+		severity, title := SeverityMedium, "Tool input passed to ProcessBuilder arguments"
+		if exprIsTainted(args[0]) || len(args) == 1 {
+			severity, title = SeverityCritical, "Tool input chooses a ProcessBuilder command"
+		}
+		line := handler.startLine + strings.Count(body[:match[0]], "\n")
+		codeLine := ""
+		if line > 0 && line <= len(sourceLines) {
+			codeLine = trimCode(sourceLines[line-1])
+		}
+		out = append(out, Issue{RuleID: "MCP801", Title: title, Severity: severity, File: path, Line: line, Code: codeLine,
+			Advice: "Fix the executable passed to ProcessBuilder.command and validate every process argument against an allow-list."})
+	}
 	addSink(javaNetworkSinkRe, "MCP802", "Agent-controlled input controls a Java request target", SeverityHigh,
 		"Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing.")
 	addSink(javaFileSinkRe, "MCP803", "Agent-controlled input reaches a Java filesystem path", SeverityHigh,

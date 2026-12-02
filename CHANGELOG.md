@@ -20,6 +20,8 @@ semantic versioning.
   methods `loop.subprocess_shell` and `loop.subprocess_exec`.
 - Detect tool-controlled executables and arguments passed to Python's
   `os.exec*`, `os.spawn*`, and `os.posix_spawn*` APIs.
+- Detect tool-controlled commands set later through a typed Java
+  `ProcessBuilder.command(...)` call.
 
 ### Fixed
 
