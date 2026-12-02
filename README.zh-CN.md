@@ -142,7 +142,7 @@ mcprism vet server.py            # 审查单个文件
 
 - [更新日志](CHANGELOG.md)
 - [攻击面分析](docs/MCP-ATTACK-SURFACE.md)
-- [发布工具包](docs/LAUNCH-KIT.md)
+- [中文发布素材](docs/LAUNCH-KIT.md#chinese-channels)
 - [功能](#功能)
 - [适用场景](#适用场景)
 - [报告](#报告)

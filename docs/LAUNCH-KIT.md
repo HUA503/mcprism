@@ -224,6 +224,7 @@ mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命�
 Cherry Studio 的 MCP server 可从“设置 → MCP → MCP 服务器 → 添加 → 导出为 JSON”导出，再用 `mcprism scan mcp-servers.json` 本地扫描；它不会自动发现 Cherry Studio 内的配置。
 
 攻击面分析（含示例）：https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md
+安装原生二进制并离线体验 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
 仓库：https://github.com/HUA503/mcprism
 ```
 
@@ -232,6 +233,7 @@ Cherry Studio 的 MCP server 可从“设置 → MCP → MCP 服务器 → 添�
 给 AI 接入的 MCP server 会以你的权限访问工具和数据，配置不当或恶意实现可能带来安全风险。
 
 mcprism 可以检查配置、部分源码和官方 MCP Registry 中公开的启动/远程连接信息，也能在用户显式开启时枚举 MCP 能力元数据（不会调用工具）。本地配置和源码扫描离线运行；Registry 查询会访问官方目录；动态探测会连接目标。单个 Go 二进制，还可接入 CI；保存 MCP 能力指纹后，也能在下次接入时发现 tools、resources、资源模板和 prompts 的定义变化。
+无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
 https://github.com/HUA503/mcprism
 ```
 
