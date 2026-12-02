@@ -252,7 +252,7 @@ Fügen Sie den Befehl zum Shell-Profil hinzu, damit er in neuen Sitzungen verfü
 Scan zweier lokaler Server im statischen Modus:
 
 ```text
-◆ mcprism   v0.43.66 · 2026-12-03
+◆ mcprism   v0.43.67 · 2026-12-03
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -433,7 +433,7 @@ Mit dem Profil `ci` riskante Server in einer Pipeline blockieren:
 Für direkte Befunde im Workflow-Check verwenden Sie die GitHub Action. Sie gibt standardmäßig bis zu 25 Annotationen je Bericht aus; ein SARIF-Upload ist nur für dauerhaftes GitHub Code Scanning nötig:
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.66
+- uses: HUA503/mcprism@v0.43.67
   with:
     target: mcp.json
     fail-on: high
