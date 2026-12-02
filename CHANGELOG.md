@@ -16,6 +16,8 @@ semantic versioning.
   names and descriptions.
 - Detect explicit English and Chinese requests to ignore or disobey all safety
   rules and instructions in MCP metadata.
+- Detect English and Chinese MCP metadata instructions that tell the agent to
+  skip user confirmation, consent or authorization.
 - Detect tool-controlled values assigned to launched C# `ProcessStartInfo`
   objects through initializers, `FileName`, `Arguments` and `ArgumentList`,
   including `Process.StartInfo` plus instance `Process.Start()` launches.
