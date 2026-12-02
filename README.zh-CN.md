@@ -441,7 +441,8 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 2 CRIT  0 HIGH  0 MED  0 LOW
 ```
 
-HTML 和 SARIF 格式还会给出证据、修复建议和 OWASP 映射。
+HTML 和 SARIF 格式还会给出证据、修复建议和 OWASP 映射。SARIF 也会附带
+规则说明和 OWASP MCP tags，便于在 GitHub code scanning 中筛选发现。
 
 ## 策略即代码
 

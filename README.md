@@ -557,7 +557,9 @@ Scanning two local servers in static mode:
 2 CRIT  0 HIGH  0 MED  0 LOW
 ```
 
-The HTML and SARIF forms add evidence, advice and the OWASP mapping.
+The HTML and SARIF forms add evidence, advice and the OWASP mapping. SARIF
+also includes rule help and OWASP MCP tags for filtering findings in GitHub
+code scanning.
 
 ## Policy as code
 

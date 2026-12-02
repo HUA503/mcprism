@@ -12,6 +12,7 @@ semantic versioning.
   paginated MCP Registry search.
 - Show the optional offline source demo on both landing-page languages.
 - Synchronize translated roadmap statuses and recent language-analysis milestones.
+- Add rule help and OWASP MCP filter tags to SARIF output for GitHub code scanning.
 
 ## [0.43.67] - 2026-12-03
 
