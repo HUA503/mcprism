@@ -358,9 +358,9 @@ mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 ```
 
-`doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。`warnings` 数组会标出无法解析的配置，但不会把解析器摘录或配置内容写进 JSON。该命令不会启动 server，也不会连接 URL。
+`doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。文本和 JSON 格式都会用通用警告标出无法解析的配置，不会输出解析器摘录或配置内容。该命令不会启动 server，也不会连接 URL。
 
-寻求帮助时，请先检查诊断输出再分享。默认文本输出中的解析错误可能包含配置值，两种格式也都可能包含私有文件路径。请删除凭据和敏感路径；JSON 警告虽然不包含解析器摘录，但并非匿名数据。
+寻求帮助时，请先检查诊断输出再分享。其他文本模式的扫描命令可能输出包含配置值的解析错误；两种 doctor 格式也可能包含私有文件路径。请删除凭据和敏感路径。doctor 警告不会输出解析器摘录，但路径信息仍可能暴露隐私。
 
 Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 会继续按游标分页并审计所有匹配项；`--require-complete` 会在仍有配置无法审计时返回非零状态。解读报告前请检查标准错误输出中的警告，因为这些警告可能不会写入报告。
 

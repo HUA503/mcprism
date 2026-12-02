@@ -14,6 +14,11 @@ semantic versioning.
   objects through initializers, `FileName`, `Arguments` and `ArgumentList`,
   including `Process.StartInfo` plus instance `Process.Start()` launches.
 
+### Changed
+
+- Sanitize `doctor` parse warnings in both table and JSON output so diagnostics
+  do not echo raw parser errors or configuration excerpts.
+
 ## [0.43.66] - 2026-12-03
 
 ### Added

@@ -46,13 +46,7 @@ configs, but does not resolve server credential variables.`,
 				return fmt.Errorf("project path %q is not a directory", projectDir)
 			}
 
-			var files []*config.ClientFile
-			var warnings []config.DiscoveryWarning
-			if format == "json" {
-				files, warnings, err = config.DiscoverWithWarnings(projectDir, !projectOnly)
-			} else {
-				files, err = config.Discover(projectDir, !projectOnly)
-			}
+			files, warnings, err := config.DiscoverWithWarnings(projectDir, !projectOnly)
 			if err != nil {
 				return err
 			}
@@ -106,6 +100,13 @@ configs, but does not resolve server credential variables.`,
 			for _, file := range files {
 				fmt.Printf("  %s · %s · %d server(s)\n    %s\n",
 					file.Client, file.Scope, len(file.Servers), file.Path)
+			}
+			if len(warnings) > 0 {
+				fmt.Printf("Warnings: %d config file(s) could not be parsed.\n", len(warnings))
+				for _, warning := range warnings {
+					fmt.Printf("  %s · %s\n    %s\n    %s\n",
+						warning.Client, warning.Scope, warning.Path, warning.Message)
+				}
 			}
 			if len(files) == 0 {
 				fmt.Println("No supported MCP configs with servers were found.")
