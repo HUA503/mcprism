@@ -67,6 +67,7 @@ var (
 	csharpAssignRe        = regexp.MustCompile(`(?:^|[;{}\n])\s*(?:(?:var|dynamic|readonly)\s+|[\w.<>,?\[\]]+\s+)?([A-Za-z_][\w]*)\s*=\s*([^;{}]+);`)
 	csharpProcessRe       = regexp.MustCompile(`(?:Process\s*\.\s*Start|new\s+ProcessStartInfo)\s*\(`)
 	csharpProcessStartRe  = regexp.MustCompile(`\bProcess\s*\.\s*Start\s*\(`)
+	csharpInstanceStartRe = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*Start\s*\(\s*\)`)
 	csharpNetworkRe       = regexp.MustCompile(`(?:new\s+Uri|WebRequest\s*\.\s*Create|new\s+HttpRequestMessage|\b[A-Za-z_][\w]*\s*\.\s*(?:GetAsync|PostAsync|PutAsync|PatchAsync|DeleteAsync|SendAsync|GetStringAsync|GetByteArrayAsync|GetStreamAsync|GetFromJsonAsync|PostAsJsonAsync|PutAsJsonAsync|PatchAsJsonAsync)(?:\s*<[^>]+>)?)\s*\(`)
 	csharpFileRe          = regexp.MustCompile(`(?:File\s*\.\s*(?:Open\w*|Read\w*|Write\w*|Append\w*|Create\w*|Copy|Move|Delete)|Directory\s*\.\s*(?:Get\w*|Enumerate\w*|Create\w*|Move|Delete)|new\s+(?:FileStream|FileInfo|DirectoryInfo))\s*\(`)
 	csharpEvalRe          = regexp.MustCompile(`CSharpScript\s*\.\s*(?:EvaluateAsync|RunAsync|Create)\s*\(`)
@@ -335,6 +336,44 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 		}
 	}
 	addMutableProcessStartInfoSink := func() {
+		appendFinding := func(offset int, fileNameTainted, argumentsTainted bool) {
+			if !fileNameTainted && !argumentsTainted {
+				return
+			}
+			line := handler.startLine + strings.Count(body[:offset], "\n")
+			code := ""
+			if line > 0 && line <= len(sourceLines) {
+				code = trimCode(sourceLines[line-1])
+			}
+			severity := SeverityMedium
+			if fileNameTainted {
+				severity = SeverityCritical
+			}
+			issues = append(issues, Issue{RuleID: "MCP801", Title: "Agent-controlled input reaches C# process execution", Severity: severity, File: path, Line: line, Code: code, Advice: "Do not pass tool arguments to Process.Start or ProcessStartInfo. Use a fixed executable and validate each argument against an allow-list."})
+		}
+		propertyTaint := func(receiver string) (fileNameTainted, argumentsTainted bool) {
+			receiverPattern := regexp.QuoteMeta(receiver)
+			fileNameRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*FileName\s*(?:=|\+=)\s*([^;\n]+)`)
+			argumentsRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*Arguments\s*(?:=|\+=)\s*([^;\n]+)`)
+			argumentListRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*ArgumentList\s*\.\s*(?:Add|AddRange)\s*\(`)
+			for _, mutation := range fileNameRe.FindAllStringSubmatch(body, -1) {
+				fileNameTainted = fileNameTainted || exprIsTainted(mutation[1])
+			}
+			for _, mutation := range argumentsRe.FindAllStringSubmatch(body, -1) {
+				argumentsTainted = argumentsTainted || exprIsTainted(mutation[1])
+			}
+			for _, mutation := range argumentListRe.FindAllStringIndex(body, -1) {
+				argOpen := strings.LastIndexByte(body[mutation[0]:mutation[1]], '(') + mutation[0]
+				argClose := matchClose(body, argOpen, '(', ')')
+				if argClose < 0 {
+					continue
+				}
+				for _, arg := range splitJavaTopLevel(body[argOpen+1 : argClose]) {
+					argumentsTainted = argumentsTainted || exprIsTainted(arg)
+				}
+			}
+			return fileNameTainted, argumentsTainted
+		}
 		for _, launch := range csharpProcessStartRe.FindAllStringIndex(body, -1) {
 			open := strings.LastIndexByte(body[launch[0]:launch[1]], '(') + launch[0]
 			close := matchClose(body, open, '(', ')')
@@ -349,10 +388,18 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 			if receiverTypes[receiver] != "ProcessStartInfo" {
 				continue
 			}
-			receiverPattern := regexp.QuoteMeta(receiver)
-			fileNameRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*FileName\s*(?:=|\+=)\s*([^;\n]+)`)
-			argumentsRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*Arguments\s*(?:=|\+=)\s*([^;\n]+)`)
-			argumentListRe := regexp.MustCompile(`\b` + receiverPattern + `\s*\.\s*ArgumentList\s*\.\s*(?:Add|AddRange)\s*\(`)
+			fileNameTainted, argumentsTainted := propertyTaint(receiver)
+			appendFinding(launch[0], fileNameTainted, argumentsTainted)
+		}
+		for _, launch := range csharpInstanceStartRe.FindAllStringSubmatchIndex(body, -1) {
+			process := body[launch[2]:launch[3]]
+			if receiverTypes[process] != "Process" {
+				continue
+			}
+			processStartInfo := regexp.QuoteMeta(process) + `\s*\.\s*StartInfo`
+			fileNameRe := regexp.MustCompile(`\b` + processStartInfo + `\s*\.\s*FileName\s*(?:=|\+=)\s*([^;\n]+)`)
+			argumentsRe := regexp.MustCompile(`\b` + processStartInfo + `\s*\.\s*Arguments\s*(?:=|\+=)\s*([^;\n]+)`)
+			argumentListRe := regexp.MustCompile(`\b` + processStartInfo + `\s*\.\s*ArgumentList\s*\.\s*(?:Add|AddRange)\s*\(`)
 			fileNameTainted, argumentsTainted := false, false
 			for _, mutation := range fileNameRe.FindAllStringSubmatch(body, -1) {
 				fileNameTainted = fileNameTainted || exprIsTainted(mutation[1])
@@ -370,19 +417,7 @@ func scanCSharpHandler(path string, sourceLines []string, handler csharpHandler,
 					argumentsTainted = argumentsTainted || exprIsTainted(arg)
 				}
 			}
-			if !fileNameTainted && !argumentsTainted {
-				continue
-			}
-			line := handler.startLine + strings.Count(body[:launch[0]], "\n")
-			code := ""
-			if line > 0 && line <= len(sourceLines) {
-				code = trimCode(sourceLines[line-1])
-			}
-			severity := SeverityMedium
-			if fileNameTainted {
-				severity = SeverityCritical
-			}
-			issues = append(issues, Issue{RuleID: "MCP801", Title: "Agent-controlled input reaches C# process execution", Severity: severity, File: path, Line: line, Code: code, Advice: "Do not pass tool arguments to Process.Start or ProcessStartInfo. Use a fixed executable and validate each argument against an allow-list."})
+			appendFinding(launch[0], fileNameTainted, argumentsTainted)
 		}
 	}
 	addNetworkSink := func() {

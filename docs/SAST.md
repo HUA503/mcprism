@@ -228,9 +228,11 @@ type/method names are skipped. C# parsing is lexical and may miss syntax hidden
 by complex attributes or newer language constructs.
 For process execution, it also checks tainted values assigned to a known
 `ProcessStartInfo` object's `FileName`, `Arguments` or `ArgumentList` when that
-same object is passed to `Process.Start`. Tainted executable names are critical;
-tainted arguments are medium severity. This mutation tracking is limited to
-simple local object references and does not follow aliases or object fields.
+same object is passed to `Process.Start`, or when those values are assigned
+through a known `Process` receiver's `StartInfo` before `process.Start()`. Tainted
+executable names are critical; tainted arguments are medium severity. This
+mutation tracking is limited to simple local object references and does not
+follow aliases or object fields.
 Network-target checks include `HttpClient` verbs such as `GetAsync`,
 `PatchAsync` and `GetFromJsonAsync`, plus the `PostAsJsonAsync`,
 `PutAsJsonAsync` and `PatchAsJsonAsync` JSON extensions. For these calls the
