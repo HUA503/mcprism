@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.63] - 2026-12-02
+
 ### Added
 
 - Auto-discover Warp desktop, Warp Agent CLI on macOS, and `.agents/.mcp.json`
