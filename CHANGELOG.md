@@ -8,6 +8,8 @@ semantic versioning.
 
 ### Added
 
+- Add `mcprism rules --format json` for scripts and integrations that consume
+  the built-in rule catalog.
 - Detect explicit English and Chinese requests to ignore or disobey all safety
   rules and instructions in MCP metadata.
 - Detect tool-controlled values assigned to launched C# `ProcessStartInfo`

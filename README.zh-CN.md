@@ -351,6 +351,7 @@ mcprism registry audit filesystem --all --limit 100 --require-complete --format 
 mcprism inspect mcp.json     # 列出 server 的 tools/resources/prompts
 mcprism inspect mcp.json --read-content  # 同时检查有限数量的正文
 mcprism rules                # 列出内置规则
+mcprism rules --format json  # 导出规则 ID、类别和默认严重级别
 mcprism profiles             # 列出内置基线
 
 # 锁定一个已审查服务器的 MCP 能力定义，并检测后续变化

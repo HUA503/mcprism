@@ -2,11 +2,11 @@ package rules
 
 // CatalogEntry describes a built-in rule at a high level.
 type CatalogEntry struct {
-	ID              string
-	Title           string
-	OWASP           string
-	DefaultSeverity string
-	Category        string
+	ID              string `json:"id"`
+	Title           string `json:"title"`
+	OWASP           string `json:"owasp"`
+	DefaultSeverity string `json:"defaultSeverity"`
+	Category        string `json:"category"`
 }
 
 // Catalog returns the static list of built-in rules.

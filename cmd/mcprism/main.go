@@ -277,19 +277,33 @@ func dim(s string) string {
 // ---------- rules / profiles ----------
 
 func rulesCmd() *cobra.Command {
-	return &cobra.Command{
+	var format string
+	cmd := &cobra.Command{
 		Use:   "rules",
 		Short: "List the built-in rules",
-		Run: func(_ *cobra.Command, _ []string) {
-			for _, c := range rules.Catalog() {
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			catalog := rules.Catalog()
+			if strings.EqualFold(format, "json") {
+				encoder := json.NewEncoder(cmd.OutOrStdout())
+				encoder.SetIndent("", "  ")
+				return encoder.Encode(catalog)
+			}
+			if !strings.EqualFold(format, "table") {
+				return fmt.Errorf("unknown format %q (expected table or json)", format)
+			}
+			for _, c := range catalog {
 				owasp := c.OWASP
 				if owasp == "" {
 					owasp = "-"
 				}
-				fmt.Printf("%s\t%s\t%s\t%s\n", c.ID, owasp, c.DefaultSeverity, c.Title)
+				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\t%s\t%s\n", c.ID, owasp, c.DefaultSeverity, c.Title)
 			}
+			return nil
 		},
 	}
+	cmd.Flags().StringVar(&format, "format", "table", "output format: table|json")
+	return cmd
 }
 
 func profilesCmd() *cobra.Command {
