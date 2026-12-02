@@ -40,8 +40,8 @@ type sarifDriver struct {
 type sarifRule struct {
 	ID               string              `json:"id"`
 	ShortDescription sarifMessage        `json:"shortDescription"`
-	FullDescription  sarifMessage        `json:"fullDescription,omitempty"`
-	Help             sarifHelp           `json:"help,omitempty"`
+	FullDescription  *sarifMessage       `json:"fullDescription,omitempty"`
+	Help             *sarifHelp          `json:"help,omitempty"`
 	HelpURI          string              `json:"helpUri,omitempty"`
 	DefaultConfig    sarifConfig         `json:"defaultConfiguration,omitempty"`
 	Properties       sarifRuleProperties `json:"properties,omitempty"`
@@ -111,11 +111,19 @@ func RenderSARIF(r *Report) ([]byte, error) {
 				if f.OWASP != "" {
 					tags = append(tags, f.OWASP)
 				}
+				var description *sarifMessage
+				if f.Description != "" {
+					description = &sarifMessage{Text: f.Description}
+				}
+				var ruleHelp *sarifHelp
+				if f.Advice != "" {
+					ruleHelp = &sarifHelp{Markdown: f.Advice}
+				}
 				ruleDefs[f.RuleID] = sarifRule{
 					ID:               f.RuleID,
 					ShortDescription: sarifMessage{Text: f.Title},
-					FullDescription:  sarifMessage{Text: f.Description},
-					Help:             sarifHelp{Markdown: f.Advice},
+					FullDescription:  description,
+					Help:             ruleHelp,
 					HelpURI:          help,
 					DefaultConfig:    sarifConfig{Level: sarifLevel(f.Severity)},
 					Properties:       sarifRuleProperties{Tags: tags},
