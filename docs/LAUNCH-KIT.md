@@ -215,7 +215,7 @@ Registry for public metadata; they never start or connect to the listed server.
 ```
 MCP 现在 Claude、Cursor、VS Code 都内置了，但加一个 server 基本等于在本机跑一个网上的包（npx -y、pip/uv 或远程 URL）。这个进程以你的用户身份运行，继承环境变量里的 AWS、GitHub、OpenAI 密钥，能执行 shell、能联网，客户端默认不会审查它。被抢注或重新发布的包就是供应链问题。
 
-mcprism 在连接前扫描 server：识别管道执行远程脚本的启动命令、只枚举工具不调用、检查工具描述里的注入指令、按类型和熵识别密钥、检查云元数据等网络目标，给出 0-100 分和 A-F 评级，映射 OWASP MCP。
+mcprism 可以在连接前静态扫描 server 配置和源码：识别管道执行远程脚本的启动命令、按类型和熵识别密钥、检查云元数据等网络目标，给出 0-100 分和 A-F 评级，映射 OWASP MCP。主动开启动态探测后，它会枚举工具并检查描述里的注入指令，但不会调用工具。
 
 源码分析遇到文件大小、目录深度或总源码量限制时会明确列出跳过的路径；GitHub Action 也会显示覆盖警告数量，避免把受限扫描误当作完整扫描。
 
