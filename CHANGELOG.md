@@ -14,6 +14,8 @@ semantic versioning.
   and per-server disabled states.
 - Attach a portable signed provenance bundle to each release so users can
   verify downloaded artifacts without querying the GitHub attestations API.
+- Auto-discover Cherry Studio's official `mcp-servers.json` export from project
+  directories, so exported servers are included in ordinary scans.
 
 ### Improved
 

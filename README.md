@@ -894,11 +894,12 @@ macOS, `~/.config/anythingllm-desktop/storage` on Linux, and
 
 Cherry Studio keeps MCP settings in application state instead of a stable
 standalone config file. Export servers from **Settings → MCP → MCP Servers →
-Add → Export to JSON**, then scan the exported file with
-`mcprism scan mcp-servers.json`. Cherry Studio exports can contain credentials
-in environment variables, headers, URLs, or command arguments; treat the file
-as sensitive and review it before sharing. See the [Cherry Studio MCP export
-guide](https://github.com/CherryHQ/cherry-studio-website/blob/main/docs-site/content/advanced-basic/extensions/mcp/README.md).
+Add → Export to JSON**. When the exported `mcp-servers.json` is in the project
+directory (or one of its parents), `mcprism scan` discovers it automatically;
+otherwise pass the exported file path directly. Cherry Studio exports can
+contain credentials in environment variables, headers, URLs, or command
+arguments; treat the file as sensitive and review it before sharing. See the
+[Cherry Studio MCP export guide](https://github.com/CherryHQ/cherry-studio-website/blob/main/docs-site/content/advanced-basic/extensions/mcp/README.md).
 
 Gemini CLI discovery also checks system defaults and settings. The paths are
 `/etc/gemini-cli/system-defaults.json` and `/etc/gemini-cli/settings.json` on

@@ -636,6 +636,7 @@ func projectCandidates(dir string) []candPath {
 	d := dir
 	for d != "" {
 		out = append(out,
+			candPath{filepath.Join(d, "mcp-servers.json"), "cherry-studio", "project"},
 			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
 			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},
 			candPath{filepath.Join(d, ".junie", "mcp", "mcp.json"), "junie", "project"},
