@@ -681,7 +681,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   16 MiB per entry). For recognized MCP tool handlers, the `CallToolRequest`
   is treated as untrusted when passed to a resolved helper, so argument
   extraction inside that helper can still be traced to a sink. JS/TS
-  recognizes function declarations and block-bodied arrow helpers. JS/TS
+  recognizes function declarations and block-bodied or concise expression-
+  bodied arrow helpers. JS/TS
   follows named, namespace and default ES imports (including default-plus-named
   imports), static CommonJS `require()` calls and direct named calls through a
   module object for exported helpers and their helper chains across relative

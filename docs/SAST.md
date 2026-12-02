@@ -160,9 +160,9 @@ arrow callbacks, stable same-file handler functions passed by name, and
 handlers reached through explicit module namespace imports. Imported handlers
 are followed only when a unique local export can be resolved within the bounded
 scan scope.
-Helper tracking covers function declarations, block-bodied
-`const`/`let`/`var` arrow functions, and simple local aliases to uniquely
-indexed helper functions. Reassigned or
+Helper tracking covers function declarations, block-bodied and concise
+expression-bodied `const`/`let`/`var` arrow functions, and simple local aliases
+to uniquely indexed helper functions. Reassigned or
 ambiguous aliases are skipped. Go uses the standard
 library parser to identify function boundaries and MCP tool registrations,
 including directly named handlers and method values with the standard request
@@ -977,7 +977,8 @@ file-count, byte or project-index limit is reached.
   in the same module within eight package hops, 64 helper files and 16 MiB per
   entry. It follows methods on explicitly known imported types, but not opaque
   receivers or packages outside the scanned tree. JS/TS helper tracking
-  currently recognizes function declarations and block-bodied arrow functions;
+  recognizes function declarations and block-bodied or concise expression-
+  bodied arrow functions;
   Rust does not resolve re-exports, trait dispatch or macro expansion. Other
   values passed through files, object properties,
   return values, dynamic dispatch, re-exports, computed module-object calls and
