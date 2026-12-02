@@ -215,19 +215,6 @@ irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 $env:MC_PRISM_VERSION = "v0.43.62"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
-### npm（Node.js 18.19+）
-
-无需全局安装即可体验，也可以一次安装命令：
-
-```sh
-npx mcprism@latest demo
-npm install --global mcprism
-mcprism scan
-```
-
-npm 包只是轻量启动器。首次运行时，它会从 GitHub Release 下载对应平台的原生
-二进制，校验 SHA-256 后缓存供后续使用；不包含 npm 依赖，也不运行安装脚本。
-
 ```sh
 # 用 Go 安装
 go install github.com/HUA503/mcprism/cmd/mcprism@latest
@@ -268,6 +255,20 @@ nix run github:HUA503/mcprism -- scan
 ```
 
 GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。Homebrew 从带校验值的源码包构建。也可以从 [releases](https://github.com/HUA503/mcprism/releases) 下载二进制（Linux/macOS/Windows 支持 amd64 和 arm64，Linux 另支持 ARMv7）。Nix flake 锁定了 nixpkgs 和 Go 依赖哈希，并从源码构建。
+
+### 可选：npm 启动器（Node.js 18.19+）
+
+无需全局安装即可体验，也可以一次安装命令：
+
+```sh
+npx mcprism@latest demo
+npm install --global mcprism
+mcprism scan
+```
+
+npm 包只是轻量启动器。首次运行时，它会从 GitHub Release 下载对应平台的原生
+二进制，校验 SHA-256 后缓存供后续使用；不包含 npm 依赖，也不运行安装脚本。
+只有明确需要时才会单独发布 npm 包；常规 mcprism 版本发布不会发布 npm。
 
 从 v0.43.33 开始，发布包会附带可验证的构建来源证明。除了安装脚本自动执行的 SHA-256 校验外，还可以安装 GitHub CLI 并验证下载包的来源：
 

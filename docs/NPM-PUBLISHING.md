@@ -6,28 +6,28 @@ downloads the matching release archive, verifies the SHA-256 checksum from the
 same release, and caches the executable for later use.
 
 The first public version, [0.43.62](https://www.npmjs.com/package/mcprism/v/0.43.62),
-was published on 2026-12-02. The `HUA503/mcprism` GitHub Actions workflow
-`release.yml` is configured as a trusted publisher with publish permission, and
-the repository variable `NPM_PUBLISH` is enabled. The next stable release will
-publish through OIDC without a long-lived npm token. npm requires the first
-successful OIDC publish within two days of creating a trusted-publisher
-configuration; otherwise that configuration expires unused.
+was published on 2026-12-02. npm is an optional distribution channel; ordinary
+mcprism releases do not publish or update the npm package. The repository
+variable `NPM_PUBLISH` is no longer used.
 
-## Recreate the trusted publisher if needed
+## Publish a selected release manually
 
-1. In the package's npm settings, create a GitHub Actions trusted publisher
-   with:
+Use GitHub Actions only when an npm release is specifically wanted:
 
-   - GitHub user or organization: `HUA503`
-   - Repository: `mcprism`
-   - Workflow filename: `release.yml`
-2. Set the repository Actions variable `NPM_PUBLISH` to `true`.
-3. Publish the next stable `v*` release within two days of creating the
-   trusted-publisher configuration; npm expires an unused new configuration
-   after that window. The workflow sets the npm package
-   version to the release tag and publishes with OIDC; no long-lived npm token
-   is stored in GitHub.
+1. Open **Actions → release → Run workflow** on the default branch.
+2. Set `publish_npm` to `true` and enter an existing stable release tag that
+   has not already been published to npm, such as `v0.43.63`.
+3. Run the workflow. It verifies the release exists, checks out that tag, sets
+   the launcher version to the selected tag, and publishes through OIDC.
 
-Trusted publishing also creates npm provenance for the package. See the
-[npm trusted publishing guide](https://docs.npmjs.com/trusted-publishers/) and
-[mcprism release workflow](../.github/workflows/release.yml).
+Pushing a release tag alone never starts npm publishing. The workflow checks
+that the tag has the stable `vMAJOR.MINOR.PATCH` form and that a GitHub Release
+exists before publishing. It also refuses a version already present on npm.
+
+The npm package's trusted publisher should point to:
+
+- GitHub user or organization: `HUA503`
+- Repository: `mcprism`
+- Workflow filename: `release.yml`
+
+No long-lived npm token is stored in GitHub. See the [npm trusted publishing guide](https://docs.npmjs.com/trusted-publishers/) and [mcprism release workflow](../.github/workflows/release.yml).

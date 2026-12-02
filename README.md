@@ -298,20 +298,6 @@ irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 $env:MC_PRISM_VERSION = "v0.43.62"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 ```
 
-### npm (Node.js 18.19+)
-
-Try mcprism without a global install, or install the command once:
-
-```sh
-npx mcprism@latest demo
-npm install --global mcprism
-mcprism scan
-```
-
-The npm package is a small launcher. On first use it downloads the matching
-native binary from the GitHub release, verifies its SHA-256 checksum and caches
-it for later runs. No npm dependencies or install scripts are used.
-
 ```sh
 # Go
 go install github.com/HUA503/mcprism/cmd/mcprism@latest
@@ -362,6 +348,22 @@ GoReleaser updates the Scoop manifest during each stable release. Homebrew
 builds from the tagged source and updates its formula during the release flow.
 The Nix flake builds from the tagged source with a locked nixpkgs input and a
 fixed Go dependency hash.
+
+### Optional npm launcher (Node.js 18.19+)
+
+Try mcprism without a global install, or install the command once:
+
+```sh
+npx mcprism@latest demo
+npm install --global mcprism
+mcprism scan
+```
+
+The npm package is a small launcher. On first use it downloads the matching
+native binary from the GitHub release, verifies its SHA-256 checksum and caches
+it for later runs. No npm dependencies or install scripts are used. It is
+published only on explicit request; standard mcprism releases do not publish
+npm.
 
 Release archives from v0.43.33 onward include verifiable build provenance. To
 verify a downloaded archive (in addition to the installer's SHA-256 check),

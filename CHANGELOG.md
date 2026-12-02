@@ -30,6 +30,8 @@ semantic versioning.
 
 ### Improved
 
+- Make npm publishing a manual opt-in for a selected existing stable release;
+  normal release tags no longer publish or bump the npm launcher.
 - Enumerate paginated MCP resource templates and check their metadata for
   prompt injection; include template counts in scan reports.
 - Extend inventory locks to detect changes to tools, resources, resource

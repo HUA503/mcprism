@@ -3,6 +3,17 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish_npm:
+        description: Publish the npm launcher for a selected stable release tag
+        type: boolean
+        required: true
+        default: false
+      release_tag:
+        description: Existing stable release tag, for example v0.43.62
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -11,6 +22,7 @@ permissions:
 
 jobs:
   goreleaser:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,7 +101,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/mcprism.rb mcprism.json flake.nix packaging/winget README.md README.zh-CN.md examples/gitlab-ci.yml docs/LAUNCH-KIT.md docs/i18n/README.*.md npm/package.json docs/NPM-PUBLISHING.md
+          git add Formula/mcprism.rb mcprism.json flake.nix packaging/winget README.md README.zh-CN.md examples/gitlab-ci.yml docs/LAUNCH-KIT.md docs/i18n/README.*.md
           git commit -m "Update package manifests and release pins for mcprism ${RELEASE_TAG}"
           git push origin main
 
@@ -117,26 +129,46 @@ jobs:
           npx --yes @vscode/vsce@4.1.1 publish --packagePath "$vsix" --oidc
 
   npm-publish:
-    if: vars.NPM_PUBLISH == 'true' && !contains(github.ref_name, '-')
-    needs: goreleaser
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_npm
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
+      - name: Validate selected release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Select an existing stable tag such as v0.43.62"
+            exit 1
+          fi
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: refs/tags/${{ inputs.release_tag }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      - name: Confirm npm version is unpublished
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          package_version="${RELEASE_TAG#v}"
+          if npm view "mcprism@${package_version}" version >/dev/null 2>&1; then
+            echo "mcprism@${package_version} is already published on npm"
+            exit 1
+          fi
       - name: Publish npm launcher with trusted publishing
         working-directory: npm
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           npm install --global npm@11.5.1
-          package_version="${GITHUB_REF_NAME#v}"
+          package_version="${RELEASE_TAG#v}"
           npm version "$package_version" --no-git-tag-version --allow-same-version
           npm publish --access public
 
