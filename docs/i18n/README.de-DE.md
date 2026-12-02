@@ -394,7 +394,7 @@ Continue-YAML wird außerdem unter `~/.continue/config.yaml` sowie JSON/JSONC- u
 Goose-MCP-Erweiterungen im YAML-Format werden ebenfalls unter dem Schlüssel `extensions` in `~/.config/goose/config.yaml` auf macOS/Linux oder `%APPDATA%/Block/goose/config/config.yaml` unter Windows erkannt. Unter Linux ändert `XDG_CONFIG_HOME` das Standardverzeichnis.
 
 mcprism unterstützt außerdem Codex-MCP-Konfigurationen im TOML-Format. Global wird `$CODEX_HOME/config.toml` (oder `~/.codex/config.toml`) durchsucht; für Projekte werden `.codex/config.toml` und `config.toml` berücksichtigt.
-Systemkonfigurationen werden ebenfalls geprüft: `/etc/codex/config.toml` unter Unix und `%ProgramData%/OpenAI/Codex/config.toml` unter Windows.
+Systemkonfigurationen werden ebenfalls geprüft: `/etc/codex/config.toml` unter Unix und `%ProgramData%/OpenAI/Codex/config.toml` unter Windows. Zusätzlich werden MCP-Server in installierten Codex-Plugins unter `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json` (oder `~/.codex/plugins/cache/...`) geprüft. Die ältere Datei `.mcp.json` wird nur verwendet, wenn `mcp.json` fehlt.
 
 
 Gemini CLI wird ebenfalls automatisch erkannt: für Benutzer (`~/.gemini/settings.json`), Projekte (`.gemini/settings.json`) und Systemeinstellungen.

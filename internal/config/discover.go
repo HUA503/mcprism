@@ -358,6 +358,20 @@ func globalCandidates() []candPath {
 		codexHome = filepath.Join(home, ".codex")
 	}
 	add("codex", "global", filepath.Join(codexHome, "config.toml"))
+	// Codex plugins can bundle MCP servers in mcp.json. Installed plugin copies
+	// live under plugins/cache/<marketplace>/<plugin>/<version>; older Codex
+	// compatibility packages use .mcp.json instead. Prefer the portable file
+	// when both are present to avoid reporting the same servers twice.
+	if pluginDirs, err := filepath.Glob(filepath.Join(codexHome, "plugins", "cache", "*", "*", "*")); err == nil {
+		for _, pluginDir := range pluginDirs {
+			portableConfig := filepath.Join(pluginDir, "mcp.json")
+			if _, err := os.Stat(portableConfig); err == nil {
+				add("codex-plugin", "global", portableConfig)
+				continue
+			}
+			add("codex-plugin", "global", filepath.Join(pluginDir, ".mcp.json"))
+		}
+	}
 
 	// Codex can also receive MCP servers from system-managed configuration.
 	if runtime.GOOS == "windows" {

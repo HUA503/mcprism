@@ -843,7 +843,10 @@ Codex discovery checks the system config (`/etc/codex/config.toml` on Unix or
 (`$CODEX_HOME/config.toml` or `~/.codex/config.toml`), and project configs
 (`.codex/config.toml` and `config.toml`). Values referenced by Codex's
 `bearer_token_env_var` are only read when you explicitly enable a live probe
-with `--dynamic`.
+with `--dynamic`. Installed Codex plugins are also checked for bundled MCP
+servers in `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json`
+(or `~/.codex/plugins/cache/...`); legacy `.mcp.json` is used when `mcp.json`
+is absent.
 
 Gemini CLI discovery also checks system defaults and settings. The paths are
 `/etc/gemini-cli/system-defaults.json` and `/etc/gemini-cli/settings.json` on

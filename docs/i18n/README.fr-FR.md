@@ -394,7 +394,7 @@ Les fichiers YAML de Continue sont également détectés dans `~/.continue/confi
 Les extensions MCP YAML de Goose sont également détectées sous la clé `extensions` dans `~/.config/goose/config.yaml` sur macOS/Linux ou `%APPDATA%/Block/goose/config/config.yaml` sur Windows. Sous Linux, `XDG_CONFIG_HOME` remplace le répertoire par défaut.
 
 mcprism prend également en charge la configuration MCP TOML de Codex. La découverte globale vérifie `$CODEX_HOME/config.toml` (ou `~/.codex/config.toml`) ; la découverte de projet vérifie `.codex/config.toml` et `config.toml`.
-Les configurations système sont également vérifiées : `/etc/codex/config.toml` sur Unix et `%ProgramData%/OpenAI/Codex/config.toml` sur Windows.
+Les configurations système sont également vérifiées : `/etc/codex/config.toml` sur Unix et `%ProgramData%/OpenAI/Codex/config.toml` sur Windows. Les serveurs MCP intégrés aux plugins Codex installés sont également vérifiés dans `$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/mcp.json` (ou `~/.codex/plugins/cache/...`). Le fichier historique `.mcp.json` est utilisé uniquement si `mcp.json` est absent.
 
 
 Gemini CLI est également détecté automatiquement dans les réglages utilisateur (`~/.gemini/settings.json`), projet (`.gemini/settings.json`) et système.
