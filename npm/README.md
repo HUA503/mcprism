@@ -46,3 +46,9 @@ make their own documented requests to the official MCP Registry.
 The standalone Go binary and package-manager options are documented in the
 [main README](https://github.com/HUA503/mcprism#install). For source, issues and
 security reporting, see [GitHub](https://github.com/HUA503/mcprism).
+
+For usage questions, workflows, or feature ideas, visit
+[GitHub Discussions](https://github.com/HUA503/mcprism/discussions). Report
+reproducible bugs through the [issue forms](https://github.com/HUA503/mcprism/issues/new/choose);
+report security vulnerabilities privately using the
+[security instructions](https://github.com/HUA503/mcprism/blob/main/SECURITY.md).
