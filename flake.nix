@@ -22,7 +22,7 @@
             pname = "mcprism";
             inherit version;
             src = self;
-            vendorHash = "sha256-H0WiIx+jG1zVUsKIsDhMC4/C4DRMhtgw/iXRxGwlGrE=";
+            vendorHash = "sha256-5IehMQJSHprXpsNF5gTxiLRW5q6qRvL3lZaffvey/KQ=";
             doCheck = false;
             subPackages = [ "cmd/mcprism" ];
             ldflags = [ "-s" "-w" "-X main.version=v${version}" ];
