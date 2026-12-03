@@ -12,10 +12,20 @@ trap 'rm -rf "$tmpdir"' EXIT
 gh release download "$tag" \
   --pattern mcprism_windows_amd64.zip \
   --pattern mcprism_windows_arm64.zip \
+  --pattern checksums.txt \
   --dir "$tmpdir"
 
 amd64_hash="$(sha256sum "$tmpdir/mcprism_windows_amd64.zip" | cut -d' ' -f1)"
 arm64_hash="$(sha256sum "$tmpdir/mcprism_windows_arm64.zip" | cut -d' ' -f1)"
+for arch in amd64 arm64; do
+  archive="mcprism_windows_${arch}.zip"
+  expected="$(awk -v name="$archive" '$2 == name { print $1 }' "$tmpdir/checksums.txt")"
+  actual="$(sha256sum "$tmpdir/$archive" | cut -d' ' -f1)"
+  if [[ ! "$expected" =~ ^[[:xdigit:]]{64}$ || "$actual" != "$expected" ]]; then
+    echo "release checksum missing or mismatched for $archive" >&2
+    exit 1
+  fi
+done
 version="${tag#v}"
 jq --indent 4 \
   --arg version "$version" \
