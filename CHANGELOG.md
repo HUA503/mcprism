@@ -12,6 +12,8 @@ semantic versioning.
   than counting them as valid servers.
 - Report inaccessible discovered configuration paths instead of silently
   treating filesystem inspection errors as missing files.
+- Normalize Zed JSON5 settings consistently before reading top-level and
+  profile-specific MCP servers.
 
 ## [0.43.72] - 2026-12-03
 

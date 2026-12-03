@@ -11,3 +11,11 @@ func TestZedReportsInvalidProfileServers(t *testing.T) {
 		t.Fatalf("expected error identifying profile, got %v", err)
 	}
 }
+
+func TestZedParsesJSON5ProfileAndTopLevel(t *testing.T) {
+	input := `{context_servers: {top: {command: 'node'}}, agent: {profiles: {work: {context_servers: {nested: {command: 'python'}}}}}}`
+	servers, err := ParseZedBytes([]byte(input))
+	if err != nil || len(servers) != 2 {
+		t.Fatalf("expected two Zed servers, got %v, %v", servers, err)
+	}
+}

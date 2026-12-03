@@ -171,12 +171,12 @@ func ParseAntigravityBytes(data []byte) ([]*Server, error) {
 // ParseZedBytes reads Zed's top-level context_servers and profile-specific
 // context_servers maps from JSON/JSONC settings.
 func ParseZedBytes(data []byte) ([]*Server, error) {
-	servers, err := ParseBytes(data)
+	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
+	cleaned := normalizeJSON5(data)
+	servers, err := ParseBytes(cleaned)
 	if err != nil {
 		return nil, err
 	}
-	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
-	cleaned := normalizeJSON5(data)
 	var root map[string]json.RawMessage
 	if err := json.Unmarshal(cleaned, &root); err != nil {
 		return nil, err
