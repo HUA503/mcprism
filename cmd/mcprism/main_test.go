@@ -172,6 +172,29 @@ func TestDoctorRequireCompleteReportsWarnings(t *testing.T) {
 	if !errors.Is(err, errDiscoveryIncomplete) || !strings.Contains(out, "CONFIG_PARSE_FAILED") {
 		t.Fatalf("expected JSON warning and incomplete status: %v\n%s", err, out)
 	}
+	out = captureStdout(t, func() {
+		cmd := doctorCmd()
+		cmd.SetArgs([]string{"--project-only", "--project", dir, "--format", "json"})
+		cmd.SilenceErrors = true
+		cmd.SilenceUsage = true
+		err = cmd.Execute()
+	})
+	if err != nil || !strings.Contains(out, "CONFIG_PARSE_FAILED") {
+		t.Fatalf("default doctor should report warning and succeed: %v\n%s", err, out)
+	}
+	if err := os.Remove(filepath.Join(dir, ".mcp.json")); err != nil {
+		t.Fatal(err)
+	}
+	out = captureStdout(t, func() {
+		cmd := doctorCmd()
+		cmd.SetArgs([]string{"--project-only", "--project", dir, "--format", "json", "--require-complete"})
+		cmd.SilenceErrors = true
+		cmd.SilenceUsage = true
+		err = cmd.Execute()
+	})
+	if err != nil || !strings.Contains(out, `"warnings": []`) {
+		t.Fatalf("complete discovery should succeed with an empty warnings array: %v\n%s", err, out)
+	}
 }
 
 // Default scan must be static: it must not spawn the target process, so a
