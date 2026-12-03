@@ -245,6 +245,15 @@ scoop bucket add mcprism https://github.com/HUA503/mcprism
 scoop install mcprism/mcprism
 ```
 
+也可以使用 Windows 自带的 WinGet 安装：
+
+```powershell
+winget install --id HUA503.mcprism --exact
+```
+
+WinGet 版本需要提交到社区源并经过审核，可能晚于 GitHub 最新 Release。
+如果需要立即使用最新版，请运行上面的 PowerShell 安装脚本。
+
 两个安装脚本都支持通过 `MC_PRISM_VERSION` 固定安装某个版本（可带或不带
 开头的 `v`）；不设置该变量或将其设为 `latest` 时会安装最新版本。安装前
 都会验证对应版本发布包的 SHA-256。遇到临时下载失败时，安装脚本会最多重试三次。
@@ -264,7 +273,7 @@ nix profile install github:HUA503/mcprism
 nix run github:HUA503/mcprism -- scan
 ```
 
-GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。Homebrew 从带校验值的源码包构建。也可以从 [releases](https://github.com/HUA503/mcprism/releases) 下载二进制（Linux/macOS/Windows 支持 amd64 和 arm64，Linux 另支持 ARMv7）。Nix flake 锁定了 nixpkgs 和 Go 依赖哈希，并从源码构建。
+发布流程会在每次正式发布时更新仓库中的 Scoop 和 WinGet 清单；WinGet 社区源仍需单独提交并等待审核。Homebrew 从带校验值的源码包构建。也可以从 [releases](https://github.com/HUA503/mcprism/releases) 下载二进制（Linux/macOS/Windows 支持 amd64 和 arm64，Linux 另支持 ARMv7）。Nix flake 锁定了 nixpkgs 和 Go 依赖哈希，并从源码构建。
 
 ### 卸载
 

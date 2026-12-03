@@ -161,6 +161,8 @@ brew install HUA503/mcprism/mcprism
 
 또는 [릴리스](https://github.com/HUA503/mcprism/releases) 페이지에서 바이너리를 내려받으세요(Linux/macOS/Windows amd64와 arm64, Linux ARMv7 추가 지원). Windows에서는 `scoop bucket add mcprism https://github.com/HUA503/mcprism` 후 `scoop install mcprism/mcprism`으로 설치할 수 있습니다.
 
+WinGet으로도 설치할 수 있습니다: `winget install --id HUA503.mcprism --exact`. 커뮤니티 카탈로그 업데이트는 GitHub 최신 릴리스보다 늦을 수 있습니다.
+
 Nix flakes로 Linux 또는 macOS(x86_64, aarch64)에 `main`의 최신 버전을 설치할 수 있습니다.
 
 ```sh

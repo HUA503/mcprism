@@ -333,6 +333,16 @@ scoop bucket add mcprism https://github.com/HUA503/mcprism
 scoop install mcprism/mcprism
 ```
 
+You can also install from the Windows community repository with WinGet:
+
+```powershell
+winget install --id HUA503.mcprism --exact
+```
+
+WinGet updates require community manifest review, so its catalog version may
+lag behind the latest GitHub release. Use the PowerShell installer above when
+you need the newest release immediately.
+
 Both installer scripts accept `MC_PRISM_VERSION` to install a specific release
 (with or without the leading `v`); leave it unset or set it to `latest` to use
 the latest release. The selected release's checksum is verified before install.
@@ -355,8 +365,10 @@ nix profile install github:HUA503/mcprism
 nix run github:HUA503/mcprism -- scan
 ```
 
-GoReleaser updates the Scoop manifest during each stable release. Homebrew
-builds from the tagged source and updates its formula during the release flow.
+The release workflow updates the Scoop and WinGet manifests in this repository
+for each stable release. WinGet catalog updates still require submission to
+the community repository and moderator review. Homebrew builds from the tagged
+source and updates its formula during the release flow.
 The Nix flake builds from the selected source revision with a locked nixpkgs input and a
 fixed Go dependency hash.
 

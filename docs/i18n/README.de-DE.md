@@ -162,6 +162,8 @@ brew install HUA503/mcprism/mcprism
 
 Oder laden Sie eine Binärdatei von der Seite der [Veröffentlichungen](https://github.com/HUA503/mcprism/releases) (Linux/macOS/Windows, amd64 und arm64, zusätzlich Linux ARMv7). Unter Windows installieren Sie mit `scoop bucket add mcprism https://github.com/HUA503/mcprism` und `scoop install mcprism/mcprism`.
 
+Alternativ installieren Sie mit WinGet: `winget install --id HUA503.mcprism --exact`. Aktualisierungen des Community-Katalogs können später als GitHub-Releases erscheinen.
+
 Mit Nix Flakes installieren Sie die aktuelle Version aus `main` unter Linux oder macOS (x86_64 und aarch64):
 
 ```sh
