@@ -543,6 +543,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--fail-on-coverage-warning` | Fail when source analysis reports incomplete coverage because files or helpers were skipped |
 | `--timeout` | Per-server handshake timeout (default `10s`) |
 | `--client` (`scan`) | Auto-discover one client only. Use `mcprism doctor` to list client names; this flag cannot be combined with explicit targets. |
+| `--allow-empty` (`scan`) | Succeed when explicit targets contain no servers; parse errors still fail. Severity gates are supported; report output and other audit options require a server. |
 | `--project-only` (`scan`) | Auto-discover project configs and skip known global client paths, including matching files in ancestor folders. Use `--project DIR` to start discovery from another directory. |
 | `--allow-incomplete-discovery` (`scan`) | Continue auditing readable configs after an auto-discovery parse error; prints warnings and exits 1 to mark the result incomplete. |
 | `-i, --interactive` | Browse findings in a TUI |
