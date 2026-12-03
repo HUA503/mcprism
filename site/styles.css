@@ -30,7 +30,14 @@ img { display: block; max-width: 100%; }
 nav { display: flex; align-items: center; gap: clamp(14px, 2.3vw, 30px); font-size: .9rem; }
 nav a { color: var(--muted); text-decoration: none; }
 nav a:hover, .text-link:hover, .footer a:hover { color: var(--violet); }
-.language { padding-left: 20px; border-left: 1px solid var(--line); }
+.language-menu { position: relative; padding-left: 18px; border-left: 1px solid var(--line); }
+.language-menu summary { color: var(--muted); cursor: pointer; list-style: none; white-space: nowrap; }
+.language-menu summary:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+.language-menu summary::-webkit-details-marker { display: none; }
+.language-menu summary::after { margin-left: 6px; content: "⌄"; }
+.language-options { position: absolute; z-index: 10; top: calc(100% + 12px); right: 0; min-width: 150px; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--white); box-shadow: 0 12px 32px #20233120; }
+.language-options a { padding: 7px 10px; border-radius: 3px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.language-options a:hover, .language-options a:focus-visible { color: var(--ink); background: var(--paper); }
 .nav-github { color: var(--ink); font-weight: 650; }
 .nav-install { min-height: 38px; display: inline-flex; align-items: center; padding-inline: 13px; border-radius: 4px; color: var(--white); background: var(--violet); font-weight: 700; text-decoration: none; }
 .nav-install:hover { color: var(--white); background: #52448e; }
@@ -172,7 +179,7 @@ pre code { font: inherit; }
   .topbar { min-height: 70px; }
   nav { gap: 13px; font-size: .78rem; }
   nav > a:nth-child(1), nav > a:nth-child(2), nav > a:nth-child(3) { display: none; }
-  .language { padding-left: 0; border: 0; }
+  .language-menu { padding-left: 0; border: 0; }
   .hero { padding-block: 54px 60px; }
   h1 { font-size: clamp(2.7rem, 13vw, 4rem); }
   .intro { font-size: 1rem; }
