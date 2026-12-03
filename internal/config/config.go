@@ -377,12 +377,18 @@ func ParseOpenCodeBytes(data []byte) ([]*Server, error) {
 		return nil, err
 	}
 	var mcp map[string]json.RawMessage
-	if err := json.Unmarshal(root["mcp"], &mcp); err != nil {
+	if len(root["mcp"]) == 0 || string(root["mcp"]) == "null" {
 		return nil, nil
 	}
+	if err := json.Unmarshal(root["mcp"], &mcp); err != nil {
+		return nil, fmt.Errorf("invalid OpenCode mcp configuration: %w", err)
+	}
 	var entries map[string]json.RawMessage
-	if err := json.Unmarshal(mcp["servers"], &entries); err != nil {
+	if len(mcp["servers"]) == 0 || string(mcp["servers"]) == "null" {
 		return nil, nil
+	}
+	if err := json.Unmarshal(mcp["servers"], &entries); err != nil {
+		return nil, fmt.Errorf("invalid OpenCode mcp.servers: %w", err)
 	}
 	names := make([]string, 0, len(entries))
 	for name := range entries {
@@ -392,9 +398,13 @@ func ParseOpenCodeBytes(data []byte) ([]*Server, error) {
 	servers := make([]*Server, 0, len(names))
 	for _, name := range names {
 		server, err := decodeOpenCodeServer(name, entries[name])
-		if err == nil && server != nil {
-			servers = append(servers, server)
+		if err != nil {
+			return nil, fmt.Errorf("invalid OpenCode MCP server %q: %w", name, err)
 		}
+		if server == nil {
+			return nil, fmt.Errorf("invalid OpenCode MCP server %q: missing or unsupported type, command, or URL", name)
+		}
+		servers = append(servers, server)
 	}
 	return servers, nil
 }
