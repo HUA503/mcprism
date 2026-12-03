@@ -126,6 +126,27 @@ func TestScanAllowEmpty(t *testing.T) {
 	}
 }
 
+func TestScanIncompleteDiscoveryReturnsFailure(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".mcp.json"), []byte(`{"mcpServers":{"bad":{"command":42}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	vscode := filepath.Join(dir, ".vscode")
+	if err := os.Mkdir(vscode, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(vscode, "mcp.json"), []byte(`{"servers":{"good":{"command":"node"}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runScan(t, "--project-only", "--project", dir); !errors.Is(err, errDiscoveryIncomplete) {
+		t.Fatalf("discovery should fail before audit: %v", err)
+	}
+	out, err := runScan(t, "--project-only", "--project", dir, "--allow-incomplete-discovery")
+	if !errors.Is(err, errDiscoveryIncomplete) || !strings.Contains(out, "good") {
+		t.Fatalf("partial audit should remain nonzero and include readable server: %v\n%s", err, out)
+	}
+}
+
 // Default scan must be static: it must not spawn the target process, so a
 // server whose binary is missing must not produce a handshake/connection error.
 // This is the reviewer's point 4: dynamic probing must be opt-in.
