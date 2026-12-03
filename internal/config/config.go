@@ -421,20 +421,29 @@ func ParseOpenClawBytes(data []byte) ([]*Server, error) {
 	}
 	var out []*Server
 	for _, key := range []string{"mcp", "nodeHost"} {
-		var section map[string]json.RawMessage
-		if err := json.Unmarshal(root[key], &section); err != nil {
+		if len(root[key]) == 0 || string(root[key]) == "null" {
 			continue
 		}
+		var section map[string]json.RawMessage
+		if err := json.Unmarshal(root[key], &section); err != nil {
+			return nil, fmt.Errorf("invalid OpenClaw %s configuration: %w", key, err)
+		}
 		if key == "nodeHost" {
+			if len(section["mcp"]) == 0 || string(section["mcp"]) == "null" {
+				continue
+			}
 			var nodeMCP map[string]json.RawMessage
 			if err := json.Unmarshal(section["mcp"], &nodeMCP); err != nil {
-				continue
+				return nil, fmt.Errorf("invalid OpenClaw nodeHost.mcp: %w", err)
 			}
 			section = nodeMCP
 		}
+		if len(section["servers"]) == 0 || string(section["servers"]) == "null" {
+			continue
+		}
 		var entries map[string]json.RawMessage
 		if err := json.Unmarshal(section["servers"], &entries); err != nil {
-			continue
+			return nil, fmt.Errorf("invalid OpenClaw %s MCP servers: %w", key, err)
 		}
 		names := make([]string, 0, len(entries))
 		for name := range entries {
@@ -443,9 +452,13 @@ func ParseOpenClawBytes(data []byte) ([]*Server, error) {
 		sort.Strings(names)
 		for _, name := range names {
 			server, err := decodeOpenClawServer(name, entries[name])
-			if err == nil && server != nil {
-				out = append(out, server)
+			if err != nil {
+				return nil, fmt.Errorf("invalid OpenClaw MCP server %q: %w", name, err)
 			}
+			if server == nil {
+				return nil, fmt.Errorf("invalid OpenClaw MCP server %q: missing command or URL, or unsupported transport", name)
+			}
+			out = append(out, server)
 		}
 	}
 	return out, nil

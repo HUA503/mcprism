@@ -12,6 +12,8 @@ semantic versioning.
 - Report invalid OpenCode MCP server definitions and containers rather than
   silently omitting them from scan results.
 - Report invalid server definitions in common JSON client configurations.
+- Report invalid OpenClaw MCP sections and server definitions instead of
+  silently skipping them.
 
 ## [0.43.71] - 2026-12-03
 
