@@ -68,10 +68,13 @@ def main() -> None:
     write_text_preserving_newlines(gitlab, content)
     changed.append(gitlab)
 
-    version_docs = [ROOT / "README.md", ROOT / "README.zh-CN.md"]
+    version_docs = [
+        ROOT / ".pre-commit-hooks.yaml",
+        ROOT / "README.md",
+        ROOT / "README.zh-CN.md",
+    ]
     version_docs.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
-    # Keep the website's copyable GitHub Action examples aligned with the
-    # versioned examples in the READMEs.
+    # Keep release pins in the pre-commit hook, READMEs, and website aligned.
     version_docs.extend(sorted((ROOT / "site").rglob("*.html")))
     for path in version_docs:
         content = read_text_preserving_newlines(path)
