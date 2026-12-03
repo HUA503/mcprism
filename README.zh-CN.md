@@ -290,6 +290,9 @@ npm uninstall --global mcprism
 
 npm 包的版本可能落后于 GitHub 最新发布版。选择此安装方式前，可以用
 `npm view mcprism version` 查看当前 npm 版本。
+已发布的 npm 版本 0.43.62 会错误地拒绝有效的 `--fail-on` 严重级别。
+需要使用严重级别门禁时，请选择 v0.43.70 或更高版本的原生程序或 GitHub Action，
+直到包含修复的 npm 版本发布。
 
 无需全局安装即可体验，也可以一次安装命令：
 

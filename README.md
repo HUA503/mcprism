@@ -385,6 +385,9 @@ macOS, or `%LOCALAPPDATA%\mcprism\npm` on Windows if you no longer need it.
 
 The npm package can lag behind the latest GitHub release. Check its version
 with `npm view mcprism version` before choosing this installation method.
+The published npm version 0.43.62 rejects valid `--fail-on` severity values.
+For severity gates, use a native release or GitHub Action at v0.43.70 or later
+until an npm version containing the fix is available.
 
 Try mcprism without a global install, or install the command once:
 

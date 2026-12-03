@@ -7,8 +7,10 @@ same release, and caches the executable for later use.
 
 The first public version, [0.43.62](https://www.npmjs.com/package/mcprism/v/0.43.62),
 was published on 2026-12-02. npm is an optional distribution channel; ordinary
-mcprism releases do not publish or update the npm package. The repository
-variable `NPM_PUBLISH` is no longer used.
+mcprism releases do not publish or update the npm package. Published npm
+version 0.43.62 rejects valid `--fail-on` values; severity gates require the
+native binary or GitHub Action at v0.43.70 or later until a fixed npm version
+is published. The repository variable `NPM_PUBLISH` is no longer used.
 
 ## Publish a selected release manually
 
