@@ -81,7 +81,7 @@ PackageLocale: en-US
 Publisher: HUA503
 PackageName: mcprism
 License: MIT
-LicenseUrl: https://github.com/HUA503/mcprism/blob/main/LICENSE
+LicenseUrl: https://raw.githubusercontent.com/HUA503/mcprism/main/LICENSE
 ShortDescription: Security scanner for Model Context Protocol servers
 Description: >-
   Review MCP server configuration, source code, and live metadata for security
@@ -105,7 +105,7 @@ PackageLocale: zh-CN
 Publisher: HUA503
 PackageName: mcprism
 License: MIT
-LicenseUrl: https://github.com/HUA503/mcprism/blob/main/LICENSE
+LicenseUrl: https://raw.githubusercontent.com/HUA503/mcprism/main/LICENSE
 ShortDescription: Model Context Protocol（MCP）服务器安全扫描器
 Description: >-
   在将 MCP 服务器接入 AI 客户端前，检查其配置、本地源码和运行时元数据中的安全风险。
