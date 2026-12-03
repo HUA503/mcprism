@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.70] - 2026-12-03
+
 ### Added
 
 - Add `scan --allow-empty` for explicit targets with no MCP servers; the

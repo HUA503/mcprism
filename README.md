@@ -56,7 +56,7 @@ probing is strictly opt-in (`--dynamic` / `--probe`).
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.69" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
+  <img src="assets/demo.gif?v=0.43.70" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
 </p>
 
 <p align="center">
@@ -138,7 +138,7 @@ If you maintain a project that includes an MCP config, add this step to an
 existing workflow to fail the build on high-risk findings:
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.69
+- uses: HUA503/mcprism@v0.43.70
   with:
     target: mcp.json
     fail-on: high
@@ -295,7 +295,7 @@ Batch review across many servers (static mode):
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
 # Pin a release instead of installing the latest one
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.69 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.70 sh
 ```
 
 ```powershell
@@ -303,7 +303,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Pin a release instead of installing the latest one
-$env:MC_PRISM_VERSION = "v0.43.69"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.70"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Clear the pin before a later install of the latest release in this session
 Remove-Item Env:MC_PRISM_VERSION
@@ -570,7 +570,7 @@ from command errors.
 Scanning two local servers in static mode:
 
 ```text
-◆ mcprism   v0.43.69 · 2026-12-03
+◆ mcprism   v0.43.70 · 2026-12-03
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -1063,32 +1063,19 @@ configs are checked before they are committed:
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.69
+  rev: v0.43.70
   hooks:
     - id: mcprism
 ```
 
-The v0.43.69 hook defaults to JSON files named like MCP configs. To also scan
-JSONC, OpenCode, Kilo and project Gemini settings with this release, override
-the hook's file filter in `.pre-commit-config.yaml`:
-
-```yaml
-- repo: https://github.com/HUA503/mcprism
-  rev: v0.43.69
-  hooks:
-    - id: mcprism
-      types: [file]
-      files: '(?i)(^|/)(.*mcp.*|claude_desktop_config|claude|opencode|kilo)\.jsonc?$|(^|/)\.gemini/settings\.json$'
-```
-
-With v0.43.69, a matched config containing no MCP servers still fails the hook.
-The next release's hook uses `--allow-empty` to accept such configs while
-preserving parse errors. Override `files` for other config names.
+The hook matches common JSON/JSONC MCP config names, OpenCode and Kilo configs,
+and project `.gemini/settings.json`. It accepts configs without MCP servers and
+reports parse errors. Override `files` for other config names.
 
 By default, findings are shown but do not block a commit. Add
 `args: [--fail-on, high]` to the hook to fail on high or critical findings.
-The unreleased `--allow-empty` hook accepts an empty file set with a severity
-gate; report generation and other audit options still require a server.
+The hook accepts an empty config with a severity gate; report generation and
+other audit options still require a server.
 
 Block risky servers in a pipeline with the `ci` profile:
 
@@ -1116,7 +1103,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.69
+        uses: HUA503/mcprism@v0.43.70
         with:
           target: mcp.json
           source-target: ./server
