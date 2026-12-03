@@ -62,7 +62,7 @@ try {
     )) {
         for ($attempt = 1; $attempt -le 3; $attempt++) {
             try {
-                Invoke-WebRequest -Uri $download.Uri -OutFile $download.Path
+                Invoke-WebRequest -Uri $download.Uri -OutFile $download.Path -UseBasicParsing
                 break
             } catch {
                 Remove-Item -LiteralPath $download.Path -Force -ErrorAction SilentlyContinue
