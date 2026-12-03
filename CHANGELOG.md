@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.72] - 2026-12-03
+
 ### Fixed
 
 - Report invalid Kilo MCP server definitions instead of silently skipping them.
