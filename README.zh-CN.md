@@ -266,6 +266,26 @@ nix run github:HUA503/mcprism -- scan
 
 GoReleaser 会在每次正式发布时更新 Scoop 清单和 Homebrew 公式。Homebrew 从带校验值的源码包构建。也可以从 [releases](https://github.com/HUA503/mcprism/releases) 下载二进制（Linux/macOS/Windows 支持 amd64 和 arm64，Linux 另支持 ARMv7）。Nix flake 锁定了 nixpkgs 和 Go 依赖哈希，并从源码构建。
 
+### 卸载
+
+使用对应的包管理器卸载：
+
+```sh
+brew uninstall HUA503/mcprism/mcprism
+scoop uninstall mcprism
+npm uninstall --global mcprism
+```
+
+通过 Nix profile 安装时，先运行 `nix profile list`，再根据列表中的索引执行
+`nix profile remove <index>`。使用发布脚本安装时，删除它安装的二进制：Linux/macOS
+上的 `~/.local/bin/mcprism` 或 `/usr/local/bin/mcprism`。Windows PowerShell 请删除
+`$env:LOCALAPPDATA\Programs\mcprism\mcprism.exe`；如不再需要，也可以从用户 PATH
+中移除该目录。通过 `go install` 安装时，请删除 Go bin 目录中的二进制（`go env GOBIN`；
+若 GOBIN 为空，则为 `$(go env GOPATH)/bin`）。
+卸载可选的 npm 启动器不会清除已下载的二进制缓存；如不再需要，Linux 可删除
+`~/.cache/mcprism/npm`，macOS 可删除 `~/Library/Caches/mcprism/npm`，Windows 可删除
+`%LOCALAPPDATA%\mcprism\npm`。
+
 ### 可选：npm 启动器（Node.js 18.19+）
 
 npm 包的版本可能落后于 GitHub 最新发布版。选择此安装方式前，可以用

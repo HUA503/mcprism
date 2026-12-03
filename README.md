@@ -360,6 +360,27 @@ builds from the tagged source and updates its formula during the release flow.
 The Nix flake builds from the selected source revision with a locked nixpkgs input and a
 fixed Go dependency hash.
 
+### Uninstall
+
+Use the same package manager to remove mcprism:
+
+```sh
+brew uninstall HUA503/mcprism/mcprism
+scoop uninstall mcprism
+npm uninstall --global mcprism
+```
+
+For a Nix profile install, run `nix profile list`, then remove the mcprism entry
+using its listed index: `nix profile remove <index>`. If you used the release
+installer, remove the binary it installed: `~/.local/bin/mcprism` or
+`/usr/local/bin/mcprism` on Linux/macOS. On Windows PowerShell, remove
+`$env:LOCALAPPDATA\Programs\mcprism\mcprism.exe`; you can also remove that
+directory from your user PATH. For `go install`, remove the binary from your
+Go bin directory (`go env GOBIN`, or `$(go env GOPATH)/bin` when GOBIN is empty).
+Uninstalling the optional npm launcher does not clear its downloaded binary
+cache; remove `~/.cache/mcprism/npm` on Linux, `~/Library/Caches/mcprism/npm` on
+macOS, or `%LOCALAPPDATA%\mcprism\npm` on Windows if you no longer need it.
+
 ### Optional npm launcher (Node.js 18.19+)
 
 The npm package can lag behind the latest GitHub release. Check its version
