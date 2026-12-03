@@ -19,6 +19,12 @@ type candPath struct {
 	scope  string
 }
 
+// Missing paths (including a non-directory parent) are normal discovery
+// candidates; other filesystem errors mean coverage is incomplete.
+func discoveryStatFailed(err error) bool {
+	return err != nil && !errors.Is(err, os.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR)
+}
+
 type kimiPluginOptions struct {
 	id          string
 	enabled     bool
@@ -125,7 +131,7 @@ func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile,
 		}
 		info, err := os.Stat(p.path)
 		if err != nil {
-			if !errors.Is(err, os.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR) {
+			if discoveryStatFailed(err) {
 				seen[p.path] = true
 				warnings = append(warnings, DiscoveryWarning{
 					Code: "CONFIG_STAT_FAILED", Client: p.client, Scope: p.scope,
