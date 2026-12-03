@@ -708,7 +708,8 @@ v0.43.69 的钩子默认匹配常见 MCP 命名的 JSON 文件。要在该版本
       files: '(?i)(^|/)(.*mcp.*|claude_desktop_config|claude|opencode|kilo)\.jsonc?$|(^|/)\.gemini/settings\.json$'
 ```
 
-扩展后的默认筛选条件已在 `main`，将在下次发布时提供。其他配置名称可自行覆盖 `files`。
+v0.43.69 中，匹配到的配置若没有 MCP server，钩子仍会失败。下次发布的钩子会使用
+`--allow-empty` 接受此类配置，同时保留解析错误。其他配置名称可自行覆盖 `files`。
 
 用 `ci` 基线在流水线里拦截有风险的 server：
 

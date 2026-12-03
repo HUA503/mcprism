@@ -1081,8 +1081,9 @@ the hook's file filter in `.pre-commit-config.yaml`:
       files: '(?i)(^|/)(.*mcp.*|claude_desktop_config|claude|opencode|kilo)\.jsonc?$|(^|/)\.gemini/settings\.json$'
 ```
 
-The expanded filter is also on `main` for the next release. Override `files`
-for other config names.
+With v0.43.69, a matched config containing no MCP servers still fails the hook.
+The next release's hook uses `--allow-empty` to accept such configs while
+preserving parse errors. Override `files` for other config names.
 
 Block risky servers in a pipeline with the `ci` profile:
 

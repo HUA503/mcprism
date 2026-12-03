@@ -12,7 +12,7 @@
 - id: mcprism
   name: mcprism (audit MCP server configs)
   description: Vet changed MCP server configs for prompt injection, overbroad permissions and supply-chain risk
-  entry: mcprism scan
+  entry: mcprism scan --allow-empty
   language: golang
   types: [file]
   files: '(?i)(^|/)(.*mcp.*|claude_desktop_config|claude|opencode|kilo)\.jsonc?$|(^|/)\.gemini/settings\.json$'

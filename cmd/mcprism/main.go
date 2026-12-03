@@ -87,6 +87,7 @@ func scanCmd() *cobra.Command {
 		transport                string
 		projectOnly              bool
 		allowIncompleteDiscovery bool
+		allowEmpty               bool
 		dynamic                  bool
 		noDynamic                bool // deprecated: probing is now opt-in by default
 	)
@@ -112,6 +113,9 @@ also request listed resource and prompt text for injection checks.`,
 			}
 			if client != "" && len(args) > 0 {
 				return fmt.Errorf("--client is for auto-discovery; omit explicit targets or use 'mcprism doctor' to find the config path")
+			}
+			if allowEmpty && len(args) == 0 {
+				return fmt.Errorf("--allow-empty requires explicit targets")
 			}
 			if transport != "" && !strings.EqualFold(transport, "http") && !strings.EqualFold(transport, "sse") {
 				return fmt.Errorf("invalid --transport %q (expected http or sse)", transport)
@@ -141,6 +145,10 @@ also request listed resource and prompt text for injection checks.`,
 					}
 					return fmt.Errorf("no MCP servers found during auto-discovery; run 'mcprism doctor' to inspect config discovery, pass a config file/directory/URL, or run 'mcprism demo'")
 				}
+				if allowEmpty {
+					fmt.Fprintln(os.Stderr, "No MCP servers found in the supplied targets.")
+					return nil
+				}
 				return fmt.Errorf("no MCP servers found in the supplied targets; check that they contain supported server definitions, or run 'mcprism demo'")
 			}
 			if err := audit(servers, files, dynamic, o); err != nil {
@@ -161,6 +169,7 @@ also request listed resource and prompt text for injection checks.`,
 	cmd.Flags().StringVar(&client, "client", "", "auto-discover one client only (use 'mcprism doctor' to list client names)")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
 	cmd.Flags().BoolVar(&allowIncompleteDiscovery, "allow-incomplete-discovery", false, "continue auditing readable configs when auto-discovery finds parse errors (still exits non-zero)")
+	cmd.Flags().BoolVar(&allowEmpty, "allow-empty", false, "succeed when explicit targets contain no MCP servers")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
 	return cmd
 }
