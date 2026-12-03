@@ -113,7 +113,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/mcprism.rb mcprism.json flake.nix packaging/winget .pre-commit-hooks.yaml README.md README.zh-CN.md examples/gitlab-ci.yml docs/LAUNCH-KIT.md docs/i18n/README.*.md site/index.html site/zh-cn/index.html site/es/index.html
+          git add Formula/mcprism.rb mcprism.json flake.nix packaging/winget .pre-commit-hooks.yaml README.md README.zh-CN.md examples/gitlab-ci.yml docs/LAUNCH-KIT.md docs/i18n/README.*.md site/
           git commit -m "Update package manifests and release pins for mcprism ${RELEASE_TAG}"
           git push origin main
 
