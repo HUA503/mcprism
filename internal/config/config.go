@@ -197,7 +197,7 @@ func ParseZedBytes(data []byte) ([]*Server, error) {
 	for _, name := range profileNames {
 		var profile map[string]json.RawMessage
 		if err := json.Unmarshal(profiles[name], &profile); err != nil {
-			continue
+			return nil, fmt.Errorf("invalid Zed agent profile %q: %w", name, err)
 		}
 		raw := profile["context_servers"]
 		if len(raw) == 0 {
@@ -205,11 +205,11 @@ func ParseZedBytes(data []byte) ([]*Server, error) {
 		}
 		wrapped, err := json.Marshal(map[string]json.RawMessage{"mcpServers": raw})
 		if err != nil {
-			continue
+			return nil, fmt.Errorf("invalid Zed agent profile %q: %w", name, err)
 		}
 		profileServers, err := ParseBytes(wrapped)
 		if err != nil {
-			continue
+			return nil, fmt.Errorf("invalid Zed agent profile %q: %w", name, err)
 		}
 		for _, server := range profileServers {
 			server.Name = name + "/" + server.Name
