@@ -158,13 +158,7 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 		if err := tui.Run(results); err != nil {
 			return fmt.Errorf("interactive mode requires a real terminal; rerun without -i for normal output: %w", err)
 		}
-		if !compliance.Pass || (threshold > 0 && severityRank(rep.MaxSeverity()) >= threshold) {
-			return errAuditFailed
-		}
-		if o.failOnCoverageWarning && rep.Summary.CoverageWarnings > 0 {
-			return errCoverageIncomplete
-		}
-		return nil
+		return auditGate(rep, threshold, o.failOnCoverageWarning)
 	}
 
 	out, err := render(rep)
@@ -180,10 +174,15 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 		return err
 	}
 
-	if !compliance.Pass || (threshold > 0 && severityRank(rep.MaxSeverity()) >= threshold) {
+	return auditGate(rep, threshold, o.failOnCoverageWarning)
+}
+
+// auditGate applies the same exit conditions after either output mode.
+func auditGate(rep *report.Report, threshold int, failOnCoverageWarning bool) error {
+	if !rep.Compliance.Pass || (threshold > 0 && severityRank(rep.MaxSeverity()) >= threshold) {
 		return errAuditFailed
 	}
-	if o.failOnCoverageWarning && rep.Summary.CoverageWarnings > 0 {
+	if failOnCoverageWarning && rep.Summary.CoverageWarnings > 0 {
 		return errCoverageIncomplete
 	}
 	return nil

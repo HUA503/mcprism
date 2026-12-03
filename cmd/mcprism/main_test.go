@@ -10,7 +10,29 @@ import (
 	"testing"
 
 	"github.com/HUA503/mcprism/internal/report"
+	"github.com/HUA503/mcprism/internal/rules"
 )
+
+func TestAuditGate(t *testing.T) {
+	result := &rules.Result{Findings: []rules.Finding{{Severity: rules.SeverityHigh}}}
+	rep := report.Build([]*rules.Result{result}, nil, "test", "")
+	rep.Compliance = &rules.Compliance{Pass: true}
+	if err := auditGate(rep, severityRank(rules.SeverityHigh), false); !errors.Is(err, errAuditFailed) {
+		t.Fatalf("high finding gate: %v", err)
+	}
+	if err := auditGate(rep, severityRank(rules.SeverityCritical), false); err != nil {
+		t.Fatalf("below threshold: %v", err)
+	}
+	rep.Compliance.Pass = false
+	if err := auditGate(rep, 0, false); !errors.Is(err, errAuditFailed) {
+		t.Fatalf("policy gate: %v", err)
+	}
+	rep.Compliance.Pass = true
+	rep.Summary.CoverageWarnings = 1
+	if err := auditGate(rep, 0, true); !errors.Is(err, errCoverageIncomplete) {
+		t.Fatalf("coverage gate: %v", err)
+	}
+}
 
 // captureStdout runs fn while capturing everything the process writes to
 // os.Stdout (audit renders to os.Stdout, not the cobra writer).
