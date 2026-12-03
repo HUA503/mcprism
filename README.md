@@ -1085,6 +1085,12 @@ With v0.43.69, a matched config containing no MCP servers still fails the hook.
 The next release's hook uses `--allow-empty` to accept such configs while
 preserving parse errors. Override `files` for other config names.
 
+By default, findings are shown but do not block a commit. Add
+`args: [--fail-on, high]` to the hook to fail on high or critical findings.
+With the unreleased `--allow-empty` hook, a matched file set with no servers
+and additional audit options also fails; scope the hook to MCP configs when
+using a gate.
+
 Block risky servers in a pipeline with the `ci` profile:
 
 ```yaml
