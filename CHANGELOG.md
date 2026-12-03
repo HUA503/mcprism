@@ -10,6 +10,8 @@ semantic versioning.
 
 - Reject null or empty command-array server definitions in JSON configs rather
   than counting them as valid servers.
+- Report inaccessible discovered configuration paths instead of silently
+  treating filesystem inspection errors as missing files.
 
 ## [0.43.72] - 2026-12-03
 

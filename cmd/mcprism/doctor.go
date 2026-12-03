@@ -102,7 +102,7 @@ configs, but does not resolve server credential variables.`,
 					file.Client, file.Scope, len(file.Servers), file.Path)
 			}
 			if len(warnings) > 0 {
-				fmt.Printf("Warnings: %d config file(s) could not be parsed.\n", len(warnings))
+				fmt.Printf("Warnings: %d config path(s) could not be inspected or parsed.\n", len(warnings))
 				for _, warning := range warnings {
 					fmt.Printf("  %s · %s\n    %s\n    %s\n",
 						warning.Client, warning.Scope, warning.Path, warning.Message)

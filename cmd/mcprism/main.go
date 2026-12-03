@@ -468,10 +468,10 @@ func discoverAll(projectDir string, includeGlobal, allowIncomplete bool, client 
 	}
 	if len(warnings) > 0 {
 		for _, warning := range warnings {
-			fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %s\n", warning.Path, warning.Message)
+			fmt.Fprintf(os.Stderr, "mcprism: warning: MCP config %s: %s\n", warning.Path, warning.Message)
 		}
 		if !allowIncomplete {
-			return nil, nil, false, fmt.Errorf("%w: %d discovered config file(s) could not be parsed; run 'mcprism doctor' for details", errDiscoveryIncomplete, len(warnings))
+			return nil, nil, false, fmt.Errorf("%w: %d discovered config path(s) could not be inspected or parsed; run 'mcprism doctor' for details", errDiscoveryIncomplete, len(warnings))
 		}
 	}
 	var servers []*config.Server

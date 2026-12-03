@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"syscall"
 )
 
 type candPath struct {
@@ -123,7 +124,17 @@ func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile,
 			continue
 		}
 		info, err := os.Stat(p.path)
-		if err != nil || info.IsDir() {
+		if err != nil {
+			if !errors.Is(err, os.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR) {
+				seen[p.path] = true
+				warnings = append(warnings, DiscoveryWarning{
+					Code: "CONFIG_STAT_FAILED", Client: p.client, Scope: p.scope,
+					Path: p.path, Message: "Could not inspect discovered MCP config path.",
+				})
+			}
+			continue
+		}
+		if info.IsDir() {
 			continue
 		}
 		seen[p.path] = true
