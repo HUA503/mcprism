@@ -19,8 +19,8 @@ severity gates should install the native v0.43.70 or later release while the
 WinGet package update is pending. Interactive-mode gates were fixed in
 v0.43.71.
 
-The [v0.43.70 update branch](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.70)
-was prepared with four manifests, but v0.43.71 is now the latest release.
+The [v0.43.71 update branch](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.71)
+is prepared with four manifests for the latest release.
 Creating a PR through the GitHub integration returned HTTP 403; no update PR was
 created. Check for an existing PR and update the branch to the current release
 before submitting it to `microsoft/winget-pkgs:master`.
