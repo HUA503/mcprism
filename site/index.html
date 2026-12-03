@@ -205,6 +205,7 @@ scoop install mcprism/mcprism</code></pre>
           <p class="eyebrow">Ready for your own setup?</p>
           <h2>Check the MCP servers already configured on your machine.</h2>
           <p>mcprism looks for supported client config locations automatically, including Visual Studio's <code>.vs/mcp.json</code>, Factory Droid's <code>.factory/mcp.json</code>, and LibreChat's <code>librechat.yaml</code>. After the binary is downloaded, the default scan reads those configs locally; it does not launch servers, invoke tools, or open network connections. For Cherry Studio, export <code>mcp-servers.json</code> into your project and it will be discovered too.</p>
+          <p>If no servers appear or discovery reports a warning, run <code>mcprism doctor</code> to see the checked results and affected paths. For scripts, <code>mcprism doctor --require-complete --format json</code> returns a nonzero status when discovery has warnings.</p>
           <p>Open WebUI stores MCP connections in its admin UI. Use the <a href="https://github.com/HUA503/mcprism/blob/main/docs/OPEN-WEBUI.md">Open WebUI guide</a> to review an endpoint that is not in a local config file.</p>
         </div>
         <div class="next-command">
