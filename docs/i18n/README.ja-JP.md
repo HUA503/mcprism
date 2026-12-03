@@ -260,7 +260,7 @@ mcprism profiles --format json  # プロファイル名と説明を JSON で出�
 静的モードで 2 つのローカルサーバーをスキャン：
 
 ```text
-◆ mcprism   v0.43.72 · 2026-12-03
+◆ mcprism   v0.43.73 · 2026-12-03
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -441,7 +441,7 @@ Mistral Vibe にも対応しています。ユーザー設定 `~/.vibe/config.to
 ワークフローチェックに検出結果を直接表示するには、GitHub Action を使います。既定でレポートごとに最大 25 件の注釈を出力します。GitHub Code Scanning に結果を保存する場合のみ SARIF のアップロードが必要です。
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.72
+- uses: HUA503/mcprism@v0.43.73
   with:
     target: mcp.json
     fail-on: high
