@@ -11,6 +11,7 @@ semantic versioning.
 - Report invalid Kilo MCP server definitions instead of silently skipping them.
 - Report invalid OpenCode MCP server definitions and containers rather than
   silently omitting them from scan results.
+- Report invalid server definitions in common JSON client configurations.
 
 ## [0.43.71] - 2026-12-03
 

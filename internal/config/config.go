@@ -585,9 +585,10 @@ func ParseBytes(data []byte) ([]*Server, error) {
 			sort.Strings(names)
 			for _, name := range names {
 				s, err := decodeServer(name, obj[name])
-				if err == nil {
-					out = append(out, s)
+				if err != nil {
+					return nil, fmt.Errorf("invalid MCP server %q: %w", name, err)
 				}
+				out = append(out, s)
 			}
 			continue
 		}
@@ -595,11 +596,16 @@ func ParseBytes(data []byte) ([]*Server, error) {
 		var arr []json.RawMessage
 		if err := json.Unmarshal(raw, &arr); err == nil {
 			for i, item := range arr {
-				if s, err := decodeServer(fmt.Sprintf("server-%d", i+1), item); err == nil {
-					out = append(out, s)
+				name := fmt.Sprintf("server-%d", i+1)
+				s, err := decodeServer(name, item)
+				if err != nil {
+					return nil, fmt.Errorf("invalid MCP server %q: %w", name, err)
 				}
+				out = append(out, s)
 			}
+			continue
 		}
+		return nil, fmt.Errorf("MCP server definitions must be an object or array")
 	}
 	// Preserve root and project order when multiple entries share a name.
 	sort.SliceStable(out, func(a, b int) bool { return out[a].Name < out[b].Name })
