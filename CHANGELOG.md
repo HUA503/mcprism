@@ -14,6 +14,8 @@ semantic versioning.
   treating filesystem inspection errors as missing files.
 - Normalize Zed JSON5 settings consistently before reading top-level and
   profile-specific MCP servers.
+- Reject unterminated block comments and avoid joining tokens across comments
+  while parsing JSONC/JSON5 configurations.
 
 ## [0.43.72] - 2026-12-03
 

@@ -269,6 +269,7 @@ func normalizeJSON5(data []byte) []byte {
 		}
 		if c == '/' && i+1 < len(data) && data[i+1] == '*' {
 			i += 2
+			clean.WriteByte(' ')
 			for i+1 < len(data) && !(data[i] == '*' && data[i+1] == '/') {
 				if data[i] == '\n' {
 					clean.WriteByte('\n')
@@ -277,6 +278,8 @@ func normalizeJSON5(data []byte) []byte {
 			}
 			if i+1 < len(data) {
 				i += 2
+			} else {
+				clean.WriteByte('/') // Preserve a syntax error for an unterminated comment.
 			}
 			continue
 		}
@@ -317,6 +320,7 @@ func normalizeJSON5(data []byte) []byte {
 				quoted.WriteString(strconv.Quote(string(input[start:end])))
 			} else {
 				quoted.Write(input[start:end])
+				quoted.Write(input[end:i])
 			}
 			continue
 		}
@@ -794,10 +798,16 @@ func stripJSONC(data []byte) []byte {
 			}
 		case c == '/' && i+1 < n && data[i+1] == '*':
 			i += 2
+			out.WriteByte(' ')
 			for i+1 < n && !(data[i] == '*' && data[i+1] == '/') {
 				i++
 			}
-			i += 2
+			if i+1 < n {
+				i += 2
+			} else {
+				out.WriteByte('/') // Preserve a syntax error for an unterminated comment.
+				i = n
+			}
 		default:
 			out.WriteByte(c)
 			i++
