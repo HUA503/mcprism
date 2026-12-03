@@ -146,6 +146,9 @@ also request listed resource and prompt text for injection checks.`,
 					return fmt.Errorf("no MCP servers found during auto-discovery; run 'mcprism doctor' to inspect config discovery, pass a config file/directory/URL, or run 'mcprism demo'")
 				}
 				if allowEmpty {
+					if o.format != "table" || o.output != "" || o.failOn != "" || o.failOnCoverageWarning || o.policyFile != "" || o.profile != "" || o.suppFile != "" || o.baseline != "" || o.timeout != 10*time.Second || o.interact || o.inheritEnv || o.readContent || dynamic {
+						return fmt.Errorf("no MCP servers found; --allow-empty cannot produce a report or validate audit options without a server")
+					}
 					fmt.Fprintln(os.Stderr, "No MCP servers found in the supplied targets.")
 					return nil
 				}

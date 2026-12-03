@@ -6,6 +6,16 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Add `scan --allow-empty` for explicit targets with no MCP servers; the
+  pre-commit hook uses it for client settings that may not contain MCP config.
+
+### Changed
+
+- Include common JSONC, OpenCode, Kilo and Gemini config paths in the
+  pre-commit hook's default filter.
+
 ## [0.43.69] - 2026-12-03
 
 ### Added
