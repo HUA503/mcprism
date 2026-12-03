@@ -697,7 +697,18 @@ OSS 和 VSCodium 配置目录同样支持。Copilot 原生用户配置仍位于
     - id: mcprism
 ```
 
-钩子默认匹配常见 MCP 配置名的 JSON/JSONC（包括 mcp.json、claude_desktop_config.json、OpenCode 和 Kilo 配置），也匹配 Gemini 的 `.gemini/settings.json`；其他命名可在配置里覆盖 `files`。
+v0.43.69 的钩子默认匹配常见 MCP 命名的 JSON 文件。要在该版本中同时扫描 JSONC、OpenCode、Kilo 和项目级 Gemini 配置，可在 `.pre-commit-config.yaml` 中覆盖筛选条件：
+
+```yaml
+- repo: https://github.com/HUA503/mcprism
+  rev: v0.43.69
+  hooks:
+    - id: mcprism
+      types: [file]
+      files: '(?i)(^|/)(.*mcp.*|claude_desktop_config|claude|opencode|kilo)\.jsonc?$|(^|/)\.gemini/settings\.json$'
+```
+
+扩展后的默认筛选条件已在 `main`，将在下次发布时提供。其他配置名称可自行覆盖 `files`。
 
 用 `ci` 基线在流水线里拦截有风险的 server：
 

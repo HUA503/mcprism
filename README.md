@@ -1068,9 +1068,21 @@ configs are checked before they are committed:
     - id: mcprism
 ```
 
-The hook matches common JSON/JSONC MCP config names (including mcp.json,
-claude_desktop_config.json, OpenCode and Kilo configs) and Gemini's
-`.gemini/settings.json`. Override `files` in your config for other names.
+The v0.43.69 hook defaults to JSON files named like MCP configs. To also scan
+JSONC, OpenCode, Kilo and project Gemini settings with this release, override
+the hook's file filter in `.pre-commit-config.yaml`:
+
+```yaml
+- repo: https://github.com/HUA503/mcprism
+  rev: v0.43.69
+  hooks:
+    - id: mcprism
+      types: [file]
+      files: '(?i)(^|/)(.*mcp.*|claude_desktop_config|claude|opencode|kilo)\.jsonc?$|(^|/)\.gemini/settings\.json$'
+```
+
+The expanded filter is also on `main` for the next release. Override `files`
+for other config names.
 
 Block risky servers in a pipeline with the `ci` profile:
 
