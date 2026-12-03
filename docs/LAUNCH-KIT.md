@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.69](https://github.com/HUA503/mcprism/releases/tag/v0.43.69) adds `mcprism scan --client` so users can focus automatic discovery on one AI client after checking its name with `mcprism doctor`. The new option is documented in all nine README languages. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.70](https://github.com/HUA503/mcprism/releases/tag/v0.43.70) fixes severity gates such as `--fail-on high` and improves pre-commit handling for JSONC and empty client configs. Version 0.43.69 added `scan --client` for focusing automatic discovery on one AI client. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
 ## The hook
 
@@ -220,7 +220,7 @@ Open WebUI 将 MCP 连接保存在管理员界面而非本地配置文件，mcpr
 给 AI 接入的 MCP server 会以你的权限访问工具和数据，配置不当或恶意实现可能带来安全风险。
 
 mcprism 可以检查配置、部分源码和官方 MCP Registry 中公开的启动/远程连接信息，也能在用户显式开启时枚举 MCP 能力元数据（不会调用工具）。本地配置和源码扫描离线运行；Registry 查询会访问官方目录；动态探测会连接目标。单个 Go 二进制，还可接入 CI；保存 MCP 能力指纹后，也能在下次接入时发现 tools、resources、资源模板和 prompts 的定义变化。
-v0.43.69 最新版、无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
+最新版、无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
 https://github.com/HUA503/mcprism
 ```
 
@@ -249,7 +249,7 @@ https://github.com/HUA503/mcprism
 | V2EX |  |  |  |
 | [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3; [v0.43.67 announcement](https://github.com/HUA503/mcprism/discussions/264) posted Dec 3 and updated with a v0.43.69 reply Dec 3 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) leads with native installs and an offline demo, and explains incomplete discovery. The follow-up shows how to filter auto-discovery to one client. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | Optional launcher. Stable releases do not publish npm; a selected existing version can be published manually with the `release.yml` workflow. | Distribution |
-| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) open; manifest branch updated to v0.43.69 (checked Dec 3, 2026) | Refreshed x64 and ARM64 manifests to the current release; both SHA-256 values match its published `checksums.txt`. The license link now uses raw GitHub text after the earlier blob-page URL returned HTTP 503. The refreshed head passed PR, manifest, policy, URL, catalog, installer-scan, and CLA checks; Microsoft installation validation is still waiting for both architectures, with metadata and final validation queued. The PR title still says v0.43.67. Local installation has not been tested. Do not advertise `winget install` until all validation, moderator approval and acceptance are complete. | Distribution |
+| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026 | Version 0.43.69 is present in the community repository; catalog search did not yet find the package when checked. Local installation is unverified. Current GitHub release is v0.43.70; submit an update after the first package is available. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
 | [Project website](https://hua503.github.io/mcprism/) | Live Dec 3, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions; release workflow now triggers a deployment after updating version pins. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
