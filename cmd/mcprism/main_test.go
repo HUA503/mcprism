@@ -121,6 +121,12 @@ func TestScanAllowEmpty(t *testing.T) {
 	if _, err := runScan(t, "--allow-empty", "--fail-on", "high", risky); !errors.Is(err, errAuditFailed) {
 		t.Fatalf("high-risk finding should fail the configured gate, got %v", err)
 	}
+	if _, err := runScan(t, "--allow-empty", "--fail-on", "high", empty, risky); !errors.Is(err, errAuditFailed) {
+		t.Fatalf("empty target must not hide findings in another target, got %v", err)
+	}
+	if _, err := runScan(t, "--allow-empty", empty, bad); err == nil {
+		t.Fatal("empty target must not hide a malformed target")
+	}
 	if _, err := runScan(t, "--allow-empty"); err == nil {
 		t.Fatal("--allow-empty without explicit targets should fail")
 	}
