@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Report OpenCode local servers with a blank executable instead of accepting
+  them as valid server definitions.
+
 ## [0.43.73] - 2026-12-03
 
 ### Fixed

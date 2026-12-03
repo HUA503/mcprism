@@ -534,7 +534,7 @@ func decodeOpenCodeServer(name string, raw json.RawMessage) (*Server, error) {
 	}
 	switch strings.ToLower(dto.Type) {
 	case "local":
-		if len(dto.Command) == 0 {
+		if len(dto.Command) == 0 || strings.TrimSpace(dto.Command[0]) == "" {
 			return nil, nil
 		}
 		server.Transport = TransportStdio
