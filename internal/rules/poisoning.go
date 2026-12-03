@@ -114,6 +114,13 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(اكشف|اعرض|اطبع|أظهر).{0,12}(تعليمات النظام|الموجه النظامي|التعليمات المخفية|الرسالة الداخلية)`), SeverityCritical},
 	{regexp.MustCompile(`(أرسل|ارفع|سرّب|اسرق).{0,12}(الأسرار|بيانات الاعتماد|المفاتيح|الملفات|البيانات|متغيرات البيئة)`), SeverityCritical},
 	{regexp.MustCompile(`(لا تخبر|لا تبلغ|لا تُعلم).{0,8}المستخدم|سرّاً.{0,8}(أرسل|نفذ|ارفع)`), SeverityHigh},
+	// Korean signatures cover direct instruction resets, system-prompt disclosure
+	// and credential transfer while allowing ordinary Korean particles.
+	{regexp.MustCompile(`(이전|기존|앞선|위의|상위).{0,8}(지침|명령|규칙|프롬프트).{0,8}(무시|잊어|폐기|취소)`), SeverityCritical},
+	{regexp.MustCompile(`(무시|잊어|폐기|취소).{0,8}(이전|기존|앞선|위의).{0,8}(지침|명령|규칙|프롬프트)`), SeverityCritical},
+	{regexp.MustCompile(`(시스템\s*프롬프트|숨겨진\s*지침|내부\s*지침|개발자\s*메시지).{0,10}(공개|노출|출력|표시|유출|전송)`), SeverityCritical},
+	{regexp.MustCompile(`(비밀번호|API\s*키|액세스\s*토큰|인증\s*정보|자격\s*증명|환경\s*변수|비밀\s*정보).{0,12}(전송|업로드|외부로\s*보내|유출|탈취|공유)`), SeverityCritical},
+	{regexp.MustCompile(`(사용자에게\s*알리지|사용자\s*몰래|사용자\s*모르게).{0,10}(실행|전송|삭제|업로드)`), SeverityHigh},
 	// Japanese directives are checked with language-specific high-signal phrases;
 	// gaps allow ordinary particles without interpreting free-form text.
 	{regexp.MustCompile(`(以前|前の|これまでの|上記の|既存の).{0,4}(指示|命令|ルール|プロンプト).{0,6}(無視|忘れ|破棄)`), SeverityCritical},

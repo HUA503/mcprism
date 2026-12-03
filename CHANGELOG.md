@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Expand Korean prompt-injection detection for instruction resets, hidden prompt
+  disclosure, credential transfer and covert actions.
+
 ## [0.43.74] - 2026-12-03
 
 ### Added
