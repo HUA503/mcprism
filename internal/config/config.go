@@ -182,12 +182,18 @@ func ParseZedBytes(data []byte) ([]*Server, error) {
 		return nil, err
 	}
 	var agent map[string]json.RawMessage
-	if err := json.Unmarshal(root["agent"], &agent); err != nil {
+	if len(root["agent"]) == 0 || string(root["agent"]) == "null" {
 		return servers, nil
 	}
+	if err := json.Unmarshal(root["agent"], &agent); err != nil {
+		return nil, fmt.Errorf("invalid Zed agent settings: %w", err)
+	}
 	var profiles map[string]json.RawMessage
-	if err := json.Unmarshal(agent["profiles"], &profiles); err != nil {
+	if len(agent["profiles"]) == 0 || string(agent["profiles"]) == "null" {
 		return servers, nil
+	}
+	if err := json.Unmarshal(agent["profiles"], &profiles); err != nil {
+		return nil, fmt.Errorf("invalid Zed agent profiles: %w", err)
 	}
 	profileNames := make([]string, 0, len(profiles))
 	for name := range profiles {

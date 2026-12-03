@@ -12,6 +12,17 @@ func TestZedReportsInvalidProfileServers(t *testing.T) {
 	}
 }
 
+func TestZedReportsInvalidProfileContainers(t *testing.T) {
+	for _, input := range []string{`{"agent":[]}`, `{"agent":{"profiles":[]}}`} {
+		if _, err := ParseZedBytes([]byte(input)); err == nil {
+			t.Fatalf("expected invalid agent configuration error: %s", input)
+		}
+	}
+	if servers, err := ParseZedBytes([]byte(`{"agent":{"profiles":{}}}`)); err != nil || len(servers) != 0 {
+		t.Fatalf("empty profiles should be valid: %v, %v", servers, err)
+	}
+}
+
 func TestZedParsesJSON5ProfileAndTopLevel(t *testing.T) {
 	input := `{context_servers: {top: {command: 'node'}}, agent: {profiles: {work: {context_servers: {nested: {command: 'python'}}}}}}`
 	servers, err := ParseZedBytes([]byte(input))
