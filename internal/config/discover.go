@@ -31,9 +31,9 @@ type kimiPluginOptions struct {
 	serverState map[string]bool
 }
 
-// DiscoveryWarning describes a candidate config that was found but could not
-// be parsed. Message stays generic so machine-readable output never echoes
-// arbitrary config text from parser errors.
+// DiscoveryWarning describes a candidate config path that could not be
+// inspected or parsed. Message stays generic so machine-readable output never
+// echoes arbitrary config text from parser errors.
 type DiscoveryWarning struct {
 	Code    string `json:"code"`
 	Client  string `json:"client"`
@@ -47,13 +47,13 @@ type DiscoveryWarning struct {
 func Discover(projectDir string, includeGlobal bool) ([]*ClientFile, error) {
 	files, warnings, err := DiscoverWithWarnings(projectDir, includeGlobal)
 	for _, warning := range warnings {
-		fmt.Fprintf(os.Stderr, "mcprism: warning: cannot parse MCP config %s: %s\n", warning.Path, warning.Message)
+		fmt.Fprintf(os.Stderr, "mcprism: warning: MCP config %s: %s\n", warning.Path, warning.Message)
 	}
 	return files, err
 }
 
-// DiscoverWithWarnings performs static config discovery and returns parse
-// failures as structured warnings instead of writing them to stderr.
+// DiscoverWithWarnings returns access and parse failures as structured
+// warnings instead of writing them to stderr.
 func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile, []DiscoveryWarning, error) {
 	var paths []candPath
 	globalPaths := globalCandidates()
