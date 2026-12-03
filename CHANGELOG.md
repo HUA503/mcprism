@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.73] - 2026-12-03
+
 ### Fixed
 
 - Reject null or empty command-array server definitions in JSON configs rather
