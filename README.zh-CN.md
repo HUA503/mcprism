@@ -677,7 +677,7 @@ OSS 和 VSCodium 配置目录同样支持。Copilot 原生用户配置仍位于
     - id: mcprism
 ```
 
-钩子默认匹配文件名像 MCP 配置的 JSON（mcp.json、.mcp.json、claude_desktop_config.json、claude.json）；其他命名可在配置里覆盖 `files`。
+钩子默认匹配常见 MCP 配置名的 JSON/JSONC（包括 mcp.json、claude_desktop_config.json、OpenCode 和 Kilo 配置），也匹配 Gemini 的 `.gemini/settings.json`；其他命名可在配置里覆盖 `files`。
 
 用 `ci` 基线在流水线里拦截有风险的 server：
 

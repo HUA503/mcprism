@@ -1047,9 +1047,9 @@ configs are checked before they are committed:
     - id: mcprism
 ```
 
-The hook matches JSON files named like an MCP config (mcp.json, .mcp.json,
-claude_desktop_config.json, claude.json). Override `files` in your config for
-other names.
+The hook matches common JSON/JSONC MCP config names (including mcp.json,
+claude_desktop_config.json, OpenCode and Kilo configs) and Gemini's
+`.gemini/settings.json`. Override `files` in your config for other names.
 
 Block risky servers in a pipeline with the `ci` profile:
 
