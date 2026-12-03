@@ -6,6 +6,10 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Apply severity and policy gates after the interactive results screen exits.
+
 ## [0.43.70] - 2026-12-03
 
 ### Added

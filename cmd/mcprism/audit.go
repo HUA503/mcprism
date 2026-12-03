@@ -151,23 +151,22 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 	}
 
 	compliance := policy.Evaluate(results, pol, o.profile, policyPath)
+	rep := report.Build(results, files, version, time.Now().Format(time.RFC3339))
+	rep.Compliance = &compliance
 
 	if o.interact {
 		if err := tui.Run(results); err != nil {
 			return fmt.Errorf("interactive mode requires a real terminal; rerun without -i for normal output: %w", err)
 		}
-		if o.failOnCoverageWarning {
-			for _, result := range results {
-				if len(result.CoverageWarnings) > 0 {
-					return errCoverageIncomplete
-				}
-			}
+		if !compliance.Pass || (threshold > 0 && severityRank(rep.MaxSeverity()) >= threshold) {
+			return errAuditFailed
+		}
+		if o.failOnCoverageWarning && rep.Summary.CoverageWarnings > 0 {
+			return errCoverageIncomplete
 		}
 		return nil
 	}
 
-	rep := report.Build(results, files, version, time.Now().Format(time.RFC3339))
-	rep.Compliance = &compliance
 	out, err := render(rep)
 	if err != nil {
 		return err
