@@ -504,9 +504,9 @@ successfully when discovery finishes even if warnings exist; scripts should
 inspect the JSON `warnings` array rather than use its exit code as a completeness
 gate. It does not launch servers or connect to URLs.
 
-On `main`, `mcprism doctor --require-complete` also exits nonzero if discovery
-reports warnings, while still printing the requested diagnostics. This option
-will be available in the next release.
+`mcprism doctor --require-complete` also exits nonzero if discovery reports
+warnings, while still printing the requested diagnostics (available since
+v0.43.74).
 
 An automatic `scan` stops without writing an audit report if any discovered
 MCP config cannot be parsed, so a partial discovery cannot look like a clean

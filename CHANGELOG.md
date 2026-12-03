@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.74] - 2026-12-03
+
 ### Added
 
 - Add `doctor --require-complete` to return a nonzero exit status when
