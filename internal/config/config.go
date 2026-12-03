@@ -698,9 +698,15 @@ type serverDTO struct {
 }
 
 func decodeServer(name string, raw json.RawMessage) (*Server, error) {
+	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		return nil, fmt.Errorf("server definition is null")
+	}
 	// 数组形态：["npx","-y","pkg"]
 	var arr []string
-	if err := json.Unmarshal(raw, &arr); err == nil && len(arr) > 0 {
+	if err := json.Unmarshal(raw, &arr); err == nil {
+		if len(arr) == 0 || strings.TrimSpace(arr[0]) == "" {
+			return nil, fmt.Errorf("server command array is empty")
+		}
 		return &Server{
 			Name:      name,
 			Transport: TransportStdio,
