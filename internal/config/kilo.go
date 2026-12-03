@@ -75,14 +75,14 @@ func decodeKiloServer(name string, raw json.RawMessage) (*Server, error) {
 
 	switch strings.ToLower(strings.TrimSpace(dto.Type)) {
 	case "local", "stdio":
-		if len(command) == 0 || command[0] == "" {
+		if len(command) == 0 || strings.TrimSpace(command[0]) == "" {
 			return nil, fmt.Errorf("local Kilo MCP server %q has no command", name)
 		}
 		s.Transport = TransportStdio
 		s.Command = command[0]
 		s.Args = command[1:]
 	case "remote", "http", "sse":
-		if dto.URL == "" {
+		if strings.TrimSpace(dto.URL) == "" {
 			return nil, fmt.Errorf("remote Kilo MCP server %q has no URL", name)
 		}
 		s.Transport = TransportHTTP
@@ -91,11 +91,11 @@ func decodeKiloServer(name string, raw json.RawMessage) (*Server, error) {
 		}
 	default:
 		switch {
-		case len(command) > 0 && command[0] != "":
+		case len(command) > 0 && strings.TrimSpace(command[0]) != "":
 			s.Transport = TransportStdio
 			s.Command = command[0]
 			s.Args = command[1:]
-		case dto.URL != "":
+		case strings.TrimSpace(dto.URL) != "":
 			s.Transport = TransportHTTP
 			if strings.Contains(strings.ToLower(dto.URL), "/sse") {
 				s.Transport = TransportSSE

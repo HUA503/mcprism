@@ -10,6 +10,7 @@ semantic versioning.
 
 - Report OpenCode local servers with a blank executable instead of accepting
   them as valid server definitions.
+- Reject blank commands or URLs in Kilo and OpenClaw, and blank OpenCode URLs.
 
 ## [0.43.73] - 2026-12-03
 

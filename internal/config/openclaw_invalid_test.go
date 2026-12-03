@@ -13,6 +13,9 @@ func TestOpenClawInvalidEntriesAreReported(t *testing.T) {
 	if _, err := ParseOpenClawBytes([]byte(`{"nodeHost":{"mcp":{"servers":[]}}}`)); err == nil {
 		t.Fatal("expected invalid server container error")
 	}
+	if _, err := ParseOpenClawBytes([]byte(`{"mcp":{"servers":{"bad":{"command":" ","url":" "}}}}`)); err == nil {
+		t.Fatal("expected blank target error")
+	}
 	if servers, err := ParseOpenClawBytes([]byte(`{"nodeHost":{"enabled":true}}`)); err != nil || len(servers) != 0 {
 		t.Fatalf("unrelated node settings: %v, %v", servers, err)
 	}

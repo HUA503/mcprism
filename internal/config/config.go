@@ -492,11 +492,11 @@ func decodeOpenClawServer(name string, raw json.RawMessage) (*Server, error) {
 	if server.Cwd == "" {
 		server.Cwd = dto.WorkingDirectory
 	}
-	if dto.Command != "" {
+	if strings.TrimSpace(dto.Command) != "" {
 		server.Transport = TransportStdio
 		return server, nil
 	}
-	if dto.URL == "" {
+	if strings.TrimSpace(dto.URL) == "" {
 		return nil, nil
 	}
 	switch strings.ToLower(dto.Transport) {
@@ -541,7 +541,7 @@ func decodeOpenCodeServer(name string, raw json.RawMessage) (*Server, error) {
 		server.Command = dto.Command[0]
 		server.Args = dto.Command[1:]
 	case "remote":
-		if dto.URL == "" {
+		if strings.TrimSpace(dto.URL) == "" {
 			return nil, nil
 		}
 		server.Transport = TransportHTTP
