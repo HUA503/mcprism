@@ -16,6 +16,11 @@ semantic versioning.
 - Include common JSONC, OpenCode, Kilo and Gemini config paths in the
   pre-commit hook's default filter.
 
+### Fixed
+
+- Accept documented severity values such as `--fail-on high` and enforce the
+  corresponding finding threshold; allow valid severity gates on empty scans.
+
 ## [0.43.69] - 2026-12-03
 
 ### Added

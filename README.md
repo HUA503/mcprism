@@ -1087,9 +1087,8 @@ preserving parse errors. Override `files` for other config names.
 
 By default, findings are shown but do not block a commit. Add
 `args: [--fail-on, high]` to the hook to fail on high or critical findings.
-With the unreleased `--allow-empty` hook, a matched file set with no servers
-and additional audit options also fails; scope the hook to MCP configs when
-using a gate.
+The unreleased `--allow-empty` hook accepts an empty file set with a severity
+gate; report generation and other audit options still require a server.
 
 Block risky servers in a pipeline with the `ci` profile:
 

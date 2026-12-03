@@ -81,6 +81,9 @@ func TestScanAllowEmpty(t *testing.T) {
 	if _, err := runScan(t, "--allow-empty", empty); err != nil {
 		t.Fatalf("empty config: %v", err)
 	}
+	if _, err := runScan(t, "--allow-empty", "--fail-on", "high", empty); err != nil {
+		t.Fatalf("empty config with severity gate: %v", err)
+	}
 	if _, err := runScan(t, empty); err == nil {
 		t.Fatal("empty config without --allow-empty should fail")
 	}
@@ -93,8 +96,8 @@ func TestScanAllowEmpty(t *testing.T) {
 	if _, err := runScan(t, "--allow-empty", "--output", filepath.Join(dir, "report.json"), empty); err == nil {
 		t.Fatal("empty config must not silently skip requested report")
 	}
-	if _, err := runScan(t, "--allow-empty", "--fail-on", "high", risky); err == nil {
-		t.Fatal("high-risk finding should fail the configured gate")
+	if _, err := runScan(t, "--allow-empty", "--fail-on", "high", risky); !errors.Is(err, errAuditFailed) {
+		t.Fatalf("high-risk finding should fail the configured gate, got %v", err)
 	}
 	if _, err := runScan(t, "--allow-empty"); err == nil {
 		t.Fatal("--allow-empty without explicit targets should fail")

@@ -69,7 +69,7 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 	if err != nil {
 		return err
 	}
-	threshold := severityRank(rules.Severity(strings.ToLower(o.failOn)))
+	threshold := severityRank(rules.Severity(strings.ToUpper(o.failOn)))
 	if o.failOn != "" && threshold == 0 {
 		return fmt.Errorf("invalid --fail-on %q (expected critical, high, medium or low)", o.failOn)
 	}
