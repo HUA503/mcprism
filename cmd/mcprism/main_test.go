@@ -156,6 +156,24 @@ func TestScanIncompleteDiscoveryReturnsFailure(t *testing.T) {
 	}
 }
 
+func TestDoctorRequireCompleteReportsWarnings(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".mcp.json"), []byte(`{"mcpServers":{"bad":{"command":42}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	out := captureStdout(t, func() {
+		cmd := doctorCmd()
+		cmd.SetArgs([]string{"--project-only", "--project", dir, "--format", "json", "--require-complete"})
+		cmd.SilenceErrors = true
+		cmd.SilenceUsage = true
+		err = cmd.Execute()
+	})
+	if !errors.Is(err, errDiscoveryIncomplete) || !strings.Contains(out, "CONFIG_PARSE_FAILED") {
+		t.Fatalf("expected JSON warning and incomplete status: %v\n%s", err, out)
+	}
+}
+
 // Default scan must be static: it must not spawn the target process, so a
 // server whose binary is missing must not produce a handshake/connection error.
 // This is the reviewer's point 4: dynamic probing must be opt-in.

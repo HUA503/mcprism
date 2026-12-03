@@ -13,6 +13,7 @@ import (
 func doctorCmd() *cobra.Command {
 	var project string
 	var projectOnly bool
+	var requireComplete bool
 	var format string
 	cmd := &cobra.Command{
 		Use:   "doctor",
@@ -86,7 +87,13 @@ configs, but does not resolve server credential variables.`,
 				}
 				encoder := json.NewEncoder(os.Stdout)
 				encoder.SetIndent("", "  ")
-				return encoder.Encode(output)
+				if err := encoder.Encode(output); err != nil {
+					return err
+				}
+				if requireComplete && len(warnings) > 0 {
+					return errDiscoveryIncomplete
+				}
+				return nil
 			}
 
 			fmt.Printf("mcprism %s · config discovery\n", version)
@@ -115,11 +122,15 @@ configs, but does not resolve server credential variables.`,
 				}
 				fmt.Println("Try 'mcprism scan path/to/config.json', or run 'mcprism demo' to explore the built-in examples.")
 			}
+			if requireComplete && len(warnings) > 0 {
+				return errDiscoveryIncomplete
+			}
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&project, "project", "", "project directory for project-level config discovery")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
+	cmd.Flags().BoolVar(&requireComplete, "require-complete", false, "exit non-zero when config discovery has warnings")
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json")
 	return cmd
 }

@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Add `doctor --require-complete` to return a nonzero exit status when
+  discovery reports warnings, while still writing the diagnostic output.
+
 ### Fixed
 
 - Report OpenCode local servers with a blank executable instead of accepting
