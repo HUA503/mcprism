@@ -64,9 +64,10 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Assemble site
         run: |
-          mkdir -p _site/assets _site/zh-cn
+          mkdir -p _site/assets _site/zh-cn _site/es
           cp site/index.html site/styles.css _site/
           cp site/zh-cn/index.html _site/zh-cn/
+          cp site/es/index.html _site/es/
           cp site/robots.txt site/sitemap.xml _site/
           cp assets/logo.svg assets/demo.gif assets/tui.png _site/assets/
       - name: Upload Pages artifact
