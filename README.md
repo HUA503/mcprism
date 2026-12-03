@@ -545,7 +545,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--client` (`scan`) | Auto-discover one client only. Use `mcprism doctor` to list client names; this flag cannot be combined with explicit targets. |
 | `--allow-empty` (`scan`) | Succeed when explicit targets contain no servers; parse errors still fail. Severity gates are supported; report output and other audit options require a server. |
 | `--project-only` (`scan`) | Auto-discover project configs and skip known global client paths, including matching files in ancestor folders. Use `--project DIR` to start discovery from another directory. |
-| `--allow-incomplete-discovery` (`scan`) | Continue auditing readable configs after an auto-discovery parse error; prints warnings and exits 1 to mark the result incomplete. |
+| `--allow-incomplete-discovery` (`scan`) | Continue auditing readable configs after an auto-discovery access or parse error; prints warnings and exits 1 to mark the result incomplete. |
 | `-i, --interactive` | Browse findings in a TUI |
 | `--transport` | Force `http` (Streamable HTTP) or `sse` (legacy) for URLs |
 | `--dynamic` (`scan`) | Probe live servers: launch/connect and enumerate tools, resources, resource templates and prompts. Starts the target process, which may run code or reach the network; run it in a sandbox |

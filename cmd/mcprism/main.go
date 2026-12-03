@@ -174,7 +174,7 @@ also request listed resource and prompt text for injection checks.`,
 	cmd.Flags().StringVar(&project, "project", "", "project directory for project-level config discovery")
 	cmd.Flags().StringVar(&client, "client", "", "auto-discover one client only (use 'mcprism doctor' to list client names)")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
-	cmd.Flags().BoolVar(&allowIncompleteDiscovery, "allow-incomplete-discovery", false, "continue auditing readable configs when auto-discovery finds parse errors (still exits non-zero)")
+	cmd.Flags().BoolVar(&allowIncompleteDiscovery, "allow-incomplete-discovery", false, "continue auditing readable configs when discovery finds access or parse errors (still exits non-zero)")
 	cmd.Flags().BoolVar(&allowEmpty, "allow-empty", false, "succeed when explicit targets contain no MCP servers")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
 	return cmd
