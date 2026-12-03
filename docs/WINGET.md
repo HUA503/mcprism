@@ -20,7 +20,7 @@ WinGet package update is pending. Interactive-mode gates were fixed in
 v0.43.71.
 
 The [v0.43.71 update branch](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.71)
-is prepared with four manifests for the latest release.
+was prepared with four manifests; the latest release is now v0.43.72.
 Creating a PR through the GitHub integration returned HTTP 403; no update PR was
 created. Check for an existing PR and update the branch to the current release
 before submitting it to `microsoft/winget-pkgs:master`.
