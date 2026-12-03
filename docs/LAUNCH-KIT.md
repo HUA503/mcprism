@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.68](https://github.com/HUA503/mcprism/releases/tag/v0.43.68) adds rule descriptions, remediation guidance and OWASP MCP tags to SARIF findings, making GitHub code-scanning results easier to understand and filter. The release also brings the translated quick starts and landing pages up to date. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.69](https://github.com/HUA503/mcprism/releases/tag/v0.43.69) adds `mcprism scan --client` so users can focus automatic discovery on one AI client after checking its name with `mcprism doctor`. The new option is documented in all nine README languages. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
 ## The hook
 
@@ -220,7 +220,7 @@ Open WebUI 将 MCP 连接保存在管理员界面而非本地配置文件，mcpr
 给 AI 接入的 MCP server 会以你的权限访问工具和数据，配置不当或恶意实现可能带来安全风险。
 
 mcprism 可以检查配置、部分源码和官方 MCP Registry 中公开的启动/远程连接信息，也能在用户显式开启时枚举 MCP 能力元数据（不会调用工具）。本地配置和源码扫描离线运行；Registry 查询会访问官方目录；动态探测会连接目标。单个 Go 二进制，还可接入 CI；保存 MCP 能力指纹后，也能在下次接入时发现 tools、resources、资源模板和 prompts 的定义变化。
-v0.43.68 最新版、无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
+v0.43.69 最新版、无需 npm 的安装方式和离线 demo：https://hua503.github.io/mcprism/zh-cn/#try-it
 https://github.com/HUA503/mcprism
 ```
 
@@ -247,7 +247,7 @@ https://github.com/HUA503/mcprism
 | Reddit (which sub) |  |  |  |
 | X |  |  |  |
 | V2EX |  |  |  |
-| [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3; [v0.43.67 announcement](https://github.com/HUA503/mcprism/discussions/264) posted Dec 3 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) leads with native installs and an offline demo, and now explains incomplete discovery. The latest release is v0.43.68; decide whether a separate announcement adds value before posting another release thread. | Community |
+| [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3; [v0.43.67 announcement](https://github.com/HUA503/mcprism/discussions/264) posted Dec 3 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) leads with native installs and an offline demo, and now explains incomplete discovery. The latest release is v0.43.69; decide whether a separate announcement adds value before posting another release thread. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | Optional launcher. Stable releases do not publish npm; a selected existing version can be published manually with the `release.yml` workflow. | Distribution |
 | WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) open; moderator approval pending (checked Dec 3, 2026) | The first-submission PR still targets v0.43.67 with x64 and ARM64 manifests. A later URL validation comment reported HTTP 503 for the GitHub LICENSE URL, so recheck validation before treating the manifest as ready. Local installation has not been tested. Do not advertise `winget install` until the PR is accepted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
@@ -256,5 +256,5 @@ https://github.com/HUA503/mcprism
 | GitHub Actions Marketplace | Pending repository-owner publication | The root `action.yml` is ready; publish through GitHub's release UI, accept the Developer Agreement, choose a category, and complete 2FA. Add the listing link to the README once it is live. See [GitHub's publishing guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace). | Distribution |
 | [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open and mergeable (checked Dec 3, 2026; updated Nov 29) | Branch includes the current upstream main commit, satisfying the maintainer's Nov 10 rebase request; refreshed all eight languages and clarified static-default / opt-in live behavior; awaiting review | MCP Scanners |
 | [awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Closed by maintainer Nov 30, 2026 | Revisit only after meeting the published criteria: 50+ stars, at least 3 months of project history, and a commit within the prior 6 months; current repo has 4 stars | Tools and code |
-| [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Dec 3, 2026; last updated Sep 30) | Proposal still links to v0.2.0; refresh its evidence to v0.43.68 only if maintainers approve the proposal. Do not open a PR before `approved-for-pr`. | Emerging list |
+| [awesome-mcp-enterprise](https://github.com/bh-rat/awesome-mcp-enterprise/issues/154) | Open; no labels (checked Dec 3, 2026; last updated Sep 30) | Proposal still links to v0.2.0; refresh its evidence to v0.43.69 only if maintainers approve the proposal. Do not open a PR before `approved-for-pr`. | Emerging list |
 | mcp.so / Glama |  |  | These catalog servers; list only if a tools section applies |
