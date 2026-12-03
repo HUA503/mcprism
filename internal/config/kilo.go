@@ -26,8 +26,12 @@ func ParseKiloBytes(data []byte) ([]*Server, error) {
 		return nil, err
 	}
 	var entries map[string]json.RawMessage
-	if err := json.Unmarshal(root["mcp"], &entries); err != nil || len(entries) == 0 {
+	raw, present := root["mcp"]
+	if !present || string(raw) == "null" {
 		return nil, nil
+	}
+	if err := json.Unmarshal(raw, &entries); err != nil {
+		return nil, fmt.Errorf("invalid Kilo mcp configuration: %w", err)
 	}
 	names := make([]string, 0, len(entries))
 	for name := range entries {
@@ -38,7 +42,7 @@ func ParseKiloBytes(data []byte) ([]*Server, error) {
 	for _, name := range names {
 		server, err := decodeKiloServer(name, entries[name])
 		if err != nil {
-			continue
+			return nil, fmt.Errorf("invalid Kilo MCP server %q: %w", name, err)
 		}
 		servers = append(servers, server)
 	}
