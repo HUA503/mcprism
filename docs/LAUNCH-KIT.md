@@ -10,7 +10,7 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.72](https://github.com/HUA503/mcprism/releases/tag/v0.43.72) reports malformed MCP definitions that were previously skipped in common JSON, Kilo, OpenCode, OpenClaw and Zed configurations. Version 0.43.71 enforces severity and policy gates after the interactive screen exits. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.74](https://github.com/HUA503/mcprism/releases/tag/v0.43.74) adds `mcprism doctor --require-complete`, which prints discovery diagnostics and returns a nonzero status when warnings exist. Version 0.43.72 reports malformed MCP definitions that were previously skipped in several client configurations. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
 ## The hook
 
