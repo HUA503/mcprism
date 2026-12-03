@@ -4,12 +4,21 @@
     <loc>https://hua503.github.io/mcprism/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://hua503.github.io/mcprism/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://hua503.github.io/mcprism/zh-cn/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://hua503.github.io/mcprism/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hua503.github.io/mcprism/" />
   </url>
   <url>
     <loc>https://hua503.github.io/mcprism/zh-cn/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://hua503.github.io/mcprism/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://hua503.github.io/mcprism/zh-cn/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://hua503.github.io/mcprism/es/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hua503.github.io/mcprism/" />
+  </url>
+  <url>
+    <loc>https://hua503.github.io/mcprism/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hua503.github.io/mcprism/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://hua503.github.io/mcprism/zh-cn/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://hua503.github.io/mcprism/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hua503.github.io/mcprism/" />
   </url>
 </urlset>
