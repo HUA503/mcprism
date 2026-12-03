@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f5f9">
+    <meta name="description" content="AIを接続する前に、MCPサーバーの設定、ソースコード、ツールメタデータを確認できます。ローカルスキャンはオフラインで動作し、ライブ検査は任意です。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="mcprism — 接続前にMCPサーバーを検査">
+    <meta property="og:description" content="AIが接続する前に、MCPサーバーの設定、ソースコード、ツールメタデータを確認しましょう。">
+    <meta property="og:url" content="https://hua503.github.io/mcprism/ja/">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+    <meta property="og:locale:alternate" content="es_ES">
+    <meta property="og:locale:alternate" content="ko_KR">
+    <meta property="og:image" content="https://raw.githubusercontent.com/HUA503/mcprism/main/assets/social-preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="AI接続前にMCPサーバーを検査するmcprism">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image:alt" content="AI接続前にMCPサーバーを検査するmcprism">
+    <link rel="canonical" href="https://hua503.github.io/mcprism/ja/">
+    <link rel="alternate" hreflang="en" href="https://hua503.github.io/mcprism/">
+    <link rel="alternate" hreflang="zh-CN" href="https://hua503.github.io/mcprism/zh-cn/">
+    <link rel="alternate" hreflang="es" href="https://hua503.github.io/mcprism/es/">
+    <link rel="alternate" hreflang="ko" href="https://hua503.github.io/mcprism/ko/">
+    <link rel="alternate" hreflang="ja" href="https://hua503.github.io/mcprism/ja/">
+    <link rel="alternate" hreflang="x-default" href="https://hua503.github.io/mcprism/">
+    <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "mcprism",
+        "alternateName": "MCPサーバーセキュリティスキャナー",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "description": "MCPサーバーの設定、ソースコード、ツールメタデータを検査するオープンソーススキャナー。ローカルスキャンはオフラインで動作し、ライブ検査は任意です。",
+        "isAccessibleForFree": true,
+        "codeRepository": "https://github.com/HUA503/mcprism",
+        "license": "https://github.com/HUA503/mcprism/blob/main/LICENSE",
+        "url": "https://hua503.github.io/mcprism/ja/"
+      }
+    </script>
+    <title>mcprism — 接続前にMCPサーバーを検査</title>
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <a class="brand" href="#top" aria-label="mcprism ホーム">
+        <img src="../assets/logo.svg" alt="" width="38" height="38">
+        <span>mcprism</span>
+      </a>
+      <nav aria-label="メインナビゲーション">
+        <a href="#how-it-works">検査内容</a>
+        <a href="#use-it">使い方</a>
+        <a href="https://github.com/HUA503/mcprism/discussions">コミュニティ</a>
+        <details class="language-menu">
+          <summary>言語</summary>
+          <div class="language-options">
+            <a href="../" lang="en">English</a>
+            <a href="../zh-cn/" lang="zh-CN">简体中文</a>
+            <a href="../es/" lang="es">Español</a>
+            <a href="../ko/" lang="ko">한국어</a>
+            <a href="./" lang="ja" aria-current="page">日本語</a>
+          </div>
+        </details>
+        <a class="nav-install" href="#try-it">インストール</a>
+        <a class="nav-github" href="https://github.com/HUA503/mcprism">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="signal"></span> MCPのセキュリティレビュー</p>
+          <h1>AIを接続する前に、MCPサーバーで何ができるか確認しましょう。</h1>
+          <p class="intro">MCPサーバーはコマンドを実行したり、ファイルを読み取ったり、ネットワークに接続したりできます。mcprismは設定、ソースコード、ツールメタデータを検査し、接続前のリスク確認を支援します。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#try-it">安全なデモを試す</a>
+            <a class="text-link" href="https://github.com/HUA503/mcprism">ソースコードを見る <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="privacy-note"><strong>デフォルトはローカル。</strong>設定とソースのスキャンはオフラインで動作し、ファイルをアップロードしません。ライブ検査は明示的に有効にした場合のみ行います。</p>
+        </div>
+        <figure class="hero-visual">
+          <div class="spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="../assets/tui.png">
+            <img src="../assets/demo.gif" alt="mcprismがMCPサーバーの例をスキャンし、検出結果を表示します">
+          </picture>
+          <figcaption><span>単一バイナリ</span><span>実行時依存なし</span><span>オープンソース</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="trust-band" aria-label="デフォルトの安全動作">
+        <div class="wrap trust-items">
+          <p><b>オフライン</b><span>設定とソースをローカルで検査</span></p>
+          <p><b>通常は静的検査</b><span>ライブ検査を有効にしない限りサーバーを起動しない</span></p>
+          <p><b>オプトイン</b><span>ライブ検査は明示的に要求した場合のみ</span></p>
+          <p><b>実用的</b><span>分かりやすい検出結果、スコア、CIレポート</span></p>
+        </div>
+      </section>
+
+      <section class="section wrap" id="how-it-works">
+        <div class="section-heading">
+          <p class="eyebrow">検査対象</p>
+          <h2>同じサーバーを3つの視点から確認。</h2>
+          <p>必要な検査だけでも、組み合わせても使えます。設定ファイル、ローカルのソースコード、または自分で選んだ稼働中のendpointから始められます。</p>
+        </div>
+        <div class="scan-views">
+          <article>
+            <span class="view-mark config" aria-hidden="true">C</span>
+            <h3>設定</h3>
+            <p>MCPクライアント設定の起動コマンド、パッケージのバージョン、認証情報、トランスポート、ネットワーク接続先を確認します。</p>
+            <code>mcprism scan</code>
+          </article>
+          <article>
+            <span class="view-mark source" aria-hidden="true">S</span>
+            <h3>ソースコード</h3>
+            <p>ツールハンドラーの入力がコマンド実行、ネットワークリクエスト、ファイルアクセスにつながるか検査します。ローカルのcheckoutや公開GitHubリポジトリのサイズ制限付きアーカイブを分析し、プロジェクトのコードは実行しません。</p>
+            <code>mcprism vet --repo https://github.com/owner/server</code>
+          </article>
+          <article>
+            <span class="view-mark runtime" aria-hidden="true">M</span>
+            <h3>ツールメタデータ</h3>
+            <p>ライブ検査を有効にすると、ツールやリソースを列挙し、不審な指示を確認します。サーバーを起動または接続する場合があるため、信頼できないサーバーはsandboxで検査してください。ツール自体は呼び出しません。</p>
+            <code>mcprism scan --dynamic</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="limits-section wrap">
+        <div>
+          <p class="eyebrow">検査の限界</p>
+          <h2>有用なレビュー情報であり、安全の保証ではありません。</h2>
+        </div>
+        <div class="limits-copy">
+          <p>ソース検査は言語別パターンと範囲を限定したhelper追跡を使い、プログラム全体のASTやデータフローを解析するものではありません。メタデータ検査は決定的なシグネチャを使い、意味を理解する解析ではありません。特殊なコード経路や間接的な指示を見逃すことがあります。</p>
+          <a class="text-link" href="https://github.com/HUA503/mcprism/blob/main/docs/SAST.md">解析範囲と既知の制限を見る <span aria-hidden="true">↗</span></a>
+          <p><a class="text-link" href="https://github.com/HUA503/mcprism/blob/main/docs/MCP-ATTACK-SURFACE.md">MCP攻撃シナリオと対策を見る <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </section>
+
+      <section class="inventory-section">
+        <div class="wrap inventory-layout">
+          <div class="inventory-copy">
+            <p class="eyebrow">継続的なレビュー</p>
+            <h2>承認済みサーバーの変更に気づく。</h2>
+            <p>レビュー後にcapabilityのbaselineを保存し、CIで検証できます。mcprismはツール、リソース、テンプレート、promptを比較し、新規または変更されたcapabilityを検出します。</p>
+            <p class="inventory-privacy">baselineに保存するのは名前、不透明なID、fingerprintです。説明文、schema、resource URIの生データは保存しません。</p>
+            <p class="inventory-safety">inventoryコマンドはcapability列挙のためサーバーに接続しますが、ツールは呼び出しません。秘密情報のない専用CI runnerで実行してください。</p>
+          </div>
+          <div class="code-block inventory-code">
+            <div class="code-title"><span></span><span></span><span></span><small>一度レビューして変更ごとに検証</small></div>
+            <pre><code>mcprism inventory save mcp.json \
+  --output mcp.lock.json
+
+mcprism inventory verify mcp.json \
+  --baseline mcp.lock.json</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="try-section" id="try-it">
+        <div class="wrap try-layout">
+          <div>
+            <p class="eyebrow">MCPの設定は不要</p>
+            <h2>2つのコマンドでオフラインデモを試す。</h2>
+            <p>組み込みデモは固定のサンプルを使います。オフラインで動作し、MCPクライアントやNode.jsは不要です。クライアント設定を読み取ったり、サーバーを起動したりもしません。<code>--source</code>を追加すると、内蔵のGo、JavaScript、Pythonの脆弱なhandlerを実行せずに分析できます。</p>
+            <div class="quick-command">
+              <span>Node.js不要 · Windows、macOS、Linux</span>
+              <code>バイナリをインストールして <b>mcprism demo</b> を実行</code>
+              <small>下記の公式インストーラーを利用できます。デモはオフラインで動作します。</small>
+            </div>
+            <a class="text-link" href="https://github.com/HUA503/mcprism/releases/latest">インストール方法と全リリースを見る <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="code-block" aria-label="インストールしてデモを実行">
+            <div class="code-title"><span></span><span></span><span></span><small>macOS / Linux</small></div>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
+mcprism demo</code></pre>
+            <div class="code-divider"></div>
+            <p>Windows PowerShell</p>
+            <pre><code>irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+mcprism demo</code></pre>
+            <div class="code-divider"></div>
+            <p>任意 · 組み込みのソース例を分析</p>
+            <pre><code>mcprism demo --source</code></pre>
+          </div>
+        </div>
+        <p class="install-trust wrap">インストーラーを先に確認したい場合は、<a href="https://github.com/HUA503/mcprism/blob/main/install.sh">Shellスクリプト</a>または<a href="https://github.com/HUA503/mcprism/blob/main/install.ps1">PowerShellスクリプト</a>をご覧ください。どちらもリリースのSHA-256チェックサムとダウンロードしたファイルを照合してからインストールします。<a href="https://github.com/HUA503/mcprism/releases/latest">プラットフォーム別アーカイブとチェックサムを手動でダウンロード</a>することもできます。</p>
+        <details class="package-options wrap">
+          <summary>パッケージマネージャーを使いたい場合：ほかの方法</summary>
+          <div class="manager-options">
+            <section>
+              <h3>Homebrew · macOS / Linux</h3>
+              <pre><code>brew tap HUA503/mcprism https://github.com/HUA503/mcprism
+brew install HUA503/mcprism/mcprism</code></pre>
+            </section>
+            <section>
+              <h3>Scoop · Windows</h3>
+              <pre><code>scoop bucket add mcprism https://github.com/HUA503/mcprism
+scoop install mcprism/mcprism</code></pre>
+            </section>
+            <section>
+              <h3>Nix · Linux / macOS</h3>
+              <pre><code>nix profile install github:HUA503/mcprism</code></pre>
+            </section>
+            <section>
+              <h3>Go</h3>
+              <pre><code>go install github.com/HUA503/mcprism/cmd/mcprism@latest</code></pre>
+            </section>
+          </div>
+        </details>
+      </section>
+
+      <section class="next-step wrap">
+        <div>
+          <p class="eyebrow">自分の環境を確認</p>
+          <h2>このPCで設定済みのMCPサーバーを検査。</h2>
+          <p>mcprismは対応クライアントの設定ファイルを自動検索します。デフォルトの検査はローカルで設定を読み取るだけで、サーバーを起動せず、ツールを呼び出さず、ネットワーク接続も行いません。サーバーが見つからない場合や警告がある場合は<code>mcprism doctor</code>を実行し、検索したパスとエラーを確認してください。</p>
+          <p>Open WebUIはMCP接続を管理画面に保存します。ローカル設定ファイルにないendpointを確認するには、<a href="https://github.com/HUA503/mcprism/blob/main/docs/OPEN-WEBUI.md">Open WebUIガイド</a>をご覧ください。</p>
+        </div>
+        <div class="next-command">
+          <span>設定済みのMCPクライアントを検査</span>
+          <code>mcprism scan</code>
+        </div>
+      </section>
+
+      <section class="section ci-section wrap" id="use-it">
+        <div class="ci-copy">
+          <p class="eyebrow">チーム向け</p>
+          <h2>同じレビューをCIに組み込む。</h2>
+          <p>MCP設定が指定したseverityしきい値を超えた場合にworkflowを失敗させます。SARIFレポートをGitHub Code Scanningにアップロードできます。</p>
+          <a class="text-link" href="https://github.com/HUA503/mcprism#cicd">CIガイドを見る <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="code-block ci-code">
+          <div class="code-title"><span></span><span></span><span></span><small>.github/workflows/security.yml</small></div>
+          <pre><code>- uses: HUA503/mcprism@v0.43.74
+  with:
+    target: mcp.json
+    fail-on: high</code></pre>
+        </div>
+      </section>
+
+      <section class="closing wrap">
+        <img src="../assets/logo.svg" width="54" height="54" alt="">
+        <div>
+          <h2>AIに参加させる前に、ツールをレビュー。</h2>
+          <p>mcprismは無料のオープンソースで、ローカル優先の検査を行います。</p>
+        </div>
+        <a class="button secondary" href="https://github.com/HUA503/mcprism">GitHubでmcprismを見る</a>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <span>mcprism · MCPサーバーセキュリティスキャナー</span>
+      <div><a href="https://github.com/HUA503/mcprism/issues/new?template=detection_feedback.yml">誤検知・見逃しを報告</a><a href="https://github.com/HUA503/mcprism/blob/main/SECURITY.md">脆弱性を報告</a><a href="#try-it">オフラインデモを試す</a><a href="https://github.com/HUA503/mcprism/blob/main/LICENSE">ライセンス</a></div>
+    </footer>
+  </body>
+</html>
