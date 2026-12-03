@@ -14,10 +14,16 @@ release is newer. At the time of checking, `winget search --id HUA503.mcprism
 --exact` did not find the package, so catalog availability and installation
 remain unverified. Each WinGet PR must contain only one package version.
 
+Version 0.43.69 rejects valid `--fail-on` severity values. Users who need
+severity gates should install the native v0.43.70 or later release while the
+WinGet package update is pending. Interactive-mode gates were fixed in
+v0.43.71.
+
 The [v0.43.70 update branch](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.70)
-is prepared with the four manifests. Creating a PR through the GitHub integration
-returned HTTP 403; no update PR was created. Check for an existing PR and confirm
-the branch is current before submitting it to `microsoft/winget-pkgs:master`.
+was prepared with four manifests, but v0.43.71 is now the latest release.
+Creating a PR through the GitHub integration returned HTTP 403; no update PR was
+created. Check for an existing PR and update the branch to the current release
+before submitting it to `microsoft/winget-pkgs:master`.
 
 The Microsoft CLA check requires the package author's individual agreement.
 See the [WinGet community repository contribution
