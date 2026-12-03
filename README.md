@@ -499,8 +499,10 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 `doctor --format json` reports the project path, whether global client configs
 were included, and each discovered config's client, scope, server count, and
 path. Both table and JSON warnings identify discovered configs that could not
-be parsed without echoing parser excerpts or config contents. It does not launch
-servers or connect to URLs.
+be parsed without echoing parser excerpts or config contents. `doctor` exits
+successfully when discovery finishes even if warnings exist; scripts should
+inspect the JSON `warnings` array rather than use its exit code as a completeness
+gate. It does not launch servers or connect to URLs.
 
 An automatic `scan` stops without writing an audit report if any discovered
 MCP config cannot be parsed, so a partial discovery cannot look like a clean
