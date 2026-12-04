@@ -18,7 +18,7 @@ import (
 func SafeText(s string) string {
 	var b strings.Builder
 	for _, r := range s {
-		if isBidiControl(r) {
+		if isInvisibleSecurityControl(r) {
 			fmt.Fprintf(&b, "[U+%04X]", r)
 		} else if unicode.IsControl(r) {
 			b.WriteByte(' ')
@@ -29,9 +29,12 @@ func SafeText(s string) string {
 	return b.String()
 }
 
-func isBidiControl(r rune) bool {
+func isInvisibleSecurityControl(r rune) bool {
 	return r == '\u061c' || r == '\u200e' || r == '\u200f' ||
-		(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u206f')
+		r == '\u200b' || r == '\u200c' || r == '\u200d' || r == '\ufeff' ||
+		(r >= '\u202a' && r <= '\u202e') ||
+		(r >= '\u2060' && r <= '\u206f') ||
+		(r >= 0xe0000 && r <= 0xe007f)
 }
 
 // Catppuccin Mocha palette, shared by the table report and TUI.

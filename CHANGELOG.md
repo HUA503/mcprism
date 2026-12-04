@@ -20,8 +20,9 @@ semantic versioning.
 
 ### Fixed
 
-- Show bidirectional control characters as visible code-point markers in CLI,
-  HTML and Markdown reports while keeping report fields escaped.
+- Show bidirectional controls, zero-width formatting characters and Unicode
+  Tags as visible code-point markers in terminal, HTML and Markdown output,
+  while keeping report fields escaped.
 - Truncate terminal text by display-cell and grapheme width, preserving a word
   boundary when one is available.
 
