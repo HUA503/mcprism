@@ -8,6 +8,7 @@ import (
 
 	"github.com/HUA503/mcprism/internal/rules"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/term"
 )
 
@@ -67,19 +68,12 @@ func Trunc(s string, n int) string {
 	if n <= 0 {
 		return ""
 	}
-	if lipgloss.Width(s) <= n {
+	if ansi.StringWidth(s) <= n {
 		return s
 	}
 	ell := Sym("hellip")
-	budget := n - len([]rune(ell))
-	if budget < 1 {
-		budget = 1
-	}
-	r := []rune(s)
-	if len(r) <= budget {
-		return s
-	}
-	return string(r[:budget]) + ell
+	tail := ansi.Truncate(ell, n, "")
+	return ansi.Truncate(s, n, tail)
 }
 
 // TruncWords truncates at a word boundary when possible, so advice is not cut
@@ -89,20 +83,17 @@ func TruncWords(s string, n int) string {
 	if n <= 0 {
 		return ""
 	}
-	if lipgloss.Width(s) <= n {
+	if ansi.StringWidth(s) <= n {
 		return s
 	}
 	ell := Sym("hellip")
-	budget := n - len([]rune(ell))
-	if budget < 1 {
-		budget = 1
+	ellWidth := ansi.StringWidth(ell)
+	budget := n - ellWidth
+	if budget <= 0 {
+		return ansi.Truncate(ell, n, "")
 	}
-	r := []rune(s)
-	if len(r) <= budget {
-		return s
-	}
-	head := string(r[:budget])
-	if i := strings.LastIndexByte(head, ' '); i > budget/2 {
+	head := ansi.Truncate(s, budget, "")
+	if i := strings.LastIndexByte(head, ' '); i > 0 && ansi.StringWidth(head[:i]) > budget/2 {
 		head = head[:i]
 	}
 	return strings.TrimRight(head, " ,;:-") + ell
