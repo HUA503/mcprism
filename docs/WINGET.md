@@ -8,11 +8,10 @@ archives against the release's `checksums.txt`.
 The first-submission [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059)
 was merged on Dec 3, 2026. It added version `0.43.69` under
 `manifests/h/HUA503/mcprism/0.43.69/`, with English and Simplified Chinese
-metadata and portable x64/ARM64 ZIP installers. Its title refers to an older
-version; the merged files identify the submitted version. The current GitHub
-release is newer. At the time of checking, `winget search --id HUA503.mcprism
---exact` found version `0.43.69` in the community source (checked Dec 4, 2026);
-installation has not been verified. Each WinGet PR must contain only one package
+metadata and portable x64/ARM64 ZIP installers. The follow-up
+[PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) added
+`0.43.75` and merged on Dec 4. The upstream manifest directory currently lists
+`0.43.75` as its latest version. Each WinGet PR must contain only one package
 version.
 
 Version 0.43.69 rejects valid `--fail-on` severity values. Users who need
@@ -20,14 +19,17 @@ severity gates should install the native v0.43.70 or later release while the
 WinGet package update is pending. Interactive-mode gates were fixed in
 v0.43.71.
 
-The latest GitHub release is v0.43.75. The four manifests in this repository
-are synced to that release and pass local validation. The open upstream
-[update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) was
-updated to v0.43.75 on Dec 4, 2026. It contains one package version with
-English and Simplified Chinese metadata. CLA, PR, manifest, URL/domain,
-catalog-content and x64/ARM64 installer-scan checks have passed. Microsoft
-installation validation is running; installer-metadata and final checks are
-queued.
+The latest GitHub release is [v0.43.77](https://github.com/HUA503/mcprism/releases/tag/v0.43.77).
+The four manifests in this repository are synced to that release and their
+checksums are verified by the release workflow. A separate one-version update
+branch is prepared in
+[HUA503/winget-pkgs](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.77).
+Its PR is not open because the connected GitHub integration cannot create PRs
+in Microsoft's repository. The
+[branch comparison](https://github.com/microsoft/winget-pkgs/compare/master...HUA503:codex/mcprism-0.43.77)
+is ready for opening it. No claim is made here that the v0.43.77 manifests have
+passed `winget validate`; run the command below before submitting if you have
+WinGet available.
 
 The Microsoft CLA check requires the package author's individual agreement.
 See the [WinGet community repository contribution
