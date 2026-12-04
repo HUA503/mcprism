@@ -1327,27 +1327,23 @@ examples.
 
 ## Roadmap
 
-- [ ] More rules and fewer false positives as the MCP spec evolves
-- [x] MCP registry scanning
-- [x] User-defined regex checks in policy files
-- [x] Pre-commit hook
-- [x] GitHub Actions integration with SARIF output
-- [x] VS Code workspace scan extension
-- [x] JetBrains editor integration
-- [x] WinGet package
-- [x] Scoop package
-- [x] Homebrew formula
-- [x] Nix package
-- [x] Rust `rmcp` tool SAST
-- [x] Initial C# SAST for official SDK `[McpServerTool]` methods
-- [x] Follow uniquely resolved C# helpers across files through concrete-type calls
-- [x] Kotlin SDK `server.addTool` callbacks and bounded same-file/imported helper chains
-- [x] Initial Swift SDK `withMethodHandler(CallTool.self)` tool-handler SAST
-- [x] Swift Package Manager target scans follow unique top-level helper functions across source files
-- [ ] Broader data-flow coverage for dynamic dispatch, returned values and
-  complex object graphs; current cross-file and helper tracking is bounded and
-  language-specific ([details](docs/SAST.md)).
-- [ ] Built-in sandbox wrapper for live probes
+These are working priorities, not release promises. User reports and changes
+in the MCP ecosystem can reorder them.
+
+- **Detection quality:** add high-signal checks and reduce false positives as
+  the MCP specification and real-world server patterns evolve.
+- **Deeper source analysis:** expand bounded cross-file and data-flow coverage
+  without overstating what each language analyzer can prove
+  ([current limits](docs/SAST.md)).
+- **Safer live inspection:** explore an isolated sandbox for opt-in probes;
+  static scans should remain the safe default.
+- **Client coverage and onboarding:** keep client and plugin discovery current,
+  and make findings easier to understand and act on.
+
+Share sanitized examples or vote on priorities in
+[GitHub Discussions](https://github.com/HUA503/mcprism/discussions). Use the
+[issue forms](https://github.com/HUA503/mcprism/issues/new/choose) for
+reproducible detection gaps and bugs.
 
 ## Contributing
 

@@ -881,25 +881,17 @@ flowchart TD
 
 ## 路线图
 
-- [ ] 随着 MCP 规范演进，增加规则、降低误报
-- [x] MCP Registry 扫描
-- [x] 策略文件中的用户自定义匹配规则
-- [x] pre-commit hook
-- [x] GitHub Actions 集成和 SARIF 输出
-- [x] VS Code 工作区扫描扩展
-- [x] JetBrains 编辑器集成
-- [x] WinGet 包
-- [x] Scoop 包
-- [x] Homebrew 公式
-- [x] Nix 包
-- [x] Rust `rmcp` MCP 工具的 SAST 支持
-- [x] 支持官方 C# MCP SDK 工具方法的初始 SAST
-- [x] C# 目录扫描支持唯一解析的跨文件 helper 和具体类型接收者调用
-- [x] Kotlin MCP SDK `server.addTool` 回调的初始 SAST
-- [x] 官方 Swift SDK `withMethodHandler(CallTool.self)` 工具回调的初始 SAST
-- [x] Swift Package Manager target 扫描支持唯一顶层 helper 的跨文件追踪
-- [ ] 扩大动态分派、函数返回值和复杂对象图的数据流覆盖；当前跨文件和 helper 追踪有范围上限，且按语言分别实现。详见 [SAST 分析边界](docs/SAST.md)。
-- [ ] 为实时探测提供内置沙箱封装
+以下是当前的工作重点，不代表版本或发布日期承诺；会根据用户反馈和 MCP
+生态变化调整优先级。
+
+- **提高检测质量：** 随着 MCP 规范和真实 server 用法演进，增加高信噪比规则并减少误报。
+- **深入源码分析：** 扩展有边界的跨文件和数据流追踪，同时准确说明各语言分析器的能力范围，详见 [SAST 分析边界](docs/SAST.md)。
+- **让实时检查更安全：** 探索为主动开启的动态探测提供隔离沙箱；静态扫描继续作为安全默认选项。
+- **完善客户端覆盖和上手体验：** 跟进客户端与插件配置变化，让扫描发现更容易理解和处理。
+
+欢迎在 [GitHub Discussions](https://github.com/HUA503/mcprism/discussions)
+分享脱敏后的配置样例或参与优先级讨论。可复现的漏报、误报和缺陷请使用
+[问题表单](https://github.com/HUA503/mcprism/issues/new/choose)。
 
 ## 贡献
 
