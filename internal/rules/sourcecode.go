@@ -67,7 +67,7 @@ var srcOWASP = map[string]string{
 }
 
 var srcDescription = map[string]string{
-	"MCP801": "A tool handler passes an argument the agent controls into a process sink (child_process exec/spawn, os.system, subprocess with shell=True, or Swift Process). A prompt-injected or malicious agent can choose or alter the command and run arbitrary code on the host.",
+	"MCP801": "A tool handler passes an argument the agent controls into a process sink (Node child_process, Bun.spawn, Deno.Command, os.system, subprocess with shell=True, or Swift Process). A prompt-injected or malicious agent can choose or alter the command and run arbitrary code on the host.",
 	"MCP802": "A tool handler uses an agent-controlled argument as an outbound network target (for example, a request URL, a Go net.Dial address, a Python socket destination, a Node.js net/tls connection, a Swift URLSession request or a Rust TcpStream target). This can enable server-side request forgery against cloud metadata endpoints, private services and loopback addresses.",
 	"MCP803": "A tool handler uses an agent-controlled argument as a filesystem path without confining it to a base directory. Traversal sequences can read or overwrite files outside the intended folder.",
 	"MCP804": "A tool handler evaluates agent-controlled input as code (eval, Function, exec). Running attacker-influenced code gives the agent execution inside the server process.",

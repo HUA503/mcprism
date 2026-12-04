@@ -128,10 +128,14 @@ paths resolve against that directory.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,
-`got`, `request`, `node-fetch`, `undici`, `net` and `tls`. Statically imported
-module objects are also recognized for the supported request libraries. MCP802
-checks `net.connect`, `net.createConnection` and `tls.connect`; it follows the
-first two destination arguments and skips callback-shaped second arguments.
+`got`, `request`, `node-fetch`, `undici`, `net` and `tls`. MCP801 also checks
+the built-in `Bun.spawn` and `Bun.spawnSync` APIs, and `Deno.Command` when its
+`output()`, `outputSync()` or `spawn()` method is called. It distinguishes a
+tool-controlled executable from tool-controlled process arguments. Statically
+imported module objects are also recognized for the supported request
+libraries. MCP802 checks `net.connect`, `net.createConnection` and `tls.connect`;
+it follows the first two destination arguments and skips callback-shaped
+second arguments.
 
 Rust process and file sinks follow direct and grouped aliases of
 `std::process::Command` and `std::fs::File` in explicit `use` declarations.

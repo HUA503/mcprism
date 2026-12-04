@@ -703,7 +703,7 @@ name the file and line, show the code, and say how to fix it:
 
 | Rule | Sink | Default |
 |---|---|---|
-| MCP801 | Tool input reaches a process/command sink (`exec`, `spawn`, `os.system`, Windows `os.startfile`, `subprocess shell=True`, Swift `Process`) | critical |
+| MCP801 | Tool input reaches a process/command sink (`exec`, `spawn`, `Bun.spawn`, `Deno.Command`, `os.system`, Windows `os.startfile`, `subprocess shell=True`, Swift `Process`) | critical |
 | MCP802 | Tool input controls an outbound network target (`fetch`, `requests`, `httpx`, `socket`, `net`, `tls`, `URLSession`, `TcpStream`) — SSRF | high |
 | MCP803 | Tool input used as a filesystem path without confinement | high |
 | MCP804 | Dynamic code execution (`eval`, `Function`, `exec`) | high |
@@ -797,7 +797,8 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   Rust helper traversal is bounded and excludes test/example/bench and `src/bin`
   trees. Go follows methods on explicitly known types from local module imports;
   opaque or ambiguous receivers remain unresolved. Python and JS/TS module
-  traversal is bounded. The engine does not model arbitrary
+  traversal is bounded. JavaScript/TypeScript also checks Bun's built-in
+  `Bun.spawn`/`Bun.spawnSync` and executed `Deno.Command` instances. The engine does not model arbitrary
   object graphs, general returned values, dynamic dispatch, anonymous JS/TS default
   exports, computed module-object calls, or npm package imports. Sink
   matching is pattern-based, so unusual formatting and generated code can still

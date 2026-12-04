@@ -1635,6 +1635,7 @@ func scanJSBlock(path string, b handlerBlock, imports jsSinkImports) []Issue {
 				"Validate arguments against an allow-list. A fixed command with unvalidated args can still allow argument injection."))
 		}
 	}
+	out = append(out, scanJSRuntimeProcessCalls(path, b, text, structure)...)
 
 	// 2. dynamic code execution
 	dynRe := regexp.MustCompile(`\b(eval|Function)\s*\(`)
@@ -1719,6 +1720,123 @@ func scanJSBlock(path string, b handlerBlock, imports jsSinkImports) []Issue {
 		}
 	}
 	return out
+}
+
+// scanJSRuntimeProcessCalls covers process APIs built into Deno and Bun.
+// These runtimes do not use Node's child_process imports, so the ordinary
+// import-aware sink matcher cannot identify them.
+func scanJSRuntimeProcessCalls(path string, b handlerBlock, text, structure string) []Issue {
+	var out []Issue
+	lineAt := func(offset int) int { return b.lines[0].num + strings.Count(text[:offset], "\n") }
+	add := func(offset int, title string, severity Severity, advice string) {
+		line := lineAt(offset)
+		out = append(out, issue(path, "MCP801", title, severity, line, lineText(b, line), advice))
+	}
+
+	bunCall := regexp.MustCompile(`\bBun\s*\.\s*(?:spawn|spawnSync)\s*\(`)
+	for _, match := range bunCall.FindAllStringIndex(structure, -1) {
+		open := strings.LastIndex(structure[match[0]:match[1]], "(") + match[0]
+		close := matchClose(text, open, '(', ')')
+		if close < 0 {
+			continue
+		}
+		args := splitCallArgs(text[open+1 : close])
+		if len(args) == 0 {
+			continue
+		}
+		command, processArgs := jsBunCommandParts(args[0])
+		switch {
+		case jsExprControllable(command, b.params):
+			add(match[0], "Tool input chooses a Bun process executable", SeverityCritical,
+				"Keep the Bun.spawn command fixed and validate tool input against an allow-list.")
+		case jsExprControllable(processArgs, b.params):
+			add(match[0], "Tool input passed to a Bun process", SeverityMedium,
+				"Validate Bun.spawn arguments against an allow-list to prevent argument injection.")
+		}
+	}
+
+	denoCall := regexp.MustCompile(`\bnew\s+Deno\s*\.\s*Command\s*\(`)
+	denoMethod := regexp.MustCompile(`^\s*\.\s*(?:output|outputSync|spawn)\s*\(`)
+	for _, match := range denoCall.FindAllStringIndex(structure, -1) {
+		open := strings.LastIndex(structure[match[0]:match[1]], "(") + match[0]
+		close := matchClose(text, open, '(', ')')
+		if close < 0 {
+			continue
+		}
+
+		used := denoMethod.MatchString(structure[close+1:])
+		if !used {
+			assignment := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*$`).FindStringSubmatch(structure[:match[0]])
+			if assignment != nil {
+				method := regexp.MustCompile(`\b` + regexp.QuoteMeta(assignment[1]) + `\s*\.\s*(?:output|outputSync|spawn)\s*\(`)
+				used = method.MatchString(structure[close+1:])
+			}
+		}
+		if !used {
+			continue
+		}
+
+		args := splitCallArgs(text[open+1 : close])
+		if len(args) == 0 {
+			continue
+		}
+		var commandArgs string
+		if len(args) > 1 {
+			commandArgs = jsObjectProperty(args[1], "args")
+		}
+		switch {
+		case jsExprControllable(args[0], b.params):
+			add(match[0], "Tool input chooses a Deno process executable", SeverityCritical,
+				"Keep the Deno.Command executable fixed and validate tool input against an allow-list.")
+		case jsExprControllable(commandArgs, b.params):
+			add(match[0], "Tool input passed to a Deno process", SeverityMedium,
+				"Validate Deno.Command args against an allow-list to prevent argument injection.")
+		}
+	}
+	return out
+}
+
+func jsBunCommandParts(argument string) (command, processArgs string) {
+	argument = strings.TrimSpace(argument)
+	if strings.HasPrefix(argument, "{") {
+		command = jsObjectProperty(argument, "cmd")
+	} else {
+		command = argument
+	}
+	command = strings.TrimSpace(command)
+	if strings.HasPrefix(command, "[") {
+		close := matchClose(command, 0, '[', ']')
+		if close >= 0 {
+			parts := splitCallArgs(command[1:close])
+			if len(parts) == 0 {
+				return "", ""
+			}
+			return parts[0], strings.Join(parts[1:], ",")
+		}
+	}
+	return command, ""
+}
+
+func jsObjectProperty(expression, name string) string {
+	expression = strings.TrimSpace(expression)
+	if !strings.HasPrefix(expression, "{") {
+		return ""
+	}
+	close := matchClose(expression, 0, '{', '}')
+	if close < 0 {
+		return ""
+	}
+	property := regexp.MustCompile(`(?s)^(?:` + regexp.QuoteMeta(name) + `|["']` + regexp.QuoteMeta(name) + `["'])\s*:\s*(.*)$`)
+	for _, field := range splitCallArgs(expression[1:close]) {
+		field = strings.TrimSpace(field)
+		if field == name {
+			return field
+		}
+		if match := property.FindStringSubmatch(field); match != nil {
+			return strings.TrimSpace(match[1])
+		}
+	}
+	return ""
 }
 
 func jsControllable(expr string, params []string) bool {
