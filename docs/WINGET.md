@@ -23,10 +23,9 @@ v0.43.71.
 The four manifests for the current release, v0.43.74, are prepared in the
 [update branch](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.74).
 The update fixes the old WinGet package's severity-gate behavior and includes
-English and Simplified Chinese metadata. No matching upstream PR existed when
-checked Dec 4, 2026. Creating it through the GitHub integration returned HTTP
-403; the [compare page](https://github.com/microsoft/winget-pkgs/compare/master...HUA503:codex/mcprism-0.43.74?expand=1)
-opens the prepared branch against `microsoft/winget-pkgs:master`.
+English and Simplified Chinese metadata. The upstream
+[update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) was
+opened on Dec 4, 2026; it contains only this package version.
 
 The Microsoft CLA check requires the package author's individual agreement.
 See the [WinGet community repository contribution
