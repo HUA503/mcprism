@@ -12,7 +12,7 @@
         "aarch64-darwin"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
-      version = "0.43.75";
+      version = "0.43.76";
     in
     {
       packages = forAllSystems (system:
