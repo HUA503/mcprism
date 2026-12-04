@@ -525,6 +525,7 @@ mcprism은 기능을 나열만 하므로 분석에 부작용이 없습니다. �
 - [x] 워크스페이스 검사용 VS Code 확장
 - [x] JetBrains 에디터 통합
 - [x] Scoop 패키지
+- [x] WinGet 패키지
 - [x] Homebrew formula
 - [x] Nix 패키지
 - [x] `rmcp` 도구 Rust SAST

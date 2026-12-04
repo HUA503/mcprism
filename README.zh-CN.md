@@ -879,6 +879,7 @@ flowchart TD
 - [x] GitHub Actions 集成和 SARIF 输出
 - [x] VS Code 工作区扫描扩展
 - [x] JetBrains 编辑器集成
+- [x] WinGet 包
 - [x] Scoop 包
 - [x] Homebrew 公式
 - [x] Nix 包

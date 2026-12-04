@@ -526,6 +526,7 @@ Nein. mcprism meldet bekannte, beobachtbare Risiken. Es kann nicht beweisen, das
 - [x] JetBrains-Editor-Integration
 - [x] GitHub-Actions-Integration mit SARIF-Ausgabe
 - [x] Scoop-Paket
+- [x] WinGet-Paket
 - [x] Homebrew-Formel
 - [x] Nix-Paket
 - [x] Rust-SAST für `rmcp`-Tools

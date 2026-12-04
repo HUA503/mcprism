@@ -526,6 +526,7 @@ mcprism は能力を列挙するだけなので、解析に副作用はありま
 - [x] ワークスペーススキャン用 VS Code 拡張機能
 - [x] JetBrains エディタ連携
 - [x] Scoop パッケージ
+- [x] WinGet パッケージ
 - [x] Homebrew formula
 - [x] Nix パッケージ
 - [x] `rmcp` ツールの Rust SAST

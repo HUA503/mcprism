@@ -526,6 +526,7 @@ No. mcprism notifica riesgos conocidos y observables. No puede probar que un ser
 - [x] Extensión de VS Code para analizar espacios de trabajo
 - [x] Integración con el editor JetBrains
 - [x] Paquete Scoop
+- [x] Paquete WinGet
 - [x] Fórmula de Homebrew
 - [x] Paquete Nix
 - [x] SAST de Rust para herramientas `rmcp`

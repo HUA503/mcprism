@@ -627,6 +627,7 @@ flowchart TD
 - [x] إضافة VS Code لفحص مساحة العمل
 - [x] تكامل محرر JetBrains
 - [x] حزمة Scoop
+- [x] حزمة WinGet
 - [x] صيغة Homebrew
 - [x] حزمة Nix
 - [x] تحليل SAST لأدوات Rust `rmcp`

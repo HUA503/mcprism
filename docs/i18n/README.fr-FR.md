@@ -526,6 +526,7 @@ Non. mcprism signale les risques connus et observables. Il ne peut pas prouver q
 - [x] Extension VS Code pour l'analyse des espaces de travail
 - [x] Intégration à l'éditeur JetBrains
 - [x] Paquet Scoop
+- [x] Paquet WinGet
 - [x] Formule Homebrew
 - [x] Paquet Nix
 - [x] SAST Rust pour les outils `rmcp`

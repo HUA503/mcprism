@@ -1318,6 +1318,7 @@ examples.
 - [x] GitHub Actions integration with SARIF output
 - [x] VS Code workspace scan extension
 - [x] JetBrains editor integration
+- [x] WinGet package
 - [x] Scoop package
 - [x] Homebrew formula
 - [x] Nix package
