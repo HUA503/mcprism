@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/HUA503/mcprism/internal/rules"
+	"github.com/HUA503/mcprism/internal/ui"
 )
 
 func sevHex(s rules.Severity) string {
@@ -34,7 +35,7 @@ func gradeRank(g string) int {
 
 // RenderHTML 渲染独立、可分享的 HTML 报告（内联样式，无外部依赖）。
 func RenderHTML(r *Report) string {
-	esc := html.EscapeString
+	esc := func(s string) string { return html.EscapeString(ui.SafeText(s)) }
 	var b strings.Builder
 
 	b.WriteString(`<!DOCTYPE html>
@@ -262,9 +263,9 @@ func htmlLocation(loc string) string {
 		return ""
 	}
 	if file, line, ok := parseFileLine(loc); ok {
-		return fmt.Sprintf(`%s<span class="loc-line">L%d</span>`, html.EscapeString(file), line)
+		return fmt.Sprintf(`%s<span class="loc-line">L%d</span>`, html.EscapeString(ui.SafeText(file)), line)
 	}
-	return html.EscapeString(loc)
+	return html.EscapeString(ui.SafeText(loc))
 }
 
 func renderSuppressedHTML(res *rules.Result) string {
@@ -279,7 +280,7 @@ func renderSuppressedHTML(res *rules.Result) string {
 			exp = "no expiry"
 		}
 		b.WriteString(fmt.Sprintf(`<tr><td class="rule">%s</td><td>%s</td><td class="reason">%s <span class="dim">(%s)</span></td></tr>`,
-			s.Finding.RuleID, html.EscapeString(s.Finding.Title), html.EscapeString(s.Reason), html.EscapeString(exp)))
+			html.EscapeString(ui.SafeText(s.Finding.RuleID)), html.EscapeString(ui.SafeText(s.Finding.Title)), html.EscapeString(ui.SafeText(s.Reason)), html.EscapeString(ui.SafeText(exp))))
 	}
 	b.WriteString(`</tbody></table></details>`)
 	return b.String()

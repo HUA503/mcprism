@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/HUA503/mcprism/internal/rules"
+	"github.com/HUA503/mcprism/internal/ui"
 )
 
 func mdCell(s string) string {
@@ -22,6 +23,7 @@ func mdCell(s string) string {
 
 // mdText escapes untrusted values used as Markdown prose, including raw HTML.
 func mdText(s string) string {
+	s = ui.SafeText(s)
 	s = strings.ReplaceAll(s, "\r\n", " ")
 	s = strings.ReplaceAll(s, "\r", " ")
 	s = strings.ReplaceAll(s, "\n", " ")
@@ -37,6 +39,7 @@ func mdText(s string) string {
 // mdCode uses a delimiter longer than any backtick run in the value, so
 // attacker-controlled names and paths cannot break out of an inline code span.
 func mdCode(s string) string {
+	s = ui.SafeText(s)
 	s = strings.ReplaceAll(s, "\r\n", " ")
 	s = strings.ReplaceAll(s, "\r", " ")
 	s = strings.ReplaceAll(s, "\n", " ")

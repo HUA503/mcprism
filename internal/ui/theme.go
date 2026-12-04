@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"unicode"
@@ -10,16 +11,21 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-// SafeText removes terminal and bidirectional control characters from
-// untrusted text before it is rendered in a CLI report or interactive view.
-// Detection still uses the original value; sanitization is only for display.
+// SafeText neutralizes terminal controls and makes bidirectional controls
+// visible before rendering untrusted text. Detection still uses the original
+// value; this transformation is only for display.
 func SafeText(s string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) || isBidiControl(r) {
-			return ' '
+	var b strings.Builder
+	for _, r := range s {
+		if isBidiControl(r) {
+			fmt.Fprintf(&b, "[U+%04X]", r)
+		} else if unicode.IsControl(r) {
+			b.WriteByte(' ')
+		} else {
+			b.WriteRune(r)
 		}
-		return r
-	}, s)
+	}
+	return b.String()
 }
 
 func isBidiControl(r rune) bool {
