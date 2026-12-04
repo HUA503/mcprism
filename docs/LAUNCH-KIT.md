@@ -10,7 +10,33 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.75](https://github.com/HUA503/mcprism/releases/tag/v0.43.75) displays hidden Unicode formatting characters as visible code points in terminal and report output, improves prompt-injection coverage, and makes terminal truncation respect display width and word boundaries. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.76](https://github.com/HUA503/mcprism/releases/tag/v0.43.76) adds Python SAST coverage for Windows `os.startfile`, including tool-controlled paths, launch arguments and working directories that redirect relative paths. This catches files opened or launched through Windows file associations without running the MCP server. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+
+## v0.43.76 release post
+
+**English**
+
+mcprism v0.43.76 is out. Its Python source scanner now flags MCP tool inputs
+that control Windows `os.startfile` paths, launch arguments, or working
+directories that can redirect relative paths to unexpected files. The scan is
+static: it does not run the server. Local scans stay on your machine; live
+inspection remains opt-in and does not call tools.
+
+Try the offline demo: install from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.76),
+then run `mcprism demo`.
+
+**简体中文**
+
+mcprism v0.43.76 已发布。Python 源码扫描新增对 Windows `os.startfile` 的检查，
+可以发现 MCP 工具参数控制启动路径、启动参数，或通过工作目录改变相对路径
+指向的情况。扫描是静态的，不会运行 MCP Server。本地扫描不会上传数据；实时
+检查仍需主动开启，且不会调用工具。
+
+安装后运行 `mcprism demo` 可离线体验：
+[GitHub Release 下载页](https://github.com/HUA503/mcprism/releases/tag/v0.43.76)。
+
+## Previous release post: v0.43.75
 
 ## v0.43.75 release post
 
@@ -272,7 +298,7 @@ https://github.com/HUA503/mcprism
 | V2EX |  |  |  |
 | [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3; [v0.43.67 announcement](https://github.com/HUA503/mcprism/discussions/264) posted Dec 3 and updated with a v0.43.69 reply Dec 3 | [Bilingual getting-started thread](https://github.com/HUA503/mcprism/discussions/263) leads with native installs and an offline demo, and explains incomplete discovery. The follow-up shows how to filter auto-discovery to one client. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 published Dec 2, 2026; Trusted Publisher configured | Optional launcher. Stable releases do not publish npm; a selected existing version can be published manually with the `release.yml` workflow. | Distribution |
-| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026; [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) updated Dec 4 to v0.43.75 | Catalog search finds v0.43.69; installation is not yet verified. The updated PR has passed CLA, PR, manifest, URL/domain, catalog-content and x64/ARM64 installer-scan checks. Microsoft installation validation is running; installer-metadata and final checks are queued. Local `winget validate` passes. | Distribution |
+| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026; [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) proposes v0.43.75 and is awaiting moderator approval | v0.43.76 manifests and hashes are updated on `main`; submit the next WinGet update after the pending PR is reviewed to avoid overlapping package versions. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
 | [Project website](https://hua503.github.io/mcprism/) | Live Dec 3, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions; release workflow now triggers a deployment after updating version pins. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
