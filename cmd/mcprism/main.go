@@ -42,8 +42,18 @@ func main() {
 
 func rootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:           "mcprism",
-		Short:         "Check MCP server security risks before connecting it to your AI",
+		Use:   "mcprism",
+		Short: "Check MCP server security risks before connecting it to your AI",
+		Long: `Start with 'mcprism demo' to preview a report using built-in examples. The
+demo is offline and does not read your configuration or start a server.
+
+Run 'mcprism scan' to statically review discovered MCP configurations. If no
+servers are found, run 'mcprism doctor' to see which clients and paths were
+checked. Use 'mcprism vet' to review one server before adding it to a client.`,
+		Example: `  mcprism demo
+  mcprism scan
+  mcprism doctor
+  mcprism vet -- npx -y some-mcp-server`,
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
