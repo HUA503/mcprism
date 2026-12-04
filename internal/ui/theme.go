@@ -93,8 +93,10 @@ func TruncWords(s string, n int) string {
 		return ansi.Truncate(ell, n, "")
 	}
 	head := ansi.Truncate(s, budget, "")
-	if i := strings.LastIndexByte(head, ' '); i > 0 && ansi.StringWidth(head[:i]) > budget/2 {
-		head = head[:i]
+	if i := strings.LastIndexByte(head, ' '); i > 0 {
+		if boundary := strings.TrimRight(head[:i], " ,;:-"); boundary != "" {
+			head = boundary
+		}
 	}
 	return strings.TrimRight(head, " ,;:-") + ell
 }
