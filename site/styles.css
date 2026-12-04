@@ -129,6 +129,11 @@ h3 { margin-bottom: 9px; font-size: 1.22rem; letter-spacing: -.025em; }
 .code-title > span:nth-child(2) { background: #fab387; }
 .code-title > span:nth-child(3) { background: #a6e3a1; }
 .code-title small { margin-inline-start: 7px; color: #aeb5c4; font: .72rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.copy-button { min-height: 29px; margin-inline-start: auto; padding: 3px 9px; border: 1px solid #596174; border-radius: 4px; color: #d9dfec; background: #202838; font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
+.copy-button:hover { border-color: #cba6f7; color: #fff; }
+.copy-button:focus-visible { outline: 2px solid #cba6f7; outline-offset: 2px; }
+.code-block > p { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.manager-options h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 pre { overflow-x: auto; margin: 0; padding: 20px 22px; color: #d9dfec; font: .81rem/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
 pre code { font: inherit; }
 .code-divider { height: 1px; margin-inline: 22px; background: #363d4b; }
