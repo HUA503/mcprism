@@ -82,6 +82,7 @@ var pyFromImportRe = regexp.MustCompile(`^from\s+(\.*[A-Za-z_]\w*(?:\.[A-Za-z_]\
 var pyImportRe = regexp.MustCompile(`^import\s+(.+?)\s*$`)
 var pyFieldAssignRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[\s*['"][A-Za-z_]\w*['"]\s*\]))\s*=\s*(.*)$`)
 var pyFieldBaseRe = regexp.MustCompile(`^([A-Za-z_]\w*)\s*(?:\.|\[)`)
+var pyAbsoluteWindowsPathRe = regexp.MustCompile(`^(?:[rRuU])?["'](?:[A-Za-z]:[/\\]|[/\\]{2})`)
 
 // pythonImportStatements joins parenthesized or backslash-continued imports
 // before parsing. Sink alias tracking and local-helper resolution share this
@@ -1323,18 +1324,30 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 			callArgs := text[open+1 : close]
 			launchPath := pythonCommandArgument(callArgs, "path")
 			var launchArgs string
+			var cwd string
 			for _, part := range splitCallArgs(callArgs) {
-				if match := pyKeywordArgRe.FindStringSubmatch(part); match != nil && match[1] == "arguments" {
-					launchArgs = strings.TrimSpace(match[2])
+				if match := pyKeywordArgRe.FindStringSubmatch(part); match != nil {
+					switch match[1] {
+					case "arguments":
+						launchArgs = strings.TrimSpace(match[2])
+					case "cwd":
+						cwd = strings.TrimSpace(match[2])
+					}
 				}
 			}
 			if len(args) > argsIndex {
 				launchArgs = strings.TrimSpace(strings.Join(args[argsIndex:], ","))
 			}
+			if len(args) > 3 {
+				cwd = args[3]
+			}
 			switch {
 			case pyControllable(launchPath, b.params):
 				out = append(out, issue(path, "MCP801", "Tool input chooses a file to launch", SeverityCritical, line, code,
 					"Restrict paths to an allow-list of files that are safe to open; do not pass agent-controlled paths to os.startfile."))
+			case pyControllable(cwd, b.params) && !pyAbsoluteWindowsPathRe.MatchString(strings.TrimSpace(launchPath)):
+				out = append(out, issue(path, "MCP801", "Tool input controls the working directory for a relative file launch", SeverityCritical, line, code,
+					"Use an absolute, trusted file path or a fixed working directory; do not let agent input select where os.startfile resolves a relative path."))
 			case pyControllable(launchArgs, b.params):
 				out = append(out, issue(path, "MCP801", "Tool input passed to a launched program", SeverityMedium, line, code,
 					"Validate arguments against an allow-list before opening a file with os.startfile."))

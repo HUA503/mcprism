@@ -122,7 +122,9 @@ event loop comes from `asyncio.get_event_loop()` or
 tool-controlled executable paths from tool-controlled process arguments. On
 Windows, `os.startfile` is also checked because a tool-controlled path can open
 an executable or script through its file association; supplied launch arguments
-are checked separately.
+are checked separately. A tool-controlled working directory is also reported
+when the file path is not a clearly absolute Windows path, because relative
+paths resolve against that directory.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,
