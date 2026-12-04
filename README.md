@@ -944,6 +944,9 @@ headers and admin API keys, and skips WebSocket entries. URL-valued `CONFIG_PATH
 settings are not downloaded.
 Trae project servers are discovered from `.trae/mcp.json`; Trae requires its
 **Enable Project MCP** setting for the IDE itself to load that project config.
+To review global servers managed in Trae settings, copy the displayed raw JSON
+into a local file and pass it to `mcprism scan`; keep that file private because
+it may contain credentials.
 Zed uses `context_servers`
 in `~/.config/zed/settings.json` (or `~/.zed/settings.json` on macOS) and
 `.zed/settings.json` for projects, including profile-specific server maps.
