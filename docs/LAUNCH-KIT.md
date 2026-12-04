@@ -16,11 +16,11 @@ Swift and C#, with bounded, language-specific helper tracking.
 
 **English**
 
-mcprism v0.43.76 is out. Its Python source scanner now flags MCP tool inputs
-that control Windows `os.startfile` paths, launch arguments, or working
-directories that can redirect relative paths to unexpected files. The scan is
-static: it does not run the server. Local scans stay on your machine; live
-inspection remains opt-in and does not call tools.
+I released mcprism v0.43.76 with new static Python checks for Windows
+`os.startfile`. It flags MCP tool inputs that control launch paths, arguments,
+or working directories that can redirect relative paths to unexpected files.
+It does not run the server. Local scans stay on your machine; live inspection
+remains opt-in and does not call tools.
 
 Try the offline demo: install from
 [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.76),
@@ -28,21 +28,19 @@ then run `mcprism demo`.
 
 **简体中文**
 
-mcprism v0.43.76 已发布。Python 源码扫描新增对 Windows `os.startfile` 的检查，
+我发布了 mcprism v0.43.76，新增对 Windows `os.startfile` 的 Python 静态扫描，
 可以发现 MCP 工具参数控制启动路径、启动参数，或通过工作目录改变相对路径
-指向的情况。扫描是静态的，不会运行 MCP Server。本地扫描不会上传数据；实时
-检查仍需主动开启，且不会调用工具。
+指向的情况。扫描不会运行 MCP Server，也不会上传本地数据；实时检查需主动开启，
+且不会调用工具。
 
 安装后运行 `mcprism demo` 可离线体验：
 [GitHub Release 下载页](https://github.com/HUA503/mcprism/releases/tag/v0.43.76)。
-
-## Previous release post: v0.43.75
 
 ## v0.43.75 release post
 
 **English**
 
-mcprism v0.43.75 is out. It scans MCP server configs and supported source
+I released mcprism v0.43.75. It scans MCP server configs and supported source
 code before an AI client connects, and its reports now make hidden Unicode
 formatting characters visible as code points. This release also expands
 prompt-injection coverage and improves terminal report readability. Local
@@ -54,7 +52,7 @@ then run `mcprism demo`.
 
 **简体中文**
 
-mcprism v0.43.75 已发布。它可以在 AI 客户端连接 MCP Server 前扫描配置和
+我发布了 mcprism v0.43.75。它可以在 AI 客户端连接 MCP Server 前扫描配置和
 支持的源码；新版报告会把隐藏的 Unicode 格式字符显示为码点，并改进提示注入
 检测和终端报告可读性。本地扫描不会上传数据；实时检查需主动开启，且不会调用工具。
 
