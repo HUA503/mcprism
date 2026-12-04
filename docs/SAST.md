@@ -339,9 +339,9 @@ positives.
 Python follows a directly assigned helper call when the helper has one simple
 explicit return expression, and propagates only arguments that flow into that
 return. Go applies the same bounded rule to helpers whose body ends in one
-top-level return preceded only by local declarations and short assignments;
-it tracks reassigned local values in source order and each result position
-independently when a helper returns multiple values. A helper that returns an
+top-level return preceded only by local declarations and assignments to simple
+identifiers; it tracks reassigned local values in source order and each result
+position independently when a helper returns multiple values. A helper that returns an
 input-independent static allow-list value does not taint its caller's
 assignment. Multiple return statements, other control flow, nested definitions,
 multiline return expressions and unsupported call shapes fall back to the
@@ -353,8 +353,9 @@ unpacking assignments propagate taint to each named Python target, including a s
 assignments with one expression per target, including `var` declarations,
 preserve that position. A directly assigned helper call is summarized only
 when its body has one top-level return preceded only by local declarations and
-short assignments; for multi-value returns, taint is mapped to each target by
-result position. Other helper shapes retain the conservative fallback.
+assignments to simple identifiers; for multi-value returns, taint is mapped to
+each target by result position. Other helper shapes retain the conservative
+fallback.
 
 ---
 

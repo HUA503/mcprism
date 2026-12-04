@@ -1662,8 +1662,8 @@ func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[strin
 }
 
 // goSimpleReturnedParams summarizes straight-line helpers that end in one
-// top-level return. Local declarations and short assignments are tracked in
-// order, so overwritten values do not keep tainting the returned result.
+// top-level return. Local declarations and assignments to simple identifiers
+// are tracked in order, so overwritten values do not keep tainting the result.
 // Control flow and other statement shapes deliberately fall back to the
 // conservative expression-level analysis.
 func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
@@ -1713,8 +1713,16 @@ func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 			for _, stmt := range decl.Body.List[:len(decl.Body.List)-1] {
 				switch stmt := stmt.(type) {
 				case *ast.AssignStmt:
-					if stmt.Tok != token.DEFINE || len(stmt.Lhs) != len(stmt.Rhs) {
+					if (stmt.Tok != token.DEFINE && stmt.Tok != token.ASSIGN) || len(stmt.Lhs) != len(stmt.Rhs) {
 						return nil, false
+					}
+					rhsTainted := make([]bool, len(stmt.Rhs))
+					for i, rhs := range stmt.Rhs {
+						expr, ok := expressionText(rhs)
+						if !ok {
+							return nil, false
+						}
+						rhsTainted[i] = goExprControllable(expr, tainted, staticMaps)
 					}
 					for i, lhs := range stmt.Lhs {
 						target, ok := lhs.(*ast.Ident)
@@ -1724,11 +1732,7 @@ func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 						if target.Name == "_" {
 							continue
 						}
-						rhs, ok := expressionText(stmt.Rhs[i])
-						if !ok {
-							return nil, false
-						}
-						if goExprControllable(rhs, tainted, staticMaps) {
+						if rhsTainted[i] {
 							tainted[target.Name] = true
 						} else {
 							delete(tainted, target.Name)
@@ -1744,6 +1748,14 @@ func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 						if !ok || len(valueSpec.Values) != 0 && len(valueSpec.Names) != len(valueSpec.Values) {
 							return nil, false
 						}
+						valueTainted := make([]bool, len(valueSpec.Values))
+						for i, value := range valueSpec.Values {
+							rhs, ok := expressionText(value)
+							if !ok {
+								return nil, false
+							}
+							valueTainted[i] = goExprControllable(rhs, tainted, staticMaps)
+						}
 						for i, target := range valueSpec.Names {
 							if target.Name == "_" {
 								continue
@@ -1752,11 +1764,7 @@ func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 								delete(tainted, target.Name)
 								continue
 							}
-							rhs, ok := expressionText(valueSpec.Values[i])
-							if !ok {
-								return nil, false
-							}
-							if goExprControllable(rhs, tainted, staticMaps) {
+							if valueTainted[i] {
 								tainted[target.Name] = true
 							} else {
 								delete(tainted, target.Name)
