@@ -400,6 +400,8 @@ JS/TS, Python, Go, Rust 분석은 단순한 로컬 별칭과 명확한 helper �
 
 mcprism은 Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code(GitHub Copilot Chat), Windsurf, Cline, Continue 등이 쓰는 JSON/JSONC MCP 구성을 읽고 `mcpServers` 객체와 배열 형식 모두 지원합니다. 세 가지 MCP 전송(stdio, Streamable HTTP, 레거시 HTTP+SSE)을 모두 지원합니다.
 
+mcprism은 Claude Code에 설치된 플러그인의 MCP 구성도 검사합니다. `.mcp.json`과 `.claude-plugin/plugin.json`의 `mcpServers`(인라인 정의 또는 설정 파일 경로 참조)를 읽으며, 플러그인 캐시 안의 파일만 대상으로 합니다. 설치된 플러그인 캐시를 검사하므로 현재 프로젝트에서 비활성화된 플러그인도 결과에 포함될 수 있습니다. `CLAUDE_CONFIG_DIR`와 `CLAUDE_CODE_PLUGIN_CACHE_DIR` 환경 변수로 경로를 변경할 수 있습니다.
+
 LibreChat의 `librechat.yaml` 최상위 `mcpServers`도 검색합니다. stdio, SSE, HTTP(Streamable HTTP 포함)를 읽고 헤더와 관리자 API 키의 하드코딩 여부를 검사합니다. WebSocket은 건너뛰며 `CONFIG_PATH`가 URL이면 다운로드하지 않습니다.
 
 VS Code가 관리하는 MCP 서버도 기본 사용자 설정과 `Code/User/profiles/` 아래 각 프로필의 `mcp.json`에서 검색합니다. Insiders, Code - OSS, VSCodium도 지원합니다. Copilot의 기본 사용자 설정 파일은 계속 `~/.copilot/mcp-config.json`입니다.

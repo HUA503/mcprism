@@ -401,6 +401,8 @@ Die vollständige Liste mit OWASP-Abgleich steht in [docs/RULES.md](../RULES.md)
 
 mcprism liest die JSON/JSONC-MCP-Konfiguration, die Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue und ähnliche Tools verwenden, sowohl als `mcpServers`-Objekt als auch als Array. Alle drei MCP-Transports werden unterstützt: stdio, Streamable HTTP und das ältere HTTP+SSE.
 
+mcprism prüft auch MCP-Konfigurationen in installierten Claude-Code-Plugins. Es liest `.mcp.json` sowie `mcpServers` aus `.claude-plugin/plugin.json` (inline oder als Verweis auf eine Konfigurationsdatei) und bleibt dabei innerhalb des Plugin-Caches. Da der Cache installierte Plugins enthält, können auch Plugins erscheinen, die im aktuellen Projekt deaktiviert sind. Die Pfade können über `CLAUDE_CONFIG_DIR` und `CLAUDE_CODE_PLUGIN_CACHE_DIR` geändert werden.
+
 Auch das oberste `mcpServers`-Objekt in LibreChats `librechat.yaml` wird erkannt. mcprism liest stdio, SSE und HTTP (einschließlich Streamable HTTP) und prüft Header sowie Admin-API-Schlüssel auf fest codierte Zugangsdaten. WebSocket wird übersprungen; eine URL in `CONFIG_PATH` wird nicht heruntergeladen.
 
 Von VS Code verwaltete MCP-Server werden auch aus der Standardbenutzerkonfiguration und aus profilbezogenen `mcp.json`-Dateien unter `Code/User/profiles/` erkannt, ebenso in Insiders, Code - OSS und VSCodium. Die native Copilot-Benutzerkonfiguration bleibt `~/.copilot/mcp-config.json`.
