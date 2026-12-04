@@ -5,12 +5,39 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.76](https://github.com/HUA503/mcprism/releases/tag/v0.43.76).**
+**Current release: [v0.43.77](https://github.com/HUA503/mcprism/releases/tag/v0.43.77).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.76](https://github.com/HUA503/mcprism/releases/tag/v0.43.76) adds Python SAST coverage for Windows `os.startfile`, including tool-controlled paths, launch arguments and working directories that redirect relative paths. This catches files opened or launched through Windows file associations without running the MCP server. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.77](https://github.com/HUA503/mcprism/releases/tag/v0.43.77) adds JS/TS process-execution checks for Bun's `Bun.spawn`/`Bun.spawnSync` and Deno's `Deno.Command`. It distinguishes tool-controlled executables from arguments and only reports Deno commands that are actually started. The previous release added Windows Python `os.startfile` coverage. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+
+## v0.43.77 release post
+
+**English**
+
+I released mcprism v0.43.77 with JS/TS security checks for Bun and Deno
+process execution. It flags MCP tool input that chooses the executable or
+changes arguments passed to `Bun.spawn`, `Bun.spawnSync` or an executed
+`Deno.Command`. The checks are static; mcprism does not run the MCP server.
+Local scans stay on your machine, and live inspection remains opt-in without
+calling tools.
+
+Try the offline demo: install from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.77),
+then run `mcprism demo`.
+
+**简体中文**
+
+我发布了 mcprism v0.43.77，新增 JS/TS 对 Bun 和 Deno 进程启动的安全检查，
+可以发现 MCP 工具输入控制可执行文件，或改变传给 `Bun.spawn`、
+`Bun.spawnSync` 和实际启动的 `Deno.Command` 的参数。这些检查是静态分析，
+不会运行 MCP Server。本地扫描数据保留在本机；实时检查需主动开启，且不会调用工具。
+
+安装后运行 `mcprism demo` 可离线体验：
+[GitHub Release 下载页](https://github.com/HUA503/mcprism/releases/tag/v0.43.77)。
+
+## v0.43.76 release post
 
 ## v0.43.76 release post
 

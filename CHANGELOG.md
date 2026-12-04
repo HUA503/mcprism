@@ -4,12 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
-## [Unreleased]
+## [0.43.77] - 2026-12-04
 
 ### Added
 
 - Detect tool-controlled executables and arguments passed to Bun and Deno
   process APIs in JavaScript/TypeScript handlers.
+- Add localized keyboard skip links to all nine homepage languages.
 
 ## [0.43.76] - 2026-12-04
 
