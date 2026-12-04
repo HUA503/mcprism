@@ -14,8 +14,8 @@ configuration and local source code and reports potential risks. Run
 `mcprism scan` to check servers already configured in your AI client, or
 `mcprism doctor` if discovery finds no servers. Use `mcprism vet ...` to review
 one before adding it. It also checks MCP servers bundled with plugins installed
-in the Codex and ChatGPT desktop apps. Optional live inspection lists tools
-without calling them; add `--read-content` to scan bounded prompt/resource text
+in Claude Code, Codex and the ChatGPT desktop app. Optional live inspection
+lists tools without calling them; add `--read-content` to scan bounded prompt/resource text
 too. If you do not use MCP servers, you probably do not need mcprism yet.
 
 Prefer to review source in your editor? The [VS Code extension](editors/vscode/README.md)
@@ -138,6 +138,9 @@ plugins. It reads the installed plugin manifest and the plugin's `.mcp.json` or
 `mcpServers` entry in `.claude-plugin/plugin.json`; plugin cache paths can be
 relocated with Claude Code's `CLAUDE_CONFIG_DIR` and
 `CLAUDE_CODE_PLUGIN_CACHE_DIR` environment variables.
+This is a preflight of installed plugin files and may include a plugin that is
+disabled in the current project; Claude Code resolves enablement across user,
+project, local and managed settings.
 
 ### Block risky MCP configs in GitHub Actions
 

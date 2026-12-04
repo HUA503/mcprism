@@ -10,7 +10,8 @@
 
 MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和数据。它可能运行命令或读取文件，因此 mcprism 会检查它的配置和本地源码，并报告潜在风险。
 
-运行 `mcprism scan` 检查 AI 客户端里已配置的 server；如果没有发现配置，用 `mcprism doctor` 查看发现结果；用 `mcprism vet ...` 单独审查准备接入的 server。它也会检查通过 Codex 和 ChatGPT 桌面端安装的插件所附带的 MCP 配置。动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt/resource 正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
+运行 `mcprism scan` 检查 AI 客户端里已配置的 server；如果没有发现配置，用 `mcprism doctor` 查看发现结果；用 `mcprism vet ...` 单独审查准备接入的 server。它也会检查通过 Claude Code、Codex 和 ChatGPT 桌面端安装的插件所附带的 MCP 配置。
+动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt/resource 正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
 
 习惯在编辑器里审查源码？安装 [VS Code 扩展](editors/vscode/README.md) 或 [JetBrains 插件](editors/jetbrains/README.md)，扫描发现会显示在编辑器面板中，且扫描不会启动 MCP Server。
 
@@ -103,6 +104,7 @@ mcprism scan --client claude-code
 并检查插件根目录下的 `.mcp.json` 或 `.claude-plugin/plugin.json` 中的 `mcpServers`。
 Claude Code 支持通过 `CLAUDE_CONFIG_DIR` 和 `CLAUDE_CODE_PLUGIN_CACHE_DIR` 环境变量
 调整配置目录和插件缓存目录。
+这是对已安装插件文件的预检，可能会包含当前项目中未启用的插件；Claude Code 会综合用户、项目、本地覆盖和组织托管设置决定实际启用状态。
 
 ### 在 GitHub Actions 中拦截高风险配置
 
