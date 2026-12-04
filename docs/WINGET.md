@@ -19,15 +19,15 @@ severity gates should install the native v0.43.70 or later release while the
 WinGet package update is pending. Interactive-mode gates were fixed in
 v0.43.71.
 
-The latest GitHub release is [v0.43.77](https://github.com/HUA503/mcprism/releases/tag/v0.43.77).
+The latest GitHub release is [v0.43.78](https://github.com/HUA503/mcprism/releases/tag/v0.43.78).
 The four manifests in this repository are synced to that release and their
 checksums are verified by the release workflow. A separate one-version update
 branch is prepared in
-[HUA503/winget-pkgs](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.77).
+[HUA503/winget-pkgs](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.78).
 Its PR is not open because the connected GitHub integration cannot create PRs
 in Microsoft's repository. The
-[branch comparison](https://github.com/microsoft/winget-pkgs/compare/master...HUA503:codex/mcprism-0.43.77)
-is ready for opening it. No claim is made here that the v0.43.77 manifests have
+[branch comparison](https://github.com/microsoft/winget-pkgs/compare/master...HUA503:codex/mcprism-0.43.78)
+is ready for opening it. No claim is made here that the v0.43.78 manifests have
 passed `winget validate`; run the command below before submitting if you have
 WinGet available.
 
