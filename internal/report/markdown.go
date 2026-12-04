@@ -2,19 +2,60 @@ package report
 
 import (
 	"fmt"
+	"html"
 	"strings"
 
 	"github.com/HUA503/mcprism/internal/rules"
 )
 
 func mdCell(s string) string {
-	s = strings.ReplaceAll(s, "|", "\\|")
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\r", "\n")
 	s = strings.ReplaceAll(s, "\n", " ")
+	s = strings.ReplaceAll(s, "\t", " ")
 	s = strings.TrimSpace(s)
 	if s == "" {
 		return "—"
 	}
-	return s
+	return strings.ReplaceAll(mdText(s), "|", "\\|")
+}
+
+// mdText escapes untrusted values used as Markdown prose, including raw HTML.
+func mdText(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", " ")
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	s = html.EscapeString(s)
+	return strings.NewReplacer(
+		"\\", "\\\\", "`", "\\`", "*", "\\*", "_", "\\_",
+		"{", "\\{", "}", "\\}", "[", "\\[", "]", "\\]",
+		"#", "\\#", "+", "\\+", "-", "\\-", ".", "\\.",
+		"!", "\\!", ">", "\\>",
+	).Replace(s)
+}
+
+// mdCode uses a delimiter longer than any backtick run in the value, so
+// attacker-controlled names and paths cannot break out of an inline code span.
+func mdCode(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", " ")
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	maxRun, run := 0, 0
+	for _, r := range s {
+		if r == '`' {
+			run++
+			if run > maxRun {
+				maxRun = run
+			}
+		} else {
+			run = 0
+		}
+	}
+	delimiter := strings.Repeat("`", maxRun+1)
+	if strings.HasPrefix(s, "`") || strings.HasSuffix(s, "`") || strings.HasPrefix(s, " ") || strings.HasSuffix(s, " ") {
+		s = " " + s + " "
+	}
+	return delimiter + s + delimiter
 }
 
 func capList(c rules.Capabilities) string {
@@ -61,10 +102,10 @@ func RenderMarkdown(r *Report) string {
 
 	for _, res := range r.Results {
 		srv := res.Server
-		b.WriteString(fmt.Sprintf("## %s  `grade %s`\n\n", srv.Name, res.Grade))
-		b.WriteString(fmt.Sprintf("- **Target:** `%s`\n", mdCell(srv.Target())))
+		b.WriteString(fmt.Sprintf("## %s  `grade %s`\n\n", mdText(srv.Name), mdText(res.Grade)))
+		b.WriteString(fmt.Sprintf("- **Target:** %s\n", mdCode(srv.Target())))
 		if srv.Source != "" {
-			b.WriteString(fmt.Sprintf("- **Source:** `%s` (%s)\n", srv.Source, srv.Client))
+			b.WriteString(fmt.Sprintf("- **Source:** %s (%s)\n", mdCode(srv.Source), mdText(srv.Client)))
 		}
 		b.WriteString(fmt.Sprintf("- **Connected:** %v\n", res.Connected))
 		if res.ContentScanned {
