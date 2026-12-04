@@ -318,7 +318,7 @@ mcprism profiles --format json  # تصدير أسماء الملفات الشخ�
 </div>
 
 ```text
-◆ mcprism   v0.43.76 · 2026-12-04
+◆ mcprism   v0.43.77 · 2026-12-04
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -531,7 +531,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 </div>
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.76
+- uses: HUA503/mcprism@v0.43.77
   with:
     target: mcp.json
     fail-on: high
