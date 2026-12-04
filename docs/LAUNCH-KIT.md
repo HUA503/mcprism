@@ -12,6 +12,29 @@ Swift and C#, with bounded, language-specific helper tracking.
 
 **Latest improvement:** [v0.43.75](https://github.com/HUA503/mcprism/releases/tag/v0.43.75) displays hidden Unicode formatting characters as visible code points in terminal and report output, improves prompt-injection coverage, and makes terminal truncation respect display width and word boundaries. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
+## v0.43.75 release post
+
+**English**
+
+mcprism v0.43.75 is out. It scans MCP server configs and supported source
+code before an AI client connects, and its reports now make hidden Unicode
+formatting characters visible as code points. This release also expands
+prompt-injection coverage and improves terminal report readability. Local
+scans stay on your machine; live inspection is opt-in and does not call tools.
+
+Try the offline demo: install from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.75),
+then run `mcprism demo`.
+
+**简体中文**
+
+mcprism v0.43.75 已发布。它可以在 AI 客户端连接 MCP Server 前扫描配置和
+支持的源码；新版报告会把隐藏的 Unicode 格式字符显示为码点，并改进提示注入
+检测和终端报告可读性。本地扫描不会上传数据；实时检查需主动开启，且不会调用工具。
+
+安装后运行 `mcprism demo` 可离线体验：
+[GitHub Release 下载页](https://github.com/HUA503/mcprism/releases/tag/v0.43.75)。
+
 ## The hook
 
 **One line**
