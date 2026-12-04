@@ -1661,10 +1661,16 @@ func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[strin
 	return set
 }
 
-// goSimpleReturnedParams understands only helpers with one top-level return
-// statement. Each result records which helper parameters can flow into it.
+// goSimpleReturnedParams summarizes straight-line helpers that end in one
+// top-level return. Local declarations and short assignments are tracked in
+// order, so overwritten values do not keep tainting the returned result.
+// Control flow and other statement shapes deliberately fall back to the
+// conservative expression-level analysis.
 func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 	body := joinLines(helper.lines)
+	if goDirectInputSource(maskGoComments(body)) {
+		return nil, false
+	}
 	wrapped := "package mcprismscan\nfunc _() " + body
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, "", wrapped, parser.AllErrors)
@@ -1672,10 +1678,10 @@ func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 		return nil, false
 	}
 	decl, ok := file.Decls[0].(*ast.FuncDecl)
-	if !ok || decl.Body == nil || len(decl.Body.List) != 1 {
+	if !ok || decl.Body == nil || len(decl.Body.List) == 0 {
 		return nil, false
 	}
-	returned, ok := decl.Body.List[0].(*ast.ReturnStmt)
+	returned, ok := decl.Body.List[len(decl.Body.List)-1].(*ast.ReturnStmt)
 	if !ok || len(returned.Results) == 0 {
 		return nil, false
 	}
@@ -1686,22 +1692,82 @@ func goSimpleReturnedParams(helper handlerBlock) ([]map[int]bool, bool) {
 		}
 	}
 	staticMaps := goStaticMapNames(helper.lines, helperTaint)
+	expressionText := func(expr ast.Expr) (string, bool) {
+		start, end := fset.Position(expr.Pos()).Offset, fset.Position(expr.End()).Offset
+		if start < 0 || end > len(wrapped) || start >= end {
+			return "", false
+		}
+		return strings.TrimSpace(wrapped[start:end]), true
+	}
 	results := make([]map[int]bool, len(returned.Results))
 	for resultIndex, returnedExpr := range returned.Results {
-		start, end := fset.Position(returnedExpr.Pos()).Offset, fset.Position(returnedExpr.End()).Offset
-		if start < 0 || end > len(wrapped) || start >= end {
-			return nil, false
-		}
-		expr := wrapped[start:end]
-		if goDirectInputSource(expr) {
+		if _, ok := expressionText(returnedExpr); !ok {
 			return nil, false
 		}
 		dependencies := map[int]bool{}
 		for i, param := range helper.params {
-			if param == "" {
+			if !isGoIdent(param) {
 				continue
 			}
-			tainted := goTaintedNames(helper.lines, []string{param})
+			tainted := map[string]bool{param: true}
+			for _, stmt := range decl.Body.List[:len(decl.Body.List)-1] {
+				switch stmt := stmt.(type) {
+				case *ast.AssignStmt:
+					if stmt.Tok != token.DEFINE || len(stmt.Lhs) != len(stmt.Rhs) {
+						return nil, false
+					}
+					for i, lhs := range stmt.Lhs {
+						target, ok := lhs.(*ast.Ident)
+						if !ok {
+							return nil, false
+						}
+						if target.Name == "_" {
+							continue
+						}
+						rhs, ok := expressionText(stmt.Rhs[i])
+						if !ok {
+							return nil, false
+						}
+						if goExprControllable(rhs, tainted, staticMaps) {
+							tainted[target.Name] = true
+						} else {
+							delete(tainted, target.Name)
+						}
+					}
+				case *ast.DeclStmt:
+					gen, ok := stmt.Decl.(*ast.GenDecl)
+					if !ok || (gen.Tok != token.VAR && gen.Tok != token.CONST) {
+						return nil, false
+					}
+					for _, spec := range gen.Specs {
+						valueSpec, ok := spec.(*ast.ValueSpec)
+						if !ok || len(valueSpec.Values) != 0 && len(valueSpec.Names) != len(valueSpec.Values) {
+							return nil, false
+						}
+						for i, target := range valueSpec.Names {
+							if target.Name == "_" {
+								continue
+							}
+							if len(valueSpec.Values) == 0 {
+								delete(tainted, target.Name)
+								continue
+							}
+							rhs, ok := expressionText(valueSpec.Values[i])
+							if !ok {
+								return nil, false
+							}
+							if goExprControllable(rhs, tainted, staticMaps) {
+								tainted[target.Name] = true
+							} else {
+								delete(tainted, target.Name)
+							}
+						}
+					}
+				default:
+					return nil, false
+				}
+			}
+			expr, _ := expressionText(returnedExpr)
 			if goExprControllable(expr, tainted, staticMaps) {
 				dependencies[i] = true
 			}
