@@ -10,16 +10,21 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-// SafeText removes terminal control characters from untrusted text before it
-// is rendered in a CLI report or interactive view. Detection still uses the
-// original value; sanitization is only for display.
+// SafeText removes terminal and bidirectional control characters from
+// untrusted text before it is rendered in a CLI report or interactive view.
+// Detection still uses the original value; sanitization is only for display.
 func SafeText(s string) string {
 	return strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) {
+		if unicode.IsControl(r) || isBidiControl(r) {
 			return ' '
 		}
 		return r
 	}, s)
+}
+
+func isBidiControl(r rune) bool {
+	return r == '\u061c' || r == '\u200e' || r == '\u200f' ||
+		(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069')
 }
 
 // Catppuccin Mocha palette, shared by the table report and TUI.
