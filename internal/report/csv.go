@@ -4,18 +4,24 @@ import (
 	"bytes"
 	"encoding/csv"
 	"strconv"
+	"strings"
 )
 
 // csvSafe neutralizes spreadsheet formula injection. Evidence and server names
-// can come from attacker-controlled tool descriptions, source lines or URLs,
-// and a cell beginning with = + - @ (or Tab/CR) would be evaluated as a
-// formula by Excel/LibreOffice. A leading single quote forces text.
+// can come from attacker-controlled tool descriptions, source lines or URLs.
+// A leading single quote reduces formula interpretation in common spreadsheet
+// apps when a field starts with an ASCII or full-width formula trigger, tab,
+// CR/LF or NUL. Spreadsheet applications differ in how they handle escaped
+// cells, so CSV should still be treated as untrusted input when reopened.
 func csvSafe(s string) string {
 	if s == "" {
 		return s
 	}
 	switch s[0] {
-	case '=', '+', '-', '@', '\t', '\r':
+	case '=', '+', '-', '@', '\t', '\r', '\n', '\x00':
+		return "'" + s
+	}
+	if strings.HasPrefix(s, "＝") || strings.HasPrefix(s, "＋") || strings.HasPrefix(s, "－") || strings.HasPrefix(s, "＠") {
 		return "'" + s
 	}
 	return s
