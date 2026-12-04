@@ -328,8 +328,6 @@ semantic versioning.
 - Emit bounded GitHub Actions annotations for findings by default, so the
   workflow check can show file-level risks without requiring SARIF upload.
 
-## [Unreleased]
-
 ## [0.43.48] - 2026-12-01
 
 ### Improved
