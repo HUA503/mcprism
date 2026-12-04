@@ -1,9 +1,9 @@
 package report
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"strconv"
-	"strings"
 
 	"github.com/HUA503/mcprism/internal/rules"
 )
@@ -76,8 +76,8 @@ func RenderCycloneDX(r *Report) ([]byte, error) {
 		},
 	}
 	seq := 0
-	for _, res := range r.Results {
-		ref := componentRef(res.Server.Name)
+	for serverIndex, res := range r.Results {
+		ref := componentRef(res.Server.Name, serverIndex)
 		bom.Components = append(bom.Components, cdxComponent{
 			Type: "application", BOMRef: ref, Name: res.Server.Name, Description: res.Server.Target(),
 		})
@@ -97,13 +97,11 @@ func RenderCycloneDX(r *Report) ([]byte, error) {
 	return b, err
 }
 
-// componentRef builds a unique, schema-safe bom-ref for a server name.
-func componentRef(name string) string {
-	safe := strings.NewReplacer(" ", "-", "/", "-", "\\", "-", ":", "-").Replace(name)
-	if safe == "" {
-		safe = "server"
-	}
-	return "mcprism:server:" + safe
+// componentRef builds a unique, URL-safe bom-ref. The index distinguishes
+// duplicate names, while encoding prevents different names from collapsing to
+// the same reference after sanitization.
+func componentRef(name string, index int) string {
+	return "mcprism:server:" + strconv.Itoa(index) + ":" + base64.RawURLEncoding.EncodeToString([]byte(name))
 }
 
 func cdxSeverity(s rules.Severity) string {
