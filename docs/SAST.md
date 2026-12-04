@@ -369,6 +369,23 @@ the `ProcessBuilder` type, including commands set after constructing an empty
 builder. A tool-controlled executable is critical; controlled trailing
 arguments to a fixed executable are medium.
 
+Bun's `Bun.spawn` and `Bun.spawnSync` accept a command array. The first array
+item is treated as the executable; later tool-controlled items are reported as
+process arguments. For Deno, `Deno.Command` is reported only when the command
+is actually started with `output()`, `outputSync()` or `spawn()`:
+
+```ts
+server.tool("git", { revision: z.string() }, async ({ revision }) => {
+  const child = Bun.spawn(["git", "show", revision]); // MCP801: medium argument injection
+  return await child.exited;
+});
+
+server.tool("run", { executable: z.string() }, async ({ executable }) => {
+  const command = new Deno.Command(executable, { args: ["--version"] });
+  return await command.output(); // MCP801: critical executable control
+});
+```
+
 Vulnerable (JavaScript):
 
 ```js

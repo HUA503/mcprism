@@ -798,9 +798,10 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   trees. Go follows methods on explicitly known types from local module imports;
   opaque or ambiguous receivers remain unresolved. Python and JS/TS module
   traversal is bounded. JavaScript/TypeScript also checks Bun's built-in
-  `Bun.spawn`/`Bun.spawnSync` and executed `Deno.Command` instances. The engine does not model arbitrary
-  object graphs, general returned values, dynamic dispatch, anonymous JS/TS default
-  exports, computed module-object calls, or npm package imports. Sink
+  `Bun.spawn`/`Bun.spawnSync` and executed `Deno.Command` instances. The engine
+  does not model arbitrary object graphs, general returned values, dynamic
+  dispatch, anonymous JS/TS default exports, computed module-object calls, or
+  npm package imports. Sink
   matching is pattern-based, so unusual formatting and generated code can still
   be missed or misclassified.
 - Source scans stop at 2 MiB per file, 64 MiB of supported source per tree, or
