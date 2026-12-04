@@ -24,8 +24,9 @@ The latest GitHub release is v0.43.75. The four manifests in this repository
 are synced to that release and pass local validation. The open upstream
 [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) was
 updated to v0.43.75 on Dec 4, 2026. It contains one package version with
-English and Simplified Chinese metadata. CLA, basic PR and manifest checks have
-passed; URL validation is running and installer/installation checks are
+English and Simplified Chinese metadata. CLA, PR, manifest, URL/domain,
+catalog-content and x64/ARM64 installer-scan checks have passed. Microsoft
+installation validation is running; installer-metadata and final checks are
 queued.
 
 The Microsoft CLA check requires the package author's individual agreement.
