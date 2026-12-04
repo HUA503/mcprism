@@ -5,12 +5,37 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.77](https://github.com/HUA503/mcprism/releases/tag/v0.43.77).**
+**Current release: [v0.43.78](https://github.com/HUA503/mcprism/releases/tag/v0.43.78).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.77](https://github.com/HUA503/mcprism/releases/tag/v0.43.77) adds JS/TS process-execution checks for Bun's `Bun.spawn`/`Bun.spawnSync` and Deno's `Deno.Command`. It distinguishes tool-controlled executables from arguments and only reports Deno commands that are actually started. The previous release added Windows Python `os.startfile` coverage. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.78](https://github.com/HUA503/mcprism/releases/tag/v0.43.78) discovers MCP servers bundled with installed Claude Code plugins, including `.mcp.json`, inline `plugin.json` definitions and manifest-referenced config files. Discovery reviews installed plugin caches, so it can include a plugin disabled in the current project. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+
+## v0.43.78 release post
+
+**English**
+
+I released mcprism v0.43.78 with discovery for MCP servers bundled in
+installed Claude Code plugins. `mcprism scan` checks plugin `.mcp.json` files,
+inline `mcpServers` definitions and manifest-referenced config files. Scans
+stay local and static: mcprism does not start the plugin or its server. It
+reviews installed plugin caches, which can include a plugin disabled in the
+current project.
+
+Install from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.78),
+then run `mcprism scan`.
+
+**简体中文**
+
+我发布了 mcprism v0.43.78，新增 Claude Code 插件内 MCP Server 的自动发现，
+支持扫描插件 `.mcp.json`、`plugin.json` 内联 `mcpServers` 以及清单引用的配置文件。
+扫描在本地静态完成，不会启动插件或其中的 Server。它会检查已安装插件缓存，
+因此也可能包含当前项目中未启用的插件。
+
+从 [GitHub Release 下载 v0.43.78](https://github.com/HUA503/mcprism/releases/tag/v0.43.78)
+后，运行 `mcprism scan` 即可。
 
 ## v0.43.77 release post
 
