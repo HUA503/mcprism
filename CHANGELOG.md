@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Discover MCP servers bundled with installed Claude Code plugins, including
+  `.mcp.json`, inline manifests and manifest-referenced config files.
+
 ## [0.43.77] - 2026-12-04
 
 ### Added

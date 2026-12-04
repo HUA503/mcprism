@@ -60,6 +60,11 @@ func DiscoverWithWarnings(projectDir string, includeGlobal bool) ([]*ClientFile,
 	kimiPlugins := map[string]kimiPluginOptions{}
 	if includeGlobal {
 		home, _ := os.UserHomeDir()
+		claudeConfigDir := os.Getenv("CLAUDE_CONFIG_DIR")
+		if claudeConfigDir == "" {
+			claudeConfigDir = filepath.Join(home, ".claude")
+		}
+		globalPaths = append(globalPaths, claudeCodePluginCandidates(claudeConfigDir)...)
 		kimiCodeHome := os.Getenv("KIMI_CODE_HOME")
 		if kimiCodeHome == "" {
 			kimiCodeHome = filepath.Join(home, ".kimi-code")
@@ -563,6 +568,109 @@ func kimiCodePluginCandidates(kimiCodeHome string) ([]candPath, map[string]kimiP
 		optionsByPath[manifest] = kimiPluginOptions{id: plugin.ID, enabled: plugin.Enabled, serverState: states}
 	}
 	return out, optionsByPath
+}
+
+type claudeInstalledPlugins struct {
+	Plugins map[string][]struct {
+		InstallPath string `json:"installPath"`
+	} `json:"plugins"`
+}
+
+type claudePluginManifest struct {
+	MCPServers json.RawMessage `json:"mcpServers"`
+}
+
+// claudeCodePluginCandidates follows Claude Code's installed plugin manifest,
+// but only reads configs that resolve inside the configured plugin cache.
+func claudeCodePluginCandidates(configDir string) []candPath {
+	cacheDir := os.Getenv("CLAUDE_CODE_PLUGIN_CACHE_DIR")
+	if cacheDir == "" {
+		cacheDir = filepath.Join(configDir, "plugins", "cache")
+	}
+	installedPath := filepath.Join(configDir, "plugins", "installed_plugins.json")
+	data, err := os.ReadFile(installedPath)
+	if err != nil {
+		return nil
+	}
+	var installed claudeInstalledPlugins
+	if json.Unmarshal(data, &installed) != nil {
+		return nil
+	}
+	cacheRoot, err := filepath.EvalSymlinks(cacheDir)
+	if err != nil {
+		return nil
+	}
+	cacheRoot, err = filepath.Abs(cacheRoot)
+	if err != nil {
+		return nil
+	}
+
+	var out []candPath
+	seen := map[string]bool{}
+	add := func(root, path string) {
+		resolved, err := filepath.EvalSymlinks(path)
+		if err != nil {
+			return
+		}
+		resolved, err = filepath.Abs(resolved)
+		if err != nil || !pathWithin(root, resolved) || seen[candidatePathKey(resolved)] {
+			return
+		}
+		seen[candidatePathKey(resolved)] = true
+		out = append(out, candPath{resolved, "claude-code-plugin", "global"})
+	}
+	for _, installs := range installed.Plugins {
+		for _, plugin := range installs {
+			installPath, err := filepath.EvalSymlinks(plugin.InstallPath)
+			if err != nil {
+				continue
+			}
+			installPath, err = filepath.Abs(installPath)
+			if err != nil || !pathWithin(cacheRoot, installPath) {
+				continue
+			}
+			manifestPath := filepath.Join(installPath, ".claude-plugin", "plugin.json")
+			manifestResolved, manifestErr := filepath.EvalSymlinks(manifestPath)
+			if manifestErr == nil {
+				manifestResolved, manifestErr = filepath.Abs(manifestResolved)
+			}
+			if manifestErr == nil && !pathWithin(installPath, manifestResolved) {
+				manifestErr = os.ErrNotExist
+			}
+			var manifestData []byte
+			if manifestErr == nil {
+				manifestData, manifestErr = os.ReadFile(manifestResolved)
+			}
+			if manifestErr != nil {
+				add(installPath, filepath.Join(installPath, ".mcp.json"))
+				continue
+			}
+			manifestPath = manifestResolved
+			var manifest claudePluginManifest
+			if json.Unmarshal(manifestData, &manifest) != nil || len(manifest.MCPServers) == 0 || string(manifest.MCPServers) == "null" {
+				add(installPath, filepath.Join(installPath, ".mcp.json"))
+				continue
+			}
+			var configRel string
+			if json.Unmarshal(manifest.MCPServers, &configRel) == nil {
+				configPath := filepath.Join(installPath, filepath.FromSlash(configRel))
+				if pathWithin(installPath, configPath) {
+					add(installPath, configPath)
+				}
+				continue
+			}
+			var inline map[string]json.RawMessage
+			if json.Unmarshal(manifest.MCPServers, &inline) == nil {
+				add(installPath, manifestPath)
+			}
+		}
+	}
+	return out
+}
+
+func pathWithin(root, path string) bool {
+	rel, err := filepath.Rel(root, path)
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
 
 func filterKimiPluginServers(servers []*Server, pluginID string, pluginEnabled bool, states map[string]bool) []*Server {

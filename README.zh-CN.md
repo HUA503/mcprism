@@ -99,6 +99,11 @@ mcprism doctor
 mcprism scan --client claude-code
 ```
 
+`mcprism scan` 也会检查 Claude Code 已安装插件附带的 MCP server：读取已安装插件清单，
+并检查插件根目录下的 `.mcp.json` 或 `.claude-plugin/plugin.json` 中的 `mcpServers`。
+Claude Code 支持通过 `CLAUDE_CONFIG_DIR` 和 `CLAUDE_CODE_PLUGIN_CACHE_DIR` 环境变量
+调整配置目录和插件缓存目录。
+
 ### 在 GitHub Actions 中拦截高风险配置
 
 如果你的项目包含 MCP 配置，把下面步骤加到现有 workflow，即可在发现高风险项时让构建失败：

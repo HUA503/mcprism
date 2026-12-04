@@ -133,6 +133,12 @@ mcprism doctor
 mcprism scan --client claude-code
 ```
 
+`mcprism scan` also checks MCP servers bundled with installed Claude Code
+plugins. It reads the installed plugin manifest and the plugin's `.mcp.json` or
+`mcpServers` entry in `.claude-plugin/plugin.json`; plugin cache paths can be
+relocated with Claude Code's `CLAUDE_CONFIG_DIR` and
+`CLAUDE_CODE_PLUGIN_CACHE_DIR` environment variables.
+
 ### Block risky MCP configs in GitHub Actions
 
 If you maintain a project that includes an MCP config, add this step to an
