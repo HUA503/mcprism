@@ -379,6 +379,7 @@ Use the same package manager to remove mcprism:
 ```sh
 brew uninstall HUA503/mcprism/mcprism
 scoop uninstall mcprism
+winget uninstall --id HUA503.mcprism --exact
 npm uninstall --global mcprism
 ```
 

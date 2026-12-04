@@ -282,6 +282,7 @@ nix run github:HUA503/mcprism -- scan
 ```sh
 brew uninstall HUA503/mcprism/mcprism
 scoop uninstall mcprism
+winget uninstall --id HUA503.mcprism --exact
 npm uninstall --global mcprism
 ```
 
