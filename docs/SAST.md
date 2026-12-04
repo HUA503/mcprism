@@ -119,7 +119,10 @@ tool-controlled executable from tool-controlled arguments. The low-level
 event loop comes from `asyncio.get_event_loop()` or
 `asyncio.get_running_loop()`. Process checks also cover the standard-library
 `os.exec*`, `os.spawn*`, and `os.posix_spawn*` families, distinguishing
-tool-controlled executable paths from tool-controlled process arguments.
+tool-controlled executable paths from tool-controlled process arguments. On
+Windows, `os.startfile` is also checked because a tool-controlled path can open
+an executable or script through its file association; supplied launch arguments
+are checked separately.
 
 JavaScript/TypeScript command and request checks follow named ES imports and
 destructured CommonJS imports from `child_process`, `axios`, `http`, `https`,

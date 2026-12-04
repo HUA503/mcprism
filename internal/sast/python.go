@@ -311,11 +311,14 @@ func pythonOSProcessTargets() []string {
 		"os.spawnl", "os.spawnle", "os.spawnlp", "os.spawnlpe",
 		"os.spawnv", "os.spawnve", "os.spawnvp", "os.spawnvpe",
 		"os.posix_spawn", "os.posix_spawnp",
+		"os.startfile",
 	}
 }
 
 func pythonOSProcessArgumentIndexes(call string) (pathIndex, argsIndex int, ok bool) {
 	switch {
+	case call == "os.startfile":
+		return 0, 2, true // path, operation, arguments
 	case strings.HasPrefix(call, "os.spawn"):
 		return 1, 2, true // mode, file, args...
 	case strings.HasPrefix(call, "os.exec"), strings.HasPrefix(call, "os.posix_spawn"):
@@ -1311,16 +1314,41 @@ func scanPythonBlock(path string, b handlerBlock, imports pythonImports) []Issue
 		}
 		args := pythonPositionalArguments(text[open+1 : close])
 		pathIndex, argsIndex, ok := pythonOSProcessArgumentIndexes(call.canonical)
-		if !ok || len(args) <= argsIndex {
+		if !ok {
 			continue
 		}
 		line := off2line(call.start)
 		code := lineText(b, line)
+		if call.canonical == "os.startfile" {
+			callArgs := text[open+1 : close]
+			launchPath := pythonCommandArgument(callArgs, "path")
+			var launchArgs string
+			for _, part := range splitCallArgs(callArgs) {
+				if match := pyKeywordArgRe.FindStringSubmatch(part); match != nil && match[1] == "arguments" {
+					launchArgs = strings.TrimSpace(match[2])
+				}
+			}
+			if len(args) > argsIndex {
+				launchArgs = strings.TrimSpace(strings.Join(args[argsIndex:], ","))
+			}
+			switch {
+			case pyControllable(launchPath, b.params):
+				out = append(out, issue(path, "MCP801", "Tool input chooses a file to launch", SeverityCritical, line, code,
+					"Restrict paths to an allow-list of files that are safe to open; do not pass agent-controlled paths to os.startfile."))
+			case pyControllable(launchArgs, b.params):
+				out = append(out, issue(path, "MCP801", "Tool input passed to a launched program", SeverityMedium, line, code,
+					"Validate arguments against an allow-list before opening a file with os.startfile."))
+			}
+			continue
+		}
+		if len(args) <= pathIndex {
+			continue
+		}
 		switch {
 		case pyControllable(args[pathIndex], b.params):
 			out = append(out, issue(path, "MCP801", "Tool input chooses an executable", SeverityCritical, line, code,
 				"Fix the executable and validate tool input against an allow-list."))
-		case pyControllable(strings.Join(args[argsIndex:], ","), b.params):
+		case len(args) > argsIndex && pyControllable(strings.Join(args[argsIndex:], ","), b.params):
 			out = append(out, issue(path, "MCP801", "Tool input passed into process arguments", SeverityMedium, line, code,
 				"Validate process arguments against an allow-list to prevent argument injection."))
 		}
