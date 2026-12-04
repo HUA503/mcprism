@@ -10,6 +10,8 @@ semantic versioning.
 
 - Expand Korean prompt-injection detection for instruction resets, hidden prompt
   disclosure, credential transfer and covert actions.
+- Detect deprecated Unicode bidirectional formatting controls that can still
+  affect text rendering in older software.
 
 ### Changed
 

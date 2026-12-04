@@ -31,7 +31,7 @@ func SafeText(s string) string {
 
 func isBidiControl(r rune) bool {
 	return r == '\u061c' || r == '\u200e' || r == '\u200f' ||
-		(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069')
+		(r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u206f')
 }
 
 // Catppuccin Mocha palette, shared by the table report and TUI.
