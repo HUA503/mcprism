@@ -27,9 +27,11 @@ branch is prepared in
 Its PR is not open because the connected GitHub integration cannot create PRs
 in Microsoft's repository. The
 [branch comparison](https://github.com/microsoft/winget-pkgs/compare/master...HUA503:codex/mcprism-0.43.78)
-is ready for opening it. No claim is made here that the v0.43.78 manifests have
-passed `winget validate`; run the command below before submitting if you have
-WinGet available.
+is ready for opening it. The v0.43.78 manifests passed
+`winget validate --manifest .\packaging\winget` with WinGet on Windows on
+2026-12-04. PR creation through the connected GitHub integration returned
+HTTP 403 (`Resource not accessible by integration`), so a maintainer still
+needs to open the PR from the comparison page.
 
 The Microsoft CLA check requires the package author's individual agreement.
 See the [WinGet community repository contribution
