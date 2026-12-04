@@ -20,12 +20,14 @@ severity gates should install the native v0.43.70 or later release while the
 WinGet package update is pending. Interactive-mode gates were fixed in
 v0.43.71.
 
-The four manifests for the current release, v0.43.74, are prepared in the
-[update branch](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.74).
-The update fixes the old WinGet package's severity-gate behavior and includes
-English and Simplified Chinese metadata. The upstream
-[update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) was
-opened on Dec 4, 2026; it contains only this package version.
+The latest GitHub release is v0.43.75. The four manifests in this repository
+are synced to that release and pass local validation. The open upstream
+[update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) still
+contains v0.43.74, which fixes the old WinGet package's severity-gate behavior
+and includes English and Simplified Chinese metadata. Its manifest, URL/domain,
+catalog-content and x64/ARM64 installer-scan checks have passed; Microsoft
+installation validation is still running. The v0.43.75 WinGet update will
+follow after this PR completes.
 
 The Microsoft CLA check requires the package author's individual agreement.
 See the [WinGet community repository contribution
