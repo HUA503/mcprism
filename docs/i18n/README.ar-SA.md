@@ -27,6 +27,7 @@ mcprism هو ماسح أمني لخوادم <a href="https://modelcontextprotoco
 يعرض mcprism النتائج المكتشفة لكل خادم، ودرجة من 0 إلى 100، وتقديرًا من A إلى F. وهو ملف Go ثنائي واحد بلا اعتماديات وقت تشغيل. تعمل فحوصات التكوين والكود المحلي دون اتصال؛ أما أوامر Registry فتجلب بيانات وصفية عامة من MCP Registry الرسمي.
 
 [![CI](https://github.com/HUA503/mcprism/actions/workflows/ci.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/HUA503/mcprism?color=a6e3a1&label=release)](https://github.com/HUA503/mcprism/releases)
 [![Go Report Card](https://goreportcard.com/badge/github.com/HUA503/mcprism)](https://goreportcard.com/report/github.com/HUA503/mcprism)
 [![Go version](https://img.shields.io/badge/go-1.25-89b4fa?logo=go&logoColor=white)](https://go.dev)

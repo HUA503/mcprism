@@ -19,6 +19,7 @@ mcprism은 [Model Context Protocol](https://modelcontextprotocol.io/) 서버를 
 모든 서버에 발견 항목, 0~100 점수, A~F 등급을 표시합니다. mcprism은 런타임 의존성이 없는 단일 Go 바이너리입니다. 로컬 구성 및 소스 코드 스캔은 오프라인으로 실행할 수 있고, Registry 명령은 공식 MCP Registry에서 공개 메타데이터를 가져옵니다.
 
 [![CI](https://github.com/HUA503/mcprism/actions/workflows/ci.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/HUA503/mcprism?color=a6e3a1&label=release)](https://github.com/HUA503/mcprism/releases)
 [![Go Report Card](https://goreportcard.com/badge/github.com/HUA503/mcprism)](https://goreportcard.com/report/github.com/HUA503/mcprism)
 [![Go version](https://img.shields.io/badge/go-1.25-89b4fa?logo=go&logoColor=white)](https://go.dev)

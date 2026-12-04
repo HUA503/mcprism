@@ -19,6 +19,7 @@ mcprism es un escáner de seguridad para servidores del [Model Context Protocol]
 Cada servidor recibe hallazgos, una puntuación de 0 a 100 y una calificación de A a F. mcprism es un único binario Go sin dependencias de ejecución. Los análisis locales de configuración y código fuente funcionan sin conexión; los comandos Registry obtienen metadatos públicos del MCP Registry oficial.
 
 [![CI](https://github.com/HUA503/mcprism/actions/workflows/ci.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/HUA503/mcprism?color=a6e3a1&label=release)](https://github.com/HUA503/mcprism/releases)
 [![Go Report Card](https://goreportcard.com/badge/github.com/HUA503/mcprism)](https://goreportcard.com/report/github.com/HUA503/mcprism)
 [![Go version](https://img.shields.io/badge/go-1.25-89b4fa?logo=go&logoColor=white)](https://go.dev)
