@@ -190,7 +190,7 @@ func (m model) View() string {
 	}
 
 	leftTitle := fmt.Sprintf("SERVERS %s %d", ui.Sym("middot"), len(m.results))
-	rightTitle := fmt.Sprintf("FINDINGS %s %s %s %d", ui.Sym("middot"), res.Server.Name, ui.Sym("middot"), len(m.visibleFindings()))
+	rightTitle := fmt.Sprintf("FINDINGS %s %s %s %d", ui.Sym("middot"), ui.SafeText(res.Server.Name), ui.Sym("middot"), len(m.visibleFindings()))
 
 	// Narrow terminals: show only the active pane at full width instead of
 	// crushing the findings column.
@@ -328,14 +328,14 @@ func (m model) detailText() string {
 	var b strings.Builder
 	b.WriteString(lipgloss.NewStyle().Foreground(c).Bold(true).
 		Render(fmt.Sprintf("%s %s %s", f.Severity, ui.Sym("middot"), f.RuleID)) + "\n\n")
-	b.WriteString(lipgloss.NewStyle().Bold(true).Render(f.Title) + "\n\n")
+	b.WriteString(lipgloss.NewStyle().Bold(true).Render(ui.SafeText(f.Title)) + "\n\n")
 
 	section := func(label, val string) {
 		if strings.TrimSpace(val) == "" {
 			return
 		}
 		b.WriteString(lipgloss.NewStyle().Foreground(ui.Subtle).Render(strings.ToUpper(label)) + "\n")
-		b.WriteString(val + "\n\n")
+		b.WriteString(ui.SafeText(val) + "\n\n")
 	}
 	section("Server", f.Server)
 	section("OWASP mapping", f.OWASP)

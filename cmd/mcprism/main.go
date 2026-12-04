@@ -64,7 +64,7 @@ func exitCode(err error) int {
 	case errors.Is(err, errAuditFailed), errors.Is(err, errCoverageIncomplete), errors.Is(err, errInventoryDrift), errors.Is(err, errDiscoveryIncomplete):
 		return 1
 	default:
-		fmt.Fprintln(os.Stderr, "Error:", err)
+		fmt.Fprintln(os.Stderr, "Error:", ui.SafeText(err.Error()))
 		return 2
 	}
 }
@@ -247,22 +247,22 @@ func printInspection(in rules.Input, findings []rules.Finding) {
 	info := ""
 	if in.Init != nil {
 		info = fmt.Sprintf("%s v%s · protocol %s",
-			in.Init.ServerInfo.Name, in.Init.ServerInfo.Version, in.Init.ProtocolVersion)
+			ui.SafeText(in.Init.ServerInfo.Name), ui.SafeText(in.Init.ServerInfo.Version), ui.SafeText(in.Init.ProtocolVersion))
 	}
-	fmt.Printf("● %s  %s\n\n", srv.Name, info)
+	fmt.Printf("● %s  %s\n\n", ui.SafeText(srv.Name), info)
 	if in.ContentScanned {
 		fmt.Printf("text content inspected: %d block(s)\n\n", in.ContentTextCount)
 	}
 
 	fmt.Printf("tools (%d):\n", len(in.Tools))
 	for _, t := range in.Tools {
-		desc := strings.ReplaceAll(strings.TrimSpace(t.Description), "\n", " ")
+		desc := strings.ReplaceAll(strings.TrimSpace(ui.SafeText(t.Description)), "\n", " ")
 		desc = truncateRunes(desc, 100)
-		fmt.Printf("  - %s  %s\n", t.Name, dim(desc))
+		fmt.Printf("  - %s  %s\n", ui.SafeText(t.Name), dim(desc))
 	}
 	fmt.Printf("\nresources (%d):\n", len(in.Resources))
 	for _, r := range in.Resources {
-		fmt.Printf("  - %s  %s\n", r.URI, dim(r.Description))
+		fmt.Printf("  - %s  %s\n", ui.SafeText(r.URI), dim(ui.SafeText(r.Description)))
 	}
 	fmt.Printf("\nresource templates (%d):\n", len(in.ResourceTemplates))
 	for _, r := range in.ResourceTemplates {
@@ -270,11 +270,11 @@ func printInspection(in rules.Input, findings []rules.Finding) {
 		if name == "" {
 			name = r.URITemplate
 		}
-		fmt.Printf("  - %s  %s\n", name, dim(r.Description))
+		fmt.Printf("  - %s  %s\n", ui.SafeText(name), dim(ui.SafeText(r.Description)))
 	}
 	fmt.Printf("\nprompts (%d):\n", len(in.Prompts))
 	for _, p := range in.Prompts {
-		fmt.Printf("  - %s  %s\n", p.Name, dim(p.Description))
+		fmt.Printf("  - %s  %s\n", ui.SafeText(p.Name), dim(ui.SafeText(p.Description)))
 	}
 	if in.ContentScanned {
 		fmt.Printf("\ncontent review findings (%d):\n", len(findings))
@@ -282,9 +282,9 @@ func printInspection(in rules.Input, findings []rules.Finding) {
 			fmt.Println("  no matches from the enabled offline rules")
 		}
 		for _, finding := range findings {
-			fmt.Printf("  - %s %s: %s\n", finding.RuleID, finding.Severity, finding.Title)
+			fmt.Printf("  - %s %s: %s\n", ui.SafeText(finding.RuleID), ui.SafeText(string(finding.Severity)), ui.SafeText(finding.Title))
 			if finding.Evidence != "" {
-				fmt.Printf("    %s\n", finding.Evidence)
+				fmt.Printf("    %s\n", ui.SafeText(finding.Evidence))
 			}
 		}
 	}

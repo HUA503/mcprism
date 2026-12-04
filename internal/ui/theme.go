@@ -3,11 +3,24 @@ package ui
 import (
 	"os"
 	"strings"
+	"unicode"
 
 	"github.com/HUA503/mcprism/internal/rules"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/term"
 )
+
+// SafeText removes terminal control characters from untrusted text before it
+// is rendered in a CLI report or interactive view. Detection still uses the
+// original value; sanitization is only for display.
+func SafeText(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, s)
+}
 
 // Catppuccin Mocha palette, shared by the table report and TUI.
 var (
@@ -39,6 +52,7 @@ func TermWidth() int {
 
 // Trunc hard-truncates a string to n cells, using the active ellipsis glyph.
 func Trunc(s string, n int) string {
+	s = SafeText(s)
 	if n <= 0 {
 		return ""
 	}
@@ -60,6 +74,7 @@ func Trunc(s string, n int) string {
 // TruncWords truncates at a word boundary when possible, so advice is not cut
 // mid-word. It only breaks inside a token when the token itself is too long.
 func TruncWords(s string, n int) string {
+	s = SafeText(s)
 	if n <= 0 {
 		return ""
 	}

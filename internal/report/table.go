@@ -33,13 +33,13 @@ func RenderTable(r *Report) string {
 			conn = lipgloss.NewStyle().Foreground(ui.Subtle).Render(ui.Sym("dotted") + " static only")
 		}
 		header := fmt.Sprintf("%s %s  %s", ui.GradeBadge(res.Grade),
-			lipgloss.NewStyle().Foreground(ui.Text).Bold(true).Render(s.Name), conn)
+			lipgloss.NewStyle().Foreground(ui.Text).Bold(true).Render(ui.SafeText(s.Name)), conn)
 		b.WriteString(header + "\n")
 
-		meta := ui.TruncWords(s.Target(), width-8)
+		meta := ui.TruncWords(ui.SafeText(s.Target()), width-8)
 		b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Subtle).Render(meta) + "\n")
 		if s.Source != "" {
-			b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Subtle).Render(s.Client+" "+ui.Sym("middot")+" "+s.Source) + "\n")
+			b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Subtle).Render(ui.SafeText(s.Client+" "+ui.Sym("middot")+" "+s.Source)) + "\n")
 		}
 		b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Subtle).Render("capabilities: ") + ui.CapChips(res.Capabilities) + "\n")
 		if res.ContentScanned {
@@ -61,7 +61,7 @@ func RenderTable(r *Report) string {
 
 		for _, f := range res.Findings {
 			line := fmt.Sprintf("  %s %s  %s", ui.SevTag(f.Severity),
-				lipgloss.NewStyle().Foreground(ui.Subtle).Render(f.RuleID),
+				lipgloss.NewStyle().Foreground(ui.Subtle).Render(ui.SafeText(f.RuleID)),
 				ui.TruncWords(f.Title, width-22))
 			b.WriteString(line + "\n")
 			if f.Location != "" {

@@ -11,6 +11,7 @@ import (
 	"github.com/HUA503/mcprism/internal/config"
 	"github.com/HUA503/mcprism/internal/inventory"
 	"github.com/HUA503/mcprism/internal/rules"
+	"github.com/HUA503/mcprism/internal/ui"
 	"github.com/spf13/cobra"
 )
 
@@ -112,13 +113,13 @@ func inventoryVerifyCmd() *cobra.Command {
 			for _, change := range changes {
 				switch change.Kind {
 				case "changed":
-					fmt.Fprintf(os.Stdout, "CHANGED %q  %s -> %s\n", change.Name, shortFingerprint(change.Previous), shortFingerprint(change.Current))
+					fmt.Fprintf(os.Stdout, "CHANGED %q  %s -> %s\n", ui.SafeText(change.Name), shortFingerprint(change.Previous), shortFingerprint(change.Current))
 				case "added":
-					fmt.Fprintf(os.Stdout, "ADDED   %q  %s\n", change.Name, shortFingerprint(change.Current))
+					fmt.Fprintf(os.Stdout, "ADDED   %q  %s\n", ui.SafeText(change.Name), shortFingerprint(change.Current))
 				case "removed":
-					fmt.Fprintf(os.Stdout, "REMOVED %q  %s\n", change.Name, shortFingerprint(change.Previous))
+					fmt.Fprintf(os.Stdout, "REMOVED %q  %s\n", ui.SafeText(change.Name), shortFingerprint(change.Previous))
 				case "coverage":
-					fmt.Fprintf(os.Stdout, "COVERAGE %q  %s -> %s\n", change.Name, change.Previous, change.Current)
+					fmt.Fprintf(os.Stdout, "COVERAGE %q  %s -> %s\n", ui.SafeText(change.Name), change.Previous, change.Current)
 				}
 			}
 			printInventoryWarnings(warnings)
@@ -170,7 +171,7 @@ func enumerateForInventory(target, transport string, timeout time.Duration) (*co
 
 func printInventoryWarnings(warnings []string) {
 	for _, warning := range warnings {
-		fmt.Fprintf(os.Stderr, "Warning: incomplete inventory: %s\n", rules.RedactSecrets(warning))
+		fmt.Fprintf(os.Stderr, "Warning: incomplete inventory: %s\n", ui.SafeText(rules.RedactSecrets(warning)))
 	}
 }
 
