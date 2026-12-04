@@ -396,7 +396,7 @@ mcprism vet ./mcp-server/src/tool.ts
 
 | القاعدة | المصرف | افتراضيًا |
 |---|---|---|
-| MCP801 | يصل إدخال الأداة إلى مصرف عملية/أمر (`exec`، `spawn`، `os.system`، `subprocess shell=True`) | critical |
+| MCP801 | يصل إدخال الأداة إلى مصرف عملية/أمر (`exec`، `spawn`، `os.system`، `Windows os.startfile`، `subprocess shell=True`) | critical |
 | MCP802 | يتحكم إدخال الأداة برابط الطلب (`fetch`، `requests`، `httpx`) — SSRF | high |
 | MCP803 | يُستخدم إدخال الأداة مسارًا للملف دون حصر | high |
 | MCP804 | تنفيذ كود ديناميكي (`eval`، `Function`، `exec`) | high |

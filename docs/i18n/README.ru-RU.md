@@ -327,7 +327,7 @@ mcprism vet ./mcp-server/src/tool.ts
 
 | Правило | Приёмник | По умолчанию |
 |---|---|---|
-| MCP801 | Ввод инструмента попадает в приёмник процесса/команды (`exec`, `spawn`, `os.system`, `subprocess shell=True`) | critical |
+| MCP801 | Ввод инструмента попадает в приёмник процесса/команды (`exec`, `spawn`, `os.system`, `Windows os.startfile`, `subprocess shell=True`) | critical |
 | MCP802 | Ввод управляет URL запроса (`fetch`, `requests`, `httpx`) — SSRF | high |
 | MCP803 | Ввод используется как путь файла без ограничения | high |
 | MCP804 | Динамическое выполнение кода (`eval`, `Function`, `exec`) | high |

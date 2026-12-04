@@ -327,7 +327,7 @@ mcprism vet ./mcp-server/src/tool.ts
 
 | ルール | シンク | 既定 |
 |---|---|---|
-| MCP801 | ツール入力がプロセス/コマンドシンクに到達（`exec`、`spawn`、`os.system`、`subprocess shell=True`） | critical |
+| MCP801 | ツール入力がプロセス/コマンドシンクに到達（`exec`、`spawn`、`os.system`、Windows `os.startfile`、`subprocess shell=True`） | critical |
 | MCP802 | ツール入力がリクエスト URL を制御（`fetch`、`requests`、`httpx`）— SSRF | high |
 | MCP803 | ツール入力が制限なしにファイルシステムパスとして使われる | high |
 | MCP804 | 動的コード実行（`eval`、`Function`、`exec`） | high |

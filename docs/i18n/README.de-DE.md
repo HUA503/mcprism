@@ -329,7 +329,7 @@ JavaScript/TypeScript, Python, Go und Rust verfolgen einfache lokale Aliase und 
 
 | Regel | Senke | Standard |
 |---|---|---|
-| MCP801 | Tool-Eingabe erreicht eine Prozess-/Befehlssenke (`exec`, `spawn`, `os.system`, `subprocess shell=True`) | critical |
+| MCP801 | Tool-Eingabe erreicht eine Prozess-/Befehlssenke (`exec`, `spawn`, `os.system`, `Windows os.startfile`, `subprocess shell=True`) | critical |
 | MCP802 | Tool-Eingabe steuert eine Anfrage-URL (`fetch`, `requests`, `httpx`) — SSRF | high |
 | MCP803 | Tool-Eingabe wird ohne Begrenzung als Dateipfad verwendet | high |
 | MCP804 | Dynamische Codeausführung (`eval`, `Function`, `exec`) | high |

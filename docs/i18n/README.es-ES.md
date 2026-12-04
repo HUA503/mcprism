@@ -327,7 +327,7 @@ Para cada herramienta trata los argumentos del manejador como controlados por un
 
 | Regla | Sumidero | Por defecto |
 |---|---|---|
-| MCP801 | La entrada de la herramienta llega a un sumidero de proceso/comando (`exec`, `spawn`, `os.system`, `subprocess shell=True`) | critical |
+| MCP801 | La entrada de la herramienta llega a un sumidero de proceso/comando (`exec`, `spawn`, `os.system`, `Windows os.startfile`, `subprocess shell=True`) | critical |
 | MCP802 | La entrada controla una URL de solicitud (`fetch`, `requests`, `httpx`) — SSRF | high |
 | MCP803 | La entrada se usa como ruta de archivo sin confinamiento | high |
 | MCP804 | Ejecución dinámica de código (`eval`, `Function`, `exec`) | high |

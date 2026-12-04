@@ -326,7 +326,7 @@ mcprism vet ./mcp-server/src/tool.ts
 
 | 규칙 | 싱크 | 기본 |
 |---|---|---|
-| MCP801 | 도구 입력이 프로세스/명령 싱크에 도달(`exec`, `spawn`, `os.system`, `subprocess shell=True`) | critical |
+| MCP801 | 도구 입력이 프로세스/명령 싱크에 도달(`exec`, `spawn`, `os.system`, Windows `os.startfile`, `subprocess shell=True`) | critical |
 | MCP802 | 도구 입력이 요청 URL을 제어(`fetch`, `requests`, `httpx`) — SSRF | high |
 | MCP803 | 도구 입력이 제한 없이 파일 시스템 경로로 사용됨 | high |
 | MCP804 | 동적 코드 실행(`eval`, `Function`, `exec`) | high |

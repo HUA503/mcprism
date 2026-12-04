@@ -327,7 +327,7 @@ Pour chaque outil, il considère les arguments du gestionnaire comme contrôlés
 
 | Règle | Point de sortie | Défaut |
 |---|---|---|
-| MCP801 | L'entrée d'outil atteint un point de processus/commande (`exec`, `spawn`, `os.system`, `subprocess shell=True`) | critical |
+| MCP801 | L'entrée d'outil atteint un point de processus/commande (`exec`, `spawn`, `os.system`, `Windows os.startfile`, `subprocess shell=True`) | critical |
 | MCP802 | L'entrée d'outil contrôle une URL de requête (`fetch`, `requests`, `httpx`) — SSRF | high |
 | MCP803 | L'entrée d'outil sert de chemin de fichier sans confinement | high |
 | MCP804 | Exécution dynamique de code (`eval`, `Function`, `exec`) | high |
