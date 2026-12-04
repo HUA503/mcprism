@@ -21,6 +21,8 @@ html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.65; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+.skip-link { position: absolute; z-index: 100; inset-block-start: 8px; inset-inline-start: 8px; padding: 10px 14px; transform: translateY(calc(-100% - 12px)); border-radius: 4px; color: var(--white); background: var(--ink); font-weight: 700; }
+.skip-link:focus { transform: translateY(0); }
 img { display: block; max-width: 100%; }
 .wrap { width: min(var(--measure), calc(100% - 56px)); margin-inline: auto; }
 
