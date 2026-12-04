@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.76] - 2026-12-04
+
+### Added
+
+- Detect Python `os.startfile` calls that use tool-controlled paths, launch
+  arguments, or working directories that can redirect relative paths.
+- Show CodeQL workflow status on the English, Chinese, and translated README
+  pages.
+
+### Changed
+
+- Explain how to scan global MCP servers configured in Trae by saving the raw
+  JSON to a local file and scanning that file.
+
 ## [0.43.75] - 2026-12-04
 
 ### Added
