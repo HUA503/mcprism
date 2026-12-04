@@ -37,7 +37,6 @@ then run `mcprism demo`.
 安装后运行 `mcprism demo` 可离线体验：
 [GitHub Release 下载页](https://github.com/HUA503/mcprism/releases/tag/v0.43.77)。
 
-## v0.43.76 release post
 
 ## v0.43.76 release post
 
