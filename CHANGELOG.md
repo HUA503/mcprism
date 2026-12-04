@@ -11,6 +11,18 @@ semantic versioning.
 - Expand Korean prompt-injection detection for instruction resets, hidden prompt
   disclosure, credential transfer and covert actions.
 
+### Changed
+
+- Guide first-time CLI users from the root help through the offline demo,
+  static scan, discovery diagnostics and pre-install review.
+
+### Fixed
+
+- Show bidirectional control characters as visible code-point markers in CLI,
+  HTML and Markdown reports while keeping report fields escaped.
+- Truncate terminal text by display-cell and grapheme width, preserving a word
+  boundary when one is available.
+
 ## [0.43.74] - 2026-12-03
 
 ### Added
