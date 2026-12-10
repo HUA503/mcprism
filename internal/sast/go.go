@@ -1900,13 +1900,16 @@ func goStaticMapNames(ls []srcLine, tainted map[string]bool) map[string]bool {
 			continue
 		}
 		quoted := regexp.QuoteMeta(name)
-		mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*=(?!=)`)
+		mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*=`)
 		mapDelete := regexp.MustCompile(`\bdelete\s*\(\s*` + quoted + `\s*,`)
-		mapReassign := regexp.MustCompile(`\b` + quoted + `\s*=(?!=)`)
+		mapReassign := regexp.MustCompile(`\b` + quoted + `\s*=`)
 		mapAlias := regexp.MustCompile(`(?m)^\s*[A-Za-z_]\w*\s*(?::=|=)\s*` + quoted + `\s*$`)
 		declarationStart := match[0]
-		mutated := mapWrite.MatchString(text) || mapDelete.MatchString(text) || mapAlias.MatchString(text)
+		mutated := hasNonEqualityAssignment(text, mapWrite) || mapDelete.MatchString(text) || mapAlias.MatchString(text)
 		for _, assignment := range mapReassign.FindAllStringIndex(text, -1) {
+			if assignment[1] < len(text) && text[assignment[1]] == '=' {
+				continue
+			}
 			if assignment[0] > declarationStart && assignment[0] >= close {
 				mutated = true
 				break
@@ -1917,6 +1920,18 @@ func goStaticMapNames(ls []srcLine, tainted map[string]bool) map[string]bool {
 		}
 	}
 	return static
+}
+
+// hasNonEqualityAssignment reports whether re matches an assignment operator
+// rather than the first '=' in a == comparison. Go's regexp engine does not
+// support the negative lookahead previously used here.
+func hasNonEqualityAssignment(text string, re *regexp.Regexp) bool {
+	for _, match := range re.FindAllStringIndex(text, -1) {
+		if match[1] == len(text) || text[match[1]] != '=' {
+			return true
+		}
+	}
+	return false
 }
 
 func goStaticMapLookup(expr string, staticMaps map[string]bool) bool {

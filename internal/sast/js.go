@@ -915,8 +915,16 @@ func jsStableRegisteredHandler(src, expression string, functions map[string]hand
 			declarations++
 		}
 	}
-	assignment := regexp.MustCompile(`(?:^|[^A-Za-z0-9_$.])` + quoted + `(?:\s*:\s*[^=;\n]+)?\s*(?:=|\+=|-=|\*=|/=|\|\|=|&&=|\?\?=)(?!=|>)`)
-	assignments := len(assignment.FindAllStringIndex(structure, -1))
+	assignment := regexp.MustCompile(`(?:^|[^A-Za-z0-9_$.])` + quoted + `(?:\s*:\s*[^=;\n]+)?\s*(?:=|\+=|-=|\*=|/=|\|\|=|&&=|\?\?=)`)
+	assignments := 0
+	for _, match := range assignment.FindAllStringIndex(structure, -1) {
+		// Go's regexp package uses RE2 and has no negative lookahead. Exclude
+		// comparisons and arrow functions by checking the operator's next byte.
+		if match[1] < len(structure) && (structure[match[1]] == '=' || structure[match[1]] == '>') {
+			continue
+		}
+		assignments++
+	}
 	if member[2] == "" {
 		functionDecl := regexp.MustCompile(`\bfunction\s+` + regexp.QuoteMeta(name) + `\s*\(`).MatchString(structure)
 		constArrowDecl := regexp.MustCompile(`\bconst\s+` + regexp.QuoteMeta(name) + `(?:\s*:\s*[^=]+)?\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>`).MatchString(structure)
