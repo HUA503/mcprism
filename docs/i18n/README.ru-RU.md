@@ -1,6 +1,6 @@
 <div align="center">
 
-<p><a href="../../README.md">English</a> · <a href="../../README.zh-CN.md">简体中文</a> · <a href="README.ja-JP.md">日本語</a> · <a href="README.ko-KR.md">한국어</a> · <a href="README.fr-FR.md">Français</a> · <a href="README.de-DE.md">Deutsch</a> · <a href="README.es-ES.md">Español</a> · Русский · <a href="README.ar-SA.md">العربية</a> · <a href="https://hua503.github.io/mcprism/ru/">Сайт</a> · <a href="https://hua503.github.io/mcprism/sample-report.html">Посмотреть пример HTML-отчёта (английский)</a></p>
+<p><a href="../../README.md">English</a> · <a href="../../README.zh-CN.md">简体中文</a> · <a href="README.ja-JP.md">日本語</a> · <a href="README.ko-KR.md">한국어</a> · <a href="README.fr-FR.md">Français</a> · <a href="README.de-DE.md">Deutsch</a> · <a href="README.es-ES.md">Español</a> · Русский · <a href="README.ar-SA.md">العربية</a> · <a href="https://hua503.github.io/mcprism/ru/">Сайт</a> · <a href="https://hua503.github.io/mcprism/pt-br/">Português (Brasil)</a> · <a href="https://hua503.github.io/mcprism/sample-report.html">Посмотреть пример HTML-отчёта (английский)</a></p>
 
 <img src="../../assets/logo.svg" width="128" height="128" alt="mcprism logo">
 
