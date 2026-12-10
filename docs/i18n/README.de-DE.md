@@ -61,7 +61,7 @@ Die integrierte Demo funktioniert offline, liest keine Ihrer Konfigurationen
 und startet keinen Server. Für Ihre tatsächlich konfigurierten MCP-Server
 führen Sie `mcprism scan` aus.
 
-Prüfen Sie eingebettete Beispiele für Go, JavaScript, Python, Ruby und PHP offline:
+Prüfen Sie eingebettete Codebeispiele für alle unterstützten Sprachen offline:
 
 ```sh
 mcprism demo --source

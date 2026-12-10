@@ -22,8 +22,9 @@ func demoCmd() *cobra.Command {
 The demo does not read your configuration, start a server, or make network
 requests. Findings in the vulnerable example are expected; the command exits
 successfully after it renders the report. With --source, it also writes
-embedded vulnerable Go, JavaScript, Python, Ruby, and PHP source samples to a temporary
-directory, scans them statically, and removes the directory before exiting.
+embedded vulnerable Go, JavaScript, Python, Rust, Java, Kotlin, Swift, C#,
+Ruby, and PHP source samples to a temporary directory, scans them statically,
+and removes the directory before exiting.
 The sample code is never executed.`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
@@ -58,6 +59,11 @@ The sample code is never executed.`,
 					{embedded: "server.go.txt", filename: "server.go"},
 					{embedded: "server.js", filename: "server.js"},
 					{embedded: "server.py", filename: "server.py"},
+					{embedded: "server.rs", filename: "server.rs"},
+					{embedded: "server.java", filename: "server.java"},
+					{embedded: "server.kt", filename: "server.kt"},
+					{embedded: "server.swift", filename: "server.swift"},
+					{embedded: "server.cs", filename: "server.cs"},
 					{embedded: "server.rb", filename: "server.rb"},
 					{embedded: "server.php", filename: "server.php"},
 				} {
@@ -75,7 +81,7 @@ The sample code is never executed.`,
 					Name: "vulnerable-source-examples", ProjectDir: dir,
 					Client: "demo", Scope: "example",
 				})
-				sources = append(sources, "embedded:examples/demo-sast (Go, JavaScript, Python, Ruby, PHP)")
+				sources = append(sources, "embedded:examples/demo-sast (JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, C#, Ruby, PHP)")
 			}
 
 			err := audit(servers, sources, false, auditOpts{
@@ -91,6 +97,6 @@ The sample code is never executed.`,
 	}
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json|sarif|md|html|junit|cyclonedx|csv")
 	cmd.Flags().StringVarP(&output, "output", "o", "", "write the report to a file instead of stdout")
-	cmd.Flags().BoolVar(&includeSource, "source", false, "also scan built-in vulnerable Go, JavaScript, Python, Ruby, and PHP source examples")
+	cmd.Flags().BoolVar(&includeSource, "source", false, "also scan built-in vulnerable source examples for all supported languages")
 	return cmd
 }
