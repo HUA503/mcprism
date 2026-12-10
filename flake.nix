@@ -12,7 +12,7 @@
         "aarch64-darwin"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
-      version = "0.43.81";
+      version = "0.43.82";
     in
     {
       packages = forAllSystems (system:
@@ -22,7 +22,7 @@
             pname = "mcprism";
             inherit version;
             src = self;
-            vendorHash = "sha256-MXP1qLOmCOjHrgIkOyVWx2bgssCEHh4VTkc/61paNKE=";
+            vendorHash = "sha256-yRtLyrhOCaf+6LQqXff494T2JYj3mYP2OFFQViJPOKw=";
             doCheck = false;
             subPackages = [ "cmd/mcprism" ];
             ldflags = [ "-s" "-w" "-X main.version=v${version}" ];
