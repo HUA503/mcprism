@@ -91,6 +91,11 @@ jobs:
           jq --compact-output . "$BUNDLE_PATH" > dist/mcprism.intoto.jsonl
           test -s dist/mcprism.intoto.jsonl
           gh release upload "$RELEASE_TAG" dist/mcprism.intoto.jsonl --clobber
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        if: startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-')
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
       - name: Update package manifests and release pins
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -107,6 +112,7 @@ jobs:
           bash ./scripts/update-winget-manifest.sh "$RELEASE_TAG"
           release_date="$(git show -s --format=%cs "${RELEASE_TAG}^{commit}")"
           python3 ./scripts/update-version-pins.py "$RELEASE_TAG" "$release_date"
+          bash ./scripts/update-nix-vendor-hash.sh
           if git diff --quiet; then
             echo "Package manifests and release pins are already current"
             exit 0
