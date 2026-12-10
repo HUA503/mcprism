@@ -1224,31 +1224,33 @@ func pyStaticMapNames(lines []srcLine, tainted map[string]bool) map[string]bool 
 // hide tool input that is written into the map before a lookup.
 func pyStaticMapModified(text, name string, declarationStart int) bool {
 	quoted := regexp.QuoteMeta(name)
-	wholeAssignment := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*=(?!=)`)
+	wholeAssignment := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*=`)
 	for _, match := range wholeAssignment.FindAllStringIndex(text, -1) {
-		if match[0] != declarationStart {
+		if match[0] != declarationStart && (match[1] == len(text) || text[match[1]] != '=') {
 			return true
 		}
 	}
-	wholeMutation := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*(?:\+=|\|=)`)
+	wholeMutation := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*(\+=|\|=)`)
 	if wholeMutation.MatchString(text) {
 		return true
 	}
-	fieldAssignment := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*\[[^\n]+\]\s*(?:\+\+|--|\+=|-=|\*=|/=|//=|%=|\|=|&=|\^=|>>=|<<=|=(?!=))`)
-	if fieldAssignment.MatchString(text) {
-		return true
+	fieldAssignment := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*\[[^\n]+\]\s*(\+\+|--|\+=|-=|\*=|/=|//=|%=|\|=|&=|\^=|>>=|<<=|=)`)
+	for _, match := range fieldAssignment.FindAllStringIndex(text, -1) {
+		if match[1] == len(text) || text[match[1]] != '=' {
+			return true
+		}
 	}
 	deletion := regexp.MustCompile(`(?m)^\s*del\s+` + quoted + `\s*\[`)
 	if deletion.MatchString(text) {
 		return true
 	}
-	mutatingMethod := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*\.\s*(?:clear|pop|popitem|setdefault|update)\s*\(`)
+	mutatingMethod := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*\.\s*(clear|pop|popitem|setdefault|update)\s*\(`)
 	if mutatingMethod.MatchString(text) {
 		return true
 	}
 	// A second name can reference the same dictionary and mutate it through
 	// that alias, so do not claim the original remains a fixed allow-list.
-	alias := regexp.MustCompile(`(?m)^\s*[A-Za-z_]\w*\s*=\s*` + quoted + `\s*(?:#.*)?$`)
+	alias := regexp.MustCompile(`(?m)^\s*[A-Za-z_]\w*\s*=\s*` + quoted + `\s*$`)
 	return alias.MatchString(text)
 }
 
