@@ -140,13 +140,21 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 		for _, match := range rubySinkRe.FindAllStringIndex(code, -1) {
 			open := strings.LastIndexByte(code[match[0]:match[1]], '(') + match[0]
 			close := matchClose(code, open, '(', ')')
-			if close < 0 || !exprIsTainted(code[open+1:close]) {
+			if close < 0 {
 				continue
 			}
 			sink := code[match[0]:match[1]]
 			ruleID, title, severity, advice := "MCP803", "Tool argument reaches a Ruby filesystem operation", SeverityHigh,
 				"Resolve the path against a fixed base directory and verify the normalized path remains inside it."
-			if strings.Contains(sink, "system") || strings.Contains(sink, "exec") || strings.Contains(sink, "spawn") || strings.Contains(sink, "Open3") || strings.Contains(sink, "IO.popen") || strings.Contains(sink, "eval") {
+			if strings.Contains(sink, "eval") {
+				ruleID, title, severity, advice = "MCP804", "Dynamic code execution", SeverityHigh,
+					"Remove eval. Isolate any code that must run and never feed it agent-controlled input."
+				if exprIsTainted(code[open+1 : close]) {
+					title, severity = "Tool argument passed to dynamic code execution", SeverityCritical
+				}
+			} else if !exprIsTainted(code[open+1 : close]) {
+				continue
+			} else if strings.Contains(sink, "system") || strings.Contains(sink, "exec") || strings.Contains(sink, "spawn") || strings.Contains(sink, "Open3") || strings.Contains(sink, "IO.popen") {
 				ruleID, title, severity, advice = "MCP801", "Tool argument reaches Ruby command execution", SeverityCritical,
 					"Never pass tool input to shell or dynamic evaluation APIs. Use a fixed executable and validate each argument against an allow-list."
 			} else if strings.Contains(sink, "Net::HTTP") || strings.Contains(sink, "URI.open") {
