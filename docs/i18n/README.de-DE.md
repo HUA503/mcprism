@@ -113,11 +113,11 @@ MCPB-Pakete (`.mcpb`, ältere `.dxt`) werden statisch geprüft: mcprism liest di
 ## Funktionen
 
 - Eine einzelne Binärdatei. Kein Python- oder Node-Setup, kein LLM-API-Schlüssel, kein Konto.
-- Statische, Quell- und Live-Prüfung. Liest die Konfiguration, prüft JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#-Quellcode, wenn ein Checkout vorhanden ist, und führt den MCP-Handshake durch, um Tools, Ressourcen und Prompts aufzulisten. Er ruft nie ein Tool auf.
+- Statische, Quell- und Live-Prüfung. Liest die Konfiguration, prüft JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#-Quellcode, wenn ein Checkout vorhanden ist, und führt den MCP-Handshake durch, um Tools, Ressourcen und Prompts aufzulisten. Außerdem zeigt sie Links zu MCP-App-Oberflächen, deklarierte Browserberechtigungen und Netzwerk-Ursprünge an. Mit dem expliziten `--read-content` prüft sie begrenzten UI-Text, ohne HTML darzustellen. Sie ruft nie ein Tool auf.
 - Policy als Code. Regeln ein-/ausschalten, Schweregrade ändern, Pakete/Befehle/Domains erlauben oder ablehnen und Netzwerkisolation verlangen. Die eingebauten Profile bieten die Baselines `default`, `strict` und `ci`.
 - Risikoakzeptanz-Register. Befunde mit Grund und Ablaufdatum unterdrücken. Unterdrückte Einträge bleiben im Bericht sichtbar und kehren nach Ablauf zurück.
 - MCP-Fähigkeiten sperren. Speichert SHA-256-Fingerprints geprüfter Definitionen für tools, resources, resource templates und prompts; Änderungen lassen die Prüfung fehlschlagen. Die Sperrdatei enthält Namen und undurchsichtige Ressourcen-IDs, aber keine Rohmetadaten oder Ressourcen-URIs. Speichern und Prüfen verbinden sich zum Auflisten der Fähigkeiten mit dem Server, rufen aber kein Tool auf.
-- Deterministisch. 38 Regeln sind OWASP MCP01–MCP07 zugeordnet. Die Prüfung von Tool-Metadaten erkennt außerdem gängige chinesischsprachige Prompt-Injection-Muster in vereinfachter und traditioneller Schrift. Lokale Konfigurations- und Quellcodeprüfungen laufen offline; Registry-Befehle rufen öffentliche Metadaten aus der offiziellen Registry ab. Es gibt keine Telemetrie.
+- Deterministisch. 38 Regeln sind OWASP MCP01–MCP07 zugeordnet. Die Prüfung von Tool-Metadaten erkennt außerdem gängige Prompt-Injection-Muster auf Englisch, vereinfachtem und traditionellem Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, Russisch und Arabisch. Lokale Konfigurations- und Quellcodeprüfungen laufen offline; Registry-Befehle rufen öffentliche Metadaten aus der offiziellen Registry ab. Es gibt keine Telemetrie.
 - Berichte für Menschen und Maschinen: table, JSON, Markdown, HTML, SARIF, JUnit XML, CycloneDX-SBOM und CSV.
 - Mehrere Ziele auf einmal scannen: Dateien, Verzeichnisse (rekursiv) und URLs.
 

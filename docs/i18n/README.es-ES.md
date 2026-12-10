@@ -113,11 +113,11 @@ Los paquetes MCPB (`.mcpb`, también el formato antiguo `.dxt`) se revisan está
 ## Funciones
 
 - Un único binario. Sin instalación de Python o Node, sin clave de API de LLM y sin cuenta.
-- Comprobaciones estática, de código y en vivo. Lee la configuración, revisa el código JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# cuando hay un árbol de código y hace el saludo MCP para listar herramientas, recursos e indicaciones. Nunca llama a una herramienta.
+- Comprobaciones estática, de código y en vivo. Lee la configuración, revisa el código JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# cuando hay un árbol de código y hace el saludo MCP para listar herramientas, recursos e indicaciones. También muestra enlaces a interfaces MCP App, permisos declarados del navegador y orígenes de red. Con `--read-content` explícito analiza texto limitado de la interfaz sin representar el HTML. Nunca llama a una herramienta.
 - Política como código. Activa o desactiva reglas, cambia severidades, permite o bloquea paquetes/comandos/dominios y exige aislamiento de red. Los perfiles integrados ofrecen las líneas base `default`, `strict` y `ci`.
 - Registro de riesgos aceptados. Suprime hallazgos con un motivo y una fecha de caducidad. Los elementos suprimidos siguen visibles en el informe y vuelven al caducar.
 - Bloqueo del inventario de capacidades MCP. Guarda huellas SHA-256 de las definiciones revisadas de tools, resources, resource templates y prompts; la verificación falla si cambian. El archivo conserva nombres e identificadores opacos de recursos, no metadatos sin procesar ni URI de recursos. Guardar y verificar se conecta al servidor para enumerar capacidades, pero no ejecuta herramientas.
-- Determinista. 38 reglas asignadas a OWASP MCP01–MCP07. El análisis de metadatos de herramientas también detecta patrones habituales de inyección de prompts en chino simplificado y tradicional, japonés y coreano. Los análisis locales de configuración y código fuente funcionan sin conexión; los comandos Registry consultan metadatos públicos del registro oficial. No hay telemetría.
+- Determinista. 38 reglas asignadas a OWASP MCP01–MCP07. El análisis de metadatos de herramientas también detecta patrones habituales de inyección de prompts en inglés, chino simplificado y tradicional, japonés, coreano, español, francés, alemán, portugués, ruso y árabe. Los análisis locales de configuración y código fuente funcionan sin conexión; los comandos Registry consultan metadatos públicos del registro oficial. No hay telemetría.
 - Informes para personas y máquinas: table, JSON, Markdown, HTML, SARIF, JUnit XML, SBOM CycloneDX y CSV.
 - Escanea varios destinos a la vez: archivos, directorios (de forma recursiva) y URL.
 
