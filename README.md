@@ -590,7 +590,16 @@ is still written when possible; a policy failure retains exit code 1.
 - Fish: `mcprism completion fish | source`
 - PowerShell: `mcprism completion powershell | Out-String | Invoke-Expression`
 
-Add the command to your shell profile to enable completion in new sessions.
+To keep completion after restarting the terminal, add the Bash command to
+`~/.bashrc`, the Zsh command to `~/.zshrc`, or the PowerShell command to the
+file shown by `$PROFILE`. For Fish, install the generated script once:
+
+```fish
+mkdir -p ~/.config/fish/completions
+mcprism completion fish > ~/.config/fish/completions/mcprism.fish
+```
+
+Restart the shell after updating its profile.
 
 ### Flags
 

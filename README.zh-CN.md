@@ -454,7 +454,16 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 - Fish：`mcprism completion fish | source`
 - PowerShell：`mcprism completion powershell | Out-String | Invoke-Expression`
 
-将对应命令加入 shell 配置文件，即可在新终端中自动启用。
+要让补全在重启终端后仍然生效，请将 Bash 命令加入 `~/.bashrc`，将 Zsh 命令
+加入 `~/.zshrc`，或将 PowerShell 命令加入 `$PROFILE` 显示的配置文件。Fish
+只需将生成的脚本安装一次：
+
+```fish
+mkdir -p ~/.config/fish/completions
+mcprism completion fish > ~/.config/fish/completions/mcprism.fish
+```
+
+修改配置后重新打开终端即可。
 
 ### 参数
 
