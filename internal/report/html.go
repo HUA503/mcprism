@@ -83,7 +83,8 @@ h1 .dim,.dim{color:var(--subtle);font-weight:400}
 .meta .dim{display:inline-block;min-width:64px}
 .chips{margin:10px 0 4px}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;margin:0 6px 6px 0;background:var(--ink)}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+table{width:100%;min-width:760px;border-collapse:collapse;margin-top:10px;font-size:13.5px}
 th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border)}
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr.sev td:first-child{font-weight:700}
@@ -97,7 +98,7 @@ tr.sev td:first-child{font-weight:700}
 .loc-line{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:6px;background:var(--ink);color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
 .sup{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px}
 .sup summary{cursor:pointer;color:var(--muted);font-size:13px}
-.sup table{font-size:12.5px}
+.sup table{min-width:600px;font-size:12.5px}
 .sup .reason{color:var(--reason)}
 .overview{display:flex;align-items:center;gap:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin:20px 0 16px;flex-wrap:wrap}
 .ring{--pct:100;--ring:var(--ok);flex:0 0 auto;width:128px;height:128px;border-radius:50%;background:conic-gradient(var(--ring) calc(var(--pct)*1%),var(--card) 0);display:flex;align-items:center;justify-content:center}
@@ -111,8 +112,24 @@ tr.sev td:first-child{font-weight:700}
 .gate-word{font-size:26px;font-weight:800;line-height:1}
 .gate-profile{font-size:12px;color:var(--muted);margin-top:4px}
 .ov-gate.pass .gate-word{color:var(--ok)}.ov-gate.fail .gate-word{color:var(--sev-crit)}
+@media(max-width:640px){
+main{padding:20px 14px 40px}
+.theme{top:10px;right:14px}
+.overview{gap:14px;padding:14px}
+.ring{width:96px;height:96px}
+.ring-hole{width:72px;height:72px}
+.ring-grade{font-size:28px}
+.ov-body{min-width:0}
+.ov-gate{margin-left:auto}
+.cards{gap:8px;margin:16px 0 22px}
+.card{flex:1 1 calc(50% - 8px);min-width:calc(50% - 8px);padding:10px 12px}
+.card .num{font-size:22px}
+.server{padding:14px}
+}
 @media print{
 .prism-bar,.theme{display:none}
+.table-scroll{overflow:visible}
+.table-scroll table{min-width:0}
 body{background:#fff;color:#000;font-size:12px}
 .server,.card,.overview,.ov-gate,.ring-hole{background:#fff;border-color:#999;break-inside:avoid}
 .server,.overview{border:1px solid #999}
@@ -239,14 +256,14 @@ main{max-width:none;padding:0}
 				b.WriteString(`<p class="ok">✓ No issues detected</p>`)
 			}
 		} else {
-			b.WriteString(`<table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody>`)
+			b.WriteString(`<div class="table-scroll" role="region" tabindex="0" aria-label="Findings table"><table><thead><tr><th>Severity</th><th>Rule</th><th>Title</th><th>Location</th><th>Evidence</th><th>Advice</th></tr></thead><tbody>`)
 			for i, f := range res.Findings {
 				b.WriteString(fmt.Sprintf(`<tr class="sev" id="finding-%d-%d" style="box-shadow:inset 3px 0 0 %s"><td style="color:%s">%s</td>
 <td class="rule">%s</td><td>%s</td><td>%s</td><td class="evidence">%s</td><td class="advice">%s</td></tr>`,
 					si, i, sevHex(f.Severity), sevHex(f.Severity), f.Severity,
 					f.RuleID, esc(f.Title), htmlLocation(f.Location), esc(f.Evidence), esc(f.Advice)))
 			}
-			b.WriteString(`</tbody></table>`)
+			b.WriteString(`</tbody></table></div>`)
 		}
 		b.WriteString(renderSuppressedHTML(res))
 		b.WriteString(`</section>`)
@@ -274,7 +291,7 @@ func renderSuppressedHTML(res *rules.Result) string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString(fmt.Sprintf(`<details class="sup" open><summary>Suppressed (accepted risk) · %d</summary><table><tbody>`, len(res.Suppressed)))
+	b.WriteString(fmt.Sprintf(`<details class="sup" open><summary>Suppressed (accepted risk) · %d</summary><div class="table-scroll" role="region" tabindex="0" aria-label="Suppressed findings table"><table><tbody>`, len(res.Suppressed)))
 	for _, s := range res.Suppressed {
 		exp := s.Expires
 		if exp == "" {
@@ -283,6 +300,6 @@ func renderSuppressedHTML(res *rules.Result) string {
 		b.WriteString(fmt.Sprintf(`<tr><td class="rule">%s</td><td>%s</td><td class="reason">%s <span class="dim">(%s)</span></td></tr>`,
 			html.EscapeString(ui.SafeText(s.Finding.RuleID)), html.EscapeString(ui.SafeText(s.Finding.Title)), html.EscapeString(ui.SafeText(s.Reason)), html.EscapeString(ui.SafeText(exp))))
 	}
-	b.WriteString(`</tbody></table></details>`)
+	b.WriteString(`</tbody></table></div></details>`)
 	return b.String()
 }
