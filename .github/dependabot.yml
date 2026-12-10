@@ -11,6 +11,13 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # These upstream releases require Go 1.26; mcprism currently supports Go 1.25.
+      - dependency-name: golang.org/x/text
+        versions:
+          - v0.42.0
+          - v0.43.0
+          - v0.44.0
     labels:
       - dependencies
       - go
