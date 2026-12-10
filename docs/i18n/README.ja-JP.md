@@ -548,6 +548,8 @@ mcprism は能力を列挙するだけなので、解析に副作用はありま
 
 Issue と PR を歓迎します。良いルール貢献は、信号が明確で決定論的、誤検出率の低いチェックです。`internal/rules` の下に追加し、OWASP MCP リスクにマップしてテストを含めてください。コード構成は [docs/ARCHITECTURE.md](../ARCHITECTURE.md) にあります。PR を開く前に `go vet ./... && go test ./...` を実行してください。
 
+質問や使い方の共有は [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) からどうぞ。
+
 ## ライセンス
 
 [MIT](../../LICENSE) © mcprism contributors.

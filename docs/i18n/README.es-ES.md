@@ -548,6 +548,8 @@ No. mcprism notifica riesgos conocidos y observables. No puede probar que un ser
 
 Se agradecen issues y PR. Una buena aportación de regla es una comprobación de señal clara, determinista y con baja tasa de falsos positivos: añádela bajo `internal/rules`, asígnale un riesgo OWASP MCP e incluye una prueba. La estructura del código está en [docs/ARCHITECTURE.md](../ARCHITECTURE.md). Ejecuta `go vet ./... && go test ./...` antes de abrir una PR.
 
+Para preguntas o compartir experiencias de uso, visita [GitHub Discussions](https://github.com/HUA503/mcprism/discussions).
+
 ## Licencia
 
 [MIT](../../LICENSE) © mcprism contributors.

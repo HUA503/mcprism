@@ -547,6 +547,8 @@ mcprism은 기능을 나열만 하므로 분석에 부작용이 없습니다. �
 
 이슈와 PR을 환영합니다. 좋은 규칙 기여는 신호가 분명하고 결정론적이며 거짓 양성률이 낮은 검사입니다. `internal/rules` 아래에 추가하고 OWASP MCP 위험에 매핑한 뒤 테스트를 포함하세요. 코드 구성은 [docs/ARCHITECTURE.md](../ARCHITECTURE.md)에 있습니다. PR을 열기 전에 `go vet ./... && go test ./...`을 실행하세요.
 
+질문이나 사용 경험 공유는 [GitHub Discussions](https://github.com/HUA503/mcprism/discussions)에서 할 수 있습니다.
+
 ## 라이선스
 
 [MIT](../../LICENSE) © mcprism contributors.

@@ -649,6 +649,8 @@ flowchart TD
 
 نرحّب بالـ issues والـ PR. المساهمة الجيدة بقاعدة هي فحص ذو إشارة واضحة، حتمي، ومنخفض النتائج الإيجابية الخاطئة: أضِفه تحت `internal/rules`، واربطه بمخاطرة OWASP MCP، وأرفِق اختبارًا. بنية الكود موجودة في docs/ARCHITECTURE.md. شغّل `go vet ./... && go test ./...` قبل فتح الـ PR.
 
+للأسئلة ومشاركة تجارب الاستخدام، استخدم [مناقشات GitHub](https://github.com/HUA503/mcprism/discussions).
+
 ## الترخيص
 
 <a href="../../LICENSE">MIT</a> © mcprism contributors.

@@ -548,6 +548,8 @@ Non. mcprism signale les risques connus et observables. Il ne peut pas prouver q
 
 Les issues et PR sont bienvenues. Une bonne contribution de règle est un contrôle à signal fort, déterministe et à faible taux de faux positifs : ajoutez-le sous `internal/rules`, mappez-le à un risque OWASP MCP et incluez un test. La structure du code est dans [docs/ARCHITECTURE.md](../ARCHITECTURE.md). Lancez `go vet ./... && go test ./...` avant d'ouvrir une PR.
 
+Pour poser une question ou partager votre expérience, utilisez les [discussions GitHub](https://github.com/HUA503/mcprism/discussions).
+
 ## Licence
 
 [MIT](../../LICENSE) © mcprism contributors.

@@ -548,6 +548,8 @@ Nein. mcprism meldet bekannte, beobachtbare Risiken. Es kann nicht beweisen, das
 
 Issues und PRs sind willkommen. Ein guter Regelbeitrag ist eine Prüfung mit klarer Signatur, deterministisch und mit niedriger Fehlalarmrate: unter `internal/rules` ergänzen, auf ein OWASP-MCP-Risiko abbilden und einen Test beifügen. Die Codestruktur steht in [docs/ARCHITECTURE.md](../ARCHITECTURE.md). Führen Sie vor dem Öffnen einer PR `go vet ./... && go test ./...` aus.
 
+Fragen und Nutzungserfahrungen können Sie in [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) teilen.
+
 ## Lizenz
 
 [MIT](../../LICENSE) © mcprism contributors.

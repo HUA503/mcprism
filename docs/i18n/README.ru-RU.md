@@ -548,6 +548,8 @@ mcprism только перечисляет возможности, поэтом
 
 Issue и PR приветствуются. Хорошее правило — проверка с чётким сигналом, детерминированная и с низким уровнем ложных срабатываний: добавьте её в `internal/rules`, сопоставьте с риском OWASP MCP и приложите тест. Структура кода — в [docs/ARCHITECTURE.md](../ARCHITECTURE.md). Перед открытием PR выполните `go vet ./... && go test ./...`.
 
+Вопросы и опыт использования можно обсуждать в [GitHub Discussions](https://github.com/HUA503/mcprism/discussions).
+
 ## Лицензия
 
 [MIT](../../LICENSE) © mcprism contributors.
