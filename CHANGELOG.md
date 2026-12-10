@@ -25,6 +25,7 @@ semantic versioning.
 ### Changed
 
 - Improve landing-page heading wrapping and touch target sizes across locales.
+- Restrict VS Code Marketplace publishing to stable version tags.
 
 ## [0.43.83] - 2026-12-11
 

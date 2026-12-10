@@ -128,7 +128,7 @@ jobs:
           git push origin main
 
   vscode-marketplace:
-    if: vars.VSCODE_MARKETPLACE_PUBLISH == 'true'
+    if: vars.VSCODE_MARKETPLACE_PUBLISH == 'true' && startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-')
     needs: goreleaser
     runs-on: ubuntu-latest
     permissions:
