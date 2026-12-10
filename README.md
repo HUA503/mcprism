@@ -30,7 +30,7 @@ servers. It looks at a server from three angles:
    cleartext transport, credentials in config, cloud metadata and private
    network targets.
 2. **Source code** — when the implementation is on disk, it reads the
-   JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby tool handlers, checks Docker build
+   JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby/PHP tool handlers, checks Docker build
    files for secret-like `ARG`/`ENV`, and traces arguments an agent can control into
    language-supported dangerous sinks: process execution, outbound requests
    (SSRF) and filesystem paths, plus checks for hardcoded secrets. Eval and
@@ -249,7 +249,7 @@ path setup. Scans are static and do not launch MCP servers.
 ## What it does
 
 - One binary. No Python or Node setup, no LLM API key, no account.
-- Static by default. It reads the config and reviews JS/TS/Python/Go/Rust/Kotlin/Swift/C#/Ruby source,
+- Static by default. It reads the config and reviews JS/TS/Python/Go/Rust/Kotlin/Swift/C#/Ruby/PHP source,
   plus direct callback handlers in the official Java MCP SDK.
   Pass `--dynamic` to negotiate with current or legacy MCP servers and list
   tools, resources and prompts. It never calls a tool.

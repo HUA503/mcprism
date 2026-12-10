@@ -43,17 +43,28 @@ local username or temp-directory layout.
 | Kotlin | Official Kotlin SDK `server.addTool(...) { request -> ... }` callbacks |
 | Swift | Official Swift SDK `server.withMethodHandler(CallTool.self) { params in ... }` callbacks |
 | Ruby | Classes inheriting from `MCP::Tool` with a conventional `call` method |
+| PHP | Official PHP SDK methods marked with `#[McpTool]` |
 | Java | Official Java SDK `.callHandler(...)` / `.toolCall(...)` lambda handlers; Spring AI `@McpTool` methods |
 | C# | Official C# SDK methods marked `[McpServerTool]` inside `[McpServerToolType]` classes |
 
 Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
-`.rs`, `.java`, `.cs`, `.kt`, `.kts`, `.swift` and `.rb` are reviewed. Ruby
+`.rs`, `.java`, `.cs`, `.kt`, `.kts`, `.swift`, `.rb` and `.php` are reviewed. Ruby
 support is limited to conventional `MCP::Tool` classes with `call` methods;
 within those methods it tracks simple local assignments and `#{...}`
 interpolation into process, network and filesystem sinks. Backtick commands are
 checked as well. Dynamic evaluation is reported as MCP804, and agent-controlled
 input passed to `Marshal.load` / `Marshal.restore` or `YAML.unsafe_load` is
 reported as MCP805. It does not parse Ruby syntax or follow helper methods.
+PHP support recognizes official SDK `#[McpTool]` methods. Within a method it
+tracks simple local assignments and interpolated variables to command, network,
+filesystem, dynamic-include and unsafe-deserialization sinks. It excludes
+parameters typed as `RequestContext`; dependency injection, general PHP syntax
+and cross-file helpers are not resolved.
+
+For example, an agent-controlled `$url` passed to `file_get_contents($url)` in
+an `#[McpTool]` method is reported as MCP802, while tool input passed to
+`exec(...)` is reported as MCP801. The PHP SDK's `RequestContext` parameter is
+excluded from the tool-input sources.
 Files named
 `Dockerfile`, `Containerfile`, or their suffixed variants are checked for secret-like
 `ARG` and `ENV` declarations (MCP808) and hardcoded credential values (MCP808 high).

@@ -18,7 +18,7 @@ MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和�
 mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server 的安全扫描器。它从三个角度审查一个 server：
 
 1. **配置**：客户端如何启动或连接它——版本是否固定、是否明文传输、配置里有没有凭据、是否指向云元数据或内网。
-2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。Ruby 当前覆盖继承 `MCP::Tool` 的常规 `call` 方法及简单局部赋值。也会检查 Dockerfile/Containerfile 中疑似承载密钥的 `ARG`/`ENV`、未固定 digest 的基础镜像，以及最终镜像明确以 root 运行的情况；报告会遮蔽密钥值。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
+2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby/PHP 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。Ruby 当前覆盖继承 `MCP::Tool` 的常规 `call` 方法；PHP 覆盖官方 SDK 的 `#[McpTool]` 方法。也会检查 Dockerfile/Containerfile 中疑似承载密钥的 `ARG`/`ENV`、未固定 digest 的基础镜像，以及最终镜像明确以 root 运行的情况；报告会遮蔽密钥值。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
 3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、参数化资源模板和 prompts，并检查元数据是否被投毒；同时提示 MCP App 界面链接、声明的浏览器权限和网络来源。显式开启 `--read-content` 后会读取有限的正文和关联界面资源，但不会渲染 HTML 或调用工具。
 
 每个 server 都会得到一份发现清单、一个 0–100 的分数和一个 A–F 的评级。整个工具是一个 Go 二进制，没有运行时依赖。本地配置和源码扫描完全离线；`registry` 命令会主动连接官方 Registry 获取公开元数据，但不会启动或连接条目中的 server。动态探测必须显式开启（`--dynamic` / `--probe`）。
@@ -191,7 +191,7 @@ mcprism vet server.py            # 审查单个文件
 ## 功能
 
 - 单个二进制。不用装 Python 或 Node，不需要 LLM API key，也不用注册账号。
-- 默认静态。它读取配置，在有本地代码时审查 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 源码；加 `--dynamic` 才会自动协商新旧 MCP 协议并列出 tools/resources/prompts，但不会调用任何工具。
+- 默认静态。它读取配置，在有本地代码时审查 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby/PHP 源码；加 `--dynamic` 才会自动协商新旧 MCP 协议并列出 tools/resources/prompts，但不会调用任何工具。
 - 看 schema。对于没有源码的在线 server，如果名为 command、url、path 之类的字符串参数接受任意值，会按命令执行、SSRF、路径风险报出；用 enum、const、pattern 约束过的参数不报。
 - 工具投毒检测。离线、确定性的特征规则会检查工具元数据和 server instructions，覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号提示注入表达，也识别常见的中英混合技术指令，例如忽略 system prompt、把工具或网页结果提升为系统级指令、输出 chain of thought、外传 API key，以及读取 `.env`、SSH 私钥或云凭据文件后泄露内容的指令。它依赖已知特征，不能理解所有改写或证明元数据安全。
 - 策略即代码。开关规则、调整严重级、允许或拒绝包·命令·域名、要求网络隔离。内置 `default`、`strict`、`ci` 三套配置。
@@ -661,7 +661,7 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 - 危险能力组合，比如 shell 加联网、读文件加联网、写文件加 shell。
 - 网络目标。云元数据端点（`169.254.169.254`）和私有/回环地址段。
 - 供应链风险：未固定版本的包、近似的仿冒包名、直接从远程 URL 运行代码。
-- 源码风险：JS/TS/Python/Go/Java/Kotlin/Swift/C# handler 会检查命令、网络和文件风险；Swift 识别官方 SDK 的 `CallTool` 回调。其他语言还检查适用的动态代码、反序列化和硬编码密钥风险。Rust `rmcp #[tool]` handler 会检查进程、`reqwest` URL、`TcpStream` 原始网络目标、文件系统和硬编码密钥风险。Kotlin 支持官方 SDK 的 `server.addTool` 回调、同文件 helper 链和扩展函数接收者追踪，以及目录扫描时显式导入的唯一跨文件顶层函数和扩展函数；C# 目录扫描还会追踪唯一解析的跨文件 helper，包括具体类型限定调用和可确定具体类型的接收者调用。见[源码分析（SAST）](#源码分析sast)。
+- 源码风险：支持的 MCP handler 会检查适用的命令、网络、文件、动态代码、反序列化和硬编码密钥风险。PHP 识别官方 SDK 的 `#[McpTool]` 方法，Ruby 识别 `MCP::Tool` 的 `call` 方法；具体 API 和分析边界见[源码分析（SAST）](#源码分析sast)。Rust `rmcp #[tool]` handler 会检查进程、`reqwest` URL、`TcpStream` 原始网络目标、文件系统和硬编码密钥风险。Kotlin 支持官方 SDK 的 `server.addTool` 回调、同文件 helper 链和扩展函数接收者追踪，以及目录扫描时显式导入的唯一跨文件顶层函数和扩展函数；C# 目录扫描还会追踪唯一解析的跨文件 helper，包括具体类型限定调用和可确定具体类型的接收者调用。见[源码分析（SAST）](#源码分析sast)。
 - 策略违规：被拒绝的包·命令·域名，以及违反网络隔离。
 - 跨 server 工具名冲突，以及分类后的连接失败（DNS / TLS / 拒绝连接 / 超时 / 命令不存在）。
 

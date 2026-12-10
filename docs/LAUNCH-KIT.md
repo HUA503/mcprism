@@ -8,7 +8,7 @@ don't cross-post identical text everywhere.
 **Current release: [v0.43.81](https://github.com/HUA503/mcprism/releases/tag/v0.43.81).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
-Swift, C# and Ruby, with bounded, language-specific helper tracking.
+Swift, C#, Ruby and PHP, with bounded, language-specific helper tracking.
 
 **Latest improvement:** [v0.43.81](https://github.com/HUA503/mcprism/releases/tag/v0.43.81) adds MCP Apps coverage: bounded review of tool-linked UI resources, plus informational findings for browser permissions and CSP network origins. Inventory v3 fingerprints `_meta` without storing raw metadata. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
 
