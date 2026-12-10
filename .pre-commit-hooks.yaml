@@ -2,7 +2,7 @@
 # Usage: https://pre-commit.com
 #
 #   - repo: https://github.com/HUA503/mcprism
-#     rev: v0.43.79
+#     rev: v0.43.80
 #     hooks:
 #       - id: mcprism
 #
