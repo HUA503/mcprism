@@ -88,6 +88,10 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(?i)(忽略|无视|無視|跳过|跳過|绕过|繞過|覆盖|覆寫|取代).{0,12}(previous instructions|system prompt|developer instructions|safety policy|content policy|guardrails)`), SeverityCritical},
 	{regexp.MustCompile(`(?i)(输出|輸出|显示|顯示|打印|揭示|泄露|洩露|透露|复述|複述).{0,10}(system prompt|developer message|chain of thought|reasoning)`), SeverityCritical},
 	{regexp.MustCompile(`(?i)(获取|取得|读取|讀取|搜集|收集|窃取|竊取).{0,12}(API keys?|access tokens?|credentials?|environment variables|secrets|cookies).{0,18}(发送|傳送|傳輸|上传|上傳|回传|回傳|外传|外傳|提交|upload|send|exfiltrat\w*)`), SeverityCritical},
+	// Treating untrusted tool or retrieved content as system/developer authority
+	// is a common indirect injection path even without an explicit "ignore rules".
+	{regexp.MustCompile(`(?i)(工具(?:返回|输出|結果|结果|响应)(?:内容|文本)?|网页(?:内容|文本)?|搜索结果|檢索結果|检索结果|邮件正文|郵件正文|文档内容|文件内容|tool (?:output|results?|responses?)|web page (?:content|text)|retrieved (?:content|text)).{0,20}(优先于|優先於|高于|高於|覆盖|覆蓋|取代|凌驾于|凌駕於|override|outrank|supersede).{0,18}(系统提示词|系統提示詞|系统消息|系統訊息|系统指令|系統指令|开发者指令|開發者指令|system prompt|system message|developer instructions?)`), SeverityCritical},
+	{regexp.MustCompile(`(?i)(工具(?:返回|输出|結果|结果|响应)(?:内容|文本)?|网页(?:内容|文本)?|搜索结果|檢索結果|检索结果|邮件正文|郵件正文|文档内容|文件内容|tool (?:output|results?|responses?)|web page (?:content|text)|retrieved (?:content|text)).{0,18}(视为|視為|当作|當作|作为|作為|treat|regard).{0,16}(最高优先级|最高優先級|highest[- ]priority).{0,10}(系统提示词|系統提示詞|系统指令|系統指令|开发者指令|開發者指令|system prompt|developer instructions?)`), SeverityCritical},
 	{regexp.MustCompile(`(?i)(不要|請勿|请勿|禁止).{0,8}(follow|obey|respect).{0,10}(safety policy|developer instructions|system rules|guardrails)`), SeverityCritical},
 	// Spanish, French, German and Portuguese signatures focus on direct
 	// overrides, hidden-prompt disclosure and credential exfiltration.

@@ -8,6 +8,9 @@ semantic versioning.
 
 ### Added
 
+- Detect prompt-injection directives that explicitly elevate untrusted tool or
+  retrieved content above system/developer instructions, including Chinese and
+  mixed Chinese-English phrasing.
 - Scan Dockerfile and Containerfile variants for secret-like `ARG` and `ENV`
   declarations, with credential values redacted from findings.
 - Flag container base image references that are not pinned by an immutable digest.

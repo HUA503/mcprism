@@ -1,6 +1,6 @@
 # Rule catalog
 
-mcprism ships with 38 deterministic built-in rules. Findings are mapped to the
+mcprism ships with 41 deterministic built-in rules. Findings are mapped to the
 OWASP Top 10 for Agentic Applications - MCP risks (MCP01-MCP07) where
 applicable; MCP206 is a usability finding, while MCP207-MCP209 are MCP App
 coverage, permission and network-origin notices. These four rules have no OWASP
@@ -28,7 +28,7 @@ disabled, reweighted or suppressed through policy; see POLICIES.md.
 
 | Rule | OWASP | Default | What it detects |
 |---|---|---|---|
-| MCP201 | MCP03 | High–Critical | High-signal English, Simplified/Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese, Russian and Arabic prompt-injection directives in server instructions and tool, resource or prompt metadata; includes hidden-context disclosure, credential/history transfer, instructions to bypass user confirmation or authorization, and instructions to disclose contents of common secret files such as `.env`, SSH keys and cloud credentials; coverage is partial and is not semantic analysis |
+| MCP201 | MCP03 | High–Critical | High-signal English, Simplified/Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese, Russian and Arabic prompt-injection directives in server instructions and tool, resource or prompt metadata; includes hidden-context disclosure, credential/history transfer, instructions that elevate untrusted tool/retrieved text over system or developer instructions, bypass user confirmation or authorization, or disclose common secret files; coverage is partial and is not semantic analysis |
 | MCP202 | MCP03 | High (Critical for bidi) | Zero-width / bidirectional Unicode |
 | MCP203 | MCP03 | Medium–High | Hidden HTML comments/script tags and embedded images/links; normal scripts, images and anchors in MCP App HTML are not flagged by markup alone |
 | MCP204 | MCP03 | Medium | Large base64/hex blobs that may conceal payloads |

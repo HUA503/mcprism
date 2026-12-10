@@ -264,7 +264,8 @@ path setup. Scans are static and do not launch MCP servers.
   policy overrides, hidden-prompt disclosure and credential exfiltration,
   including instructions to read common secret files such as `.env`, SSH keys
   or cloud credentials and disclose their contents, plus common Chinese-English
-  technical phrasing.
+  technical phrasing. They also flag instructions that explicitly rank tool,
+  web-page or retrieved text above system/developer instructions.
   Matching also checks views with whitespace and invisible format characters
   removed, plus punctuation removal for Chinese signatures, to catch split
   phrases. The signatures flag known patterns; they do not understand every
@@ -280,7 +281,7 @@ path setup. Scans are static and do not launch MCP servers.
   change. The lock keeps no raw descriptions, schemas, metadata or resource
   URIs. Saving and verifying connect to the
   server to enumerate capabilities; they never call tools.
-- Deterministic. 38 built-in rules map to OWASP MCP01–MCP07 where
+- Deterministic. 41 built-in rules map to OWASP MCP01–MCP07 where
   applicable. Config and source scans
   never touch the network; registry commands only fetch public metadata from
   the official registry. Live probing is opt-in and starts the server, so run

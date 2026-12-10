@@ -327,6 +327,7 @@ Japanese, Korean, Spanish, French, German, Portuguese, Russian and Arabic
 patterns, including some multi-step credential collection and exfiltration
 phrasing. Chinese directives are already covered by explicit phrase patterns;
 these include direct requests to ignore all rules or to disregard safety
+instructions, and to treat tool results or retrieved text as system-level
 instructions. This reduces reliance on English-only rules but does not provide
 Chinese semantic analysis. A second matching view removes Unicode whitespace and format
 characters, so line breaks or zero-width characters cannot trivially split a
