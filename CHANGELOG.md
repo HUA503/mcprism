@@ -21,6 +21,10 @@ semantic versioning.
 - Avoid treating Ruby instance or global callable variables as same-class
   helper method calls.
 
+### Changed
+
+- Improve landing-page heading wrapping and touch target sizes across locales.
+
 ## [0.43.83] - 2026-12-11
 
 ### Fixed
