@@ -6,36 +6,31 @@ installer URLs and SHA-256 hashes for each stable release and verifies the
 archives against the release's `checksums.txt`.
 
 The first-submission [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059)
-was merged on Dec 3, 2026. It added version `0.43.69` under
-`manifests/h/HUA503/mcprism/0.43.69/`, with English and Simplified Chinese
-metadata and portable x64/ARM64 ZIP installers. The follow-up
-[PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) added
-`0.43.75` and merged on Dec 4. The upstream manifest directory currently lists
-`0.43.75` as its latest version. Each WinGet PR must contain only one package
-version.
+added version `0.43.69` on Dec 3, 2026. Follow-up [PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768)
+updated it to `0.43.75` on Dec 4. [PR #502479](https://github.com/microsoft/winget-pkgs/pull/502479)
+updated it to `0.43.81` and merged on Dec 10.
 
-Version 0.43.69 rejects valid `--fail-on` severity values. Users who need
-severity gates should install the native v0.43.70 or later release while the
-WinGet package update is pending. Interactive-mode gates were fixed in
-v0.43.71.
+The `0.43.81` manifest is available in the WinGet catalog. On Windows,
+`winget show --id HUA503.mcprism --exact` resolved version `0.43.81` and its
+GitHub Release installer URL on Dec 10, 2026. The manifest includes portable
+x64 and ARM64 ZIPs, with English and Simplified Chinese metadata. This confirms
+catalog discovery; it does not by itself verify a completed installation.
 
-The latest GitHub release is [v0.43.78](https://github.com/HUA503/mcprism/releases/tag/v0.43.78).
-The four manifests in this repository are synced to that release and their
-checksums are verified by the release workflow. A separate one-version update
-branch is prepared in
-[HUA503/winget-pkgs](https://github.com/HUA503/winget-pkgs/tree/codex/mcprism-0.43.78).
-Its PR is not open because the connected GitHub integration cannot create PRs
-in Microsoft's repository. The
-[branch comparison](https://github.com/microsoft/winget-pkgs/compare/master...HUA503:codex/mcprism-0.43.78)
-is ready for opening it. The v0.43.78 manifests passed
-`winget validate --manifest .\packaging\winget` with WinGet on Windows on
-2026-12-04. PR creation through the connected GitHub integration returned
-HTTP 403 (`Resource not accessible by integration`), so a maintainer still
-needs to open the PR from the comparison page.
+Install or update with:
 
-The Microsoft CLA check requires the package author's individual agreement.
-See the [WinGet community repository contribution
-guide](https://github.com/microsoft/winget-pkgs/blob/master/CONTRIBUTING.md)
+```powershell
+winget install --id HUA503.mcprism --exact
+winget upgrade --id HUA503.mcprism --exact
+```
+
+WinGet updates require community manifest review, so future catalog updates may
+lag behind GitHub releases. Users who need a release as soon as it is published
+can use the PowerShell installer or download an archive from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases).
+
+Each WinGet PR must contain only one package version. The Microsoft CLA check
+requires the package author's individual agreement. See the [WinGet community
+repository contribution guide](https://github.com/microsoft/winget-pkgs/blob/master/CONTRIBUTING.md)
 for submission requirements.
 
 Validate manifests locally before submission:
