@@ -75,10 +75,12 @@ mcprism vet -- npx -y some-mcp-server
 mcprism vet https://mcp.example.com
 mcprism vet npm:@scope/name
 mcprism vet ./path/to/server     # revisar un árbol de código
+mcprism vet ./server.mcpb        # revisar estáticamente un paquete MCPB
 mcprism vet server.py            # revisar un archivo
 ```
 
 `vet` es estático por defecto y no ejecuta el destino. Añade `--probe` para iniciarlo y enumerar sus herramientas, recursos e indicaciones. Un árbol o archivo de código pasa por el motor SAST de más abajo, sin necesidad de red.
+Los paquetes MCPB (`.mcpb`, también el formato antiguo `.dxt`) se revisan estáticamente: mcprism lee la configuración del manifiesto y el código fuente compatible sin ejecutar el contenido del paquete.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">

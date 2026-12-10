@@ -32,6 +32,7 @@ Targets:
   Package shorthand vet npm:@scope/name
                    vet pypi:some-package
   Source tree      vet ./path/to/server
+  MCP bundle       vet ./server.mcpb
   GitHub source    vet --repo https://github.com/owner/repo [--ref branch-or-tag]
   Source file      vet server.py
 
@@ -62,10 +63,41 @@ prompts. Required prompt arguments are skipped rather than guessed.`,
 			if repoRef != "" {
 				return fmt.Errorf("--ref requires --repo")
 			}
-			servers, err := resolveVetTargets(args)
-			if err != nil {
-				return err
+			var bundledServers []*config.Server
+			var temporaryDirs []string
+			defer func() {
+				for _, dir := range temporaryDirs {
+					_ = os.RemoveAll(dir)
+				}
+			}()
+			var remainingArgs []string
+			for _, arg := range args {
+				ext := strings.ToLower(filepath.Ext(arg))
+				if ext != ".mcpb" && ext != ".dxt" {
+					remainingArgs = append(remainingArgs, arg)
+					continue
+				}
+				if probe || o.readContent {
+					return fmt.Errorf("MCPB bundle scans are static; --probe and --read-content are not available")
+				}
+				server, dir, err := loadMCPBBundle(arg)
+				if err != nil {
+					return err
+				}
+				bundledServers = append(bundledServers, server)
+				temporaryDirs = append(temporaryDirs, dir)
 			}
+			var servers []*config.Server
+			if len(remainingArgs) > 0 {
+				var err error
+				servers, err = resolveVetTargets(remainingArgs)
+				if err != nil {
+					return err
+				}
+			} else if len(bundledServers) == 0 {
+				return fmt.Errorf("give a server to vet: a launch command after -- (e.g. vet -- npx -y pkg), a URL, or npm:/pypi: package")
+			}
+			servers = append(servers, bundledServers...)
 			return audit(servers, nil, probe, o)
 		},
 	}

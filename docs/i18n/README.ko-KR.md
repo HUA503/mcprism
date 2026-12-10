@@ -74,10 +74,12 @@ mcprism vet -- npx -y some-mcp-server
 mcprism vet https://mcp.example.com
 mcprism vet npm:@scope/name
 mcprism vet ./path/to/server     # 소스 트리 검사
+mcprism vet ./server.mcpb        # MCPB 번들 정적 검사
 mcprism vet server.py            # 파일 하나 검사
 ```
 
 `vet`은 기본적으로 정적 분석만 수행하고 대상을 실행하지 않습니다. `--probe`를 추가하면 시작해서 도구, 리소스, 프롬프트를 나열합니다. 소스 트리나 파일은 아래 SAST 엔진을 거치며 네트워크가 필요 없습니다.
+MCPB 번들(`.mcpb`, 이전 `.dxt`)도 정적으로 검사합니다. manifest 설정과 지원되는 소스 파일을 읽으며 번들 코드를 실행하지 않습니다.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">

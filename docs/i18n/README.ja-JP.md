@@ -75,10 +75,12 @@ mcprism vet -- npx -y some-mcp-server
 mcprism vet https://mcp.example.com
 mcprism vet npm:@scope/name
 mcprism vet ./path/to/server     # ソースツリーを審査
+mcprism vet ./server.mcpb        # MCPB バンドルを静的に審査
 mcprism vet server.py            # 1 ファイルを審査
 ```
 
 `vet` はデフォルトで静的解析のみを行い、対象を実行しません。`--probe` を付けると起動してツール、リソース、プロンプトを列挙します。ソースツリーやファイルは以下の SAST エンジンで処理され、ネットワークは不要です。
+MCPB バンドル（`.mcpb`、旧形式の `.dxt`）も静的に解析できます。manifest の設定と対応するソースファイルを読み取り、バンドル内のコードは実行しません。
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">

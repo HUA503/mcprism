@@ -1,0 +1,155 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path"
+	"path/filepath"
+	"strings"
+
+	"github.com/HUA503/mcprism/internal/config"
+)
+
+const (
+	maxMCPBArchiveBytes  = 100 << 20
+	maxMCPBExpandedBytes = 128 << 20
+	maxMCPBEntries       = 20000
+	maxMCPBManifestBytes = 1 << 20
+)
+
+// loadMCPBBundle extracts a bounded MCPB archive without following links or
+// executing its contents. The caller owns the returned directory and must
+// remove it after the static audit.
+func loadMCPBBundle(filename string) (*config.Server, string, error) {
+	info, err := os.Stat(filename)
+	if err != nil {
+		return nil, "", fmt.Errorf("read MCPB bundle: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		return nil, "", fmt.Errorf("MCPB bundle must be a regular file")
+	}
+	if info.Size() > maxMCPBArchiveBytes {
+		return nil, "", fmt.Errorf("MCPB bundle exceeds the %d MiB compressed size limit", maxMCPBArchiveBytes>>20)
+	}
+	archive, err := os.ReadFile(filename)
+	if err != nil {
+		return nil, "", fmt.Errorf("read MCPB bundle: %w", err)
+	}
+	reader, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid MCPB ZIP archive: %w", err)
+	}
+	if len(reader.File) > maxMCPBEntries {
+		return nil, "", fmt.Errorf("MCPB bundle exceeds the %d-entry limit", maxMCPBEntries)
+	}
+
+	tmp, err := os.MkdirTemp("", "mcprism-mcpb-*")
+	if err != nil {
+		return nil, "", fmt.Errorf("create temporary MCPB scan directory: %w", err)
+	}
+	cleanup := func(err error) (*config.Server, string, error) {
+		_ = os.RemoveAll(tmp)
+		return nil, "", err
+	}
+	seen := make(map[string]bool, len(reader.File))
+	var expanded int64
+	for _, entry := range reader.File {
+		name := strings.TrimSuffix(entry.Name, "/")
+		if name == "" || strings.Contains(name, "\\") || !filepath.IsLocal(filepath.FromSlash(name)) {
+			return cleanup(fmt.Errorf("MCPB bundle contains an unsafe path"))
+		}
+		clean := path.Clean(name)
+		if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.HasPrefix(clean, "/") {
+			return cleanup(fmt.Errorf("MCPB bundle contains an unsafe path"))
+		}
+		rel := filepath.FromSlash(clean)
+		if seen[rel] {
+			return cleanup(fmt.Errorf("MCPB bundle contains duplicate paths"))
+		}
+		seen[rel] = true
+		if entry.UncompressedSize64 > maxMCPBExpandedBytes || expanded+int64(entry.UncompressedSize64) > maxMCPBExpandedBytes {
+			return cleanup(fmt.Errorf("expanded MCPB bundle exceeds the %d MiB limit", maxMCPBExpandedBytes>>20))
+		}
+		target := filepath.Join(tmp, rel)
+		if entry.FileInfo().IsDir() {
+			if err := os.MkdirAll(target, 0755); err != nil {
+				return cleanup(fmt.Errorf("extract MCPB directory: %w", err))
+			}
+			continue
+		}
+		if !entry.Mode().IsRegular() {
+			return cleanup(fmt.Errorf("MCPB bundle contains a non-regular file"))
+		}
+		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+			return cleanup(fmt.Errorf("extract MCPB directory: %w", err))
+		}
+		source, err := entry.Open()
+		if err != nil {
+			return cleanup(fmt.Errorf("read MCPB entry: %w", err))
+		}
+		file, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
+		if err != nil {
+			_ = source.Close()
+			return cleanup(fmt.Errorf("extract MCPB file: %w", err))
+		}
+		written, copyErr := io.CopyN(file, source, int64(entry.UncompressedSize64))
+		var extra [1]byte
+		var extraN int
+		var extraErr error
+		if copyErr == nil && written == int64(entry.UncompressedSize64) {
+			extraN, extraErr = source.Read(extra[:])
+		}
+		closeSourceErr := source.Close()
+		closeFileErr := file.Close()
+		if copyErr != nil || extraN != 0 || extraErr != io.EOF || closeSourceErr != nil || closeFileErr != nil || written != int64(entry.UncompressedSize64) {
+			return cleanup(fmt.Errorf("extract MCPB file: archive entry size does not match its contents"))
+		}
+		expanded += written
+	}
+
+	manifestPath := filepath.Join(tmp, "manifest.json")
+	manifestData, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return cleanup(fmt.Errorf("MCPB bundle must contain a root manifest.json: %w", err))
+	}
+	if len(manifestData) > maxMCPBManifestBytes {
+		return cleanup(fmt.Errorf("MCPB manifest exceeds the %d MiB limit", maxMCPBManifestBytes>>20))
+	}
+	var manifest struct {
+		Name   string `json:"name"`
+		Server struct {
+			MCPConfig json.RawMessage `json:"mcp_config"`
+		} `json:"server"`
+	}
+	if err := json.Unmarshal(manifestData, &manifest); err != nil {
+		return cleanup(fmt.Errorf("parse MCPB manifest: %w", err))
+	}
+	if len(manifest.Server.MCPConfig) == 0 || string(manifest.Server.MCPConfig) == "null" {
+		return cleanup(fmt.Errorf("MCPB manifest does not define server.mcp_config"))
+	}
+	name := strings.TrimSpace(manifest.Name)
+	if name == "" {
+		name = strings.TrimSuffix(filepath.Base(filename), filepath.Ext(filename))
+	}
+	wrapped, err := json.Marshal(map[string]any{
+		"mcpServers": map[string]json.RawMessage{name: manifest.Server.MCPConfig},
+	})
+	if err != nil {
+		return cleanup(fmt.Errorf("prepare MCPB server configuration: %w", err))
+	}
+	servers, err := config.ParseBytes(wrapped)
+	if err != nil || len(servers) != 1 {
+		if err == nil {
+			err = fmt.Errorf("manifest did not produce exactly one MCP server")
+		}
+		return cleanup(fmt.Errorf("parse MCPB server configuration: %w", err))
+	}
+	server := servers[0]
+	server.ProjectDir = tmp
+	server.Source = "vet (MCPB bundle: " + filepath.Base(filename) + ")"
+	return server, tmp, nil
+}

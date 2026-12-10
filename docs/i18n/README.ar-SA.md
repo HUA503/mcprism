@@ -98,12 +98,14 @@ mcprism vet -- npx -y some-mcp-server
 mcprism vet https://mcp.example.com
 mcprism vet npm:@scope/name
 mcprism vet ./path/to/server     # فحص شجرة الكود المصدري
+mcprism vet ./server.mcpb        # فحص حزمة MCPB ثابتًا
 mcprism vet server.py            # فحص ملف واحد
 ```
 
 <div dir="rtl">
 
 أمر `vet` ثابت افتراضيًا ولا يشغّل الهدف. أضف `--probe` لإطلاقه وتعداد أدواته وموارده وأوامره النصية. تمرّ شجرة الكود أو الملف عبر محرك SAST الموضّح أدناه، دون الحاجة إلى اتصال بالشبكة.
+تُفحص حزم MCPB (`.mcpb` وكذلك التنسيق القديم `.dxt`) فحصًا ثابتًا: يقرأ mcprism إعدادات manifest والملفات المصدرية المدعومة من دون تشغيل محتويات الحزمة.
 
 </div>
 

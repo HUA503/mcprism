@@ -75,10 +75,12 @@ mcprism vet -- npx -y some-mcp-server
 mcprism vet https://mcp.example.com
 mcprism vet npm:@scope/name
 mcprism vet ./path/to/server     # Quellbaum prüfen
+mcprism vet ./server.mcpb        # MCPB-Paket statisch prüfen
 mcprism vet server.py            # eine Datei prüfen
 ```
 
 `vet` ist standardmäßig statisch und führt das Ziel nicht aus. Mit `--probe` wird es gestartet und es werden Tools, Ressourcen und Prompts aufgelistet. Ein Quellbaum oder eine Datei läuft durch die unten beschriebene SAST-Engine, ganz ohne Netzwerk.
+MCPB-Pakete (`.mcpb`, ältere `.dxt`) werden statisch geprüft: mcprism liest die Manifest-Konfiguration und unterstützte Quelldateien, führt den Paketinhalt aber nicht aus.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">

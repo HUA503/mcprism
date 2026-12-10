@@ -75,10 +75,12 @@ mcprism vet -- npx -y some-mcp-server
 mcprism vet https://mcp.example.com
 mcprism vet npm:@scope/name
 mcprism vet ./path/to/server     # проверить дерево исходников
+mcprism vet ./server.mcpb        # статически проверить пакет MCPB
 mcprism vet server.py            # проверить один файл
 ```
 
 `vet` по умолчанию статичен и не запускает цель. Добавьте `--probe`, чтобы запустить её и перечислить инструменты, ресурсы и подсказки. Дерево исходников или файл проходят через описанный ниже движок SAST, сеть не нужна.
+Пакеты MCPB (`.mcpb`, а также старый формат `.dxt`) проверяются статически: mcprism читает конфигурацию manifest и поддерживаемые исходные файлы, не запуская содержимое пакета.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">
