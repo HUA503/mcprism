@@ -1,6 +1,6 @@
 <div align="center">
 
-<p><a href="../../README.md">English</a> · <a href="../../README.zh-CN.md">简体中文</a> · 日本語 · <a href="README.ko-KR.md">한국어</a> · <a href="README.fr-FR.md">Français</a> · <a href="README.de-DE.md">Deutsch</a> · <a href="README.es-ES.md">Español</a> · <a href="README.ru-RU.md">Русский</a> · <a href="README.ar-SA.md">العربية</a> · <a href="https://hua503.github.io/mcprism/ja/">ウェブサイト</a> · <a href="https://hua503.github.io/mcprism/pt-br/">Português (Brasil)</a> · <a href="https://hua503.github.io/mcprism/sample-report.html">HTMLレポートのサンプルを見る（英語）</a></p>
+<p><a href="../../README.md">English</a> · <a href="../../README.zh-CN.md">简体中文</a> · 日本語 · <a href="README.ko-KR.md">한국어</a> · <a href="README.fr-FR.md">Français</a> · <a href="README.de-DE.md">Deutsch</a> · <a href="README.es-ES.md">Español</a> · <a href="README.ru-RU.md">Русский</a> · <a href="README.ar-SA.md">العربية</a> · <a href="https://hua503.github.io/mcprism/ja/">ウェブサイト</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="https://hua503.github.io/mcprism/sample-report.html">HTMLレポートのサンプルを見る（英語）</a></p>
 
 <img src="../../assets/logo.svg" width="128" height="128" alt="mcprism logo">
 
