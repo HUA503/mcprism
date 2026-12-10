@@ -3,6 +3,11 @@ name: OpenSSF Scorecard
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "assets/**"
+      - "docs/**"
+      - "site/**"
   schedule:
     - cron: '30 1 * * 6'
 

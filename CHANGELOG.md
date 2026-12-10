@@ -26,6 +26,7 @@ semantic versioning.
 
 - Improve landing-page heading wrapping and touch target sizes across locales.
 - Restrict VS Code Marketplace publishing to stable version tags.
+- Skip CI, CodeQL, and Scorecard for changes limited to docs, site files, and image assets; scheduled scans still run.
 
 ## [0.43.83] - 2026-12-11
 
