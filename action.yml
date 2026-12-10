@@ -70,7 +70,7 @@ outputs:
     description: mcprism release version used for the scan.
     value: ${{ steps.scan.outputs.version || steps.scan-windows.outputs.version }}
   inventory-status:
-    description: MCP capability inventory verification result: passed, drift, error, or skipped.
+    description: "MCP capability inventory verification result: passed, drift, error, or skipped."
     value: ${{ steps.scan.outputs.inventory-status || steps.scan-windows.outputs.inventory-status }}
   findings-count:
     description: Number of findings in the MCP config SARIF report.
