@@ -8,6 +8,7 @@ semantic versioning.
 
 ### Added
 
+- Add a Simplified Chinese sample report with a language switch from the English report.
 - Follow PHP tool arguments through direct calls to uniquely declared local
   functions, with bounded same-file helper tracing and coverage warnings; the
   PHP source demo now shows a command sink behind two helpers.
