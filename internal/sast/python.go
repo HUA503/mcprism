@@ -1230,6 +1230,34 @@ func pyStaticMapModified(text, name string, declarationStart int) bool {
 			return true
 		}
 	}
+	if pyMapMutation(text, name) {
+		return true
+	}
+	// An alias alone does not make a fixed allow-list dynamic. Invalidate it
+	// only when a name that aliases the map is itself mutated.
+	aliases := map[string]bool{name: true}
+	aliasAssignment := regexp.MustCompile(`(?m)^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*$`)
+	assignments := aliasAssignment.FindAllStringSubmatch(text, -1)
+	for changed := true; changed; {
+		changed = false
+		for _, assignment := range assignments {
+			alias, target := assignment[1], assignment[2]
+			if aliases[target] && !aliases[alias] {
+				aliases[alias] = true
+				changed = true
+			}
+		}
+	}
+	for alias := range aliases {
+		if alias != name && pyMapMutation(text, alias) {
+			return true
+		}
+	}
+	return false
+}
+
+func pyMapMutation(text, name string) bool {
+	quoted := regexp.QuoteMeta(name)
 	wholeMutation := regexp.MustCompile(`(?m)^\s*` + quoted + `\s*(\+=|\|=)`)
 	if wholeMutation.MatchString(text) {
 		return true
@@ -1248,10 +1276,7 @@ func pyStaticMapModified(text, name string, declarationStart int) bool {
 	if mutatingMethod.MatchString(text) {
 		return true
 	}
-	// A second name can reference the same dictionary and mutate it through
-	// that alias, so do not claim the original remains a fixed allow-list.
-	alias := regexp.MustCompile(`(?m)^\s*[A-Za-z_]\w*\s*=\s*` + quoted + `\s*$`)
-	return alias.MatchString(text)
+	return false
 }
 
 func pyStaticMapLookup(expr string, staticMaps map[string]bool) bool {
