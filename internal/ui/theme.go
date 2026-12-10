@@ -112,26 +112,10 @@ func WrapWords(s string, width int) []string {
 	if width <= 0 {
 		return nil
 	}
-	words := strings.Fields(s)
-	if len(words) == 0 {
+	if strings.TrimSpace(s) == "" {
 		return nil
 	}
-
-	lines := make([]string, 0, 2)
-	line := words[0]
-	lineWidth := ansi.StringWidth(line)
-	for _, word := range words[1:] {
-		wordWidth := ansi.StringWidth(word)
-		if lineWidth+1+wordWidth > width {
-			lines = append(lines, line)
-			line = word
-			lineWidth = wordWidth
-			continue
-		}
-		line += " " + word
-		lineWidth += 1 + wordWidth
-	}
-	return append(lines, line)
+	return strings.Split(ansi.Hardwrap(s, width, false), "\n")
 }
 
 // SevColor maps a severity to its palette color.
