@@ -53,6 +53,16 @@ archives:
       - LICENSE
       - README.md
 
+sboms:
+  - id: archive
+    artifacts: archive
+    documents:
+      - "{{ .ArtifactName }}.cyclonedx.json"
+    args:
+      - "$artifact"
+      - "--output"
+      - "cyclonedx-json=$document"
+
 checksum:
   name_template: "checksums.txt"
 

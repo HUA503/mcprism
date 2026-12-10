@@ -361,6 +361,12 @@ gh attestation verify mcprism_linux_amd64.tar.gz \
 如果该版本同时提供 `mcprism.intoto.jsonl`，也可以在上述命令中添加
 `--bundle mcprism.intoto.jsonl`，直接使用下载的证明文件验证。
 
+从下一个正式版本开始，每个平台的发布压缩包还会附带 CycloneDX SBOM
+（`*.cyclonedx.json`），列出 Syft 在该压缩包中识别出的 Go 模块。SBOM 会写入
+`checksums.txt`，而该校验和文件也包含在同一份发布来源证明中。可从
+[Releases 页面](https://github.com/HUA503/mcprism/releases)下载 SBOM，交给 SBOM
+或漏洞管理工具继续分析。
+
 ## 快速开始
 
 ```sh

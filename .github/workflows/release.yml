@@ -35,6 +35,8 @@ jobs:
           check-latest: true
       - name: Prepare release notes from changelog
         run: python3 scripts/extract-release-notes.py "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/mcprism-release-notes.md"
+      - name: Install Syft for release SBOMs
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
@@ -42,6 +44,31 @@ jobs:
           args: release --clean --release-notes "${{ runner.temp }}/mcprism-release-notes.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add SBOMs to release checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+
+          dist = Path("dist")
+          checksums = dist / "checksums.txt"
+          lines = checksums.read_text(encoding="utf-8").splitlines()
+          known = {
+              line.split(maxsplit=1)[-1].lstrip("*")
+              for line in lines
+              if line.strip()
+          }
+          sboms = sorted(dist.glob("*.cyclonedx.json"))
+          if not sboms:
+              raise SystemExit("GoReleaser did not create any CycloneDX SBOMs")
+          for sbom in sboms:
+              if sbom.name not in known:
+                  lines.append(f"{sha256(sbom.read_bytes()).hexdigest()}  {sbom.name}")
+          checksums.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          gh release upload "$GITHUB_REF_NAME" dist/checksums.txt --clobber
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24

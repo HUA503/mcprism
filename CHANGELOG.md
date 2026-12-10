@@ -8,6 +8,7 @@ semantic versioning.
 
 ### Added
 
+- Generate a CycloneDX SBOM for every release archive and include it in the attested checksum manifest.
 - Add a Simplified Chinese sample report with a language switch from the English report.
 - Follow PHP tool arguments through direct calls to uniquely declared local
   functions, with bounded same-file helper tracing and coverage warnings; the
