@@ -129,6 +129,10 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 			issues = append(issues, analyzeSwiftWithIndex(p, swiftIndex)...)
 			continue
 		}
+		if strings.EqualFold(filepath.Ext(p), ".rb") {
+			issues = append(issues, analyzeRuby(p)...)
+			continue
+		}
 		if isDockerfileName(p) {
 			issues = append(issues, analyzeDockerfile(p)...)
 			continue
@@ -262,7 +266,7 @@ func sourceExtSupported(name string) bool {
 		return true
 	}
 	switch strings.ToLower(filepath.Ext(name)) {
-	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
+	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift", ".rb":
 		return true
 	}
 	return false
@@ -276,7 +280,7 @@ func isDockerfileName(name string) bool {
 	}
 	if strings.HasPrefix(base, "dockerfile.") || strings.HasPrefix(base, "containerfile.") {
 		switch strings.ToLower(filepath.Ext(base)) {
-		case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
+		case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift", ".rb":
 			return false
 		default:
 			return true
@@ -343,6 +347,8 @@ func AnalyzeFileDetailed(path string) ([]Issue, []string) {
 		return analyzeKotlin(path), nil
 	case ".swift":
 		return analyzeSwift(path), nil
+	case ".rb":
+		return analyzeRuby(path), nil
 	}
 	return nil, nil
 }
@@ -350,7 +356,7 @@ func AnalyzeFileDetailed(path string) ([]Issue, []string) {
 // IsSourceProject reports whether a directory looks like an MCP server source
 // tree: it contains a supported project manifest or at least one source file.
 func IsSourceProject(dir string) bool {
-	if hasFile(dir, "package.json") || hasFile(dir, "pyproject.toml") || hasFile(dir, "Cargo.toml") || hasFile(dir, "Package.swift") ||
+	if hasFile(dir, "package.json") || hasFile(dir, "pyproject.toml") || hasFile(dir, "Cargo.toml") || hasFile(dir, "Package.swift") || hasFile(dir, "Gemfile") || hasFileGlob(dir, "*.gemspec") ||
 		hasFile(dir, "setup.py") || hasFile(dir, "go.mod") || hasFile(dir, "pom.xml") ||
 		hasFile(dir, "build.gradle") || hasFile(dir, "build.gradle.kts") || hasFileGlob(dir, "*.csproj") || hasFileGlob(dir, "*.sln") {
 		return true

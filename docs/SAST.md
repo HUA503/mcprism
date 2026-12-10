@@ -42,11 +42,16 @@ local username or temp-directory layout.
 | Rust | official `rmcp` SDK methods marked with `#[tool]` |
 | Kotlin | Official Kotlin SDK `server.addTool(...) { request -> ... }` callbacks |
 | Swift | Official Swift SDK `server.withMethodHandler(CallTool.self) { params in ... }` callbacks |
+| Ruby | Classes inheriting from `MCP::Tool` with a conventional `call` method |
 | Java | Official Java SDK `.callHandler(...)` / `.toolCall(...)` lambda handlers; Spring AI `@McpTool` methods |
 | C# | Official C# SDK methods marked `[McpServerTool]` inside `[McpServerToolType]` classes |
 
 Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
-`.rs`, `.java`, `.cs`, `.kt`, `.kts` and `.swift` are reviewed. Files named
+`.rs`, `.java`, `.cs`, `.kt`, `.kts`, `.swift` and `.rb` are reviewed. Ruby
+support is limited to conventional `MCP::Tool` classes with `call` methods;
+within those methods it tracks simple local assignments to process, network and
+filesystem sinks. It does not parse Ruby syntax or follow helper methods.
+Files named
 `Dockerfile`, `Containerfile`, or their suffixed variants are checked for secret-like
 `ARG` and `ENV` declarations (MCP808) and hardcoded credential values (MCP808 high).
 Use BuildKit secret mounts for build-time secrets. Cargo projects are recognized through

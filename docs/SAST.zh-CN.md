@@ -12,7 +12,7 @@ mcprism vet ./path/to/server --format sarif --output mcprism.sarif
 
 ## 检查范围
 
-当前识别 JS/TS、Python、Go、Rust、Java、C#、Kotlin 和 Swift 中的一组常见 MCP 工具入口，并按语言检查适用的风险：命令/进程调用、agent 可控的网络目标（SSRF）、路径操作、动态代码或模块加载、不安全反序列化及硬编码凭据。也会检查 `Dockerfile`、`Containerfile` 及带后缀的变体中的敏感 `ARG`/`ENV` 声明，发现的凭据值会在报告中遮蔽。各语言的入口、API 和安全写法示例见英文详表 [SAST.md](SAST.md)。
+当前识别 JS/TS、Python、Go、Rust、Java、C#、Kotlin、Swift 和 Ruby 中的一组常见 MCP 工具入口，并按语言检查适用的风险：命令/进程调用、agent 可控的网络目标（SSRF）、路径操作、动态代码或模块加载、不安全反序列化及硬编码凭据。Ruby 仅覆盖继承 `MCP::Tool` 的类中常规 `call` 方法，并追踪方法内简单局部赋值；不会解析 Ruby 语法或跟踪 helper。也会检查 `Dockerfile`、`Containerfile` 及带后缀的变体中的敏感 `ARG`/`ENV` 声明，发现的凭据值会在报告中遮蔽。各语言的入口、API 和安全写法示例见英文详表 [SAST.md](SAST.md)。
 
 Python 检查也覆盖 `asyncio.create_subprocess_shell` 和
 `asyncio.create_subprocess_exec`：由工具参数控制的 shell 命令字符串会报为
