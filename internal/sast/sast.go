@@ -524,13 +524,14 @@ func isKnownSecretValue(v string) bool {
 	return false
 }
 
-// isOpaqueSecretCandidate rejects prose, URLs, and interpolated templates from
-// the entropy-only fallback. Known credential prefixes are checked separately
-// above and remain reportable even when they contain punctuation.
+// isOpaqueSecretCandidate rejects prose, URLs, regex signatures, and
+// interpolated templates from the entropy-only fallback. Known credential
+// prefixes are checked separately above and remain reportable even when they
+// contain punctuation.
 func isOpaqueSecretCandidate(v string) bool {
 	if strings.ContainsAny(v, " \t\r\n") || strings.Contains(v, "://") ||
 		strings.Contains(strings.ToLower(v), "arn:aws:secretsmanager:") ||
-		strings.ContainsAny(v, "`${}<>%") {
+		strings.ContainsAny(v, "`${}<>%") || strings.Contains(v, "(?") {
 		return false
 	}
 	lower := strings.ToLower(v)
