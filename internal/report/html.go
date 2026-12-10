@@ -145,6 +145,7 @@ main{max-width:none;padding:0}
 <div class="ov-line">%d servers · %d reachable · %d tools · %d resource templates</div>
 <div class="ov-line">%d findings · %d critical · %d high · %d medium · %d low</div>`,
 		s.Servers, s.Connected, s.Tools, s.ResourceTemplates, s.Findings, s.Critical, s.High, s.Medium, s.Low))
+	b.WriteString(`<div class="ov-line dim">Each server score starts at 100 and subtracts 25/12/5/2 per critical/high/medium/low finding. Critical caps at 50; high caps at 69. The overall score and grade show the worst server. This is a finding summary, not a safety probability.</div>`)
 	if s.CoverageWarnings > 0 {
 		b.WriteString(fmt.Sprintf(`<div class="ov-line">%d SAST coverage warnings</div>`, s.CoverageWarnings))
 	}
