@@ -171,6 +171,23 @@ sarif_coverage_messages() {
   fi
   jq -r '.runs[]?.invocations[]?.toolExecutionNotifications[]? | select(.level=="warning") | .message.text? // empty | @html' "$path" 2>/dev/null || true
 }
+sarif_summary_lines() {
+  local label="$1" path="$2"
+  if [[ -z "$path" || ! -f "$path" ]] || ! command -v jq >/dev/null 2>&1; then
+    return
+  fi
+  jq -r --arg label "$label" '
+    [.runs[]?.results[]?]
+    | sort_by(if .level == "error" then 0 elif .level == "warning" then 1 else 2 end)
+    | .[0:5][] as $result
+    | ($result.locations[0].physicalLocation // {}) as $location
+    | ($location.artifactLocation.uri // "") as $file
+    | ($location.region.startLine // 0) as $line
+    | "\($label) [\(($result.level // "warning") | ascii_upcase)] \($result.ruleId // "mcprism") \($file)\(if $line > 0 then ":\($line)" else "" end) \($result.message.text // "Finding detected")"
+    | gsub("[\r\n\t]+"; " ")
+    | @html
+  ' "$path" 2>/dev/null || true
+}
 sarif_annotations() {
   local path="$1"
   if [[ "$annotations" != true || -z "$path" || ! -f "$path" ]] || ! command -v jq >/dev/null 2>&1; then
@@ -198,6 +215,8 @@ config_coverage_warnings="$(sarif_coverage_count "$sarif_path")"
 source_coverage_warnings="$(sarif_coverage_count "$source_sarif_path")"
 config_coverage_messages="$(sarif_coverage_messages "$sarif_path")"
 source_coverage_messages="$(sarif_coverage_messages "$source_sarif_path")"
+config_summary_lines="$(sarif_summary_lines 'MCP config' "$sarif_path")"
+source_summary_lines="$(sarif_summary_lines 'Source code' "$source_sarif_path")"
 coverage_warning_messages="${config_coverage_messages}"
 if [[ -n "$source_coverage_messages" ]]; then
   if [[ -n "$coverage_warning_messages" ]]; then
@@ -232,6 +251,16 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       else
         echo '- Source code: Finding counts are unavailable; see the action logs and SARIF report.'
       fi
+    fi
+    if [[ -n "$config_summary_lines" || -n "$source_summary_lines" ]]; then
+      echo
+      echo '<details><summary>Top findings (up to 5 per report)</summary>'
+      echo
+      echo '<pre>'
+      [[ -z "$config_summary_lines" ]] || printf '%s\n' "$config_summary_lines"
+      [[ -z "$source_summary_lines" ]] || printf '%s\n' "$source_summary_lines"
+      echo '</pre>'
+      echo '</details>'
     fi
     if [[ -n "$coverage_warning_count" && "$coverage_warning_count" -gt 0 ]]; then
       echo "- **${coverage_warning_count} SAST coverage warning(s):** some source files or directories were skipped; review the SARIF invocation warnings."

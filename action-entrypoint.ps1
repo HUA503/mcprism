@@ -211,6 +211,43 @@ try {
         catch { return $null }
     }
 
+    function Get-SarifSummaryLines([string]$Path, [string]$Label) {
+        if ([string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            return
+        }
+        try {
+            $document = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+            $findings = @(
+                foreach ($run in $document.runs) {
+                    foreach ($finding in $run.results) { $finding }
+                }
+            )
+            $ordered = $findings | Sort-Object {
+                switch ([string]$_.level) {
+                    'error' { 0 }
+                    'warning' { 1 }
+                    default { 2 }
+                }
+            } | Select-Object -First 5
+            foreach ($finding in $ordered) {
+                $location = ''
+                $line = 0
+                if ($finding.locations.Count -gt 0) {
+                    $physical = $finding.locations[0].physicalLocation
+                    if ($physical.artifactLocation.uri) { $location = [string]$physical.artifactLocation.uri }
+                    if ($physical.region.startLine -gt 0) { $line = [int]$physical.region.startLine }
+                }
+                if ($line -gt 0) { $location += ":$line" }
+                $level = if ([string]::IsNullOrWhiteSpace([string]$finding.level)) { 'warning' } else { ([string]$finding.level).ToUpperInvariant() }
+                $rule = if ([string]::IsNullOrWhiteSpace([string]$finding.ruleId)) { 'mcprism' } else { [string]$finding.ruleId }
+                $message = if ([string]::IsNullOrWhiteSpace([string]$finding.message.text)) { 'Finding detected' } else { [string]$finding.message.text }
+                $text = "$Label [$level] $rule $location $message" -replace '[\r\n\t]+', ' '
+                [System.Net.WebUtility]::HtmlEncode($text)
+            }
+        }
+        catch { return }
+    }
+
     function ConvertTo-GitHubCommandData([string]$Value) {
         return $Value.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
     }
@@ -293,6 +330,19 @@ try {
             } else {
                 [void]$summary.AppendLine('- Source code: Finding counts are unavailable; see the action logs and SARIF report.')
             }
+        }
+        $summaryFindings = @(
+            (Get-SarifSummaryLines -Path $sarifPath -Label 'MCP config')
+            (Get-SarifSummaryLines -Path $sourceSarifPath -Label 'Source code')
+        ) | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }
+        if ($summaryFindings.Count -gt 0) {
+            [void]$summary.AppendLine()
+            [void]$summary.AppendLine('<details><summary>Top findings (up to 5 per report)</summary>')
+            [void]$summary.AppendLine()
+            [void]$summary.AppendLine('<pre>')
+            foreach ($finding in $summaryFindings) { [void]$summary.AppendLine([string]$finding) }
+            [void]$summary.AppendLine('</pre>')
+            [void]$summary.AppendLine('</details>')
         }
         if ($coverageWarningCount -gt 0) {
             [void]$summary.AppendLine("- **$coverageWarningCount SAST coverage warning(s):** some source files or directories were skipped; review the SARIF invocation warnings.")
