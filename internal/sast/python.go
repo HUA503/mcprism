@@ -1017,6 +1017,7 @@ func pyTaintedNamesWithHelpers(lines []srcLine, seeds []string, fileStaticMaps m
 	}
 	assign := regexp.MustCompile(`^\s*([A-Za-z_]\w*)(?:\s*:[^=]+)?\s*=\s*(.*)$`)
 	tupleAssign := regexp.MustCompile(`^\s*[\(\[]?\s*((?:\*?[A-Za-z_]\w*\s*,\s*)+\*?[A-Za-z_]\w*\s*,?)\s*[\)\]]?\s*=\s*(.*)$`)
+	mapText := joinLines(maskedPythonLines(lines))
 	helperAliases, _ := pythonLocalFunctionAliases(lines, seeds, functions)
 	for changed := true; changed; {
 		changed = false
@@ -1053,9 +1054,13 @@ func pyTaintedNamesWithHelpers(lines []srcLine, seeds []string, fileStaticMaps m
 						set[target] = true
 						changed = true
 					}
-					if base := pyDynamicMapBase(target); base != "" && !set[base] {
-						set[base] = true
-						changed = true
+					if base := pyDynamicMapBase(target); base != "" {
+						for alias := range pyMapAliasNames(mapText, base) {
+							if !set[alias] {
+								set[alias] = true
+								changed = true
+							}
+						}
 					}
 				}
 			}
@@ -1241,6 +1246,16 @@ func pyStaticMapModified(text, name string, declarationStart int) bool {
 	}
 	// An alias alone does not make a fixed allow-list dynamic. Invalidate it
 	// only when a name that aliases the map is itself mutated.
+	aliases := pyMapAliasNames(text, name)
+	for alias := range aliases {
+		if alias != name && pyMapMutation(text, alias) {
+			return true
+		}
+	}
+	return false
+}
+
+func pyMapAliasNames(text, name string) map[string]bool {
 	aliases := map[string]bool{name: true}
 	aliasAssignment := regexp.MustCompile(`(?m)^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*$`)
 	assignments := aliasAssignment.FindAllStringSubmatch(text, -1)
@@ -1254,12 +1269,7 @@ func pyStaticMapModified(text, name string, declarationStart int) bool {
 			}
 		}
 	}
-	for alias := range aliases {
-		if alias != name && pyMapMutation(text, alias) {
-			return true
-		}
-	}
-	return false
+	return aliases
 }
 
 func pyMapMutation(text, name string) bool {

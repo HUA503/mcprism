@@ -285,8 +285,8 @@ where implemented.
 
 JavaScript/TypeScript, Python and Go preserve taint through simple statically
 named fields assigned from controlled input. Python also follows literal
-dictionary keys, and Go follows literal string map keys. Python and
-JavaScript/TypeScript track simple computed-key writes; when the key is
+dictionary keys, and Go follows literal string map keys. Python,
+JavaScript/TypeScript and Go track simple computed-key writes; when the key is
 dynamic, the containing map or object is conservatively tainted. Nested
 container mutation and values returned from a function are not modeled.
 

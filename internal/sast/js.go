@@ -1545,6 +1545,7 @@ func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[s
 	}
 	assign := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=;\n]+)?\s*=\s*([^=;\n][^;\n]*)|\b([A-Za-z_$][\w$]*)\s*=\s*([^=;\n][^;\n]*)`)
 	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\]))\s*=\s*([^=].*)$`)
+	mapText := maskJSCode(joinLines(lines))
 	helperAliases := jsLocalFunctionAliases(lines, seeds, functions)
 	for changed := true; changed; {
 		changed = false
@@ -1573,9 +1574,13 @@ func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[s
 						set[target] = true
 						changed = true
 					}
-					if base := jsDynamicMapBase(target); base != "" && !set[base] {
-						set[base] = true
-						changed = true
+					if base := jsDynamicMapBase(target); base != "" {
+						for alias := range jsMapAliasNames(mapText, base) {
+							if !set[alias] {
+								set[alias] = true
+								changed = true
+							}
+						}
 					}
 				}
 			}
@@ -1611,6 +1616,16 @@ func jsStaticMapModified(text, name string, declarationStart, literalEnd int) bo
 	if jsMapMutation(text, name) {
 		return true
 	}
+	aliases := jsMapAliasNames(text, name)
+	for alias := range aliases {
+		if alias != name && jsMapMutation(text, alias) {
+			return true
+		}
+	}
+	return false
+}
+
+func jsMapAliasNames(text, name string) map[string]bool {
 	aliases := map[string]bool{name: true}
 	aliasAssignment := regexp.MustCompile(`(?m)^\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_$][\w$]*)\s*;?\s*$`)
 	assignments := aliasAssignment.FindAllStringSubmatch(text, -1)
@@ -1624,12 +1639,7 @@ func jsStaticMapModified(text, name string, declarationStart, literalEnd int) bo
 			}
 		}
 	}
-	for alias := range aliases {
-		if alias != name && jsMapMutation(text, alias) {
-			return true
-		}
-	}
-	return false
+	return aliases
 }
 
 func jsMapMutation(text, name string) bool {

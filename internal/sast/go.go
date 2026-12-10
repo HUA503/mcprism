@@ -1596,7 +1596,8 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 
 func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[string]handlerBlock, functionParams ...[]string) map[string]bool {
 	set := goControllableVars(ls)
-	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[\s*["'][A-Za-z_]\w*["']\s*]))\s*(?::=|=)\s*([^=].*)$`)
+	mapText := maskGoComments(joinLines(ls))
+	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[[^\n]+\]))\s*(?::=|=)\s*([^=].*)$`)
 	for _, name := range seeds {
 		if isGoIdent(name) {
 			set[name] = true
@@ -1651,9 +1652,23 @@ func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[strin
 			}
 			if m := fieldAssign.FindStringSubmatch(t); m != nil {
 				target := normalizeTaintTarget(m[1])
-				if !set[target] && goExprControllable(m[2], set, staticMaps) {
-					set[target] = true
-					changed = true
+				if goExprControllable(m[2], set, staticMaps) {
+					if !set[target] {
+						set[target] = true
+						changed = true
+					}
+					if base := goDynamicMapBase(target); base != "" {
+						if !set[base] {
+							set[base] = true
+							changed = true
+						}
+						for alias := range goMapAliasNames(mapText, base) {
+							if !set[alias] {
+								set[alias] = true
+								changed = true
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1899,13 +1914,9 @@ func goStaticMapNames(ls []srcLine, tainted map[string]bool) map[string]bool {
 		if dependsOnInput {
 			continue
 		}
-		quoted := regexp.QuoteMeta(name)
-		mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*=`)
-		mapDelete := regexp.MustCompile(`\bdelete\s*\(\s*` + quoted + `\s*,`)
-		mapReassign := regexp.MustCompile(`\b` + quoted + `\s*=`)
-		mapAlias := regexp.MustCompile(`(?m)^\s*[A-Za-z_]\w*\s*(?::=|=)\s*` + quoted + `\s*$`)
 		declarationStart := match[0]
-		mutated := hasNonEqualityAssignment(text, mapWrite) || mapDelete.MatchString(text) || mapAlias.MatchString(text)
+		mutated := goMapMutation(text, name)
+		mapReassign := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\s*=`)
 		for _, assignment := range mapReassign.FindAllStringIndex(text, -1) {
 			if assignment[1] < len(text) && text[assignment[1]] == '=' {
 				continue
@@ -1915,11 +1926,43 @@ func goStaticMapNames(ls []srcLine, tainted map[string]bool) map[string]bool {
 				break
 			}
 		}
+		aliases := goMapAliasNames(text, name)
+		for alias := range aliases {
+			if alias != name && goMapMutation(text, alias) {
+				mutated = true
+				break
+			}
+		}
 		if !mutated {
 			static[name] = true
 		}
 	}
 	return static
+}
+
+func goMapAliasNames(text, name string) map[string]bool {
+	aliases := map[string]bool{name: true}
+	aliasAssignment := regexp.MustCompile(`(?m)^\s*(?:var\s+)?([A-Za-z_]\w*)\s*(?::=|=)\s*([A-Za-z_]\w*)\s*$`)
+	assignments := aliasAssignment.FindAllStringSubmatch(text, -1)
+	for changed := true; changed; {
+		changed = false
+		for _, assignment := range assignments {
+			alias, target := assignment[1], assignment[2]
+			if aliases[target] && !aliases[alias] {
+				aliases[alias] = true
+				changed = true
+			}
+		}
+	}
+	return aliases
+}
+
+func goMapMutation(text, name string) bool {
+	quoted := regexp.QuoteMeta(name)
+	mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*=`)
+	mapDelete := regexp.MustCompile(`\bdelete\s*\(\s*` + quoted + `\s*,`)
+	clearMap := regexp.MustCompile(`\bclear\s*\(\s*` + quoted + `\s*\)`)
+	return hasNonEqualityAssignment(text, mapWrite) || mapDelete.MatchString(text) || clearMap.MatchString(text)
 }
 
 // hasNonEqualityAssignment reports whether re matches an assignment operator
@@ -1937,6 +1980,18 @@ func hasNonEqualityAssignment(text string, re *regexp.Regexp) bool {
 func goStaticMapLookup(expr string, staticMaps map[string]bool) bool {
 	match := goMapLookupRe.FindStringSubmatch(expr)
 	return match != nil && staticMaps[match[1]]
+}
+
+func goDynamicMapBase(target string) string {
+	m := regexp.MustCompile(`^([A-Za-z_]\w*)\s*\[\s*(.+?)\s*\]$`).FindStringSubmatch(target)
+	if m == nil {
+		return ""
+	}
+	key := strings.TrimSpace(m[2])
+	if len(key) >= 2 && (key[0] == '\'' || key[0] == '"') && key[len(key)-1] == key[0] {
+		return ""
+	}
+	return m[1]
 }
 
 func goExprControllable(expr string, ctrl map[string]bool, staticMapSets ...map[string]bool) bool {
