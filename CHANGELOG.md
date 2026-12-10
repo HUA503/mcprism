@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.80] - 2026-12-10
+
+### Added
+
+- Audit MCPB platform-specific launch overrides and report when bundled source
+  is hidden in excluded dependency/build directories or packaged as executable
+  and compiled files outside source analysis.
+- Let the Linux, macOS and Windows installers use a custom directory through
+  `MC_PRISM_INSTALL_DIR`.
+
 ## [0.43.79] - 2026-12-10
 
 ### Added
