@@ -78,10 +78,20 @@ type Input struct {
 	ContentScanned    bool                        `json:"contentScanned,omitempty"`
 	ContentTextCount  int                         `json:"contentTextCount"`
 	ContentText       []ContentText               `json:"-"`
+	ConfigValues      []StaticConfigValue         `json:"-"`
 	ConnectErr        error                       `json:"-"`
 	// EnumErr records incomplete capability listing or requested content reads.
 	// Empty results do not prove safety when enumeration did not finish.
 	EnumErr []string `json:"-"`
+}
+
+// StaticConfigValue is an additional literal configuration value declared by
+// a package manifest rather than the MCP launch block itself.
+type StaticConfigValue struct {
+	Location string
+	Key      string
+	Value    string
+	Channel  string
 }
 
 // ContentText is text retrieved from a prompt or resource. Raw content is kept

@@ -80,7 +80,7 @@ mcprism vet server.py            # vérifier un fichier
 ```
 
 `vet` est statique par défaut et n'exécute pas la cible. Ajoutez `--probe` pour la lancer et énumérer ses outils, ressources et invites. Une arborescence ou un fichier source passe par le moteur SAST ci-dessous, sans réseau.
-Les bundles MCPB (`.mcpb`, ou `.dxt` pour l'ancien format) sont analysés statiquement : mcprism lit la configuration du manifeste, les outils et prompts déclarés (y compris leur texte), ainsi que les fichiers source pris en charge sans exécuter le contenu du bundle. Les capacités générées dynamiquement nécessitent un examen distinct du serveur en cours d'exécution.
+Les bundles MCPB (`.mcpb`, ou `.dxt` pour l'ancien format) sont analysés statiquement : mcprism lit la configuration du manifeste, les valeurs par défaut en clair de la configuration utilisateur, les outils et prompts déclarés (y compris leur texte), ainsi que les fichiers source pris en charge sans exécuter le contenu du bundle. Les capacités générées dynamiquement nécessitent un examen distinct du serveur en cours d'exécution.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">

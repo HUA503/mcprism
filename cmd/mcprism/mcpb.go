@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/HUA503/mcprism/internal/config"
@@ -130,6 +131,9 @@ func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string
 			Arguments   []string `json:"arguments,omitempty"`
 			Text        string   `json:"text"`
 		} `json:"prompts"`
+		UserConfig map[string]struct {
+			Default json.RawMessage `json:"default"`
+		} `json:"user_config"`
 		Server struct {
 			MCPConfig json.RawMessage `json:"mcp_config"`
 		} `json:"server"`
@@ -162,6 +166,27 @@ func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string
 	server.Source = "vet (MCPB bundle: " + filepath.Base(filename) + ")"
 	caps := staticCapabilities{
 		Tools: manifest.Tools,
+	}
+	configKeys := make([]string, 0, len(manifest.UserConfig))
+	for key := range manifest.UserConfig {
+		configKeys = append(configKeys, key)
+	}
+	sort.Strings(configKeys)
+	for _, key := range configKeys {
+		rawDefault := manifest.UserConfig[key].Default
+		if len(rawDefault) == 0 {
+			continue
+		}
+		var value string
+		if err := json.Unmarshal(rawDefault, &value); err != nil || value == "" {
+			continue
+		}
+		caps.ConfigValues = append(caps.ConfigValues, rules.StaticConfigValue{
+			Location: "user_config." + key + ".default",
+			Key:      key,
+			Value:    value,
+			Channel:  "MCPB user configuration default",
+		})
 	}
 	for _, prompt := range manifest.Prompts {
 		arguments := make([]protocol.PromptArgument, 0, len(prompt.Arguments))

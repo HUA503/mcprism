@@ -40,6 +40,9 @@ func staticConfigRules(in Input) []Finding {
 	for k, v := range s.Headers {
 		f = append(f, configCredentialFindings(s.Name, "header."+k, k, v, "request header")...)
 	}
+	for _, value := range in.ConfigValues {
+		f = append(f, configCredentialFindings(s.Name, value.Location, value.Key, value.Value, value.Channel)...)
+	}
 
 	// 2. 明文 HTTP
 	if strings.HasPrefix(s.URL, "http://") {

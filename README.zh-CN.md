@@ -136,7 +136,7 @@ mcprism vet server.py            # 审查单个文件
 `vet` 默认只做静态分析，不会运行目标。加 `--probe` 才会启动它并枚举 tools、resources 和 prompts。源码目录或文件会走下面的源码分析引擎，不需要联网。`--repo` 会下载公开 GitHub 仓库的源码归档进行静态检查，不会运行下载的代码；省略 `--ref` 时使用仓库默认分支。
 
 `vet server.mcpb`（也支持旧版 `.dxt` 扩展包）会检查包内的
-`manifest.json` server 配置、声明的 tools/prompts（包括 prompt 正文）和支持的源码文件。
+`manifest.json` server 配置、用户配置中的明文默认值、声明的 tools/prompts（包括 prompt 正文）和支持的源码文件。
 工具会把 ZIP 限量解压到临时目录，限制归档大小和路径，并在静态扫描后删除临时文件；
 不会运行包内代码。对扩展包不能使用 `--probe` 或 `--read-content`。动态生成的能力
 仍需单独审查实际运行的 server。
