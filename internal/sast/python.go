@@ -1156,9 +1156,9 @@ func pyTaintedNamesWithHelpers(lines []srcLine, seeds []string, fileStaticMaps m
 	return out
 }
 
-// pySimpleReturnedParams finds the parameters that reach one simple explicit
-// return statement. Nested definitions, lambdas, multiline expressions and
-// multiple returns are left for the conservative fallback.
+// pySimpleReturnedParams finds the parameters that reach simple explicit
+// return expressions. Nested definitions, lambdas, bare returns and multiline
+// expressions are left for the conservative fallback.
 func pySimpleReturnedParams(helper handlerBlock, staticMaps map[string]bool) (map[string]bool, bool) {
 	var returns []string
 	insideNested := false
@@ -1190,14 +1190,19 @@ func pySimpleReturnedParams(helper handlerBlock, staticMaps map[string]bool) (ma
 			return nil, false
 		}
 	}
-	if len(returns) != 1 || returns[0] == "" || strings.HasSuffix(returns[0], "\\") {
+	if len(returns) == 0 {
 		return nil, false
 	}
-	// Reject unbalanced delimiters; the return expression likely continues on
+	// Reject unbalanced delimiters; any return expression likely continues on
 	// another line and cannot be summarized by this bounded parser.
-	for _, pair := range [][2]byte{{'(', ')'}, {'[', ']'}, {'{', '}'}} {
-		if strings.Count(returns[0], string(pair[0])) != strings.Count(returns[0], string(pair[1])) {
+	for _, expr := range returns {
+		if expr == "" || strings.HasSuffix(expr, "\\") {
 			return nil, false
+		}
+		for _, pair := range [][2]byte{{'(', ')'}, {'[', ']'}, {'{', '}'}} {
+			if strings.Count(expr, string(pair[0])) != strings.Count(expr, string(pair[1])) {
+				return nil, false
+			}
 		}
 	}
 	result := map[string]bool{}
@@ -1206,16 +1211,19 @@ func pySimpleReturnedParams(helper handlerBlock, staticMaps map[string]bool) (ma
 			continue
 		}
 		tainted := pyTaintedNames(helper.lines, []string{param}, staticMaps)
-		if !pyStaticMapLookup(returns[0], staticMaps) && pyControllable(returns[0], tainted) {
-			result[param] = true
+		for _, expr := range returns {
+			if !pyStaticMapLookup(expr, staticMaps) && pyControllable(expr, tainted) {
+				result[param] = true
+				break
+			}
 		}
 	}
 	return result, true
 }
 
 // pyHelperCallReturnTaint handles only a direct helper call assigned as a
-// whole expression. Understood one-return helpers propagate only parameters
-// that affect the return; other forms use the normal conservative rule.
+// whole expression. Understood helpers propagate only parameters that affect
+// at least one explicit return; other forms use the normal conservative rule.
 func pyHelperCallReturnTaint(expr string, tainted []string, staticMaps map[string]bool, aliases, functions map[string]handlerBlock, staticMapsByPath map[string]map[string]bool) (bool, bool) {
 	trimmed := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(expr), "await "))
 	calls := pyCallRe.FindAllStringSubmatchIndex(trimmed, -1)

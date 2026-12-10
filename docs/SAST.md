@@ -361,16 +361,17 @@ result is not proof that metadata is safe.
 Conversely, matching generic phrases in benign documentation can produce false
 positives.
 
-Python follows a directly assigned helper call when the helper has one simple
-explicit return expression, and propagates only arguments that flow into that
-return. Go applies the same bounded rule to helpers whose body ends in one
+Python follows a directly assigned helper call when every explicit return
+expression is simple and understood, and propagates only arguments that flow
+into at least one return. Bare returns and unsupported expressions use the
+conservative fallback. Go applies the same bounded rule to helpers whose body ends in one
 top-level return preceded only by local declarations and assignments to simple
 identifiers; it tracks reassigned local values in source order and each result
 position independently when a helper returns multiple values. A helper that returns an
 input-independent static allow-list value does not taint its caller's
-assignment. Multiple return statements, other control flow, nested definitions,
-multiline return expressions and unsupported call shapes fall back to the
-conservative expression-level rule.
+assignment. Bare returns, nested definitions, multiline return expressions
+and unsupported call shapes fall back to the conservative expression-level
+rule.
 Review findings in context; the analyzer may over-report such flows as well as
 miss flows hidden by dynamic dispatch or unsupported syntax. Simple tuple/list
 unpacking assignments propagate taint to each named Python target, including a starred

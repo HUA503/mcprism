@@ -846,10 +846,11 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   source-size limits.
   JS/TS, Python and Go also track taint through simple statically named fields;
   Python and Go support literal dictionary/map keys.
-  Python tracks direct helper-call assignments when a helper has one simple
-  return expression, so static allow-list results do not inherit taint from the
-  lookup key. Multiple returns or unsupported call shapes use a conservative
-  fallback. Go checks direct helper-call assignments when the helper body is
+  Python tracks direct helper-call assignments when every explicit return
+  expression is simple and understood, so taint follows values that reach any
+  return while static allow-list results do not inherit taint from lookup keys.
+  Bare returns or unsupported call shapes use a conservative fallback. Go
+  checks direct helper-call assignments when the helper body is
   one simple return statement; multi-result calls track taint by result
   position, while complex helpers retain conservative tracking. Simple
   tuple/list unpacking assignments, including Python
