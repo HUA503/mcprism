@@ -89,8 +89,9 @@ mcprism demo
 ```
 
 ```powershell
-# Windows PowerShell
-irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+# Windows PowerShell (open a new terminal after installation)
+winget install --id HUA503.mcprism --exact
+# In the new terminal:
 mcprism demo
 ```
 

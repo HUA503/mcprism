@@ -57,8 +57,9 @@ mcprism demo
 ```
 
 ```powershell
-# Windows PowerShell
-irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+# Windows PowerShell（安装后请新开一个终端）
+winget install --id HUA503.mcprism --exact
+# 在新终端中运行：
 mcprism demo
 ```
 
