@@ -117,4 +117,7 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://hua503.github.io/mcprism/ja/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hua503.github.io/mcprism/" />
   </url>
+  <url>
+    <loc>https://hua503.github.io/mcprism/sample-report.html</loc>
+  </url>
 </urlset>
