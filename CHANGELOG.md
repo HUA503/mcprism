@@ -6,15 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.82] - 2026-12-11
+
 ### Added
 
+- Extend source analysis with Ruby and PHP MCP tool handlers, and include
+  vulnerable source examples for all ten supported languages in `demo --source`.
+- Check Dockerfile and Containerfile variants for secret-like build arguments
+  and environment variables, unpinned base images, and explicit root users in
+  final stages. Secret values are redacted from findings.
 - Detect prompt-injection directives that explicitly elevate untrusted tool or
   retrieved content above system/developer instructions, including Chinese and
   mixed Chinese-English phrasing.
-- Scan Dockerfile and Containerfile variants for secret-like `ARG` and `ENV`
-  declarations, with credential values redacted from findings.
-- Flag container base image references that are not pinned by an immutable digest.
-- Report when a container's final stage explicitly runs as root.
+
+### Changed
+
+- Improve bounded variable tracking for mutable maps and aliases in JavaScript,
+  TypeScript, Python and Go source analysis.
+- Show the highest-priority findings and clearer report counts in GitHub Action
+  summaries; wrap long terminal findings and remediation advice.
+- Add a Brazilian Portuguese getting-started guide and localized project site.
 
 ## [0.43.81] - 2026-12-10
 
