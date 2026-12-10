@@ -374,7 +374,7 @@ func scanPHPHandlerGraph(path string, fileLines []srcLine, initial phpHandler, h
 		for _, match := range phpFunctionCallRe.FindAllStringSubmatchIndex(syntax, -1) {
 			if match[0] > 0 {
 				prev := syntax[match[0]-1]
-				if prev == '>' || prev == ':' || prev == '\\' {
+				if prev == '$' || prev == '>' || prev == ':' || prev == '\\' {
 					continue
 				}
 			}
