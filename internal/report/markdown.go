@@ -106,7 +106,7 @@ func RenderMarkdown(r *Report) string {
 	for _, res := range r.Results {
 		srv := res.Server
 		b.WriteString(fmt.Sprintf("## %s  `grade %s`\n\n", mdText(srv.Name), mdText(res.Grade)))
-		b.WriteString(fmt.Sprintf("- **Target:** %s\n", mdCode(srv.Target())))
+		b.WriteString(fmt.Sprintf("- **Target:** %s\n", mdCode(safeTarget(res))))
 		if srv.Source != "" {
 			b.WriteString(fmt.Sprintf("- **Source:** %s (%s)\n", mdCode(srv.Source), mdText(srv.Client)))
 		}

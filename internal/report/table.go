@@ -36,7 +36,7 @@ func RenderTable(r *Report) string {
 			lipgloss.NewStyle().Foreground(ui.Text).Bold(true).Render(ui.SafeText(s.Name)), conn)
 		b.WriteString(header + "\n")
 
-		meta := ui.TruncWords(ui.SafeText(s.Target()), width-8)
+		meta := ui.TruncWords(ui.SafeText(safeTarget(res)), width-8)
 		b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Subtle).Render(meta) + "\n")
 		if s.Source != "" {
 			b.WriteString("  " + lipgloss.NewStyle().Foreground(ui.Subtle).Render(ui.SafeText(s.Client+" "+ui.Sym("middot")+" "+s.Source)) + "\n")

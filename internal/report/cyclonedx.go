@@ -79,7 +79,7 @@ func RenderCycloneDX(r *Report) ([]byte, error) {
 	for serverIndex, res := range r.Results {
 		ref := componentRef(res.Server.Name, serverIndex)
 		bom.Components = append(bom.Components, cdxComponent{
-			Type: "application", BOMRef: ref, Name: res.Server.Name, Description: res.Server.Target(),
+			Type: "application", BOMRef: ref, Name: res.Server.Name, Description: safeTarget(res),
 		})
 		for _, fnd := range res.Findings {
 			seq++

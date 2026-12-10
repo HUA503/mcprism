@@ -211,7 +211,7 @@ main{max-width:none;padding:0}
 		}
 		b.WriteString(fmt.Sprintf(`<div class="server-head"><span class="grade" style="color:%s">%s</span>
 <div><div class="sname">%s</div>%s</div></div>`, gradeHex(res.Grade), res.Grade, esc(srv.Name), conn))
-		b.WriteString(fmt.Sprintf(`<div class="meta"><span class="dim">target</span> %s</div>`, esc(srv.Target())))
+		b.WriteString(fmt.Sprintf(`<div class="meta"><span class="dim">target</span> %s</div>`, esc(safeTarget(res))))
 		if srv.Source != "" {
 			b.WriteString(fmt.Sprintf(`<div class="meta"><span class="dim">source</span> %s (%s)</div>`, esc(srv.Source), esc(srv.Client)))
 		}

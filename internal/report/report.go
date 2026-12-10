@@ -4,6 +4,22 @@ package report
 
 import "github.com/HUA503/mcprism/internal/rules"
 
+// safeTarget returns the pre-redacted target stored by the rules engine. The
+// fallback keeps direct Report callers safe even when they build a Result by
+// hand instead of using rules.Analyze.
+func safeTarget(res *rules.Result) string {
+	if res == nil {
+		return ""
+	}
+	if res.Target != "" {
+		return res.Target
+	}
+	if res.Server == nil {
+		return ""
+	}
+	return rules.RedactSecrets(res.Server.Target())
+}
+
 // Report 聚合一次扫描的全部结果与元信息。
 type Report struct {
 	Tool         string            `json:"tool"`

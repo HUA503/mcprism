@@ -220,6 +220,7 @@ func inspectCmd() *cobra.Command {
 			if in.ConnectErr != nil {
 				return errors.New(rules.RedactSecrets(in.ConnectErr.Error()))
 			}
+			srv := in.Server
 			var findings []rules.Finding
 			if readContent {
 				for _, finding := range rules.Analyze(in).Findings {
@@ -230,10 +231,26 @@ func inspectCmd() *cobra.Command {
 			}
 			if format == "json" {
 				output := struct {
-					rules.Input
-					Findings              []rules.Finding `json:"findings,omitempty"`
-					ContentReviewComplete *bool           `json:"contentReviewComplete,omitempty"`
-				}{Input: in, Findings: findings}
+					Server                inspectJSONServer           `json:"server"`
+					Init                  *protocol.InitializeResult  `json:"init,omitempty"`
+					Tools                 []protocol.Tool             `json:"tools"`
+					Resources             []protocol.Resource         `json:"resources"`
+					ResourceTemplates     []protocol.ResourceTemplate `json:"resourceTemplates"`
+					Prompts               []protocol.Prompt           `json:"prompts"`
+					ContentScanned        bool                        `json:"contentScanned,omitempty"`
+					ContentTextCount      int                         `json:"contentTextCount"`
+					Findings              []rules.Finding             `json:"findings,omitempty"`
+					ContentReviewComplete *bool                       `json:"contentReviewComplete,omitempty"`
+				}{
+					Server: inspectJSONServer{
+						Name: srv.Name, Transport: srv.Transport, Target: rules.RedactSecrets(srv.Target()),
+						Source: srv.Source, Client: srv.Client, Scope: srv.Scope,
+					},
+					Init: in.Init, Tools: in.Tools, Resources: in.Resources,
+					ResourceTemplates: in.ResourceTemplates, Prompts: in.Prompts,
+					ContentScanned: in.ContentScanned, ContentTextCount: in.ContentTextCount,
+					Findings: findings,
+				}
 				if readContent {
 					complete := len(in.EnumErr) == 0
 					output.ContentReviewComplete = &complete
@@ -250,6 +267,18 @@ func inspectCmd() *cobra.Command {
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "connection timeout")
 	cmd.Flags().BoolVar(&readContent, "read-content", false, "read bounded text from listed resources and prompts for injection checks")
 	return cmd
+}
+
+// inspectJSONServer intentionally exposes only display metadata. The full MCP
+// config can contain credentials in env vars, headers, arguments, and URLs;
+// JSON inspection should never serialize those raw fields.
+type inspectJSONServer struct {
+	Name      string           `json:"name"`
+	Transport config.Transport `json:"transport"`
+	Target    string           `json:"target,omitempty"`
+	Source    string           `json:"source,omitempty"`
+	Client    string           `json:"client,omitempty"`
+	Scope     string           `json:"scope,omitempty"`
 }
 
 func printInspection(in rules.Input, findings []rules.Finding) {
