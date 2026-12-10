@@ -10,7 +10,21 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift, C#, Ruby and PHP, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.81](https://github.com/HUA503/mcprism/releases/tag/v0.43.81) adds MCP Apps coverage: bounded review of tool-linked UI resources, plus informational findings for browser permissions and CSP network origins. Inventory v3 fingerprints `_meta` without storing raw metadata. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.82](https://github.com/HUA503/mcprism/releases/tag/v0.43.82) adds Ruby and PHP MCP handler analysis and expands `mcprism demo --source` with offline vulnerable examples in all ten supported languages. Dockerfile and Containerfile checks also flag secret-like build arguments/environment values, unpinned base images, and explicit root users, while redacting secret values.
+
+## v0.43.82 release post
+
+**English**
+
+I released mcprism v0.43.82. The offline `mcprism demo --source` now walks through vulnerable MCP tool handlers across ten languages, including Ruby and PHP. Source review also checks Dockerfiles for likely secrets, unpinned base images, and explicit root users. The demo scans fixed examples without reading your client configs or starting a server; secret values are redacted in findings.
+
+Try it with `mcprism demo --source`, or install the binary from [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.82).
+
+**简体中文**
+
+我发布了 mcprism v0.43.82。离线命令 `mcprism demo --source` 现在会展示十种语言的 MCP 工具处理函数漏洞样例，包括 Ruby 和 PHP。源码检查也会审查 Dockerfile 中疑似密钥、未固定 digest 的基础镜像和显式 root 用户。Demo 只扫描内置样例，不读取客户端配置，也不会启动 server；报告会遮蔽密钥值。
+
+运行 `mcprism demo --source` 体验，或从 [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.82) 下载二进制。
 
 ## v0.43.81 release post
 
@@ -241,9 +255,9 @@ explicit live probing, it lists tool and resource metadata without calling
 tools. Local scans run offline and don't upload configs or reports; Registry
 lookups fetch public metadata, and live probing is opt-in.
 
-The latest release also surfaces MCP App UI links, declared browser permissions
-and CSP network origins. With `--read-content`, it reads bounded linked UI text
-without rendering HTML or calling tools.
+The latest release adds Ruby and PHP to source review and includes an offline
+vulnerable-source demo in all ten supported languages. It also checks Docker
+build files for likely secrets, unpinned base images and explicit root users.
 
 Try the built-in, offline demo (the installer verifies the release checksum):
 
@@ -424,7 +438,7 @@ https://github.com/HUA503/mcprism
 | V2EX |  |  |  |
 | [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3; [v0.43.81 announcement](https://github.com/HUA503/mcprism/discussions/274) posted Dec 10 | The bilingual getting-started thread [#263](https://github.com/HUA503/mcprism/discussions/263) leads with native installs and an offline demo, and explains incomplete discovery. The follow-up shows how to filter auto-discovery to one client. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 remains `latest`; publishing v0.43.81 was attempted twice on Dec 10 and failed with registry 404 during `npm publish` | Optional launcher. Ordinary releases do not publish npm. The workflow now uses npm CLI 11.21.3; before retrying, the owner must verify or recreate the npm Trusted Publisher for `HUA503/mcprism` / `release.yml` and allow direct `npm publish`. The old package rejects valid `--fail-on` values until a newer version is published. | Distribution |
-| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026; [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) for v0.43.75 merged Dec 4; [v0.43.81 PR #502479](https://github.com/microsoft/winget-pkgs/pull/502479) merged Dec 10 | WinGet 1.30 on Windows now resolves v0.43.81 with the GitHub Release x64 ZIP; the upstream manifest also contains ARM64 and en-US/zh-CN entries. `winget show` confirms catalog discovery, not a completed installation. Future updates still depend on community review. | Distribution |
+| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026; [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) for v0.43.75 merged Dec 4; [v0.43.81 PR #502479](https://github.com/microsoft/winget-pkgs/pull/502479) merged Dec 10; [v0.43.82 manifests prepared](https://github.com/HUA503/winget-pkgs/commit/8e0456b9862b0769f19fa6a94e6aeb7c2979568e) Dec 11 | Upstream still catalogs v0.43.81. The v0.43.82 x64/ARM64 and en-US/zh-CN manifests are ready on the fork, but creating the upstream PR was denied by the connected GitHub integration (403); do not report this update as submitted. | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
 | [Project website](https://hua503.github.io/mcprism/) | Live Dec 3, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions; release workflow now triggers a deployment after updating version pins. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
