@@ -10,7 +10,23 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift, C#, Ruby and PHP, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.82](https://github.com/HUA503/mcprism/releases/tag/v0.43.82) adds Ruby and PHP MCP handler analysis and expands `mcprism demo --source` with offline vulnerable examples in all ten supported languages. Dockerfile and Containerfile checks also flag secret-like build arguments/environment values, unpinned base images, and explicit root users, while redacting secret values.
+**Latest improvement:** [v0.43.83](https://github.com/HUA503/mcprism/releases/tag/v0.43.83) fixes Dockerfile parsing for legacy `ENV NAME value` declarations when the value itself contains `=`. Secret-like variable names are still checked instead of being mistaken for assignments inside the value.
+
+## v0.43.83 release post
+
+**English**
+
+I released mcprism v0.43.83 with a Dockerfile scanning fix. Docker's legacy `ENV NAME value` form can contain `=` in the value; mcprism now keeps that as one declaration and still checks secret-like variable names. This avoids missing credentials because part of a value looked like a second assignment.
+
+Try it on a server checkout with `mcprism vet ./path/to/server`, or install the release from [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.83).
+
+**简体中文**
+
+mcprism v0.43.83 修复了 Dockerfile 扫描：旧式 `ENV NAME value` 中，即使 value 含有 `=`，也会按一个变量声明解析，并继续检查敏感变量名，避免把值里的片段误认为新的赋值而漏报密钥。
+
+可运行 `mcprism vet ./path/to/server` 静态检查源码目录，或从 [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.83) 安装。
+
+## v0.43.82 release post
 
 ## v0.43.82 release post
 
@@ -438,7 +454,7 @@ https://github.com/HUA503/mcprism
 | V2EX |  |  |  |
 | [GitHub Discussions](https://github.com/HUA503/mcprism/discussions) | Enabled Dec 2, 2026; start-here thread refreshed Dec 3; [v0.43.81 announcement](https://github.com/HUA503/mcprism/discussions/274) posted Dec 10 | The bilingual getting-started thread [#263](https://github.com/HUA503/mcprism/discussions/263) leads with native installs and an offline demo, and explains incomplete discovery. The follow-up shows how to filter auto-discovery to one client. | Community |
 | [npm](https://www.npmjs.com/package/mcprism) | v0.43.62 remains `latest`; publishing v0.43.81 was attempted twice on Dec 10 and failed with registry 404 during `npm publish` | Optional launcher. Ordinary releases do not publish npm. The workflow now uses npm CLI 11.21.3; before retrying, the owner must verify or recreate the npm Trusted Publisher for `HUA503/mcprism` / `release.yml` and allow direct `npm publish`. The old package rejects valid `--fail-on` values until a newer version is published. | Distribution |
-| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026; [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) for v0.43.75 merged Dec 4; [v0.43.81 PR #502479](https://github.com/microsoft/winget-pkgs/pull/502479) merged Dec 10; [v0.43.82 manifests prepared](https://github.com/HUA503/winget-pkgs/commit/8e0456b9862b0769f19fa6a94e6aeb7c2979568e) Dec 11 | Upstream still catalogs v0.43.81. The v0.43.82 x64/ARM64 and en-US/zh-CN manifests are ready on the fork, but creating the upstream PR was denied by the connected GitHub integration (403); do not report this update as submitted. | Distribution |
+| WinGet | [PR #494059](https://github.com/microsoft/winget-pkgs/pull/494059) merged Dec 3, 2026; [update PR #496768](https://github.com/microsoft/winget-pkgs/pull/496768) for v0.43.75 merged Dec 4; [v0.43.81 PR #502479](https://github.com/microsoft/winget-pkgs/pull/502479) merged Dec 10; v0.43.83 manifests refreshed in this repo Dec 11 | Upstream still catalogs v0.43.81. The release workflow refreshed x64/ARM64 and en-US/zh-CN manifests to v0.43.83, but no upstream PR has been opened; the connected GitHub integration denied PR creation (403). | Distribution |
 | VS Code Marketplace | Pending publisher setup | `release.yml` supports OIDC publishing after the `hua503` publisher configures trusted publishing and `VSCODE_MARKETPLACE_PUBLISH=true`. Until then, the matching VSIX is available from GitHub Releases. | Distribution |
 | JetBrains Marketplace | Pending initial manual upload | `release.yml` now has a gated publishing job. Upload a stable ZIP once to create/configure the Marketplace entry, then add `JETBRAINS_MARKETPLACE_TOKEN` and set `JETBRAINS_MARKETPLACE_PUBLISH=true`; subsequent stable releases publish automatically. See [setup steps](JETBRAINS-PUBLISHING.md). | Distribution |
 | [Project website](https://hua503.github.io/mcprism/) | Live Dec 3, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions; release workflow now triggers a deployment after updating version pins. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
