@@ -15,6 +15,11 @@ semantic versioning.
   including keyword arguments, with bounded tracing and coverage warnings.
 - Preserve Ruby 3 keyword shorthand when propagating taint into helper methods.
 
+### Fixed
+
+- Avoid treating Ruby instance or global callable variables as same-class
+  helper method calls.
+
 ## [0.43.83] - 2026-12-11
 
 ### Fixed

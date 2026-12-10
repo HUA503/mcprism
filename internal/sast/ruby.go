@@ -331,7 +331,7 @@ func rubyHandlerHasHelperCall(handler rubyHandler, methods map[string]rubyHandle
 }
 
 func rubyCallIsExecutable(code string, at int) bool {
-	if at > 0 && (code[at-1] == '.' || code[at-1] == ':' || isRubyIdentifierStart(code[at-1])) {
+	if at > 0 && (code[at-1] == '.' || code[at-1] == ':' || code[at-1] == '@' || code[at-1] == '$' || isRubyIdentifierStart(code[at-1])) {
 		return false
 	}
 	var quote byte
