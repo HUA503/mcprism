@@ -64,6 +64,7 @@ prompts. Required prompt arguments are skipped rather than guessed.`,
 				return fmt.Errorf("--ref requires --repo")
 			}
 			var bundledServers []*config.Server
+			bundleCapabilities := make(map[*config.Server]staticCapabilities)
 			var temporaryDirs []string
 			defer func() {
 				for _, dir := range temporaryDirs {
@@ -80,11 +81,12 @@ prompts. Required prompt arguments are skipped rather than guessed.`,
 				if probe || o.readContent {
 					return fmt.Errorf("MCPB bundle scans are static; --probe and --read-content are not available")
 				}
-				server, dir, err := loadMCPBBundle(arg)
+				server, capabilities, dir, err := loadMCPBBundle(arg)
 				if err != nil {
 					return err
 				}
 				bundledServers = append(bundledServers, server)
+				bundleCapabilities[server] = capabilities
 				temporaryDirs = append(temporaryDirs, dir)
 			}
 			var servers []*config.Server
@@ -98,6 +100,9 @@ prompts. Required prompt arguments are skipped rather than guessed.`,
 				return fmt.Errorf("give a server to vet: a launch command after -- (e.g. vet -- npx -y pkg), a URL, or npm:/pypi: package")
 			}
 			servers = append(servers, bundledServers...)
+			if len(bundleCapabilities) > 0 {
+				return auditWithStaticCapabilities(servers, nil, probe, o, bundleCapabilities)
+			}
 			return audit(servers, nil, probe, o)
 		},
 	}

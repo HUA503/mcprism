@@ -65,6 +65,16 @@ func addAuditFlags(cmd *cobra.Command, o *auditOpts) {
 // dynamic 决定是否真正启动进程或连接服务器：两者都默认静态、零副作用，
 // scan 用 --dynamic、vet 用 --probe 显式开启动态枚举。
 func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) error {
+	return auditWithStaticCapabilities(servers, files, dynamic, o, nil)
+}
+
+type staticCapabilities struct {
+	Tools       []protocol.Tool
+	Prompts     []protocol.Prompt
+	ContentText []rules.ContentText
+}
+
+func auditWithStaticCapabilities(servers []*config.Server, files []string, dynamic bool, o auditOpts, capabilities map[*config.Server]staticCapabilities) error {
 	render, err := reportRenderer(o.format)
 	if err != nil {
 		return err
@@ -121,6 +131,12 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 	if !dynamic {
 		for i, srv := range servers {
 			inputs[i] = rules.Input{Server: srv}
+			if caps, ok := capabilities[srv]; ok {
+				inputs[i].Tools = caps.Tools
+				inputs[i].Prompts = caps.Prompts
+				inputs[i].ContentText = caps.ContentText
+				inputs[i].ContentScanned = len(caps.ContentText) > 0
+			}
 		}
 	} else {
 		// Probe in parallel (bounded) so a few hung servers don't add their

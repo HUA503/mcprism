@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"github.com/HUA503/mcprism/internal/config"
+	"github.com/HUA503/mcprism/internal/protocol"
+	"github.com/HUA503/mcprism/internal/rules"
 )
 
 const (
@@ -24,36 +26,36 @@ const (
 // loadMCPBBundle extracts a bounded MCPB archive without following links or
 // executing its contents. The caller owns the returned directory and must
 // remove it after the static audit.
-func loadMCPBBundle(filename string) (*config.Server, string, error) {
+func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string, error) {
 	info, err := os.Stat(filename)
 	if err != nil {
-		return nil, "", fmt.Errorf("read MCPB bundle: %w", err)
+		return nil, staticCapabilities{}, "", fmt.Errorf("read MCPB bundle: %w", err)
 	}
 	if !info.Mode().IsRegular() {
-		return nil, "", fmt.Errorf("MCPB bundle must be a regular file")
+		return nil, staticCapabilities{}, "", fmt.Errorf("MCPB bundle must be a regular file")
 	}
 	if info.Size() > maxMCPBArchiveBytes {
-		return nil, "", fmt.Errorf("MCPB bundle exceeds the %d MiB compressed size limit", maxMCPBArchiveBytes>>20)
+		return nil, staticCapabilities{}, "", fmt.Errorf("MCPB bundle exceeds the %d MiB compressed size limit", maxMCPBArchiveBytes>>20)
 	}
 	archive, err := os.ReadFile(filename)
 	if err != nil {
-		return nil, "", fmt.Errorf("read MCPB bundle: %w", err)
+		return nil, staticCapabilities{}, "", fmt.Errorf("read MCPB bundle: %w", err)
 	}
 	reader, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
 	if err != nil {
-		return nil, "", fmt.Errorf("invalid MCPB ZIP archive: %w", err)
+		return nil, staticCapabilities{}, "", fmt.Errorf("invalid MCPB ZIP archive: %w", err)
 	}
 	if len(reader.File) > maxMCPBEntries {
-		return nil, "", fmt.Errorf("MCPB bundle exceeds the %d-entry limit", maxMCPBEntries)
+		return nil, staticCapabilities{}, "", fmt.Errorf("MCPB bundle exceeds the %d-entry limit", maxMCPBEntries)
 	}
 
 	tmp, err := os.MkdirTemp("", "mcprism-mcpb-*")
 	if err != nil {
-		return nil, "", fmt.Errorf("create temporary MCPB scan directory: %w", err)
+		return nil, staticCapabilities{}, "", fmt.Errorf("create temporary MCPB scan directory: %w", err)
 	}
-	cleanup := func(err error) (*config.Server, string, error) {
+	cleanup := func(err error) (*config.Server, staticCapabilities, string, error) {
 		_ = os.RemoveAll(tmp)
-		return nil, "", err
+		return nil, staticCapabilities{}, "", err
 	}
 	seen := make(map[string]bool, len(reader.File))
 	var expanded int64
@@ -120,7 +122,14 @@ func loadMCPBBundle(filename string) (*config.Server, string, error) {
 		return cleanup(fmt.Errorf("MCPB manifest exceeds the %d MiB limit", maxMCPBManifestBytes>>20))
 	}
 	var manifest struct {
-		Name   string `json:"name"`
+		Name    string          `json:"name"`
+		Tools   []protocol.Tool `json:"tools"`
+		Prompts []struct {
+			Name        string   `json:"name"`
+			Description string   `json:"description,omitempty"`
+			Arguments   []string `json:"arguments,omitempty"`
+			Text        string   `json:"text"`
+		} `json:"prompts"`
 		Server struct {
 			MCPConfig json.RawMessage `json:"mcp_config"`
 		} `json:"server"`
@@ -151,5 +160,26 @@ func loadMCPBBundle(filename string) (*config.Server, string, error) {
 	server := servers[0]
 	server.ProjectDir = tmp
 	server.Source = "vet (MCPB bundle: " + filepath.Base(filename) + ")"
-	return server, tmp, nil
+	caps := staticCapabilities{
+		Tools: manifest.Tools,
+	}
+	for _, prompt := range manifest.Prompts {
+		arguments := make([]protocol.PromptArgument, 0, len(prompt.Arguments))
+		for _, name := range prompt.Arguments {
+			arguments = append(arguments, protocol.PromptArgument{Name: name})
+		}
+		caps.Prompts = append(caps.Prompts, protocol.Prompt{
+			Name:        prompt.Name,
+			Description: prompt.Description,
+			Arguments:   arguments,
+		})
+		if prompt.Text != "" {
+			caps.ContentText = append(caps.ContentText, rules.ContentText{
+				Kind: "prompt",
+				Name: prompt.Name,
+				Text: prompt.Text,
+			})
+		}
+	}
+	return server, caps, tmp, nil
 }

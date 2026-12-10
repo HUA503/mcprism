@@ -180,10 +180,12 @@ for static review; it never runs the downloaded code. Omit `--ref` to use the
 repository's default branch.
 
 `vet server.mcpb` (or a legacy `.dxt` bundle) reviews the bundled
-`manifest.json` server configuration and supported source files. It extracts
-the ZIP into a temporary directory, enforces archive size and path limits, and
-removes the extracted files after the static scan. Bundle contents are never
-executed; `--probe` and `--read-content` are unavailable for bundle targets.
+`manifest.json` server configuration, declared tools and prompts (including
+prompt text), and supported source files. It extracts the ZIP into a temporary
+directory, enforces archive size and path limits, and removes the extracted
+files after the static scan. Bundle contents are never executed; `--probe` and
+`--read-content` are unavailable for bundle targets. Dynamically generated
+capabilities still require a separately reviewed live server.
 
 <p align="center">
   <img src="assets/vet.png?v=0.43.48" alt="mcprism vet catching a curl|sh launch command" width="94%">

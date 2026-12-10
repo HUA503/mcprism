@@ -80,7 +80,7 @@ mcprism vet server.py            # eine Datei prüfen
 ```
 
 `vet` ist standardmäßig statisch und führt das Ziel nicht aus. Mit `--probe` wird es gestartet und es werden Tools, Ressourcen und Prompts aufgelistet. Ein Quellbaum oder eine Datei läuft durch die unten beschriebene SAST-Engine, ganz ohne Netzwerk.
-MCPB-Pakete (`.mcpb`, ältere `.dxt`) werden statisch geprüft: mcprism liest die Manifest-Konfiguration und unterstützte Quelldateien, führt den Paketinhalt aber nicht aus.
+MCPB-Pakete (`.mcpb`, ältere `.dxt`) werden statisch geprüft: mcprism liest die Manifest-Konfiguration, deklarierte Tools und Prompts (einschließlich Prompt-Text) sowie unterstützte Quelldateien, führt den Paketinhalt aber nicht aus. Dynamisch erzeugte Fähigkeiten erfordern eine separate Prüfung des laufenden Servers.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">

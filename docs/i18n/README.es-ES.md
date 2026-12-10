@@ -80,7 +80,7 @@ mcprism vet server.py            # revisar un archivo
 ```
 
 `vet` es estático por defecto y no ejecuta el destino. Añade `--probe` para iniciarlo y enumerar sus herramientas, recursos e indicaciones. Un árbol o archivo de código pasa por el motor SAST de más abajo, sin necesidad de red.
-Los paquetes MCPB (`.mcpb`, también el formato antiguo `.dxt`) se revisan estáticamente: mcprism lee la configuración del manifiesto y el código fuente compatible sin ejecutar el contenido del paquete.
+Los paquetes MCPB (`.mcpb`, también el formato antiguo `.dxt`) se revisan estáticamente: mcprism lee la configuración del manifiesto, las herramientas e indicaciones declaradas (incluido su texto) y el código fuente compatible sin ejecutar el contenido del paquete. Las capacidades generadas dinámicamente requieren revisar por separado el servidor en ejecución.
 
 <p align="center">
   <img src="../../assets/vet.png" alt="mcprism vet catching a curl|sh launch command" width="94%">
