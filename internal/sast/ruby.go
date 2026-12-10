@@ -14,6 +14,7 @@ var (
 	rubyClassSelfRe    = regexp.MustCompile(`^\s*class\s*<<\s*self\s*$`)
 	rubyParamNameRe    = regexp.MustCompile(`(?:\A|,)\s*(?:\*\*?|&)?\s*([a-z_]\w*)`)
 	rubyAssignRe       = regexp.MustCompile(`^\s*([a-z_]\w*)\s*(?:\|\|=|&&=|[+*/%.-]?=)\s*(.*)$`)
+	rubyBacktickRe     = regexp.MustCompile("`([^`\\n]*)`")
 	rubySinkRe         = regexp.MustCompile(`\b(?:Kernel\.)?(?:system|exec|spawn|` +
 		`Open3\.(?:capture\w*|popen\w*|pipeline\w*)|IO\.popen|` +
 		`eval|instance_eval|class_eval|` +
@@ -112,24 +113,13 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 	for _, param := range handler.params {
 		tainted[param] = true
 	}
-	clean := func(text string) string {
-		if i := strings.IndexByte(text, '#'); i >= 0 {
-			return text[:i]
-		}
-		return text
-	}
 	exprIsTainted := func(expr string) bool {
-		for name := range tainted {
-			if regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\b`).MatchString(expr) {
-				return true
-			}
-		}
-		return false
+		return rubyExpressionIsTainted(expr, tainted)
 	}
 	for changed := true; changed; {
 		changed = false
 		for _, line := range handler.lines {
-			if match := rubyAssignRe.FindStringSubmatch(clean(line.text)); match != nil && !tainted[match[1]] && exprIsTainted(match[2]) {
+			if match := rubyAssignRe.FindStringSubmatch(rubyCodeBeforeComment(line.text)); match != nil && !tainted[match[1]] && exprIsTainted(match[2]) {
 				tainted[match[1]] = true
 				changed = true
 			}
@@ -137,7 +127,13 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 	}
 	var out []Issue
 	for _, line := range handler.lines {
-		code := clean(line.text)
+		code := rubyCodeBeforeComment(line.text)
+		for _, match := range rubyBacktickRe.FindAllStringSubmatchIndex(code, -1) {
+			if match[2] < 0 || !exprIsTainted(code[match[2]:match[3]]) {
+				continue
+			}
+			out = append(out, Issue{RuleID: "MCP801", Title: "Tool argument reaches Ruby backtick command execution", Severity: SeverityCritical, File: path, Line: line.num, Code: trimCode(line.text), Advice: "Do not interpolate tool input into a backtick command. Use a fixed executable and validate each argument against an allow-list."})
+		}
 		for _, match := range rubyUnsafeDeserializeRe.FindAllStringIndex(code, -1) {
 			open := strings.LastIndexByte(code[match[0]:match[1]], '(') + match[0]
 			close := matchClose(code, open, '(', ')')
@@ -174,4 +170,91 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 		}
 	}
 	return out
+}
+
+// rubyCodeBeforeComment removes a line comment without truncating quoted
+// strings. Keeping double-quoted interpolation intact is necessary to trace
+// code such as system("echo #{arguments[:command]}").
+func rubyCodeBeforeComment(line string) string {
+	var quote byte
+	escaped := false
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		if quote != 0 {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if c == '\\' {
+				escaped = true
+				continue
+			}
+			if c == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch c {
+		case '\'', '"':
+			quote = c
+		case '`':
+			quote = c
+		case '#':
+			return line[:i]
+		}
+	}
+	return line
+}
+
+// rubyExpressionIsTainted checks identifiers in executable Ruby expressions
+// and interpolation bodies, while ignoring ordinary literal text and symbols.
+func rubyExpressionIsTainted(expr string, tainted map[string]bool) bool {
+	for i := 0; i < len(expr); {
+		if expr[i] == '\'' || expr[i] == '"' || expr[i] == '`' {
+			quote := expr[i]
+			i++
+			for i < len(expr) {
+				if expr[i] == '\\' {
+					i += 2
+					continue
+				}
+				if expr[i] == quote {
+					i++
+					break
+				}
+				if quote != '\'' && expr[i] == '#' && i+1 < len(expr) && expr[i+1] == '{' {
+					close := matchClose(expr, i+1, '{', '}')
+					if close < 0 {
+						i += 2
+						continue
+					}
+					if rubyExpressionIsTainted(expr[i+2:close], tainted) {
+						return true
+					}
+					i = close + 1
+					continue
+				}
+				i++
+			}
+			continue
+		}
+		if isRubyIdentifierStart(expr[i]) {
+			start := i
+			i++
+			for i < len(expr) && (isRubyIdentifierStart(expr[i]) || expr[i] >= '0' && expr[i] <= '9') {
+				i++
+			}
+			name := expr[start:i]
+			if tainted[name] && (start == 0 || expr[start-1] != ':' && expr[start-1] != '.') {
+				return true
+			}
+			continue
+		}
+		i++
+	}
+	return false
+}
+
+func isRubyIdentifierStart(c byte) bool {
+	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
