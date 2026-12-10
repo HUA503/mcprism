@@ -10,6 +10,6 @@ class RunCommand < MCP::Tool
   end
 
   def run(command:)
-    `#{command}`
+    system command
   end
 end

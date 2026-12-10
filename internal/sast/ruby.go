@@ -22,7 +22,13 @@ var (
 		`eval|instance_eval|class_eval|` +
 		`Net::HTTP\.(?:get|post|start|request)|` +
 		`(?:URI\.open|open|File\.(?:open|read|write|binread|binwrite|delete|unlink)))\s*\(`)
-	rubyUnsafeDeserializeRe = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s*\(`)
+	rubyBareSinkRe = regexp.MustCompile(`\b((?:Kernel\.)?(?:system|exec|spawn|` +
+		`Open3\.(?:capture\w*|popen\w*|pipeline\w*)|IO\.popen|` +
+		`eval|instance_eval|class_eval|` +
+		`Net::HTTP\.(?:get|post|start|request)|` +
+		`(?:URI\.open|open|File\.(?:open|read|write|binread|binwrite|delete|unlink)))\s+(.+)$`)
+	rubyUnsafeDeserializeRe     = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s*\(`)
+	rubyUnsafeDeserializeBareRe = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s+(.+)$`)
 )
 
 const (
@@ -217,6 +223,9 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 			out = append(out, Issue{RuleID: "MCP801", Title: "Tool argument reaches Ruby backtick command execution", Severity: SeverityCritical, File: path, Line: line.num, Code: trimCode(line.text), Advice: "Do not interpolate tool input into a backtick command. Use a fixed executable and validate each argument against an allow-list."})
 		}
 		for _, match := range rubyUnsafeDeserializeRe.FindAllStringIndex(code, -1) {
+			if !rubyCallIsExecutable(code, match[0]) {
+				continue
+			}
 			open := strings.LastIndexByte(code[match[0]:match[1]], '(') + match[0]
 			close := matchClose(code, open, '(', ')')
 			if close < 0 || !exprIsTainted(code[open+1:close]) {
@@ -224,34 +233,64 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 			}
 			out = append(out, Issue{RuleID: "MCP805", Title: "Unsafe deserialization of tool input", Severity: SeverityHigh, File: path, Line: line.num, Code: trimCode(line.text), Advice: "Do not deserialize agent-controlled data with Marshal or YAML.unsafe_load. Prefer JSON or another safe data format."})
 		}
+		for _, match := range rubyUnsafeDeserializeBareRe.FindAllStringSubmatchIndex(code, -1) {
+			if !rubyCallIsExecutable(code, match[0]) || strings.TrimSpace(code[match[2]:match[3]]) == "" || !exprIsTainted(code[match[2]:match[3]]) {
+				continue
+			}
+			out = append(out, Issue{RuleID: "MCP805", Title: "Unsafe deserialization of tool input", Severity: SeverityHigh, File: path, Line: line.num, Code: trimCode(line.text), Advice: "Do not deserialize agent-controlled data with Marshal or YAML.unsafe_load. Prefer JSON or another safe data format."})
+		}
 		for _, match := range rubySinkRe.FindAllStringIndex(code, -1) {
+			if !rubyCallIsExecutable(code, match[0]) {
+				continue
+			}
 			open := strings.LastIndexByte(code[match[0]:match[1]], '(') + match[0]
 			close := matchClose(code, open, '(', ')')
 			if close < 0 {
 				continue
 			}
-			sink := code[match[0]:match[1]]
-			ruleID, title, severity, advice := "MCP803", "Tool argument reaches a Ruby filesystem operation", SeverityHigh,
-				"Resolve the path against a fixed base directory and verify the normalized path remains inside it."
-			if strings.Contains(sink, "eval") {
-				ruleID, title, severity, advice = "MCP804", "Dynamic code execution", SeverityHigh,
-					"Remove eval. Isolate any code that must run and never feed it agent-controlled input."
-				if exprIsTainted(code[open+1 : close]) {
-					title, severity = "Tool argument passed to dynamic code execution", SeverityCritical
-				}
-			} else if !exprIsTainted(code[open+1 : close]) {
-				continue
-			} else if strings.Contains(sink, "system") || strings.Contains(sink, "exec") || strings.Contains(sink, "spawn") || strings.Contains(sink, "Open3") || strings.Contains(sink, "IO.popen") {
-				ruleID, title, severity, advice = "MCP801", "Tool argument reaches Ruby command execution", SeverityCritical,
-					"Never pass tool input to shell or dynamic evaluation APIs. Use a fixed executable and validate each argument against an allow-list."
-			} else if strings.Contains(sink, "Net::HTTP") || strings.Contains(sink, "URI.open") {
-				ruleID, title, severity, advice = "MCP802", "Tool argument controls a Ruby network request", SeverityHigh,
-					"Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing."
+			sink := strings.TrimSpace(strings.TrimSuffix(code[match[0]:match[1]], "("))
+			if issue := rubySinkIssue(path, line, sink, code[open+1:close], tainted); issue != nil {
+				out = append(out, *issue)
 			}
-			out = append(out, Issue{RuleID: ruleID, Title: title, Severity: severity, File: path, Line: line.num, Code: trimCode(line.text), Advice: advice})
+		}
+		for _, match := range rubyBareSinkRe.FindAllStringSubmatchIndex(code, -1) {
+			if !rubyCallIsExecutable(code, match[0]) {
+				continue
+			}
+			args := strings.TrimSpace(code[match[4]:match[5]])
+			sink := code[match[2]:match[3]]
+			assignment := rubyAssignRe.FindStringSubmatch(code)
+			if args == "" || strings.HasPrefix(args, "(") ||
+				(assignment != nil && strings.TrimPrefix(sink, "Kernel.") == assignment[1]) {
+				continue
+			}
+			if issue := rubySinkIssue(path, line, sink, args, tainted); issue != nil {
+				out = append(out, *issue)
+			}
 		}
 	}
 	return out
+}
+
+func rubySinkIssue(path string, line srcLine, sink, args string, tainted map[string]bool) *Issue {
+	ruleID, title, severity, advice := "MCP803", "Tool argument reaches a Ruby filesystem operation", SeverityHigh,
+		"Resolve the path against a fixed base directory and verify the normalized path remains inside it."
+	if strings.Contains(sink, "eval") {
+		ruleID, title, severity, advice = "MCP804", "Dynamic code execution", SeverityHigh,
+			"Remove eval. Isolate any code that must run and never feed it agent-controlled input."
+		if rubyExpressionIsTainted(args, tainted) {
+			title, severity = "Tool argument passed to dynamic code execution", SeverityCritical
+		}
+	} else if !rubyExpressionIsTainted(args, tainted) {
+		return nil
+	} else if strings.Contains(sink, "system") || strings.Contains(sink, "exec") || strings.Contains(sink, "spawn") || strings.Contains(sink, "Open3") || strings.Contains(sink, "IO.popen") {
+		ruleID, title, severity, advice = "MCP801", "Tool argument reaches Ruby command execution", SeverityCritical,
+			"Never pass tool input to shell or dynamic evaluation APIs. Use a fixed executable and validate each argument against an allow-list."
+	} else if strings.Contains(sink, "Net::HTTP") || strings.Contains(sink, "URI.open") {
+		ruleID, title, severity, advice = "MCP802", "Tool argument controls a Ruby network request", SeverityHigh,
+			"Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing."
+	}
+	return &Issue{RuleID: ruleID, Title: title, Severity: severity, File: path, Line: line.num, Code: trimCode(line.text), Advice: advice}
 }
 
 func scanRubyHandlerGraph(path string, entry rubyHandler, methods map[string]rubyHandler) ([]Issue, bool) {

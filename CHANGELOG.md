@@ -14,6 +14,7 @@ semantic versioning.
 - Follow Ruby tool arguments through direct same-class instance helpers,
   including keyword arguments, with bounded tracing and coverage warnings.
 - Preserve Ruby 3 keyword shorthand when propagating taint into helper methods.
+- Recognize Ruby sinks written without parentheses, including `system command`.
 
 ### Fixed
 

@@ -53,7 +53,8 @@ support is limited to conventional `MCP::Tool` classes with `call` methods;
 it tracks instance helpers defined in the same class, propagating taint through
 positional and keyword arguments (including Ruby 3 keyword shorthand) up to
 eight calls and 64 distinct states per tool. Simple assignments and `#{...}` interpolation are tracked into process,
-network and filesystem sinks; backtick commands are checked as well. Dynamic
+network and filesystem sinks, including common parenthesis-free calls such as
+`system command`; backtick commands are checked as well. Dynamic
 evaluation is reported as MCP804, and agent-controlled input passed to
 `Marshal.load` / `Marshal.restore` or `YAML.unsafe_load` is reported as MCP805.
 When method or state limits are reached, the scan reports a coverage warning.
