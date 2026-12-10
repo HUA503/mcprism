@@ -80,16 +80,23 @@
     button.type = "button";
     button.textContent = text[0];
     button.setAttribute("aria-label", `${text[0]}: ${code.innerText.split("\n")[0]}`);
+    const status = document.createElement("span");
+    status.className = "sr-only";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-atomic", "true");
     button.addEventListener("click", async () => {
+      status.textContent = "";
       try {
         await copyText(code.innerText);
         button.textContent = text[1];
+        status.textContent = text[1];
       } catch {
         button.textContent = text[2];
+        status.textContent = text[2];
       }
       window.setTimeout(() => { button.textContent = text[0]; }, 1800);
     });
-    label.append(button);
+    label.append(button, status);
   }
 
   document.querySelectorAll(".code-block .code-title, .code-block > p, .manager-options h3").forEach((label) => {

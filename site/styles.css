@@ -137,6 +137,7 @@ h3 { margin-bottom: 9px; font-size: 1.22rem; letter-spacing: -.025em; }
 .copy-button { min-height: 29px; margin-inline-start: auto; padding: 3px 9px; border: 1px solid #596174; border-radius: 4px; color: #d9dfec; background: #202838; font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; }
 .copy-button:hover { border-color: #cba6f7; color: #fff; }
 .copy-button:focus-visible { outline: 2px solid #cba6f7; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .code-block > p { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .manager-options h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 pre { overflow-x: auto; margin: 0; padding: 20px 22px; color: #d9dfec; font: .81rem/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
