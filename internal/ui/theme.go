@@ -104,6 +104,36 @@ func TruncWords(s string, n int) string {
 	return strings.TrimRight(head, " ,;:-") + ell
 }
 
+// WrapWords wraps display text at word boundaries without dropping its tail.
+// It is intended for actionable details such as remediation advice; compact
+// summaries should continue to use TruncWords.
+func WrapWords(s string, width int) []string {
+	s = SafeText(s)
+	if width <= 0 {
+		return nil
+	}
+	words := strings.Fields(s)
+	if len(words) == 0 {
+		return nil
+	}
+
+	lines := make([]string, 0, 2)
+	line := words[0]
+	lineWidth := ansi.StringWidth(line)
+	for _, word := range words[1:] {
+		wordWidth := ansi.StringWidth(word)
+		if lineWidth+1+wordWidth > width {
+			lines = append(lines, line)
+			line = word
+			lineWidth = wordWidth
+			continue
+		}
+		line += " " + word
+		lineWidth += 1 + wordWidth
+	}
+	return append(lines, line)
+}
+
 // SevColor maps a severity to its palette color.
 func SevColor(s rules.Severity) lipgloss.Color {
 	switch s {

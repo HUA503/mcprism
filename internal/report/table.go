@@ -70,7 +70,14 @@ func RenderTable(r *Report) string {
 			if f.Evidence != "" && (f.Severity == rules.SeverityCritical || f.Severity == rules.SeverityHigh) {
 				b.WriteString("      " + lipgloss.NewStyle().Foreground(ui.SevColor(f.Severity)).Render(ui.TruncWords(f.Evidence, width-8)) + "\n")
 			}
-			b.WriteString("      " + lipgloss.NewStyle().Foreground(ui.Green).Render(ui.TruncWords(ui.Sym("advice")+" "+f.Advice, width-8)) + "\n")
+			advice := ui.WrapWords(ui.Sym("advice")+" "+f.Advice, width-8)
+			continuationIndent := strings.Repeat(" ", lipgloss.Width("      "+ui.Sym("advice")+" "))
+			for i, line := range advice {
+				if i > 0 {
+					b.WriteString(continuationIndent)
+				}
+				b.WriteString(lipgloss.NewStyle().Foreground(ui.Green).Render(line) + "\n")
+			}
 		}
 		b.WriteString("\n")
 	}
