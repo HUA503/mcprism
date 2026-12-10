@@ -10,8 +10,44 @@
     ko: ["복사", "복사됨", "복사 실패"],
     ja: ["コピー", "コピーしました", "コピーできません"]
   };
+  const motionLabels = {
+    en: "Play demo animation",
+    "zh-CN": "播放演示动画",
+    es: "Reproducir animación de demostración",
+    fr: "Lire l’animation de démonstration",
+    de: "Demo-Animation abspielen",
+    ru: "Воспроизвести демонстрацию",
+    ar: "تشغيل العرض المتحرك",
+    ko: "데모 애니메이션 재생",
+    ja: "デモアニメーションを再生"
+  };
+  const stillLabels = {
+    en: "Show still image",
+    "zh-CN": "显示静态画面",
+    es: "Mostrar imagen fija",
+    fr: "Afficher l’image fixe",
+    de: "Standbild anzeigen",
+    ru: "Показать статичное изображение",
+    ar: "عرض صورة ثابتة",
+    ko: "정지 이미지 표시",
+    ja: "静止画を表示"
+  };
   const language = document.documentElement.lang;
   const text = labels[language] || labels.en;
+
+  document.querySelectorAll(".motion-toggle").forEach((button) => {
+    const image = button.parentElement.querySelector(".demo-visual");
+    if (!image || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    button.textContent = motionLabels[language] || motionLabels.en;
+    button.setAttribute("aria-live", "polite");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const playing = button.getAttribute("aria-pressed") === "true";
+      image.src = playing ? image.dataset.still : image.dataset.animation;
+      button.setAttribute("aria-pressed", String(!playing));
+      button.textContent = playing ? (motionLabels[language] || motionLabels.en) : (stillLabels[language] || stillLabels.en);
+    });
+  });
 
   function copyText(value) {
     if (navigator.clipboard && window.isSecureContext) {
