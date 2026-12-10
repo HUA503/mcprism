@@ -13,6 +13,7 @@ semantic versioning.
   PHP source demo now shows a command sink behind two helpers.
 - Follow Ruby tool arguments through direct same-class instance helpers,
   including keyword arguments, with bounded tracing and coverage warnings.
+- Preserve Ruby 3 keyword shorthand when propagating taint into helper methods.
 
 ## [0.43.83] - 2026-12-11
 

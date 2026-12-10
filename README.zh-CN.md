@@ -18,7 +18,7 @@ MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和�
 mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server 的安全扫描器。它从三个角度审查一个 server：
 
 1. **配置**：客户端如何启动或连接它——版本是否固定、是否明文传输、配置里有没有凭据、是否指向云元数据或内网。
-2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby/PHP 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。Ruby 覆盖继承 `MCP::Tool` 的常规 `call` 方法及同类实例 helper，按位置和关键字参数最多跟踪 8 层、64 种污点状态；PHP 覆盖官方 SDK 的 `#[McpTool]` 方法。也会检查 Dockerfile/Containerfile 中疑似承载密钥的 `ARG`/`ENV`、未固定 digest 的基础镜像，以及最终镜像明确以 root 运行的情况；报告会遮蔽密钥值。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
+2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C#/Ruby/PHP 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。Ruby 覆盖继承 `MCP::Tool` 的常规 `call` 方法及同类实例 helper，按位置和关键字参数（包括 Ruby 3 的 `helper(command:)` 简写）最多跟踪 8 层、64 种污点状态；PHP 覆盖官方 SDK 的 `#[McpTool]` 方法。也会检查 Dockerfile/Containerfile 中疑似承载密钥的 `ARG`/`ENV`、未固定 digest 的基础镜像，以及最终镜像明确以 root 运行的情况；报告会遮蔽密钥值。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
 3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、参数化资源模板和 prompts，并检查元数据是否被投毒；同时提示 MCP App 界面链接、声明的浏览器权限和网络来源。显式开启 `--read-content` 后会读取有限的正文和关联界面资源，但不会渲染 HTML 或调用工具。
 
 每个 server 都会得到一份发现清单、一个 0–100 的分数和一个 A–F 的评级。整个工具是一个 Go 二进制，没有运行时依赖。本地配置和源码扫描完全离线；`registry` 命令会主动连接官方 Registry 获取公开元数据，但不会启动或连接条目中的 server。动态探测必须显式开启（`--dynamic` / `--probe`）。

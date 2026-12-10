@@ -371,9 +371,15 @@ func rubyCallTaintedParameters(text string, params []rubyParameter, tainted map[
 		}
 		var expr string
 		if param.keyword {
-			expr = byName[param.name]
-			if expr == "" {
+			var provided bool
+			expr, provided = byName[param.name]
+			if !provided {
 				continue
+			}
+			// Ruby 3 allows `helper(command:)` as shorthand for
+			// `helper(command: command)`.
+			if strings.TrimSpace(expr) == "" {
+				expr = param.name
 			}
 		} else {
 			for position < len(args) && rubyNamedArgRe.MatchString(args[position]) {

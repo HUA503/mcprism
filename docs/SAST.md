@@ -51,8 +51,8 @@ Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
 `.rs`, `.java`, `.cs`, `.kt`, `.kts`, `.swift`, `.rb` and `.php` are reviewed. Ruby
 support is limited to conventional `MCP::Tool` classes with `call` methods;
 it tracks instance helpers defined in the same class, propagating taint through
-positional and keyword arguments up to eight calls and 64 distinct states per
-tool. Simple assignments and `#{...}` interpolation are tracked into process,
+positional and keyword arguments (including Ruby 3 keyword shorthand) up to
+eight calls and 64 distinct states per tool. Simple assignments and `#{...}` interpolation are tracked into process,
 network and filesystem sinks; backtick commands are checked as well. Dynamic
 evaluation is reported as MCP804, and agent-controlled input passed to
 `Marshal.load` / `Marshal.restore` or `YAML.unsafe_load` is reported as MCP805.

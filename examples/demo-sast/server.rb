@@ -1,15 +1,15 @@
 class RunCommand < MCP::Tool
   def call(command:)
-    execute(command)
+    execute(command:)
   end
 
   private
 
-  def execute(value)
-    run(value)
+  def execute(command:)
+    run(command:)
   end
 
-  def run(value)
-    `#{value}`
+  def run(command:)
+    `#{command}`
   end
 end
