@@ -210,6 +210,12 @@ mcprism vet server.py            # 审查单个文件
 
 ## 报告
 
+每个 server 的评分从 100 分开始：每条 critical 扣 25 分、high 扣 12 分、medium 扣 5 分、low
+扣 2 分，最低为 0 分。出现 critical 时，分数最高为 50（F）；出现 high 时，
+分数最高为 69（D），除非已经有 critical。其余等级区间为 A（90–100）、B（80–89）、
+C（70–79）、D（60–69）、F（0–59）。策略调整后的严重级别会参与评分。这个分数是
+对已报告发现项的确定性汇总，不是安全概率或安全认证；请同时查看发现项和覆盖警告。
+
 <p align="center">
   <img src="assets/screenshot-dynamic.png?v=0.43.45-demo" alt="mcprism 对在线 server 的 HTML 报告" width="86%">
 </p>

@@ -309,6 +309,15 @@ path setup. Scans are static and do not launch MCP servers.
 
 ## Report
 
+Each server's score starts at 100 and subtracts 25 points for each critical finding, 12
+for high, 5 for medium and 2 for low, with a floor of 0. A critical finding
+caps the score at 50 (grade F); a high finding caps it at 69 (grade D) unless a
+critical finding already applies. The remaining grade bands are A (90–100), B
+(80–89), C (70–79), D (60–69) and F (0–59). Policy-adjusted severities affect
+the score. This is a deterministic summary of reported findings, not a
+probability or safety certification; review the findings and any coverage
+warnings as well.
+
 <p align="center">
   <img src="assets/screenshot-dynamic.png?v=0.43.45-demo" alt="mcprism HTML report for a live server" width="86%">
 </p>
