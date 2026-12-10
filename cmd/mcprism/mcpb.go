@@ -27,7 +27,7 @@ const (
 // loadMCPBBundle extracts a bounded MCPB archive without following links or
 // executing its contents. The caller owns the returned directory and must
 // remove it after the static audit.
-func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string, error) {
+func loadMCPBBundle(filename string) ([]*config.Server, staticCapabilities, string, error) {
 	info, err := os.Stat(filename)
 	if err != nil {
 		return nil, staticCapabilities{}, "", fmt.Errorf("read MCPB bundle: %w", err)
@@ -54,7 +54,7 @@ func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string
 	if err != nil {
 		return nil, staticCapabilities{}, "", fmt.Errorf("create temporary MCPB scan directory: %w", err)
 	}
-	cleanup := func(err error) (*config.Server, staticCapabilities, string, error) {
+	cleanup := func(err error) ([]*config.Server, staticCapabilities, string, error) {
 		_ = os.RemoveAll(tmp)
 		return nil, staticCapabilities{}, "", err
 	}
@@ -148,22 +148,19 @@ func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string
 	if name == "" {
 		name = strings.TrimSuffix(filepath.Base(filename), filepath.Ext(filename))
 	}
-	wrapped, err := json.Marshal(map[string]any{
-		"mcpServers": map[string]json.RawMessage{name: manifest.Server.MCPConfig},
-	})
-	if err != nil {
-		return cleanup(fmt.Errorf("prepare MCPB server configuration: %w", err))
-	}
-	servers, err := config.ParseBytes(wrapped)
-	if err != nil || len(servers) != 1 {
+	var mcpConfig map[string]json.RawMessage
+	if err := json.Unmarshal(manifest.Server.MCPConfig, &mcpConfig); err != nil || mcpConfig == nil {
 		if err == nil {
-			err = fmt.Errorf("manifest did not produce exactly one MCP server")
+			err = fmt.Errorf("server.mcp_config must be an object")
 		}
 		return cleanup(fmt.Errorf("parse MCPB server configuration: %w", err))
 	}
-	server := servers[0]
-	server.ProjectDir = tmp
-	server.Source = "vet (MCPB bundle: " + filepath.Base(filename) + ")"
+	platformOverridesRaw := mcpConfig["platform_overrides"]
+	delete(mcpConfig, "platform_overrides")
+	baseServer, err := parseMCPBServerConfig(name, mcpConfig, tmp, "vet (MCPB bundle: "+filepath.Base(filename)+")")
+	if err != nil {
+		return cleanup(fmt.Errorf("parse MCPB server configuration: %w", err))
+	}
 	caps := staticCapabilities{
 		Tools: manifest.Tools,
 	}
@@ -206,5 +203,81 @@ func loadMCPBBundle(filename string) (*config.Server, staticCapabilities, string
 			})
 		}
 	}
-	return server, caps, tmp, nil
+	servers := []*config.Server{baseServer}
+	if len(platformOverridesRaw) > 0 && string(platformOverridesRaw) != "null" {
+		var overrides map[string]json.RawMessage
+		if err := json.Unmarshal(platformOverridesRaw, &overrides); err != nil || overrides == nil {
+			if err == nil {
+				err = fmt.Errorf("platform_overrides must be an object")
+			}
+			return cleanup(fmt.Errorf("parse MCPB platform overrides: %w", err))
+		}
+		platforms := make([]string, 0, len(overrides))
+		for platform := range overrides {
+			platforms = append(platforms, platform)
+		}
+		sort.Strings(platforms)
+		for _, platform := range platforms {
+			var override map[string]json.RawMessage
+			if err := json.Unmarshal(overrides[platform], &override); err != nil || override == nil {
+				if err == nil {
+					err = fmt.Errorf("override must be an object")
+				}
+				return cleanup(fmt.Errorf("parse MCPB %s platform override: %w", platform, err))
+			}
+			merged := make(map[string]json.RawMessage, len(mcpConfig)+len(override))
+			for key, value := range mcpConfig {
+				merged[key] = value
+			}
+			for key, value := range override {
+				if key == "env" {
+					baseEnv := map[string]json.RawMessage{}
+					if raw := merged[key]; len(raw) > 0 && string(raw) != "null" {
+						if err := json.Unmarshal(raw, &baseEnv); err != nil {
+							return cleanup(fmt.Errorf("parse MCPB base environment: %w", err))
+						}
+					}
+					var overrideEnv map[string]json.RawMessage
+					if err := json.Unmarshal(value, &overrideEnv); err != nil || overrideEnv == nil {
+						if err == nil {
+							err = fmt.Errorf("override environment must be an object")
+						}
+						return cleanup(fmt.Errorf("parse MCPB %s platform environment: %w", platform, err))
+					}
+					for envKey, envValue := range overrideEnv {
+						baseEnv[envKey] = envValue
+					}
+					value, err = json.Marshal(baseEnv)
+					if err != nil {
+						return cleanup(fmt.Errorf("prepare MCPB %s platform environment: %w", platform, err))
+					}
+				}
+				merged[key] = value
+			}
+			variant, err := parseMCPBServerConfig(name+" ["+platform+"]", merged, "", "vet (MCPB bundle: "+filepath.Base(filename)+"; platform: "+platform+")")
+			if err != nil {
+				return cleanup(fmt.Errorf("parse MCPB %s platform configuration: %w", platform, err))
+			}
+			servers = append(servers, variant)
+		}
+	}
+	return servers, caps, tmp, nil
+}
+
+func parseMCPBServerConfig(name string, mcpConfig map[string]json.RawMessage, projectDir, source string) (*config.Server, error) {
+	wrapped, err := json.Marshal(map[string]any{"mcpServers": map[string]any{name: mcpConfig}})
+	if err != nil {
+		return nil, fmt.Errorf("prepare server configuration: %w", err)
+	}
+	servers, err := config.ParseBytes(wrapped)
+	if err != nil {
+		return nil, err
+	}
+	if len(servers) != 1 {
+		return nil, fmt.Errorf("manifest did not produce exactly one MCP server")
+	}
+	server := servers[0]
+	server.ProjectDir = projectDir
+	server.Source = source
+	return server, nil
 }

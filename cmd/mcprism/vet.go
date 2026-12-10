@@ -81,12 +81,12 @@ prompts. Required prompt arguments are skipped rather than guessed.`,
 				if probe || o.readContent {
 					return fmt.Errorf("MCPB bundle scans are static; --probe and --read-content are not available")
 				}
-				server, capabilities, dir, err := loadMCPBBundle(arg)
+				servers, capabilities, dir, err := loadMCPBBundle(arg)
 				if err != nil {
 					return err
 				}
-				bundledServers = append(bundledServers, server)
-				bundleCapabilities[server] = capabilities
+				bundledServers = append(bundledServers, servers...)
+				bundleCapabilities[servers[0]] = capabilities
 				temporaryDirs = append(temporaryDirs, dir)
 			}
 			var servers []*config.Server
