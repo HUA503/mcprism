@@ -150,6 +150,31 @@ jobs:
           npx --yes @vscode/vsce@4.1.1 package --out "$vsix"
           npx --yes @vscode/vsce@4.1.1 publish --packagePath "$vsix" --oidc
 
+  open-vsx:
+    if: vars.OPEN_VSX_PUBLISH == 'true' && startsWith(github.ref_name, 'v') && !contains(github.ref_name, '-')
+    needs: goreleaser
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Download the release VSIX and publish to Open VSX
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          extension_version="${RELEASE_TAG#v}"
+          vsix="mcprism-vscode-${extension_version}.vsix"
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "$vsix" \
+            --dir "$RUNNER_TEMP"
+          test -s "$RUNNER_TEMP/$vsix"
+          npx --yes ovsx@1.4.0 publish "$RUNNER_TEMP/$vsix" --trusted-publishing
+
   npm-publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_npm
     runs-on: ubuntu-latest

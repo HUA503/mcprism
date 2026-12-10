@@ -37,6 +37,11 @@ under **Settings → Secrets and variables → Actions → Variables**. The
 owner before turning on the variable; tagged releases then publish the matching
 version.
 
+Open VSX publishing is also prepared for VSCodium and other compatible editors.
+The first version must be uploaded manually and the `hua503` namespace must be
+claimed before Trusted Publishing can be enabled. See the [Open VSX publishing
+setup](../../docs/OPEN-VSX-PUBLISHING.md).
+
 For local development, package the extension from this directory with
 `npx @vscode/vsce package`.
 
