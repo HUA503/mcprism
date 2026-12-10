@@ -159,8 +159,17 @@ main() {
     exit 1
   fi
 
-  install_dir="/usr/local/bin"
-  if [ ! -w "$install_dir" ]; then
+  if [ -n "${MC_PRISM_INSTALL_DIR:-}" ]; then
+    install_dir=$MC_PRISM_INSTALL_DIR
+    mkdir -p "$install_dir"
+    if [ ! -w "$install_dir" ]; then
+      echo "error: install directory is not writable: $install_dir" >&2
+      exit 1
+    fi
+  else
+    install_dir="/usr/local/bin"
+  fi
+  if [ -z "${MC_PRISM_INSTALL_DIR:-}" ] && [ ! -w "$install_dir" ]; then
     install_dir="$HOME/.local/bin"
     mkdir -p "$install_dir"
   fi

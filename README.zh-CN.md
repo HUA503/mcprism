@@ -225,6 +225,9 @@ mcprism vet server.py            # 审查单个文件
 # 一键安装脚本（Linux / macOS）
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
+# 自定义安装目录（Linux / macOS）
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_INSTALL_DIR="$HOME/.local/bin" sh
+
 # 固定安装版本，不使用 latest
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.79 sh
 ```
@@ -232,6 +235,9 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 ```powershell
 # Windows PowerShell
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+
+# 自定义安装目录（Windows PowerShell）
+$env:MC_PRISM_INSTALL_DIR = "$env:USERPROFILE\tools\mcprism"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # 固定安装版本，不使用 latest
 $env:MC_PRISM_VERSION = "v0.43.79"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
@@ -280,6 +286,8 @@ WinGet 版本需要提交到社区源并经过审核，可能晚于 GitHub 最�
 在 Linux 和 macOS 上，如果 `/usr/local/bin` 不可写，安装脚本会改装到
 `~/.local/bin`。如果提示该目录不在 PATH 中，请将它加入 PATH，或直接运行
 `~/.local/bin/mcprism scan`。
+也可以设置 `MC_PRISM_INSTALL_DIR` 自定义 Linux、macOS 或 Windows 的安装目录；
+Windows 安装脚本会把所选目录加入用户 PATH。
 
 使用 Nix flakes 可在 Linux 或 macOS（x86_64、aarch64）上安装 `main` 分支的最新版本：
 

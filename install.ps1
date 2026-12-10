@@ -48,7 +48,15 @@ switch ($architecture) {
 
 $archiveName = "mcprism_windows_$archiveArchitecture.zip"
 $temporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("mcprism-" + [guid]::NewGuid().ToString("N"))
-$installDirectory = Join-Path $env:LOCALAPPDATA "Programs\mcprism"
+if ([string]::IsNullOrWhiteSpace($env:MC_PRISM_INSTALL_DIR)) {
+    $installDirectory = Join-Path $env:LOCALAPPDATA "Programs\mcprism"
+} else {
+    try {
+        $installDirectory = [System.IO.Path]::GetFullPath($env:MC_PRISM_INSTALL_DIR)
+    } catch {
+        throw "MC_PRISM_INSTALL_DIR must be a valid directory path."
+    }
+}
 $archivePath = Join-Path $temporaryDirectory $archiveName
 $checksumsPath = Join-Path $temporaryDirectory "checksums.txt"
 $extractDirectory = Join-Path $temporaryDirectory "unpacked"

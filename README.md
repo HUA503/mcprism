@@ -315,6 +315,9 @@ Batch review across many servers (static mode):
 # One-line installer (Linux / macOS)
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 
+# Choose an install directory (Linux / macOS)
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_INSTALL_DIR="$HOME/.local/bin" sh
+
 # Pin a release instead of installing the latest one
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.79 sh
 ```
@@ -322,6 +325,9 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC
 ```powershell
 # Windows PowerShell
 irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+
+# Choose an install directory (Windows PowerShell)
+$env:MC_PRISM_INSTALL_DIR = "$env:USERPROFILE\tools\mcprism"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Pin a release instead of installing the latest one
 $env:MC_PRISM_VERSION = "v0.43.79"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
@@ -378,6 +384,9 @@ package version. The checksum is read from that mirror too.
 On Linux and macOS, the installer uses `~/.local/bin` when `/usr/local/bin` is
 not writable. If it reports that the directory is not on PATH, add that
 directory to PATH or run `~/.local/bin/mcprism scan` directly.
+Set `MC_PRISM_INSTALL_DIR` to choose a different install directory on Linux,
+macOS or Windows; the Windows installer adds the selected directory to your
+user PATH.
 
 With Nix flakes, install the latest package from `main` on Linux or macOS (x86_64 and aarch64):
 
