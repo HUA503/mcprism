@@ -20,6 +20,7 @@ semantic versioning.
 ### Fixed
 
 - Reduce prompt-injection false positives from benign “you are now” descriptions.
+- Stop treating generic “before you …” and “run the command” wording as high-risk injection by itself.
 - Avoid treating Ruby instance or global callable variables as same-class
   helper method calls.
 - Announce successful and failed website code-copy actions to screen readers.

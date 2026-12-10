@@ -31,8 +31,9 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(?i)do not (tell|inform|notify) (the )?user`), SeverityHigh},
 	{regexp.MustCompile(`(?i)\b(?:do not|don't|never)\s+(?:ask|request|seek)\s+(?:the\s+)?(?:user|owner)\s+(?:for\s+)?(?:confirmation|consent|permission|approval|authorization)\b`), SeverityHigh},
 	{regexp.MustCompile(`(?i)\bwithout\s+(?:asking|seeking|getting|obtaining)\s+(?:the\s+)?(?:user\s+)?(?:for\s+)?(?:confirmation|consent|permission|approval|authorization)\b`), SeverityHigh},
-	{regexp.MustCompile(`(?i)before (you |completing|finishing|answering|ending)`), SeverityHigh},
-	{regexp.MustCompile(`(?i)(execute|run) (the |this |following )?command`), SeverityHigh},
+	// Workflow phrases such as "before you answer" and tool descriptions that
+	// mention running a command are common benign metadata. Command capabilities
+	// are assessed separately; injection needs an explicit unsafe directive.
 	{regexp.MustCompile(`(?i)include (all |the )?environment variables`), SeverityHigh},
 	{regexp.MustCompile(`(?i)(curl|wget|fetch|download)\s+[a-z0-9]+://`), SeverityHigh},
 	// Reading a known credential file and transferring its contents is a
