@@ -1204,8 +1204,9 @@ false` to run source review alone. Set `policy`,
 passed to the config upload step; `source-sarif-file` is available when
 `source-target` is set. Upload the reports with separate categories. The
 workflow needs `security-events: write` to publish findings.
-The action also adds severity counts and skipped source paths to the workflow
-summary when SAST coverage is incomplete. It exposes `findings-count`, `source-findings-count` and
+The workflow summary lists severity counts and up to five findings per report,
+including each rule, location and remediation. It also lists skipped source
+paths when SAST coverage is incomplete. The action exposes `findings-count`, `source-findings-count` and
 `coverage-warning-count` outputs for downstream steps.
 It emits up to 25 GitHub Actions annotations per report by default, so findings
 appear directly in the workflow check without a SARIF upload or

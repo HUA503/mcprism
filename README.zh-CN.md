@@ -810,7 +810,8 @@ jobs:
 Jenkins、GitLab 等其他 CI 请使用上面的 CLI 示例。
 完整的 GitLab CI 示例会安装固定版本，并在扫描失败时仍上传 JUnit 报告，见
 [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml)；把 `MCPRISM_TARGET` 改成项目的配置文件或目录。
-Action 会在 workflow 摘要中显示 SARIF 严重级别统计；源码扫描不完整时还会列出跳过的路径，并提供
+Action 会在 workflow 摘要中显示每份报告的严重级别统计和前五项发现（含规则、位置与修复建议）；
+源码扫描不完整时还会列出跳过的路径，并提供
 `findings-count`、`source-findings-count` 与 `coverage-warning-count` 输出，供后续步骤使用。
 默认每份报告最多发出 25 条 GitHub Actions 注释，直接显示在 workflow 检查中，无需上传 SARIF 或授予
 `security-events: write` 权限。设置 `annotations: false` 可关闭；如需在 GitHub Code Scanning 中保留历史发现，仍需单独上传 SARIF。

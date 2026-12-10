@@ -1,5 +1,5 @@
 name: mcprism MCP Server Security Scanner
-description: Static-first MCP config and source-code scans for CI; optional live metadata, policy gates, GitHub annotations and SARIF.
+description: Static-first MCP config and source-code scans for CI: policy gates, annotations, summaries, SARIF and opt-in live metadata.
 author: HUA503
 branding:
   icon: shield
