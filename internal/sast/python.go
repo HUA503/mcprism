@@ -80,7 +80,7 @@ var pyReturnExprRe = regexp.MustCompile(`^return\s+(.+?)\s*(?:#.*)?$`)
 var pyCallableExprRe = regexp.MustCompile(`^[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*$`)
 var pyFromImportRe = regexp.MustCompile(`^from\s+(\.*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\.+)\s+import\s+(.+?)\s*$`)
 var pyImportRe = regexp.MustCompile(`^import\s+(.+?)\s*$`)
-var pyFieldAssignRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[[^\n]+\]))\s*=\s*(.*)$`)
+var pyFieldAssignRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[[^\n]+\]))\s*(\*\*=|//=|\+=|-=|\*=|/=|%=|\|=|&=|\^=|>>=|<<=|=)\s*(.*)$`)
 var pyFieldBaseRe = regexp.MustCompile(`^([A-Za-z_]\w*)\s*(?:\.|\[)`)
 var pyAbsoluteWindowsPathRe = regexp.MustCompile(`^(?:[rRuU])?["'](?:[A-Za-z]:[/\\]|[/\\]{2})`)
 
@@ -1049,7 +1049,7 @@ func pyTaintedNamesWithHelpers(lines []srcLine, seeds []string, fileStaticMaps m
 			}
 			if field := pyFieldAssignRe.FindStringSubmatch(line.text); field != nil {
 				target := normalizeTaintTarget(field[1])
-				if pyControllable(field[2], params) {
+				if !strings.HasPrefix(strings.TrimSpace(field[3]), "=") && pyControllable(field[3], params) {
 					if !set[target] {
 						set[target] = true
 						changed = true

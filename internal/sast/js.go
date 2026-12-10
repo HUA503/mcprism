@@ -1544,7 +1544,7 @@ func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[s
 		}
 	}
 	assign := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=;\n]+)?\s*=\s*([^=;\n][^;\n]*)|\b([A-Za-z_$][\w$]*)\s*=\s*([^=;\n][^;\n]*)`)
-	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\]))\s*=\s*([^=].*)$`)
+	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\]))\s*(\+=|-=|\*=|/=|%=|&=|\|=|\^=|>>=|<<=|=)\s*([^=].*)$`)
 	mapText := maskJSCode(joinLines(lines))
 	helperAliases := jsLocalFunctionAliases(lines, seeds, functions)
 	for changed := true; changed; {
@@ -1569,7 +1569,7 @@ func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[s
 			}
 			if m := fieldAssign.FindStringSubmatch(text); m != nil {
 				target := normalizeTaintTarget(m[1])
-				if jsExprControllable(m[2], mapKeys(set)) {
+				if !strings.HasPrefix(strings.TrimSpace(m[3]), "=") && jsExprControllable(m[3], mapKeys(set)) {
 					if !set[target] {
 						set[target] = true
 						changed = true
@@ -1644,7 +1644,7 @@ func jsMapAliasNames(text, name string) map[string]bool {
 
 func jsMapMutation(text, name string) bool {
 	quoted := regexp.QuoteMeta(name)
-	fieldAssignment := regexp.MustCompile(`\b` + quoted + `\s*(?:\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\])\s*(=|\+\+|--)`)
+	fieldAssignment := regexp.MustCompile(`\b` + quoted + `\s*(?:\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\])\s*(\+\+|--|\+=|-=|\*=|/=|%=|&=|\|=|\^=|>>=|<<=|=)`)
 	for _, match := range fieldAssignment.FindAllStringIndex(text, -1) {
 		if match[1] == len(text) || text[match[1]] != '=' {
 			return true

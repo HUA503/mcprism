@@ -1597,7 +1597,7 @@ func goTaintedNames(ls []srcLine, seeds []string) map[string]bool {
 func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[string]handlerBlock, functionParams ...[]string) map[string]bool {
 	set := goControllableVars(ls)
 	mapText := maskGoComments(joinLines(ls))
-	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[[^\n]+\]))\s*(?::=|=)\s*([^=].*)$`)
+	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[[^\n]+\]))\s*(\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|=)\s*([^=].*)$`)
 	for _, name := range seeds {
 		if isGoIdent(name) {
 			set[name] = true
@@ -1652,7 +1652,7 @@ func goTaintedNamesWithHelpers(ls []srcLine, seeds []string, functions map[strin
 			}
 			if m := fieldAssign.FindStringSubmatch(t); m != nil {
 				target := normalizeTaintTarget(m[1])
-				if goExprControllable(m[2], set, staticMaps) {
+				if !strings.HasPrefix(strings.TrimSpace(m[3]), "=") && goExprControllable(m[3], set, staticMaps) {
 					if !set[target] {
 						set[target] = true
 						changed = true
@@ -1959,7 +1959,7 @@ func goMapAliasNames(text, name string) map[string]bool {
 
 func goMapMutation(text, name string) bool {
 	quoted := regexp.QuoteMeta(name)
-	mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*=`)
+	mapWrite := regexp.MustCompile(`\b` + quoted + `\s*\[[^\]]+\]\s*(\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|=)`)
 	mapDelete := regexp.MustCompile(`\bdelete\s*\(\s*` + quoted + `\s*,`)
 	clearMap := regexp.MustCompile(`\bclear\s*\(\s*` + quoted + `\s*\)`)
 	return hasNonEqualityAssignment(text, mapWrite) || mapDelete.MatchString(text) || clearMap.MatchString(text)
