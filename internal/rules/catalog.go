@@ -23,7 +23,7 @@ var ruleCatalog = []CatalogEntry{
 	{"MCP104", "Remote code fetched and executed", "MCP05", "critical", "static"},
 	{"MCP105", "Sandbox or permission checks disabled", "MCP02", "medium", "static"},
 	{"MCP106", "Server package not pinned", "MCP04", "medium", "static"},
-	{"MCP107", "Remote server without authentication", "MCP07", "info", "static"},
+	{"MCP107", "Remote server without configured authentication credentials", "MCP07", "info", "static"},
 	{"MCP108", "High-entropy value that may be a secret", "MCP01", "medium", "static"},
 
 	{"MCP201", "Prompt injection in tool metadata", "MCP03", "high", "poisoning"},

@@ -21,7 +21,7 @@ disabled, reweighted or suppressed through policy; see POLICIES.md.
 | MCP104 | MCP05 | Critical | Shell that downloads and executes remote code (`curl\|sh`) |
 | MCP105 | MCP02 | Medium–Critical | Sandbox/permission checks disabled by flags |
 | MCP106 | MCP04 | Medium | Server package not pinned to a version (rug pull) |
-| MCP107 | MCP07 | Info | Remote server configured without authentication |
+| MCP107 | MCP07 | Info | No static authentication credential found in remote config; client-managed OAuth may be outside the config |
 | MCP108 | MCP01 | Medium | High-entropy value that looks like a generated secret |
 
 ## Tool metadata poisoning

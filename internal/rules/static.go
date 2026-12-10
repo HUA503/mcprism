@@ -113,13 +113,15 @@ func staticConfigRules(in Input) []Finding {
 		}
 	}
 
-	// 7. 远程 server 无认证（信息）
-	if isRemote(s) && !hasAuthHeader(s) && !envHasToken(s.Env) {
+	// 7. No static credential is visible in the config (informational only).
+	// MCP clients may manage OAuth sessions outside this file, and servers may
+	// use credential headers such as X-API-Key instead of Authorization.
+	if isRemote(s) && !hasCredentialHeader(s) && !envHasToken(s.Env) {
 		f = append(f, Finding{
-			RuleID: "MCP107", Title: "Remote server configured without authentication",
+			RuleID: "MCP107", Title: "No static authentication credential found in remote config",
 			Severity: SeverityInfo, OWASP: "MCP07", Server: s.Name, Evidence: s.URL,
-			Description: "The remote server has no Authorization header or token, so anyone who can reach it may be able to invoke it.",
-			Advice:      "Require authentication for non-public servers.",
+			Description: "No Authorization header or credential-looking custom header is present in this config. Some MCP clients manage OAuth sessions outside the config file, so this finding does not prove the endpoint accepts anonymous access.",
+			Advice:      "Check whether the MCP client supplies OAuth or other credentials outside this file. If the endpoint is private, verify that the client enforces authentication; suppress this informational finding when public access is intentional.",
 		})
 	}
 	return f
@@ -212,6 +214,15 @@ func maskSecret(v string) string {
 func hasAuthHeader(s *configServer) bool {
 	for k := range s.Headers {
 		if strings.EqualFold(k, "authorization") {
+			return true
+		}
+	}
+	return false
+}
+
+func hasCredentialHeader(s *configServer) bool {
+	for k, v := range s.Headers {
+		if strings.TrimSpace(v) != "" && secretKeyRe.MatchString(k) {
 			return true
 		}
 	}
