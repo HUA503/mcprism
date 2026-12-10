@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.81] - 2026-12-10
+
+### Added
+
+- Detect MCP App UI resources linked from tool metadata and inspect bounded UI
+  text when `--read-content` is enabled, without rendering HTML or calling tools.
+- Surface declared MCP App browser permissions and CSP origins as informational
+  findings, with the requested permission or origin shown for review.
+
+### Changed
+
+- Upgrade MCP inventory locks to v3 and fingerprint `_meta` across tools,
+  resources, resource templates and prompts without storing raw metadata. v1/v2
+  locks must be recreated to track the new fingerprint fields.
+
 ## [0.43.80] - 2026-12-10
 
 ### Added

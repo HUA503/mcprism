@@ -5,12 +5,36 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.80](https://github.com/HUA503/mcprism/releases/tag/v0.43.80).**
+**Current release: [v0.43.81](https://github.com/HUA503/mcprism/releases/tag/v0.43.81).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.80](https://github.com/HUA503/mcprism/releases/tag/v0.43.80) checks MCPB platform-specific launch overrides and warns when bundled source is hidden in excluded dependency/build directories or packaged as executable/compiled files outside source analysis. The installers also accept `MC_PRISM_INSTALL_DIR` on Linux, macOS and Windows. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.81](https://github.com/HUA503/mcprism/releases/tag/v0.43.81) adds MCP Apps coverage: bounded review of tool-linked UI resources, plus informational findings for browser permissions and CSP network origins. Inventory v3 fingerprints `_meta` without storing raw metadata. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+
+## v0.43.81 release post
+
+**English**
+
+I released mcprism v0.43.81 with MCP Apps coverage. When you enable
+`--read-content`, mcprism can inspect bounded text from UI resources linked by
+tools, without rendering the HTML or calling tools. It also surfaces declared
+browser permissions and CSP network origins as informational findings. MCP
+inventory v3 fingerprints `_meta` so changes to these declarations can be
+reviewed in CI without storing the raw metadata.
+
+Try `mcprism demo` offline, or run `mcprism inspect mcp.json --read-content`
+against a trusted MCP server.
+
+**简体中文**
+
+mcprism v0.43.81 增加了 MCP Apps 覆盖：显式开启 `--read-content` 后，可以检查工具
+关联界面资源的有限文本，不会渲染 HTML 或调用工具。报告还会提示界面声明的浏览器权限
+和 CSP 网络来源。MCP inventory v3 会对 `_meta` 计算指纹，让你在 CI 中审查这些声明
+是否变化，同时不在锁文件里保存原始元数据。
+
+可先运行 `mcprism demo` 离线体验，也可以对可信的 MCP server 运行
+`mcprism inspect mcp.json --read-content`。
 
 ## v0.43.80 release post
 
