@@ -10,7 +10,10 @@ added version `0.43.69` on Dec 3, 2026. Follow-up [PR #496768](https://github.co
 updated it to `0.43.75` on Dec 4. [PR #502479](https://github.com/microsoft/winget-pkgs/pull/502479)
 updated it to `0.43.81` and merged on Dec 10.
 
-The `0.43.81` manifest is available in the WinGet catalog. On Windows,
+The current WinGet catalog contains `0.43.81`. Update PR
+[#503021](https://github.com/microsoft/winget-pkgs/pull/503021) proposes
+`0.43.83` and is open; it is not available through WinGet until that PR is
+merged and published. On Windows,
 `winget show --id HUA503.mcprism --exact` resolved version `0.43.81` and its
 GitHub Release installer URL on Dec 10, 2026. The manifest includes portable
 x64 and ARM64 ZIPs, with English and Simplified Chinese metadata. This confirms
