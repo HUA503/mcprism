@@ -139,7 +139,8 @@ mcprism vet server.py            # 审查单个文件
 `manifest.json` server 配置（包括各平台单独声明的启动覆盖项）、用户配置中的明文默认值、声明的 tools/prompts（包括 prompt 正文）和支持的源码文件。
 工具会把 ZIP 限量解压到临时目录，限制归档大小和路径，并在静态扫描后删除临时文件；
 不会运行包内代码。对扩展包不能使用 `--probe` 或 `--read-content`。动态生成的能力
-仍需单独审查实际运行的 server。
+仍需单独审查实际运行的 server。如果支持的源码位于 SAST 排除的依赖/构建目录中，或包内含源码分析范围外的可执行/编译文件，
+报告会给出覆盖警告；CI 可使用 `--fail-on-coverage-warning` 让覆盖不完整时失败。
 
 <p align="center">
   <img src="assets/vet.png?v=0.43.48" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">

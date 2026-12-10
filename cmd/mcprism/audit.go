@@ -69,10 +69,11 @@ func audit(servers []*config.Server, files []string, dynamic bool, o auditOpts) 
 }
 
 type staticCapabilities struct {
-	Tools        []protocol.Tool
-	Prompts      []protocol.Prompt
-	ContentText  []rules.ContentText
-	ConfigValues []rules.StaticConfigValue
+	Tools            []protocol.Tool
+	Prompts          []protocol.Prompt
+	ContentText      []rules.ContentText
+	ConfigValues     []rules.StaticConfigValue
+	CoverageWarnings []string
 }
 
 func auditWithStaticCapabilities(servers []*config.Server, files []string, dynamic bool, o auditOpts, capabilities map[*config.Server]staticCapabilities) error {
@@ -137,6 +138,7 @@ func auditWithStaticCapabilities(servers []*config.Server, files []string, dynam
 				inputs[i].Prompts = caps.Prompts
 				inputs[i].ContentText = caps.ContentText
 				inputs[i].ConfigValues = caps.ConfigValues
+				inputs[i].CoverageWarnings = caps.CoverageWarnings
 				inputs[i].ContentScanned = len(caps.ContentText) > 0
 			}
 		}

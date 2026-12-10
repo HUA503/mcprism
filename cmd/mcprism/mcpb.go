@@ -15,6 +15,7 @@ import (
 	"github.com/HUA503/mcprism/internal/config"
 	"github.com/HUA503/mcprism/internal/protocol"
 	"github.com/HUA503/mcprism/internal/rules"
+	"github.com/HUA503/mcprism/internal/sast"
 )
 
 const (
@@ -163,6 +164,35 @@ func loadMCPBBundle(filename string) ([]*config.Server, staticCapabilities, stri
 	}
 	caps := staticCapabilities{
 		Tools: manifest.Tools,
+	}
+	paths := make([]string, 0, len(reader.File))
+	for _, entry := range reader.File {
+		paths = append(paths, entry.Name)
+	}
+	if count, directories := sast.SkippedSourceInventory(paths); count > 0 {
+		caps.CoverageWarnings = append(caps.CoverageWarnings, fmt.Sprintf(
+			"SAST skipped %d supported source file(s) inside excluded dependency/build directories (%s); these files were not analyzed.",
+			count, strings.Join(directories, ", "),
+		))
+	}
+	binaryCount := 0
+	for _, entry := range reader.File {
+		if entry.FileInfo().IsDir() {
+			continue
+		}
+		if sast.IsSupportedSourceFile(entry.Name) {
+			continue
+		}
+		ext := strings.ToLower(filepath.Ext(entry.Name))
+		if entry.Mode()&0111 != 0 || ext == ".exe" || ext == ".dll" || ext == ".so" || ext == ".dylib" || ext == ".bin" || ext == ".wasm" {
+			binaryCount++
+		}
+	}
+	if binaryCount > 0 {
+		caps.CoverageWarnings = append(caps.CoverageWarnings, fmt.Sprintf(
+			"MCPB bundle contains %d executable or compiled file(s) outside supported source analysis.",
+			binaryCount,
+		))
 	}
 	configKeys := make([]string, 0, len(manifest.UserConfig))
 	for key := range manifest.UserConfig {

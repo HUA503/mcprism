@@ -812,7 +812,7 @@ func jsPathWithinRoot(root, candidate string) bool {
 		return false
 	}
 	for _, part := range strings.Split(filepath.Dir(rel), string(filepath.Separator)) {
-		if part != "." && skipDir(part) {
+		if part != "." && IsSkippedDir(part) {
 			return false
 		}
 	}

@@ -51,7 +51,7 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 		}
 		if d.IsDir() {
 			if p != root {
-				if skipDir(d.Name()) {
+				if IsSkippedDir(d.Name()) {
 					return filepath.SkipDir
 				}
 				if rel, e := filepath.Rel(root, p); e == nil && depthOf(rel) > maxWalkDepth {
@@ -261,6 +261,12 @@ func sourceExtSupported(name string) bool {
 	return false
 }
 
+// IsSupportedSourceFile reports whether source analysis recognizes the file's
+// extension, independent of whether it is inside an excluded directory.
+func IsSupportedSourceFile(name string) bool {
+	return sourceExtSupported(name)
+}
+
 // AnalyzeFile reviews a single source file. Unsupported or oversized files
 // return nothing.
 func AnalyzeFile(path string) []Issue {
@@ -328,7 +334,7 @@ func IsSourceProject(dir string) bool {
 			return nil
 		}
 		if d.IsDir() {
-			if p != dir && skipDir(d.Name()) {
+			if p != dir && IsSkippedDir(d.Name()) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -360,13 +366,46 @@ func hasFileGlob(dir, pattern string) bool {
 	return false
 }
 
-func skipDir(n string) bool {
+// IsSkippedDir reports whether source analysis deliberately excludes a
+// dependency, build-output, or generated cache directory with this name.
+func IsSkippedDir(n string) bool {
 	switch n {
 	case "node_modules", ".git", "dist", "build", "bin", "obj", "target", "vendor", "venv", ".venv",
 		"__pycache__", ".cache", ".mypy_cache", ".pytest_cache", "eggs", ".eggs", ".gradle", "out":
 		return true
 	}
 	return false
+}
+
+// SkippedSourceInventory counts supported source files located below
+// directories that SAST deliberately excludes and returns those directory
+// names in sorted order. It lets archive scanners report reduced coverage
+// without extracting or reading every bundled dependency.
+func SkippedSourceInventory(paths []string) (int, []string) {
+	count := 0
+	directories := make(map[string]bool)
+	for _, path := range paths {
+		if !sourceExtSupported(path) {
+			continue
+		}
+		parts := strings.Split(filepath.ToSlash(filepath.Dir(path)), "/")
+		for _, part := range parts {
+			if IsSkippedDir(part) {
+				count++
+				directories[part] = true
+				break
+			}
+		}
+	}
+	if count == 0 {
+		return 0, nil
+	}
+	out := make([]string, 0, len(directories))
+	for directory := range directories {
+		out = append(out, directory)
+	}
+	sort.Strings(out)
+	return count, out
 }
 
 func readLines(path string) ([]srcLine, string) {

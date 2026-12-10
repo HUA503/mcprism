@@ -79,6 +79,7 @@ type Input struct {
 	ContentTextCount  int                         `json:"contentTextCount"`
 	ContentText       []ContentText               `json:"-"`
 	ConfigValues      []StaticConfigValue         `json:"-"`
+	CoverageWarnings  []string                    `json:"-"`
 	ConnectErr        error                       `json:"-"`
 	// EnumErr records incomplete capability listing or requested content reads.
 	// Empty results do not prove safety when enumeration did not finish.
@@ -167,6 +168,7 @@ func Analyze(in Input) *Result {
 	sourceFindings, coverageWarnings := sourceCodeRules(in)
 	r.Findings = append(r.Findings, sourceFindings...)
 	r.CoverageWarnings = append(r.CoverageWarnings, coverageWarnings...)
+	r.CoverageWarnings = append(r.CoverageWarnings, in.CoverageWarnings...)
 	// Schema heuristics only when the server's own code is unavailable; when a
 	// source tree exists, the SAST rules (MCP801–MCP807) are more precise.
 	if in.Server.ProjectDir == "" {

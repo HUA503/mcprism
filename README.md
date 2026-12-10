@@ -187,7 +187,10 @@ extracts the ZIP into a temporary directory, enforces archive size and path
 limits, and removes the extracted
 files after the static scan. Bundle contents are never executed; `--probe` and
 `--read-content` are unavailable for bundle targets. Dynamically generated
-capabilities still require a separately reviewed live server.
+capabilities still require a separately reviewed live server. The report warns
+when supported source files are inside excluded dependency/build directories
+or when the bundle includes executable/compiled files outside source analysis;
+use `--fail-on-coverage-warning` to make incomplete source coverage fail CI.
 
 <p align="center">
   <img src="assets/vet.png?v=0.43.48" alt="mcprism vet catching a curl|sh launch command" width="94%">
