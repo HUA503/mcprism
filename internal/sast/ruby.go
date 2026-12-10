@@ -26,7 +26,7 @@ var (
 		`Open3\.(?:capture\w*|popen\w*|pipeline\w*)|IO\.popen|` +
 		`eval|instance_eval|class_eval|` +
 		`Net::HTTP\.(?:get|post|start|request)|` +
-		`(?:URI\.open|open|File\.(?:open|read|write|binread|binwrite|delete|unlink)))\s+(.+)$`)
+		`(?:URI\.open|open|File\.(?:open|read|write|binread|binwrite|delete|unlink))))\s+(.+)$`)
 	rubyUnsafeDeserializeRe     = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s*\(`)
 	rubyUnsafeDeserializeBareRe = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s+(.+)$`)
 )
