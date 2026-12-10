@@ -23,6 +23,9 @@ winget install --id HUA503.mcprism --exact
 winget upgrade --id HUA503.mcprism --exact
 ```
 
+After installing or upgrading, open a new terminal before running `mcprism`.
+WinGet does not refresh the PATH of an already-open shell during installation.
+
 WinGet updates require community manifest review, so future catalog updates may
 lag behind GitHub releases. Users who need a release as soon as it is published
 can use the PowerShell installer or download an archive from

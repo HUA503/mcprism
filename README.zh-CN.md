@@ -274,6 +274,9 @@ scoop install mcprism/mcprism
 winget install --id HUA503.mcprism --exact
 ```
 
+通过 WinGet 安装或升级后，请新开一个终端再运行 `mcprism`；WinGet 不会在安装时
+刷新已经打开的 shell 的 PATH。
+
 WinGet 版本需要提交到社区源并经过审核，可能晚于 GitHub 最新 Release。
 如果需要立即使用最新版，请运行上面的 PowerShell 安装脚本。
 

@@ -374,6 +374,9 @@ You can also install from the Windows community repository with WinGet:
 winget install --id HUA503.mcprism --exact
 ```
 
+After installing or upgrading with WinGet, open a new terminal before running
+`mcprism`; WinGet does not refresh the PATH of an already-open shell.
+
 WinGet updates require community manifest review, so its catalog version may
 lag behind the latest GitHub release. Use the PowerShell installer above when
 you need the newest release immediately.
