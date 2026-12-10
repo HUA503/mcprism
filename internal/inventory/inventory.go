@@ -16,12 +16,12 @@ import (
 	"github.com/HUA503/mcprism/internal/protocol"
 )
 
-const FormatVersion = 2
+const FormatVersion = 3
 
 var snapshotSurfaces = []string{"tools", "resources", "resourceTemplates", "prompts"}
 
 // Lock contains selected identifiers, availability, and fingerprints, never
-// descriptions, schemas, annotations, resource URIs, or credentials.
+// descriptions, schemas, annotations, metadata, resource URIs, or credentials.
 type Lock struct {
 	Version           int                      `json:"version"`
 	Server            string                   `json:"server"`
@@ -61,8 +61,8 @@ type Change struct {
 	Current  string
 }
 
-// fingerprintInput is the complete MCP tool definition, including its schema,
-// output schema, title, description, and annotations.
+// fingerprintInput is the complete MCP tool definition, including schemas,
+// metadata, title, description, and annotations.
 type fingerprintInput struct {
 	Name         string `json:"name"`
 	Title        string `json:"title"`
@@ -71,6 +71,7 @@ type fingerprintInput struct {
 	OutputSchema string `json:"outputSchema"`
 	Icons        string `json:"icons"`
 	Annotations  string `json:"annotations"`
+	Metadata     string `json:"metadata"`
 }
 
 type resourceFingerprintInput struct {
@@ -82,6 +83,7 @@ type resourceFingerprintInput struct {
 	Icons       string `json:"icons"`
 	Annotations string `json:"annotations"`
 	Size        string `json:"size"`
+	Metadata    string `json:"metadata"`
 }
 
 type resourceTemplateFingerprintInput struct {
@@ -92,6 +94,7 @@ type resourceTemplateFingerprintInput struct {
 	MIMEType    string `json:"mimeType"`
 	Icons       string `json:"icons"`
 	Annotations string `json:"annotations"`
+	Metadata    string `json:"metadata"`
 }
 
 type promptArgumentFingerprintInput struct {
@@ -101,6 +104,7 @@ type promptArgumentFingerprintInput struct {
 	Required    bool   `json:"required"`
 	Icons       string `json:"icons"`
 	Annotations string `json:"annotations"`
+	Metadata    string `json:"metadata"`
 }
 
 type promptFingerprintInput struct {
@@ -110,6 +114,7 @@ type promptFingerprintInput struct {
 	Arguments   []promptArgumentFingerprintInput `json:"arguments"`
 	Icons       string                           `json:"icons"`
 	Annotations string                           `json:"annotations"`
+	Metadata    string                           `json:"metadata"`
 }
 
 // New fingerprints and sorts the tools for a server.
@@ -169,9 +174,13 @@ func NewSnapshot(server string, snapshot Snapshot) (Lock, error) {
 		if err != nil {
 			return Lock{}, fmt.Errorf("tool %q icons: %w", tool.Name, err)
 		}
+		metadata, err := canonicalJSON(tool.Metadata)
+		if err != nil {
+			return Lock{}, fmt.Errorf("tool %q metadata: %w", tool.Name, err)
+		}
 		material, err := json.Marshal(fingerprintInput{
 			Name: tool.Name, Title: tool.Title, Description: tool.Description,
-			InputSchema: input, OutputSchema: output, Icons: icons, Annotations: annotations,
+			InputSchema: input, OutputSchema: output, Icons: icons, Annotations: annotations, Metadata: metadata,
 		})
 		if err != nil {
 			return Lock{}, fmt.Errorf("fingerprint tool %q: %w", tool.Name, err)
@@ -195,10 +204,14 @@ func NewSnapshot(server string, snapshot Snapshot) (Lock, error) {
 		if err != nil {
 			return Lock{}, fmt.Errorf("%s size: %w", identity, err)
 		}
+		metadata, err := canonicalJSON(resource.Metadata)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s metadata: %w", identity, err)
+		}
 		material, err := json.Marshal(resourceFingerprintInput{
 			URI: resource.URI, Name: resource.Name, Title: resource.Title,
 			Description: resource.Description, MIMEType: resource.MIMEType,
-			Icons: icons, Annotations: annotations, Size: size,
+			Icons: icons, Annotations: annotations, Size: size, Metadata: metadata,
 		})
 		if err != nil {
 			return Lock{}, fmt.Errorf("fingerprint %s: %w", identity, err)
@@ -218,10 +231,14 @@ func NewSnapshot(server string, snapshot Snapshot) (Lock, error) {
 		if err != nil {
 			return Lock{}, fmt.Errorf("%s icons: %w", identity, err)
 		}
+		metadata, err := canonicalJSON(resource.Metadata)
+		if err != nil {
+			return Lock{}, fmt.Errorf("%s metadata: %w", identity, err)
+		}
 		material, err := json.Marshal(resourceTemplateFingerprintInput{
 			URITemplate: resource.URITemplate, Name: resource.Name, Title: resource.Title,
 			Description: resource.Description, MIMEType: resource.MIMEType,
-			Icons: icons, Annotations: annotations,
+			Icons: icons, Annotations: annotations, Metadata: metadata,
 		})
 		if err != nil {
 			return Lock{}, fmt.Errorf("fingerprint %s: %w", identity, err)
@@ -240,6 +257,10 @@ func NewSnapshot(server string, snapshot Snapshot) (Lock, error) {
 		if err != nil {
 			return Lock{}, fmt.Errorf("prompt %q icons: %w", prompt.Name, err)
 		}
+		metadata, err := canonicalJSON(prompt.Metadata)
+		if err != nil {
+			return Lock{}, fmt.Errorf("prompt %q metadata: %w", prompt.Name, err)
+		}
 		arguments := make([]promptArgumentFingerprintInput, 0, len(prompt.Arguments))
 		for _, arg := range prompt.Arguments {
 			if arg.Name == "" {
@@ -253,14 +274,18 @@ func NewSnapshot(server string, snapshot Snapshot) (Lock, error) {
 			if err != nil {
 				return Lock{}, fmt.Errorf("prompt %q argument %q icons: %w", prompt.Name, arg.Name, err)
 			}
+			argMetadata, err := canonicalJSON(arg.Metadata)
+			if err != nil {
+				return Lock{}, fmt.Errorf("prompt %q argument %q metadata: %w", prompt.Name, arg.Name, err)
+			}
 			arguments = append(arguments, promptArgumentFingerprintInput{
 				Name: arg.Name, Title: arg.Title, Description: arg.Description,
-				Required: arg.Required, Icons: argIcons, Annotations: argAnnotations,
+				Required: arg.Required, Icons: argIcons, Annotations: argAnnotations, Metadata: argMetadata,
 			})
 		}
 		material, err := json.Marshal(promptFingerprintInput{
 			Name: prompt.Name, Title: prompt.Title, Description: prompt.Description,
-			Arguments: arguments, Icons: icons, Annotations: annotations,
+			Arguments: arguments, Icons: icons, Annotations: annotations, Metadata: metadata,
 		})
 		if err != nil {
 			return Lock{}, fmt.Errorf("fingerprint prompt %q: %w", prompt.Name, err)
@@ -322,7 +347,7 @@ func Compare(previous, current Lock) ([]Change, error) {
 		return nil, fmt.Errorf("lock is for server %q, but current target is %q", previous.Server, current.Server)
 	}
 	if previous.Version < current.Version {
-		return nil, fmt.Errorf("baseline lock version %d tracks tools only; recreate it with inventory save --force to track all MCP metadata", previous.Version)
+		return nil, fmt.Errorf("baseline lock version %d does not track all current MCP metadata; recreate it with inventory save --force", previous.Version)
 	}
 
 	var changes []Change
@@ -424,7 +449,7 @@ func compareRecords(surface string, previous, current []DefinitionRecord) []Chan
 
 // Validate checks the supported lock format and every fingerprint.
 func Validate(lock Lock) error {
-	if lock.Version != 1 && lock.Version != FormatVersion {
+	if lock.Version < 1 || lock.Version > FormatVersion {
 		return fmt.Errorf("unsupported lock version %d (supported: 1-%d)", lock.Version, FormatVersion)
 	}
 	if lock.Server == "" {

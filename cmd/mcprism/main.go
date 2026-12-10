@@ -549,21 +549,21 @@ const (
 func readServerContent(ctx context.Context, cli *protocol.Client, in *rules.Input) {
 	in.ContentScanned = true
 	remaining := maxContentTextBytes
+	readResources := map[string]bool{}
 
-	resources := in.Resources
-	if len(resources) > maxContentItemsPerKind {
-		in.EnumErr = append(in.EnumErr, fmt.Sprintf("resources/read: limited to %d of %d listed resources", maxContentItemsPerKind, len(resources)))
-		resources = resources[:maxContentItemsPerKind]
-	}
-	for _, resource := range resources {
-		contents, err := cli.ReadResource(ctx, resource.URI)
+	readResource := func(uri, fallbackMIME string) bool {
+		if readResources[uri] {
+			return true
+		}
+		readResources[uri] = true
+		contents, err := cli.ReadResource(ctx, uri)
 		if err != nil {
-			in.EnumErr = append(in.EnumErr, fmt.Sprintf("resources/read %s: %v", resource.URI, err))
+			in.EnumErr = append(in.EnumErr, fmt.Sprintf("resources/read %s: %v", uri, err))
 			if ctx.Err() != nil {
 				in.EnumErr = append(in.EnumErr, "content inspection stopped: "+ctx.Err().Error())
-				return
+				return false
 			}
-			continue
+			return true
 		}
 		for i, content := range contents {
 			if content.Text == "" {
@@ -571,15 +571,58 @@ func readServerContent(ctx context.Context, cli *protocol.Client, in *rules.Inpu
 			}
 			name := content.URI
 			if name == "" {
-				name = resource.URI
+				name = uri
 			}
 			if i > 0 {
 				name += fmt.Sprintf("#%d", i+1)
 			}
-			if !appendContentText(in, "resource", name, content.Text, &remaining) {
-				in.EnumErr = append(in.EnumErr, fmt.Sprintf("content inspection stopped at the %d-byte text limit; remaining prompts/resources were not read", maxContentTextBytes))
-				return
+			mimeType := content.MIMEType
+			if mimeType == "" {
+				mimeType = fallbackMIME
 			}
+			if strings.HasPrefix(strings.ToLower(uri), "ui://") {
+				if mimeType == "" {
+					mimeType = "text/html;profile=mcp-app"
+				} else if strings.HasPrefix(strings.ToLower(mimeType), "text/html") && !strings.Contains(strings.ToLower(mimeType), "profile=mcp-app") {
+					mimeType += ";profile=mcp-app"
+				}
+			}
+			if !appendContentText(in, "resource", name, content.Text, mimeType, string(content.Metadata), &remaining) {
+				in.EnumErr = append(in.EnumErr, fmt.Sprintf("content inspection stopped at the %d-byte text limit; remaining prompts/resources were not read", maxContentTextBytes))
+				return false
+			}
+		}
+		return true
+	}
+
+	resources := in.Resources
+	if len(resources) > maxContentItemsPerKind {
+		in.EnumErr = append(in.EnumErr, fmt.Sprintf("resources/read: limited to %d of %d listed resources", maxContentItemsPerKind, len(resources)))
+		resources = resources[:maxContentItemsPerKind]
+	}
+	for _, resource := range resources {
+		if !readResource(resource.URI, resource.MIMEType) {
+			return
+		}
+	}
+
+	var uiResources []string
+	seenUIResources := map[string]bool{}
+	for _, tool := range in.Tools {
+		uri := strings.TrimSpace(tool.UIResourceURI())
+		if !strings.HasPrefix(strings.ToLower(uri), "ui://") || seenUIResources[uri] {
+			continue
+		}
+		seenUIResources[uri] = true
+		uiResources = append(uiResources, uri)
+	}
+	if len(uiResources) > maxContentItemsPerKind {
+		in.EnumErr = append(in.EnumErr, fmt.Sprintf("resources/read MCP Apps: limited to %d of %d linked UI resources", maxContentItemsPerKind, len(uiResources)))
+		uiResources = uiResources[:maxContentItemsPerKind]
+	}
+	for _, uri := range uiResources {
+		if !readResource(uri, "text/html;profile=mcp-app") {
+			return
 		}
 	}
 
@@ -616,13 +659,13 @@ func readServerContent(ctx context.Context, cli *protocol.Client, in *rules.Inpu
 			}
 			switch message.Content.Type {
 			case "text":
-				if !appendContentText(in, "prompt", name, message.Content.Text, &remaining) {
+				if !appendContentText(in, "prompt", name, message.Content.Text, "", "", &remaining) {
 					in.EnumErr = append(in.EnumErr, fmt.Sprintf("content inspection stopped at the %d-byte text limit; remaining prompts/resources were not read", maxContentTextBytes))
 					return
 				}
 			case "resource":
 				if message.Content.Resource != nil && message.Content.Resource.Text != "" {
-					if !appendContentText(in, "prompt", name, message.Content.Resource.Text, &remaining) {
+					if !appendContentText(in, "prompt", name, message.Content.Resource.Text, message.Content.Resource.MIMEType, string(message.Content.Resource.Metadata), &remaining) {
 						in.EnumErr = append(in.EnumErr, fmt.Sprintf("content inspection stopped at the %d-byte text limit; remaining prompts/resources were not read", maxContentTextBytes))
 						return
 					}
@@ -632,12 +675,12 @@ func readServerContent(ctx context.Context, cli *protocol.Client, in *rules.Inpu
 	}
 }
 
-func appendContentText(in *rules.Input, kind, name, text string, remaining *int) bool {
+func appendContentText(in *rules.Input, kind, name, text, mimeType, metadata string, remaining *int) bool {
 	if text == "" {
 		return true
 	}
 	if len(text) <= *remaining {
-		in.ContentText = append(in.ContentText, rules.ContentText{Kind: kind, Name: name, Text: text})
+		in.ContentText = append(in.ContentText, rules.ContentText{Kind: kind, Name: name, Text: text, MIMEType: mimeType, Metadata: metadata})
 		in.ContentTextCount++
 		*remaining -= len(text)
 		return true
@@ -647,7 +690,7 @@ func appendContentText(in *rules.Input, kind, name, text string, remaining *int)
 		end--
 	}
 	if end > 0 {
-		in.ContentText = append(in.ContentText, rules.ContentText{Kind: kind, Name: name, Text: text[:end]})
+		in.ContentText = append(in.ContentText, rules.ContentText{Kind: kind, Name: name, Text: text[:end], MIMEType: mimeType, Metadata: metadata})
 		in.ContentTextCount++
 		*remaining -= end
 	}

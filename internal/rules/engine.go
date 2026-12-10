@@ -98,9 +98,11 @@ type StaticConfigValue struct {
 // ContentText is text retrieved from a prompt or resource. Raw content is kept
 // out of serialized scan inputs and reports; only matched evidence is surfaced.
 type ContentText struct {
-	Kind string
-	Name string
-	Text string
+	Kind     string
+	Name     string
+	Text     string
+	MIMEType string
+	Metadata string
 }
 
 // Result 是单个 server 的审查结果。

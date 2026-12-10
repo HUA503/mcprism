@@ -256,6 +256,28 @@ type Tool struct {
 	OutputSchema json.RawMessage `json:"outputSchema,omitempty"`
 	Icons        json.RawMessage `json:"icons,omitempty"`
 	Annotations  json.RawMessage `json:"annotations,omitempty"`
+	Metadata     json.RawMessage `json:"_meta,omitempty"`
+}
+
+// UIResourceURI returns the MCP App UI resource linked from this tool's
+// metadata. It accepts both the current _meta.ui.resourceUri spelling and
+// the legacy _meta["ui/resourceUri"] spelling.
+func (t Tool) UIResourceURI() string {
+	var metadata map[string]json.RawMessage
+	if json.Unmarshal(t.Metadata, &metadata) != nil {
+		return ""
+	}
+	var ui struct {
+		ResourceURI string `json:"resourceUri"`
+	}
+	if raw := metadata["ui"]; len(raw) > 0 && json.Unmarshal(raw, &ui) == nil && ui.ResourceURI != "" {
+		return ui.ResourceURI
+	}
+	var legacy string
+	if raw := metadata["ui/resourceUri"]; len(raw) > 0 && json.Unmarshal(raw, &legacy) == nil {
+		return legacy
+	}
+	return ""
 }
 
 // listAll 循环调用一个分页的列表方法，直到服务端不再返回 nextCursor。
@@ -340,6 +362,7 @@ type Resource struct {
 	Icons       json.RawMessage `json:"icons,omitempty"`
 	Annotations json.RawMessage `json:"annotations,omitempty"`
 	Size        json.RawMessage `json:"size,omitempty"`
+	Metadata    json.RawMessage `json:"_meta,omitempty"`
 }
 
 // ResourceTemplate is a parameterized MCP resource definition.
@@ -351,14 +374,16 @@ type ResourceTemplate struct {
 	MIMEType    string          `json:"mimeType,omitempty"`
 	Icons       json.RawMessage `json:"icons,omitempty"`
 	Annotations json.RawMessage `json:"annotations,omitempty"`
+	Metadata    json.RawMessage `json:"_meta,omitempty"`
 }
 
 // ResourceContent contains one text or binary resource payload.
 type ResourceContent struct {
-	URI      string `json:"uri"`
-	MIMEType string `json:"mimeType,omitempty"`
-	Text     string `json:"text,omitempty"`
-	Blob     string `json:"blob,omitempty"`
+	URI      string          `json:"uri"`
+	MIMEType string          `json:"mimeType,omitempty"`
+	Text     string          `json:"text,omitempty"`
+	Blob     string          `json:"blob,omitempty"`
+	Metadata json.RawMessage `json:"_meta,omitempty"`
 }
 
 // ListResources 返回 server 暴露的全部资源（跨分页）。
@@ -419,6 +444,7 @@ type PromptArgument struct {
 	Required    bool            `json:"required,omitempty"`
 	Icons       json.RawMessage `json:"icons,omitempty"`
 	Annotations json.RawMessage `json:"annotations,omitempty"`
+	Metadata    json.RawMessage `json:"_meta,omitempty"`
 }
 
 // Prompt 是一个 MCP 提示模板。
@@ -429,6 +455,7 @@ type Prompt struct {
 	Arguments   []PromptArgument `json:"arguments,omitempty"`
 	Icons       json.RawMessage  `json:"icons,omitempty"`
 	Annotations json.RawMessage  `json:"annotations,omitempty"`
+	Metadata    json.RawMessage  `json:"_meta,omitempty"`
 }
 
 // PromptMessage is one rendered message from prompts/get.

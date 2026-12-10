@@ -181,8 +181,9 @@ automatically discovers configs from Amp, LibreChat, Mistral Vibe, Kilo Code, Cl
 Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
 GitHub Copilot CLI, Trae, OpenClaw, Hermes Agent, and Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
-tools, resources, resource templates, and prompts; the lock stores fingerprints
-and opaque resource IDs, not raw descriptions, schemas, or resource URIs. The
+tools, resources, resource templates, and prompts, including metadata; the lock
+stores fingerprints and opaque resource IDs, not raw descriptions, schemas,
+metadata, or resource URIs. The
 GitHub Action can enforce that check in CI.
 Automatic config discovery includes GitHub Copilot CLI's user and
 repository-level MCP configurations, plus Zed's user, project, and

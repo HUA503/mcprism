@@ -15,8 +15,9 @@ configuration and local source code and reports potential risks. Run
 `mcprism doctor` if discovery finds no servers. Use `mcprism vet ...` to review
 one before adding it. It also checks MCP servers bundled with plugins installed
 in Claude Code, Codex and the ChatGPT desktop app. Optional live inspection
-lists tools without calling them; add `--read-content` to scan bounded prompt/resource text
-too. If you do not use MCP servers, you probably do not need mcprism yet.
+lists tools without calling them; add `--read-content` to scan bounded prompt,
+resource and linked MCP App UI text too. If you do not use MCP servers, you
+probably do not need mcprism yet.
 
 Prefer to review source in your editor? The [VS Code extension](editors/vscode/README.md)
 puts findings in the Problems panel, and the [JetBrains plugin](editors/jetbrains/README.md)
@@ -36,7 +37,8 @@ servers. It looks at a server from three angles:
 3. **Runtime** — it negotiates the current stateless MCP protocol or the legacy
    handshake, then lists tools, resources, parameterized resource templates
    and prompts and checks their metadata for poisoning. `--read-content` also
-   requests bounded resource and prompt text. Neither mode calls tools.
+   requests bounded resource, linked MCP App UI and prompt text. It does not
+   render UI HTML or call tools.
 
 Every server gets a list of findings, a 0–100 score and an A–F grade. mcprism
 ships as one Go binary with no runtime dependencies. Local config and source
@@ -272,10 +274,11 @@ path setup. Scans are static and do not launch MCP servers.
   accept a whole `--baseline` report so only new problems fail the build.
   Suppressed items stay visible in the report, and expired ones come back.
 - MCP inventory locks. Save SHA-256 fingerprints for tools, resources, resource
-  templates and prompts, then fail if definitions change. The lock keeps no raw
-  descriptions, schemas or resource URIs. Saving and verifying connect to the
+  templates and prompts, including their metadata, then fail if definitions
+  change. The lock keeps no raw descriptions, schemas, metadata or resource
+  URIs. Saving and verifying connect to the
   server to enumerate capabilities; they never call tools.
-- Deterministic. 35 built-in rules map to OWASP MCP01–MCP07 where
+- Deterministic. 36 built-in rules map to OWASP MCP01–MCP07 where
   applicable. Config and source scans
   never touch the network; registry commands only fetch public metadata from
   the official registry. Live probing is opt-in and starts the server, so run
@@ -603,7 +606,7 @@ Add the command to your shell profile to enable completion in new sessions.
 | `--transport` | Force `http` (Streamable HTTP) or `sse` (legacy) for URLs |
 | `--dynamic` (`scan`) | Probe live servers: launch/connect and enumerate tools, resources, resource templates and prompts. Starts the target process, which may run code or reach the network; run it in a sandbox |
 | `--probe` (`vet`) | Launch/connect and enumerate tools; runs the target, prefer a sandbox |
-| `--read-content` | With `scan --dynamic`, `vet --probe`, or `inspect`, request text from up to 10 resources and 10 prompts (1 MiB total) and scan it for prompt injection. Required-argument prompts are skipped. This does not call tools; raw content is not included in reports. |
+| `--read-content` | With `scan --dynamic`, `vet --probe`, or `inspect`, request text from up to 10 listed resources, 10 linked MCP App UI resources and 10 prompts (1 MiB total) and scan it for prompt injection. Required-argument prompts are skipped. This does not call tools or render app HTML; raw content is not included in reports. |
 | `--inherit-env` | When spawning a server for probing, pass through the full parent environment. Default is a small safe allowlist, so credentials in your shell are not handed to an untrusted server |
 | `--no-color` | Disable ANSI colors in the terminal report |
 | `--ascii` | Use ASCII-only glyphs in the terminal (auto-enabled for legacy Windows consoles and `TERM=dumb`; honors `NO_COLOR`) |
@@ -1286,9 +1289,10 @@ mcprism report is not a safety certification.
 It never invokes `tools/call`. By default, a live probe only initializes the
 server and lists capabilities. With the explicit `--read-content` option, it
 also sends `resources/read` and `prompts/get`; a server may return file or other
-resource data and rendered prompt text. Use that option only with a trusted
-target. Retrieved text stays local and is not saved in reports, although a
-matched evidence snippet can be included when a rule fires.
+resource data, linked MCP App UI text and rendered prompt text. UI HTML is
+scanned as text and is not rendered. Use that option only with a trusted target.
+Retrieved text stays local and is not saved in reports, although a matched
+evidence snippet can be included when a rule fires.
 
 **Do inventory save and verify start the target?**
 Yes. They connect to remote servers or start stdio processes to enumerate metadata. They never call tools. Use a sandbox or a dedicated runner without secrets for untrusted targets; the lock stores tool and prompt names, opaque resource IDs, and hashes, never raw metadata or resource URIs.

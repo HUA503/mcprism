@@ -11,7 +11,7 @@
 MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和数据。它可能运行命令或读取文件，因此 mcprism 会检查它的配置和本地源码，并报告潜在风险。
 
 运行 `mcprism scan` 检查 AI 客户端里已配置的 server；如果没有发现配置，用 `mcprism doctor` 查看发现结果；用 `mcprism vet ...` 单独审查准备接入的 server。它也会检查通过 Claude Code、Codex 和 ChatGPT 桌面端安装的插件所附带的 MCP 配置。
-动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt/resource 正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
+动态探测需要主动开启，默认只枚举能力、不调用工具；加 `--read-content` 后还会读取有限的 prompt、resource 和关联的 MCP App 界面正文进行扫描。如果你暂时不用 MCP，可能还不需要 mcprism。
 
 习惯在编辑器里审查源码？安装 [VS Code 扩展](editors/vscode/README.md) 或 [JetBrains 插件](editors/jetbrains/README.md)，扫描发现会显示在编辑器面板中，且扫描不会启动 MCP Server。
 
@@ -19,7 +19,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
 
 1. **配置**：客户端如何启动或连接它——版本是否固定、是否明文传输、配置里有没有凭据、是否指向云元数据或内网。
 2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
-3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、参数化资源模板和 prompts，并检查元数据是否被投毒；显式开启 `--read-content` 时还会读取有限的正文。它不会调用任何工具。
+3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、参数化资源模板和 prompts，并检查元数据是否被投毒；显式开启 `--read-content` 时还会读取有限的正文和关联的 MCP App 界面资源。它不会渲染界面 HTML 或调用工具。
 
 每个 server 都会得到一份发现清单、一个 0–100 的分数和一个 A–F 的评级。整个工具是一个 Go 二进制，没有运行时依赖。本地配置和源码扫描完全离线；`registry` 命令会主动连接官方 Registry 获取公开元数据，但不会启动或连接条目中的 server。动态探测必须显式开启（`--dynamic` / `--probe`）。
 
@@ -196,8 +196,8 @@ mcprism vet server.py            # 审查单个文件
 - 工具投毒检测。离线、确定性的特征规则会检查工具元数据和 server instructions，覆盖英文、中/日/韩、西班牙语、法语、德语、葡萄牙语、俄语和阿拉伯语中的一组高信号提示注入表达，也识别常见的中英混合技术指令，例如忽略 system prompt、输出 chain of thought、外传 API key，以及读取 `.env`、SSH 私钥或云凭据文件后泄露内容的指令。它依赖已知特征，不能理解所有改写或证明元数据安全。
 - 策略即代码。开关规则、调整严重级、允许或拒绝包·命令·域名、要求网络隔离。内置 `default`、`strict`、`ci` 三套配置。
 - 风险接受清单。可以带理由和到期时间抑制发现，也可以用 `--baseline` 接受整份旧报告，只让新问题卡住构建；被抑制项仍显示在报告里，过期后自动重新出现。
-- MCP 能力清单锁。保存 tools、resources、资源模板和 prompts 的指纹；之后若定义变化，验证会报告差异并返回失败。锁文件不保存原始描述、schema 或资源 URI。保存和验证时会连接 server 枚举能力，但不会调用工具。
-- 结果确定。35 条内置规则在适用时映射到 OWASP MCP01–MCP07。本地配置和源码静态分析不联网；`registry` 命令只从官方 Registry 获取公开元数据。动态探测是可选的，会启动 server 进程，请在沙箱里运行。探测带有出站防护（不允许重定向到云元数据或 link-local 地址），并且默认只给被拉起的进程一个受限的环境变量集合，而不是整个 shell。
+- MCP 能力清单锁。保存 tools、resources、资源模板和 prompts（含元数据）的指纹；之后若定义变化，验证会报告差异并返回失败。锁文件不保存原始描述、schema、元数据或资源 URI。保存和验证时会连接 server 枚举能力，但不会调用工具。
+- 结果确定。36 条内置规则在适用时映射到 OWASP MCP01–MCP07。本地配置和源码静态分析不联网；`registry` 命令只从官方 Registry 获取公开元数据。动态探测是可选的，会启动 server 进程，请在沙箱里运行。探测带有出站防护（不允许重定向到云元数据或 link-local 地址），并且默认只给被拉起的进程一个受限的环境变量集合，而不是整个 shell。
 - 面向人和机器的报告：table、JSON、Markdown、HTML、SARIF、JUnit XML、CycloneDX SBOM、CSV。
 - 一次扫描多个目标：文件、目录（递归）、URL。
 
@@ -441,7 +441,7 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 
 Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 会继续按游标分页并审计所有匹配项；`--require-complete` 会在仍有配置无法审计时返回非零状态。解读报告前请检查标准错误输出中的警告，因为这些警告可能不会写入报告。
 
-`inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举 tools、resources、资源模板和 prompts，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件保存工具/prompt 名称、资源的不透明标识和哈希，不保存原始描述、schema 或资源 URI。旧版只锁工具的 v1 文件需重新保存一次以纳入完整能力清单。首次审查通过后保存，升级后运行 verify；发现定义新增、删除或变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
+`inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举 tools、resources、资源模板和 prompts，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件保存工具/prompt 名称、资源的不透明标识和哈希，不保存原始描述、schema、元数据或资源 URI。v1/v2 锁文件需重新保存一次，以纳入完整元数据指纹。首次审查通过后保存，升级后运行 verify；发现定义新增、删除或变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
 
 ### Shell 自动补全
 
@@ -473,13 +473,14 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 | `--transport` | 对 URL 强制使用 `http`（Streamable HTTP）或 `sse`（旧版） |
 | `--dynamic`（`scan`） | 动态探测在线 server：启动/连接并列出 tools/resources/资源模板/prompts。会启动目标进程，可能执行代码或联网，请在沙箱里运行 |
 | `--probe`（`vet`） | 真正启动/连接并枚举工具；会运行目标，建议在沙箱内进行 |
-| `--read-content` | 与 `scan --dynamic`、`vet --probe` 或 `inspect` 一起使用：最多请求 10 个 resource 和 10 个 prompt，正文总量上限 1 MiB，并扫描提示注入。需要必填参数的 prompt 会跳过。不会调用工具，报告不保存正文原文。 |
+| `--read-content` | 与 `scan --dynamic`、`vet --probe` 或 `inspect` 一起使用：最多读取 10 个已列出的 resource、10 个 MCP App 界面资源和 10 个 prompt，正文总量上限 1 MiB，并扫描提示注入。需要必填参数的 prompt 会跳过。不会调用工具或渲染界面 HTML，报告不保存正文原文。 |
 | `--inherit-env` | 动态探测拉起 server 时透传当前完整环境变量。默认只给一小份安全白名单，避免把 shell 里的凭据交给不可信 server |
 | `--no-color` | 关闭终端报告里的 ANSI 颜色 |
 | `--ascii` | 终端只用 ASCII 字符（旧版 Windows 控制台和 `TERM=dumb` 会自动启用，同时尊重 `NO_COLOR`） |
 
 `--read-content` 默认关闭。开启后会调用 server 的 `resources/read` 和
-`prompts/get` handler，可能读取该 server 返回的数据；只对可信目标使用，最好在
+`prompts/get` handler，可能读取该 server 返回的数据和 MCP App 界面资源；mcprism
+只读取并扫描文本，不会执行或渲染界面 HTML。只对可信目标使用，最好在
 沙箱中探测。报告不会保存读取到的正文，但规则命中时可能包含匹配证据片段。
 
 在 CI 或脚本中运行 `scan` 和 `vet` 时，可以通过退出码区分审查结果与执行错误。
@@ -819,7 +820,7 @@ Action 固定到 release tag 时会自动使用同版本二进制。需要更强
 `mcprism inventory save mcp.json --output mcp.lock.json` 生成并审查锁文件，
 再同时设置 `inventory-target` 和 `inventory-baseline`。这是显式启用的动态检查，
 会连接 server 列出 tools、resources、资源模板和 prompts，也可能启动 stdio 进程；请使用不含密钥的专用 runner。
-旧版 v1 锁只记录 tools，需用当前版本重新生成后再验证。如果要覆盖已有锁文件，先审查变化，再添加 `--force`：
+旧版 v1 锁只记录 tools，v2 锁不记录完整元数据；需用当前版本重新生成后再验证。如果要覆盖已有锁文件，先审查变化，再添加 `--force`：
 `mcprism inventory save mcp.json --output mcp.lock.json --force`。
 
 JUnit 输出可以直接用 Jenkins 和 GitLab 的测试报告步骤，CycloneDX 输出可以交给 SBOM 或漏洞跟踪系统。
@@ -858,10 +859,10 @@ flowchart TD
 ## 常见问题
 
 **mcprism 会调用我的工具或读取我的数据吗？**
-它不会调用 `tools/call`。默认动态探测只初始化 server 并枚举能力。显式加上 `--read-content` 后，还会发送 `resources/read` 和 `prompts/get` 请求；server 可能返回文件或其他资源数据以及渲染后的提示词正文。只对可信目标开启。读取内容只在本地扫描，不会保存到报告；规则命中时报告可能包含匹配证据片段。
+它不会调用 `tools/call`。默认动态探测只初始化 server 并枚举能力。显式加上 `--read-content` 后，还会发送 `resources/read` 和 `prompts/get` 请求；server 可能返回文件、MCP App 界面资源以及渲染后的提示词正文。只对可信目标开启。读取内容只在本地扫描，不会保存到报告；规则命中时报告可能包含匹配证据片段。界面 HTML 不会被执行或渲染。
 
 **`inventory save` 和 `inventory verify` 会启动 server 吗？**
-会连接远程 server 或启动 stdio 进程来枚举 MCP 能力，但不会调用工具。检查不可信目标时请使用沙箱或不含密钥的专用 runner；锁文件不保存原始描述、schema 或资源 URI。
+会连接远程 server 或启动 stdio 进程来枚举 MCP 能力，但不会调用工具。检查不可信目标时请使用沙箱或不含密钥的专用 runner；锁文件不保存原始描述、schema、元数据或资源 URI。
 
 **它会把数据发到别处吗？**
 没有遥测，也不会上传本地配置或报告。`registry search` 和 `registry audit` 会把搜索词发送给官方 MCP Registry，`registry scan` 会发送指定名称以获取公开元数据；其他静态扫描不会联网。动态扫描（`scan --dynamic` / `vet --probe`）会启动或连接你指定的 server，该进程可能执行代码或联网，请在沙箱里运行。探测会拒绝跨 host 重定向、拒绝连接云元数据/link-local 地址，默认也不会把你的 shell 环境传给被拉起的 server。`--read-content` 还会请求 server 读取资源和渲染 prompt，只应在确认这些操作适用时开启。

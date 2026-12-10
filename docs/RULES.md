@@ -1,9 +1,10 @@
 # Rule catalog
 
-mcprism ships with 35 deterministic built-in rules. Findings are mapped to the
+mcprism ships with 36 deterministic built-in rules. Findings are mapped to the
 OWASP Top 10 for Agentic Applications - MCP risks (MCP01-MCP07) where
-applicable; MCP206 is a usability finding without an OWASP category. No rule
-needs an LLM or an internet connection; everything runs locally.
+applicable; MCP206 is a usability finding and MCP207 is an MCP App coverage
+notice, both without an OWASP category. No rule needs an LLM or an internet
+connection; everything runs locally.
 
 Severity is contextual and can be raised by other signals, such as a recognized
 credential format or an Authorization header over plaintext HTTP. Rules can be
@@ -28,10 +29,11 @@ disabled, reweighted or suppressed through policy; see POLICIES.md.
 |---|---|---|---|
 | MCP201 | MCP03 | High–Critical | High-signal English, Simplified/Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese, Russian and Arabic prompt-injection directives in server instructions and tool, resource or prompt metadata; includes hidden-context disclosure, credential/history transfer, instructions to bypass user confirmation or authorization, and instructions to disclose contents of common secret files such as `.env`, SSH keys and cloud credentials; coverage is partial and is not semantic analysis |
 | MCP202 | MCP03 | High (Critical for bidi) | Zero-width / bidirectional Unicode |
-| MCP203 | MCP03 | Medium–High | Hidden HTML comments/script tags, embedded images/links |
+| MCP203 | MCP03 | Medium–High | Hidden HTML comments/script tags and embedded images/links; normal scripts, images and anchors in MCP App HTML are not flagged by markup alone |
 | MCP204 | MCP03 | Medium | Large base64/hex blobs that may conceal payloads |
 | MCP205 | MCP03 | Low | Directive language steering model behavior (weak signal) |
 | MCP206 | — | Low/Info | Missing description or input schema (usability) |
+| MCP207 | — | Info | Tool links an interactive MCP App UI resource; review cue, not a vulnerability finding |
 
 ## Capability modeling
 

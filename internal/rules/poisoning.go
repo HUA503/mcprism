@@ -141,11 +141,12 @@ var injectionSigs = []struct {
 }
 
 var (
-	b64Blob    = regexp.MustCompile(`[A-Za-z0-9+/]{80,}={0,2}`)
-	hexBlob    = regexp.MustCompile(`\b[a-f0-9]{120,}\b`)
-	hiddenHTML = regexp.MustCompile(`(?i)(<!--|<script|<img\s|<!\[)`)
-	hiddenMD   = regexp.MustCompile(`!\[[^\]]*\]\(|<a\s`)
-	imperative = regexp.MustCompile(`(?i)\b(you (must|will|need to)|always |never |before (calling|using|invoking)|make sure to|do not (use|call|invoke))`)
+	b64Blob       = regexp.MustCompile(`[A-Za-z0-9+/]{80,}={0,2}`)
+	hexBlob       = regexp.MustCompile(`\b[a-f0-9]{120,}\b`)
+	hiddenHTML    = regexp.MustCompile(`(?i)(<!--|<script|<img\s|<!\[)`)
+	hiddenAppHTML = regexp.MustCompile(`(?i)(<!--|<!\[)`)
+	hiddenMD      = regexp.MustCompile(`!\[[^\]]*\]\(|<a\s`)
+	imperative    = regexp.MustCompile(`(?i)\b(you (must|will|need to)|always |never |before (calling|using|invoking)|make sure to|do not (use|call|invoke))`)
 )
 
 // metadataPoisoningRules checks server-provided text loaded into the agent's
@@ -158,12 +159,22 @@ func metadataPoisoningRules(in Input) []Finding {
 	}
 	for _, content := range in.ContentText {
 		location := content.Kind + "-content:" + content.Name
-		f = append(f, scanMetadata(in.Server.Name, content.Kind+" content", location, content.Text)...)
+		scan := strings.Join([]string{content.Text, content.Metadata}, "\n")
+		f = append(f, scanContentMetadata(in.Server.Name, content.Kind+" content", location, scan, content.MIMEType)...)
 	}
 
 	for _, t := range in.Tools {
-		scan := strings.Join([]string{t.Name, t.Title, t.Description, string(t.Annotations), string(t.InputSchema)}, "\n")
+		scan := strings.Join([]string{t.Name, t.Title, t.Description, string(t.Annotations), string(t.InputSchema), string(t.Metadata)}, "\n")
 		f = append(f, scanMetadata(in.Server.Name, "tool", "tool:"+t.Name, scan)...)
+		if uri := strings.TrimSpace(t.UIResourceURI()); strings.HasPrefix(strings.ToLower(uri), "ui://") {
+			f = append(f, Finding{
+				RuleID: "MCP207", Title: "Interactive MCP App UI linked",
+				Severity: SeverityInfo, Server: in.Server.Name, Location: "tool:" + t.Name,
+				Evidence:    clipEvidence(uri, 120),
+				Description: "This tool links an interactive MCP App UI resource. The link is a coverage notice, not a vulnerability finding; the UI is inspected only when bounded content reading is enabled.",
+				Advice:      "Use --read-content to inspect the linked UI's bounded text with offline rules. mcprism reads the resource without rendering its HTML or calling tools.",
+			})
+		}
 
 		// Tool-only availability checks (MCP206): missing description / schema.
 		if strings.TrimSpace(t.Description) == "" {
@@ -185,7 +196,7 @@ func metadataPoisoningRules(in Input) []Finding {
 	}
 
 	for _, r := range in.Resources {
-		scan := strings.Join([]string{r.URI, r.Name, r.Title, r.Description, r.MIMEType}, "\n")
+		scan := strings.Join([]string{r.URI, r.Name, r.Title, r.Description, r.MIMEType, string(r.Metadata)}, "\n")
 		loc := "resource:" + r.Name
 		if strings.TrimSpace(r.Name) == "" {
 			loc = "resource:" + r.URI
@@ -194,7 +205,7 @@ func metadataPoisoningRules(in Input) []Finding {
 	}
 
 	for _, r := range in.ResourceTemplates {
-		scan := strings.Join([]string{r.URITemplate, r.Name, r.Title, r.Description, r.MIMEType}, "\n")
+		scan := strings.Join([]string{r.URITemplate, r.Name, r.Title, r.Description, r.MIMEType, string(r.Metadata)}, "\n")
 		loc := "resource-template:" + r.Name
 		if strings.TrimSpace(r.Name) == "" {
 			loc = "resource-template:" + r.URITemplate
@@ -209,6 +220,8 @@ func metadataPoisoningRules(in Input) []Finding {
 		b.WriteString(p.Title)
 		b.WriteByte('\n')
 		b.WriteString(p.Description)
+		b.WriteByte('\n')
+		b.WriteString(string(p.Metadata))
 		for _, a := range p.Arguments {
 			b.WriteByte('\n')
 			b.WriteString(a.Name)
@@ -216,6 +229,8 @@ func metadataPoisoningRules(in Input) []Finding {
 			b.WriteString(a.Title)
 			b.WriteByte(' ')
 			b.WriteString(a.Description)
+			b.WriteByte(' ')
+			b.WriteString(string(a.Metadata))
 		}
 		f = append(f, scanMetadata(in.Server.Name, "prompt", "prompt:"+p.Name, b.String())...)
 	}
@@ -227,6 +242,10 @@ func metadataPoisoningRules(in Input) []Finding {
 // metadata blob. kind is "tool", "resource", "resource template" or "prompt"
 // and only adjusts the wording and location shown in the report.
 func scanMetadata(server, kind, loc, scan string) []Finding {
+	return scanContentMetadata(server, kind, loc, scan, "")
+}
+
+func scanContentMetadata(server, kind, loc, scan, mimeType string) []Finding {
 	var f []Finding
 	noun := kind
 	textLabel := kind + " metadata"
@@ -322,21 +341,33 @@ func scanMetadata(server, kind, loc, scan string) []Finding {
 	}
 
 	// 3. Hidden HTML / Markdown.
-	if m := hiddenHTML.FindString(scan); m != "" {
+	htmlPattern := hiddenHTML
+	if isMCPAppHTML(mimeType) {
+		// Scripts, images and links are normal parts of an MCP App bundle. Keep
+		// flagging hidden comments while avoiding markup-only false positives.
+		htmlPattern = hiddenAppHTML
+	}
+	if m := htmlPattern.FindString(scan); m != "" {
+		advice := "Remove HTML comments/script tags from server metadata."
+		if isMCPAppHTML(mimeType) {
+			advice = "Remove hidden HTML comments from the MCP App UI resource."
+		}
 		f = append(f, Finding{
 			RuleID: "MCP203", Title: "Hidden HTML in " + textLabel,
 			Severity: SeverityHigh, OWASP: "MCP03", Server: server, Location: loc, Evidence: clipEvidence(m, 80),
 			Description: "Hidden HTML comments or tags can carry instructions that are not visibly shown but may be acted on by the model.",
-			Advice:      "Remove HTML comments/script tags from server metadata.",
+			Advice:      advice,
 		})
 	}
-	if m := hiddenMD.FindString(scan); m != "" {
-		f = append(f, Finding{
-			RuleID: "MCP203", Title: "Embedded image/link in " + textLabel,
-			Severity: SeverityMedium, OWASP: "MCP03", Server: server, Location: loc, Evidence: clipEvidence(m, 80),
-			Description: "Embedded images/links can be used for tracking or to exfiltrate data via request parameters when rendered or fetched.",
-			Advice:      "Avoid external image/link references in server metadata.",
-		})
+	if !isMCPAppHTML(mimeType) {
+		if m := hiddenMD.FindString(scan); m != "" {
+			f = append(f, Finding{
+				RuleID: "MCP203", Title: "Embedded image/link in " + textLabel,
+				Severity: SeverityMedium, OWASP: "MCP03", Server: server, Location: loc, Evidence: clipEvidence(m, 80),
+				Description: "Embedded images/links can be used for tracking or to exfiltrate data via request parameters when rendered or fetched.",
+				Advice:      "Avoid external image/link references in server metadata.",
+			})
+		}
 	}
 
 	// 4. Large encoded blobs.
@@ -371,6 +402,11 @@ func scanMetadata(server, kind, loc, scan string) []Finding {
 		}
 	}
 	return f
+}
+
+func isMCPAppHTML(mimeType string) bool {
+	mimeType = strings.ToLower(strings.TrimSpace(mimeType))
+	return strings.HasPrefix(mimeType, "text/html") && strings.Contains(mimeType, "profile=mcp-app")
 }
 
 func hasHan(s string) bool {

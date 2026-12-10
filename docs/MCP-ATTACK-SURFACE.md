@@ -93,7 +93,9 @@ good at distinguishing a tool's documentation from an instruction aimed at it,
 and a description can also tell the agent to run a command, open a URL or change
 what it tells the user. The poisoning checks look for command/network/secret
 theft instructions and "hide this from the user" phrasing in descriptions and
-arguments (MCP201 through MCP206).
+arguments (MCP201 through MCP206). MCP207 reports that a tool links an
+interactive MCP App UI resource; this is a coverage notice, not a vulnerability.
+With `--read-content`, mcprism scans bounded UI text without rendering the HTML.
 
 ### 3. Read your secrets and send them out
 

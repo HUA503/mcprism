@@ -48,9 +48,11 @@ Streamable HTTP, or legacy SSE). The client probes `server/discover` and uses
 the stateless 2026-07-28 protocol when available, then falls back to the
 legacy `initialize` handshake for older servers. By default it lists tools,
 resources and prompts without reading resource bodies, rendering prompts or
-calling tools. The explicit `--read-content` option requests bounded resource
-and prompt text; it still never calls tools. Transport details are isolated
-per file so adding a transport does not touch the client surface.
+calling tools. The explicit `--read-content` option requests bounded listed
+resources, MCP App UI resources linked from tool metadata, and prompt text. It
+scans the HTML as text without rendering it and still never calls tools.
+Transport details are isolated per file so adding a transport does not touch
+the client surface.
 
 HTTP responses are matched to their JSON-RPC request id; an SSE response is
 returned when its matching event arrives, without waiting for stream closure.
@@ -107,9 +109,9 @@ A bubbletea program for browsing results in a terminal.
 2. For each server the CLI either builds a static `Input` (the default: no
    process is spawned) or, with `--dynamic`/`--probe`, dials the server and
    records the initialize response and the listed tools, resources and prompts.
-   When `--read-content` is set, it also requests bounded resource and prompt
-   text and sends it through the same poisoning rules; raw text is not retained
-   in reports.
+   When `--read-content` is set, it also requests bounded listed resources,
+   tool-linked MCP App UI resources, and prompt text and sends them through the
+   same poisoning rules; raw text is not retained in reports.
 3. `rules.AnalyzeAll` produces results: capabilities are inferred from the
    package and live metadata, then every check contributes findings.
 4. `policy.Enforce` applies overrides, deny matches (`MCP700`) and network
