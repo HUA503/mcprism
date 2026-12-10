@@ -107,6 +107,10 @@ jobs:
           fi
           git fetch origin main
           git checkout -B main origin/main
+          # Release preparation tools can leave tracked files dirty on the tag
+          # checkout. The package pins and Nix vendor hash must be computed
+          # from the exact main tree that this job will commit.
+          git reset --hard origin/main
           bash ./scripts/update-homebrew-formula.sh "$RELEASE_TAG"
           bash ./scripts/update-scoop-manifest.sh "$RELEASE_TAG"
           bash ./scripts/update-winget-manifest.sh "$RELEASE_TAG"
