@@ -1014,6 +1014,22 @@ runtime credentials through the deployment platform. See [Docker build
 secrets](https://docs.docker.com/build/building/secrets/) and the
 [SecretsUsedInArgOrEnv check](https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/).
 
+## MCP809 — Container base image not pinned by digest
+
+Severity: medium. OWASP MCP04.
+
+Each external `FROM` image without a digest is reported, including version-tagged
+references such as `node:22`. The scan skips `scratch`, references to earlier
+named build stages, references already containing a digest, and image names
+computed from variables because their resolved value cannot be verified offline.
+The scan does not fetch registries or resolve tags.
+
+Pinning a digest makes the base image immutable and builds more reproducible,
+but it also means security fixes do not arrive automatically. Keep pins fresh
+with reviewed Dependabot updates or Docker Scout recommendations. See Docker's
+[base-image version guidance](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)
+and [reproducible-build guidance](https://docs.docker.com/build/building/reproducible-builds/).
+
 ---
 
 ## Limits

@@ -78,6 +78,7 @@ fixed code for each.
 | MCP806 | MCP01 | High (Medium suspected) | Hardcoded credential in the source |
 | MCP807 | MCP05 | Medium | Tool input selects a dynamic module or runtime type |
 | MCP808 | MCP01 | Medium (High for hardcoded credential) | Secret-like Docker ARG or ENV declaration |
+| MCP809 | MCP04 | Medium | Base image reference is not pinned by digest |
 
 ## Connectivity & cross-server
 
@@ -101,7 +102,7 @@ fixed code for each.
 | MCP01 | Token mismanagement & secret exposure | MCP101, MCP102, MCP108, MCP404, MCP806, MCP808 |
 | MCP02 | Privilege escalation via scope creep | MCP103, MCP105, MCP301, MCP303, MCP701, MCP802, MCP803 |
 | MCP03 | Tool poisoning (rug pull, schema poisoning, shadowing) | MCP201-MCP206, MCP601 |
-| MCP04 | Software supply chain & dependency tampering | MCP106, MCP402, MCP403 |
+| MCP04 | Software supply chain & dependency tampering | MCP106, MCP402, MCP403, MCP809 |
 | MCP05 | Command injection & execution | MCP104, MCP302, MCP801, MCP804, MCP805, MCP807 |
 | MCP07 | Insufficient authentication & authorization | MCP107, MCP501, MCP700 |
 

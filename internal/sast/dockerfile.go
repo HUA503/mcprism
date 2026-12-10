@@ -17,9 +17,30 @@ func analyzeDockerfile(path string) []Issue {
 	lines, _ := readLines(path)
 	lines = dockerLogicalLines(lines)
 	var issues []Issue
+	stageAliases := make(map[string]bool)
 	for _, line := range lines {
 		instruction, body, ok := dockerInstruction(line.text)
-		if !ok || (instruction != "ARG" && instruction != "ENV") {
+		if !ok {
+			continue
+		}
+		if instruction == "FROM" {
+			image, alias, valid := dockerFromImage(body)
+			if valid {
+				if !dockerBaseImageIsLocalStage(image, stageAliases) && !strings.Contains(image, "$") &&
+					!strings.EqualFold(image, "scratch") && !strings.Contains(image, "@") {
+					issues = append(issues, Issue{
+						RuleID: "MCP809", Title: "Container base image is not pinned by digest", Severity: SeverityMedium,
+						File: path, Line: line.num, Code: trimCode(line.text),
+						Advice: "Pin the base image to a sha256 digest so builds use the reviewed image. Automate digest updates with Dependabot or Docker Scout to keep security fixes flowing.",
+					})
+				}
+				if alias != "" {
+					stageAliases[strings.ToLower(alias)] = true
+				}
+			}
+			continue
+		}
+		if instruction != "ARG" && instruction != "ENV" {
 			continue
 		}
 		for _, variable := range dockerSecretVariables(instruction, body) {
@@ -55,6 +76,34 @@ func analyzeDockerfile(path string) []Issue {
 		}
 	}
 	return issues
+}
+
+func dockerFromImage(body string) (image, alias string, ok bool) {
+	fields := strings.Fields(body)
+	if len(fields) == 0 {
+		return "", "", false
+	}
+	index := 0
+	if strings.HasPrefix(fields[index], "--platform=") {
+		index++
+	} else if fields[index] == "--platform" {
+		index += 2
+	}
+	if index >= len(fields) {
+		return "", "", false
+	}
+	image = fields[index]
+	for i := index + 1; i+1 < len(fields); i++ {
+		if strings.EqualFold(fields[i], "AS") {
+			alias = fields[i+1]
+			break
+		}
+	}
+	return image, alias, image != ""
+}
+
+func dockerBaseImageIsLocalStage(image string, aliases map[string]bool) bool {
+	return aliases[strings.ToLower(image)]
 }
 
 // dockerLogicalLines joins instructions continued with Docker's configured

@@ -715,7 +715,9 @@ mcprism vet ./mcp-server/src/tool.ts
 
 It recognizes the common SDKs and frameworks. Dockerfile and Containerfile
 variants are also checked for secret-like build arguments and image environment
-variables; hardcoded credential values are redacted in the report.
+variables; hardcoded credential values are redacted in the report. Base image
+references without an immutable digest are reported to help make builds
+reproducible; automate digest updates to keep security fixes flowing.
 
 - JavaScript/TypeScript: `McpServer` from `@modelcontextprotocol/server` (SDK
   v2) or `@modelcontextprotocol/sdk` (SDK v1), with `registerTool(...)` and
@@ -753,6 +755,7 @@ name the file and line, show the code, and say how to fix it:
 | MCP806 | Hardcoded credential in the source | high |
 | MCP807 | Dynamic module `require`/import whose name comes from tool input | medium |
 | MCP808 | Secret-like Docker `ARG`/`ENV`; hardcoded credential values are high severity | medium |
+| MCP809 | Container base image is not pinned by digest | medium |
 
 It recognizes the usual safe patterns and stays quiet when they are present, to
 keep false positives down:

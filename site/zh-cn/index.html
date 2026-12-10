@@ -124,7 +124,7 @@
           <article>
             <span class="view-mark source" aria-hidden="true">源</span>
             <h3>源码</h3>
-            <p>沿支持的工具 handler 检查输入是否流向命令执行、网络请求和文件访问，也会检查 Dockerfile/Containerfile 中疑似承载密钥的 ARG/ENV，报告会遮蔽密钥值。支持 JavaScript/TypeScript、Python、Go、Rust、Java、Kotlin、Swift 和 C# 的常见工具入口；具体分析深度因语言而异。可扫描本地源码、公开 GitHub 源码包或 Claude Desktop MCPB 扩展包；mcprism 不会运行项目或包内代码。</p>
+            <p>沿支持的工具 handler 检查输入是否流向命令执行、网络请求和文件访问，也会检查 Dockerfile/Containerfile 中疑似承载密钥的 ARG/ENV，以及未固定 digest 的基础镜像；报告会遮蔽密钥值。支持 JavaScript/TypeScript、Python、Go、Rust、Java、Kotlin、Swift 和 C# 的常见工具入口；具体分析深度因语言而异。可扫描本地源码、公开 GitHub 源码包或 Claude Desktop MCPB 扩展包；mcprism 不会运行项目或包内代码。</p>
             <code>mcprism vet ./server.mcpb</code>
           </article>
           <article>

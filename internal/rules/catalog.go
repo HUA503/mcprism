@@ -55,6 +55,7 @@ var ruleCatalog = []CatalogEntry{
 	{"MCP806", "Hardcoded secret in server source", "MCP01", "high", "source"},
 	{"MCP807", "Dynamic module or type loading with tool input", "MCP05", "medium", "source"},
 	{"MCP808", "Secret-like Docker build argument or environment variable", "MCP01", "medium", "source"},
+	{"MCP809", "Container base image is not pinned to a digest", "MCP04", "medium", "source"},
 
 	{"MCP501", "MCP handshake failure", "MCP07", "medium", "connection"},
 	{"MCP502", "Capability or content review incomplete", "MCP07", "medium", "connection"},
