@@ -251,6 +251,17 @@ func dockerSecretVariables(instruction, body string) []dockerSecretVariable {
 		return out
 	}
 
+	fields := strings.Fields(body)
+	if len(fields) == 0 {
+		return nil
+	}
+	if !strings.Contains(fields[0], "=") {
+		// In the legacy `ENV name value` form, equals signs in the value do not
+		// turn it into the modern `ENV name=value` form.
+		value := strings.TrimSpace(body[len(fields[0]):])
+		return []dockerSecretVariable{{name: fields[0], value: unquoteDockerValue(value), hasValue: value != ""}}
+	}
+
 	matches := dockerEnvAssignmentRe.FindAllStringSubmatch(body, -1)
 	if len(matches) > 0 {
 		out := make([]dockerSecretVariable, 0, len(matches))
@@ -267,14 +278,7 @@ func dockerSecretVariables(instruction, body string) []dockerSecretVariable {
 		return out
 	}
 
-	// Docker also accepts the legacy `ENV name value` form, where the rest of
-	// the instruction is a single value and may contain spaces.
-	fields := strings.Fields(body)
-	if len(fields) == 0 {
-		return nil
-	}
-	value := strings.TrimSpace(body[len(fields[0]):])
-	return []dockerSecretVariable{{name: fields[0], value: unquoteDockerValue(value), hasValue: value != ""}}
+	return nil
 }
 
 func unquoteDockerValue(value string) string {

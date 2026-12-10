@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Parse legacy Docker `ENV name value` declarations as one variable even when
+  the value contains `=`, so secret-like variable names are still reviewed.
+
 ## [0.43.82] - 2026-12-11
 
 ### Added
