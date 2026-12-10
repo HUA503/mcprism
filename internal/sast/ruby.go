@@ -6,13 +6,15 @@ import (
 )
 
 // Ruby analysis is deliberately bounded to MCP::Tool classes and their
-// conventional call methods. It tracks assignments within one handler body;
-// it does not parse Ruby or follow helpers across files.
+// conventional call methods. It tracks assignments and direct same-class
+// helper calls; it does not parse Ruby or resolve cross-file methods.
 var (
 	rubyMCPToolClassRe = regexp.MustCompile(`^\s*class\s+[A-Z_]\w*\s*<\s*MCP::Tool\b`)
-	rubyCallDefRe      = regexp.MustCompile(`^\s*def\s+(?:self\.)?call\s*\(([^)]*)\)`)
+	rubyMethodDefRe    = regexp.MustCompile(`^\s*def\s+(?:(self)\.)?([a-z_]\w*[!?=]?)\s*\(([^)]*)\)`)
 	rubyClassSelfRe    = regexp.MustCompile(`^\s*class\s*<<\s*self\s*$`)
-	rubyParamNameRe    = regexp.MustCompile(`(?:\A|,)\s*(?:\*\*?|&)?\s*([a-z_]\w*)`)
+	rubyFormalParamRe  = regexp.MustCompile(`^\s*(\*\*?|&)?\s*([a-z_]\w*)`)
+	rubyNamedArgRe     = regexp.MustCompile(`^\s*([a-z_]\w*)\s*:\s*(.*)$`)
+	rubyHelperCallRe   = regexp.MustCompile(`\b([a-z_]\w*[!?]?)\s*\(`)
 	rubyAssignRe       = regexp.MustCompile(`^\s*([a-z_]\w*)\s*(?:\|\|=|&&=|[+*/%.-]?=)\s*(.*)$`)
 	rubyBacktickRe     = regexp.MustCompile("`([^`\\n]*)`")
 	rubySinkRe         = regexp.MustCompile(`\b(?:Kernel\.)?(?:system|exec|spawn|` +
@@ -23,17 +25,39 @@ var (
 	rubyUnsafeDeserializeRe = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s*\(`)
 )
 
+const (
+	maxRubyHelperDepth  = 8
+	maxRubyHelperStates = 64
+	maxRubyMethods      = 256
+)
+
+type rubyParameter struct {
+	name     string
+	keyword  bool
+	variadic bool
+}
+
 type rubyHandler struct {
-	params []string
-	lines  []srcLine
+	name          string
+	singleton     bool
+	params        []rubyParameter
+	taintedParams []string
+	taintOverride bool
+	lines         []srcLine
 }
 
 func analyzeRuby(path string) []Issue {
+	issues, _ := analyzeRubyDetailed(path)
+	return issues
+}
+
+func analyzeRubyDetailed(path string) ([]Issue, bool) {
 	lines, src := readLines(path)
 	if src == "" {
-		return nil
+		return nil, false
 	}
-	var handlers []rubyHandler
+	var out []Issue
+	limited := false
 	for i := 0; i < len(lines); i++ {
 		if !rubyMCPToolClassRe.MatchString(lines[i].text) {
 			continue
@@ -47,13 +71,14 @@ func analyzeRuby(path string) []Issue {
 			}
 		}
 		classSelfIndent := -1
+		var methods []rubyHandler
 		for j := i + 1; j < classEnd; j++ {
 			text := strings.TrimSpace(lines[j].text)
 			if rubyClassSelfRe.MatchString(lines[j].text) {
 				classSelfIndent = indentOf(lines[j].text)
 				continue
 			}
-			match := rubyCallDefRe.FindStringSubmatch(lines[j].text)
+			match := rubyMethodDefRe.FindStringSubmatch(lines[j].text)
 			if match == nil {
 				if text == "end" && classSelfIndent >= 0 && indentOf(lines[j].text) <= classSelfIndent {
 					classSelfIndent = -1
@@ -61,10 +86,6 @@ func analyzeRuby(path string) []Issue {
 				continue
 			}
 			defIndent := indentOf(lines[j].text)
-			// Accept self.call directly, or call inside class << self.
-			if !strings.Contains(strings.TrimSpace(lines[j].text), "def self.call") && classSelfIndent < 0 {
-				continue
-			}
 			end := j + 1
 			for end < classEnd {
 				if strings.TrimSpace(lines[end].text) == "end" && indentOf(lines[end].text) <= defIndent {
@@ -75,18 +96,29 @@ func analyzeRuby(path string) []Issue {
 			if end >= classEnd {
 				continue
 			}
-			params := rubyParameters(match[1])
-			if len(params) == 0 {
-				continue
-			}
-			handlers = append(handlers, rubyHandler{params: params, lines: lines[j+1 : end]})
+			params := rubyFormalParameters(match[3])
+			methods = append(methods, rubyHandler{
+				name: match[2], singleton: match[1] != "" || classSelfIndent >= 0,
+				params: params, lines: lines[j+1 : end],
+			})
 			j = end
 		}
+		helperMethods, indexLimited := indexRubyMethods(methods)
+		hasCallHandler := false
+		for _, method := range methods {
+			if method.name != "call" {
+				continue
+			}
+			hasCallHandler = true
+			handler := method
+			handler.taintOverride = true
+			handler.taintedParams = rubyToolInputParameters(method.params)
+			issues, handlerLimited := scanRubyHandlerGraph(path, handler, helperMethods)
+			out = append(out, issues...)
+			limited = limited || handlerLimited
+		}
+		limited = limited || indexLimited && hasCallHandler
 		i = classEnd
-	}
-	var out []Issue
-	for _, handler := range handlers {
-		out = append(out, scanRubyHandler(path, handler)...)
 	}
 	for _, line := range lines {
 		if strings.HasPrefix(strings.TrimSpace(line.text), "#") {
@@ -94,24 +126,74 @@ func analyzeRuby(path string) []Issue {
 		}
 		out = append(out, lineSecretIssues(path, line)...)
 	}
-	return dedupIssues(out)
+	return dedupIssues(out), limited
 }
 
-func rubyParameters(text string) []string {
-	var params []string
-	for _, match := range rubyParamNameRe.FindAllStringSubmatch(text, -1) {
-		name := match[1]
-		if name != "server_context" && name != "context" && name != "server" {
-			params = append(params, name)
+func rubyFormalParameters(text string) []rubyParameter {
+	var params []rubyParameter
+	for _, item := range splitCallArgs(text) {
+		if match := rubyFormalParamRe.FindStringSubmatch(item); match != nil {
+			params = append(params, rubyParameter{
+				name: match[2], keyword: strings.Contains(item, ":"), variadic: match[1] != "",
+			})
+		} else {
+			params = append(params, rubyParameter{})
 		}
 	}
 	return params
 }
 
+func rubyToolInputParameters(params []rubyParameter) []string {
+	var sources []string
+	for _, param := range params {
+		if param.name != "" && param.name != "server_context" && param.name != "context" && param.name != "server" {
+			sources = append(sources, param.name)
+		}
+	}
+	return sources
+}
+
+func rubyMethodKey(method rubyHandler) string {
+	scope := "instance:"
+	if method.singleton {
+		scope = "class:"
+	}
+	return scope + method.name
+}
+
+func indexRubyMethods(methods []rubyHandler) (map[string]rubyHandler, bool) {
+	indexed := map[string]rubyHandler{}
+	ambiguous := map[string]bool{}
+	limited := len(methods) > maxRubyMethods
+	if limited {
+		methods = methods[:maxRubyMethods]
+	}
+	for _, method := range methods {
+		key := rubyMethodKey(method)
+		if _, exists := indexed[key]; exists {
+			delete(indexed, key)
+			ambiguous[key] = true
+			continue
+		}
+		if !ambiguous[key] {
+			indexed[key] = method
+		}
+	}
+	return indexed, limited
+}
+
 func scanRubyHandler(path string, handler rubyHandler) []Issue {
 	tainted := make(map[string]bool, len(handler.params))
-	for _, param := range handler.params {
-		tainted[param] = true
+	if handler.taintOverride {
+		for _, param := range handler.taintedParams {
+			tainted[param] = true
+		}
+	} else {
+		for _, param := range handler.params {
+			if param.name != "" {
+				tainted[param.name] = true
+			}
+		}
 	}
 	exprIsTainted := func(expr string) bool {
 		return rubyExpressionIsTainted(expr, tainted)
@@ -167,6 +249,144 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 					"Use a fixed destination or allow-list approved hosts, and reject private and link-local addresses after URL parsing."
 			}
 			out = append(out, Issue{RuleID: ruleID, Title: title, Severity: severity, File: path, Line: line.num, Code: trimCode(line.text), Advice: advice})
+		}
+	}
+	return out
+}
+
+func scanRubyHandlerGraph(path string, entry rubyHandler, methods map[string]rubyHandler) ([]Issue, bool) {
+	type state struct {
+		method rubyHandler
+		taint  []string
+		depth  int
+	}
+	stateKey := func(method rubyHandler, taint []string) string {
+		return rubyMethodKey(method) + ":" + strings.Join(taint, ",")
+	}
+	start := entry.taintedParams
+	queue := []state{{method: entry, taint: start}}
+	seen := map[string]bool{stateKey(entry, start): true}
+	var out []Issue
+	limited := false
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		handler := current.method
+		handler.taintOverride = true
+		handler.taintedParams = current.taint
+		out = append(out, scanRubyHandler(path, handler)...)
+		if current.depth >= maxRubyHelperDepth {
+			if rubyHandlerHasHelperCall(handler, methods) {
+				limited = true
+			}
+			continue
+		}
+		tainted := make(map[string]bool, len(current.taint))
+		for _, name := range current.taint {
+			tainted[name] = true
+		}
+		for _, line := range handler.lines {
+			code := rubyCodeBeforeComment(line.text)
+			for _, call := range rubyHelperCallRe.FindAllStringSubmatchIndex(code, -1) {
+				name := code[call[2]:call[3]]
+				callee, ok := methods["instance:"+name]
+				if !ok || !rubyCallIsExecutable(code, call[0]) {
+					continue
+				}
+				open := call[1]
+				close := matchClose(code, open, '(', ')')
+				if close < 0 {
+					continue
+				}
+				callTaint := rubyCallTaintedParameters(code[open+1:close], callee.params, tainted)
+				if len(callTaint) == 0 {
+					continue
+				}
+				nextKey := stateKey(callee, callTaint)
+				if seen[nextKey] {
+					continue
+				}
+				if len(seen) >= maxRubyHelperStates {
+					limited = true
+					continue
+				}
+				seen[nextKey] = true
+				queue = append(queue, state{method: callee, taint: callTaint, depth: current.depth + 1})
+			}
+		}
+	}
+	return out, limited
+}
+
+func rubyHandlerHasHelperCall(handler rubyHandler, methods map[string]rubyHandler) bool {
+	for _, line := range handler.lines {
+		code := rubyCodeBeforeComment(line.text)
+		for _, call := range rubyHelperCallRe.FindAllStringSubmatchIndex(code, -1) {
+			if _, ok := methods["instance:"+code[call[2]:call[3]]]; ok && rubyCallIsExecutable(code, call[0]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func rubyCallIsExecutable(code string, at int) bool {
+	if at > 0 && (code[at-1] == '.' || code[at-1] == ':' || isRubyIdentifierStart(code[at-1])) {
+		return false
+	}
+	var quote byte
+	escaped := false
+	for i := 0; i < at; i++ {
+		c := code[i]
+		if quote != 0 {
+			if escaped {
+				escaped = false
+			} else if c == '\\' {
+				escaped = true
+			} else if c == quote {
+				quote = 0
+			}
+			continue
+		}
+		if c == '\'' || c == '"' || c == '`' {
+			quote = c
+		}
+	}
+	return quote == 0
+}
+
+func rubyCallTaintedParameters(text string, params []rubyParameter, tainted map[string]bool) []string {
+	args := splitCallArgs(text)
+	byName := make(map[string]string)
+	for _, arg := range args {
+		if match := rubyNamedArgRe.FindStringSubmatch(arg); match != nil {
+			byName[match[1]] = match[2]
+		}
+	}
+	var out []string
+	position := 0
+	for _, param := range params {
+		if param.name == "" || param.variadic {
+			return nil
+		}
+		var expr string
+		if param.keyword {
+			expr = byName[param.name]
+			if expr == "" {
+				continue
+			}
+		} else {
+			for position < len(args) && rubyNamedArgRe.MatchString(args[position]) {
+				position++
+			}
+			if position >= len(args) {
+				continue
+			}
+			expr = args[position]
+			position++
+		}
+		if rubyExpressionIsTainted(expr, tainted) {
+			out = append(out, param.name)
 		}
 	}
 	return out

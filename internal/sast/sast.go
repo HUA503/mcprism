@@ -93,7 +93,7 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 	swiftIndex := buildSwiftProjectIndex(sourcePaths, root)
 	jsPathAliases := loadJSPathAliases(root)
 	var issues []Issue
-	var pythonHelperLimited, jsHelperLimited, phpHelperLimited []string
+	var pythonHelperLimited, jsHelperLimited, phpHelperLimited, rubyHelperLimited []string
 	pythonRoot := root
 	if info, statErr := os.Stat(root); statErr == nil && !info.IsDir() {
 		pythonRoot = filepath.Dir(root)
@@ -134,7 +134,11 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 			continue
 		}
 		if strings.EqualFold(filepath.Ext(p), ".rb") {
-			issues = append(issues, analyzeRuby(p)...)
+			rubyIssues, limited := analyzeRubyDetailed(p)
+			issues = append(issues, rubyIssues...)
+			if limited {
+				rubyHelperLimited = append(rubyHelperLimited, p)
+			}
 			continue
 		}
 		if strings.EqualFold(filepath.Ext(p), ".php") {
@@ -175,6 +179,9 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 	}
 	if len(phpHelperLimited) > 0 {
 		analysis.Warnings = append(analysis.Warnings, phpHelperLimitWarning(len(phpHelperLimited), coverageSamples(root, phpHelperLimited)))
+	}
+	if len(rubyHelperLimited) > 0 {
+		analysis.Warnings = append(analysis.Warnings, rubyHelperLimitWarning(len(rubyHelperLimited), coverageSamples(root, rubyHelperLimited)))
 	}
 	for _, limited := range []struct {
 		language string
@@ -245,6 +252,10 @@ func crossFileLimitWarning(language string, count int, samples string) string {
 
 func phpHelperLimitWarning(count int, samples string) string {
 	return fmt.Sprintf("SAST stopped following PHP helper calls at an analysis limit for %d entry file(s) (8 calls deep, 64 taint states, 256 functions or 64 class scopes indexed); some helper flows may be untracked. Entry files: %s.", count, samples)
+}
+
+func rubyHelperLimitWarning(count int, samples string) string {
+	return fmt.Sprintf("Ruby same-file MCP tool helper tracing reached its limit in %d file(s). Some helper paths may be missing; review manually. Files: %s", count, samples)
 }
 
 func projectIndexLimitWarning(language string, count int, samples string) string {
@@ -367,7 +378,11 @@ func AnalyzeFileDetailed(path string) ([]Issue, []string) {
 	case ".swift":
 		return analyzeSwift(path), nil
 	case ".rb":
-		return analyzeRuby(path), nil
+		issues, limited := analyzeRubyDetailed(path)
+		if limited {
+			return issues, []string{rubyHelperLimitWarning(1, coveragePath(filepath.Dir(path), path))}
+		}
+		return issues, nil
 	case ".php":
 		issues, limited := analyzePHPDetailed(path)
 		if limited {

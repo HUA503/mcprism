@@ -11,6 +11,8 @@ semantic versioning.
 - Follow PHP tool arguments through direct calls to uniquely declared local
   functions, with bounded same-file helper tracing and coverage warnings; the
   PHP source demo now shows a command sink behind two helpers.
+- Follow Ruby tool arguments through direct same-class instance helpers,
+  including keyword arguments, with bounded tracing and coverage warnings.
 
 ## [0.43.83] - 2026-12-11
 

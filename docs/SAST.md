@@ -50,11 +50,15 @@ local username or temp-directory layout.
 Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
 `.rs`, `.java`, `.cs`, `.kt`, `.kts`, `.swift`, `.rb` and `.php` are reviewed. Ruby
 support is limited to conventional `MCP::Tool` classes with `call` methods;
-within those methods it tracks simple local assignments and `#{...}`
-interpolation into process, network and filesystem sinks. Backtick commands are
-checked as well. Dynamic evaluation is reported as MCP804, and agent-controlled
-input passed to `Marshal.load` / `Marshal.restore` or `YAML.unsafe_load` is
-reported as MCP805. It does not parse Ruby syntax or follow helper methods.
+it tracks instance helpers defined in the same class, propagating taint through
+positional and keyword arguments up to eight calls and 64 distinct states per
+tool. Simple assignments and `#{...}` interpolation are tracked into process,
+network and filesystem sinks; backtick commands are checked as well. Dynamic
+evaluation is reported as MCP804, and agent-controlled input passed to
+`Marshal.load` / `Marshal.restore` or `YAML.unsafe_load` is reported as MCP805.
+When method or state limits are reached, the scan reports a coverage warning.
+It does not parse Ruby syntax, resolve dynamic dispatch, or follow helpers
+across files.
 PHP support recognizes official SDK `#[McpTool]` methods. Within a method it
 tracks simple local assignments and interpolated variables to command, network,
 filesystem, dynamic-include and unsafe-deserialization sinks. It follows direct,
