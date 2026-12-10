@@ -28,8 +28,6 @@ mcprism v0.43.83 修复了 Dockerfile 扫描：旧式 `ENV NAME value` 中，即
 
 ## v0.43.82 release post
 
-## v0.43.82 release post
-
 **English**
 
 I released mcprism v0.43.82. The offline `mcprism demo --source` now walks through vulnerable MCP tool handlers across ten languages, including Ruby and PHP. Source review also checks Dockerfiles for likely secrets, unpinned base images, and explicit root users. The demo scans fixed examples without reading your client configs or starting a server; secret values are redacted in findings.
