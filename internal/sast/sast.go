@@ -94,6 +94,10 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 	jsPathAliases := loadJSPathAliases(root)
 	var issues []Issue
 	var pythonHelperLimited, jsHelperLimited []string
+	pythonRoot := root
+	if info, statErr := os.Stat(root); statErr == nil && !info.IsDir() {
+		pythonRoot = filepath.Dir(root)
+	}
 	for _, p := range sourcePaths {
 		file, openErr := os.Open(p)
 		if openErr != nil {
@@ -150,7 +154,7 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 			continue
 		}
 		if strings.EqualFold(filepath.Ext(p), ".py") {
-			pythonIssues, limited := analyzePythonDetailed(p)
+			pythonIssues, limited := analyzePythonDetailed(p, pythonRoot)
 			issues = append(issues, pythonIssues...)
 			if limited {
 				pythonHelperLimited = append(pythonHelperLimited, p)

@@ -518,10 +518,11 @@ def run(command: str):
     helpers.run_with_shell(command)
 ```
 
-This is limited to an unambiguous local module file and the same traversal
-budgets. Multi-level relative imports are resolved only while each parent
-package has an `__init__.py` marker. Absolute dotted package imports and dynamic
-module names are not resolved.
+This is limited to an unambiguous local module or package inside the scanned
+root and the same traversal budgets. Absolute dotted imports are followed only
+when each parent package has an `__init__.py` marker; package/module name
+collisions, re-exports and dynamic module names are left unresolved. Imports
+whose resolved path would leave the scan root are never followed.
 
 Vulnerable (Python):
 
@@ -1096,7 +1097,8 @@ file-count, byte or project-index limit is reached.
   parent directory as the root.
   Python follows explicit imports and helper chains across same-directory
   modules and marked parent packages within the same limits. Absolute dotted
-  package imports and re-exports are not resolved.
+  imports are resolved only inside the scan root and when parent packages have
+  `__init__.py`; ambiguous module/package names and re-exports are not resolved.
   Go follows unique same-package free functions and receiver-type-matched
   methods across files, plus exported functions imported from local packages
   in the same module within eight package hops, 64 helper files and 16 MiB per

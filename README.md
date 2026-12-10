@@ -836,8 +836,10 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
   allow-list lookup does not inherit taint from its key. Single-file
   scans use the file's parent directory as the root.
   Python follows explicitly imported helpers and their helper chains across
-  same-directory modules and relative imports within marked parent packages,
-  within bounded depth, file count and source size.
+  same-directory modules, relative imports within marked parent packages, and
+  absolute dotted imports inside the scan root when parent packages are marked,
+  within bounded depth, file count and source size. Ambiguous module/package
+  names and re-exports remain unresolved.
   Swift follows uniquely named same-file helpers from official `CallTool`
   handlers up to eight calls deep. Directory scans also follow unique
   top-level helpers inside one Swift Package Manager target, within file and

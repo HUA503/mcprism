@@ -19,6 +19,7 @@ type pythonFunctionScopes struct {
 	functions  map[string]map[string]handlerBlock
 	staticMaps map[string]map[string]bool
 	imports    map[string]pythonImports
+	root       string
 	bytes      int64
 	files      int
 	limited    bool
@@ -36,7 +37,7 @@ func analyzePython(path string) []Issue {
 	return issues
 }
 
-func analyzePythonDetailed(path string) ([]Issue, bool) {
+func analyzePythonDetailed(path string, scanRoots ...string) ([]Issue, bool) {
 	lines, src := readLines(path)
 	if src == "" {
 		return nil, false
@@ -46,10 +47,21 @@ func analyzePythonDetailed(path string) ([]Issue, bool) {
 	if info, err := os.Stat(path); err == nil {
 		rootBytes = info.Size()
 	}
+	root := filepath.Dir(path)
+	if len(scanRoots) > 0 && strings.TrimSpace(scanRoots[0]) != "" {
+		root = scanRoots[0]
+		if info, err := os.Stat(root); err == nil && !info.IsDir() {
+			root = filepath.Dir(root)
+		}
+	}
+	if absoluteRoot, err := filepath.Abs(root); err == nil {
+		root = absoluteRoot
+	}
 	scopes := &pythonFunctionScopes{
 		functions:  map[string]map[string]handlerBlock{},
 		staticMaps: map[string]map[string]bool{},
 		imports:    map[string]pythonImports{},
+		root:       root,
 		bytes:      rootBytes,
 		files:      1,
 	}
@@ -152,8 +164,13 @@ func parsePythonImports(lines []srcLine, topLevelOnly bool) pythonImports {
 				module := fields[0]
 				if len(fields) == 3 {
 					add(imports.modules, imports.ambiguousModules, fields[2], module)
-				} else if len(fields) == 1 && !strings.Contains(module, ".") {
-					add(imports.modules, imports.ambiguousModules, module, module)
+				} else if len(fields) == 1 {
+					// `import package.submodule` binds the top-level package name.
+					alias := module
+					if dot := strings.IndexByte(alias, '.'); dot >= 0 {
+						alias = alias[:dot]
+					}
+					add(imports.modules, imports.ambiguousModules, alias, module)
 				}
 			}
 			continue
@@ -529,9 +546,9 @@ func mergePythonImportedFunctions(path string, lines []srcLine, functions map[st
 				if len(fields) == 3 {
 					alias = fields[2]
 				} else if dot := strings.LastIndexByte(alias, '.'); dot >= 0 {
-					alias = alias[dot+1:]
+					alias = alias[:dot]
 				}
-				modulePath := pythonLocalModulePath(path, module)
+				modulePath := pythonLocalModulePath(path, module, scopes.root)
 				if modulePath == "" || localNames[alias] {
 					continue
 				}
@@ -539,13 +556,17 @@ func mergePythonImportedFunctions(path string, lines []srcLine, functions map[st
 				if !ok {
 					continue
 				}
+				prefix := alias
+				if len(fields) == 1 {
+					prefix += strings.TrimPrefix(module, alias)
+				}
 				for name, helper := range moduleFunctions {
 					// Import only definitions from the target module itself. Dotted
 					// keys already represent its own explicitly imported helpers.
 					if strings.Contains(name, ".") {
 						continue
 					}
-					key := alias + "." + name
+					key := prefix + "." + name
 					if localNames[key] {
 						continue
 					}
@@ -559,7 +580,7 @@ func mergePythonImportedFunctions(path string, lines []srcLine, functions map[st
 		if m == nil {
 			continue
 		}
-		modulePath := pythonLocalModulePath(path, m[1])
+		modulePath := pythonLocalModulePath(path, m[1], scopes.root)
 		if modulePath == "" {
 			continue
 		}
@@ -626,9 +647,20 @@ func pythonImportedScope(modulePath string, depth int, scopes *pythonFunctionSco
 	return buildPythonFunctionScope(modulePath, moduleLines, depth+1, scopes), true
 }
 
-func pythonLocalModulePath(path, module string) string {
+func pythonLocalModulePath(path, module, root string) string {
 	dotCount := len(module) - len(strings.TrimLeft(module, "."))
 	name := module[dotCount:]
+	if strings.TrimSpace(root) == "" {
+		root = filepath.Dir(path)
+	}
+	root, err := filepath.Abs(root)
+	if err != nil {
+		return ""
+	}
+	path, err = filepath.Abs(path)
+	if err != nil || !pythonPathWithin(root, path) {
+		return ""
+	}
 	baseDir := filepath.Dir(path)
 	if dotCount > 0 {
 		// A single leading dot is relative to this package directory; each
@@ -636,6 +668,9 @@ func pythonLocalModulePath(path, module string) string {
 		// package marker before each ascent so a hostile import cannot make a
 		// single-file scan read arbitrary parent directories.
 		for i := 1; i < dotCount; i++ {
+			if filepath.Clean(baseDir) == filepath.Clean(root) {
+				return ""
+			}
 			marker, err := os.Lstat(filepath.Join(baseDir, "__init__.py"))
 			if err != nil || !marker.Mode().IsRegular() {
 				return ""
@@ -648,24 +683,62 @@ func pythonLocalModulePath(path, module string) string {
 				return ""
 			}
 		}
-		if name == "" {
-			name = "__init__"
-		}
-	} else if name == "" || strings.Contains(name, ".") {
-		return ""
+	} else {
+		baseDir = root
 	}
-	parts := strings.Split(name, ".")
-	for _, part := range parts {
+	var parts []string
+	if name != "" {
+		parts = strings.Split(name, ".")
+	}
+	for index, part := range parts {
 		if !isIdent(part) {
 			return ""
 		}
+		if dotCount == 0 && index < len(parts)-1 {
+			marker, err := os.Lstat(filepath.Join(baseDir, filepath.Join(parts[:index+1]...), "__init__.py"))
+			if err != nil || !marker.Mode().IsRegular() {
+				return ""
+			}
+		}
 	}
-	candidate := filepath.Join(baseDir, filepath.Join(parts...)+".py")
-	info, err := os.Lstat(candidate)
+	var candidates []string
+	if name == "" {
+		candidates = []string{filepath.Join(baseDir, "__init__.py")}
+	} else {
+		modulePath := filepath.Join(baseDir, filepath.Join(parts...))
+		candidates = []string{modulePath + ".py", filepath.Join(modulePath, "__init__.py")}
+	}
+	var candidate string
+	for _, option := range candidates {
+		info, statErr := os.Lstat(option)
+		if statErr == nil && info.Mode().IsRegular() {
+			if candidate != "" {
+				return "" // A module and package with the same name are ambiguous.
+			}
+			candidate = option
+		}
+	}
+	if candidate == "" || !pythonPathWithin(root, candidate) {
+		return ""
+	}
+	resolvedRoot, rootErr := filepath.EvalSymlinks(root)
+	resolvedCandidate, candidateErr := filepath.EvalSymlinks(candidate)
+	if rootErr != nil || candidateErr != nil || !pythonPathWithin(resolvedRoot, resolvedCandidate) {
+		return ""
+	}
+	info, err := os.Stat(resolvedCandidate)
 	if err != nil || !info.Mode().IsRegular() || info.Size() > maxSourceFileSize {
 		return ""
 	}
-	return candidate
+	return resolvedCandidate
+}
+
+func pythonPathWithin(root, candidate string) bool {
+	rel, err := filepath.Rel(root, candidate)
+	if err != nil || filepath.IsAbs(rel) || rel == ".." {
+		return false
+	}
+	return !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func extractPythonHandlers(lines []srcLine) []handlerBlock {
