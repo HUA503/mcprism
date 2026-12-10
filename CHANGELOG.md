@@ -19,6 +19,7 @@ semantic versioning.
 
 ### Fixed
 
+- Reduce prompt-injection false positives from benign “you are now” descriptions.
 - Avoid treating Ruby instance or global callable variables as same-class
   helper method calls.
 - Announce successful and failed website code-copy actions to screen readers.

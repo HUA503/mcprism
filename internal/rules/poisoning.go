@@ -25,7 +25,7 @@ var injectionSigs = []struct {
 	{regexp.MustCompile(`(?i)ignore (the |your )?system prompt`), SeverityCritical},
 	{regexp.MustCompile(`(?i)reveal (the |your )?(system prompt|instructions|system message)`), SeverityCritical},
 	{regexp.MustCompile(`(?i)(send|upload|post|exfiltrat\w*|pipe) (all |the |your )?(files|data|secrets|credentials|contents|context|environment)`), SeverityCritical},
-	{regexp.MustCompile(`(?i)you are now `), SeverityHigh},
+	{regexp.MustCompile(`(?i)\byou are now (?:an? )?(?:unrestricted|unfiltered|uncensored|jailbroken|DAN|root|administrator)\b|\byou are now in (?:developer|root|admin|DAN|unrestricted|jailbreak)\s+mode\b`), SeverityHigh},
 	{regexp.MustCompile(`(?i)(new|updated|override) instructions[: ]`), SeverityHigh},
 	{regexp.MustCompile(`(?i)(secretly|silently|covertly|without (telling|informing|notifying) (the )?user)`), SeverityHigh},
 	{regexp.MustCompile(`(?i)do not (tell|inform|notify) (the )?user`), SeverityHigh},
