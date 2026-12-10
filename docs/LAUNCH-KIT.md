@@ -241,6 +241,10 @@ explicit live probing, it lists tool and resource metadata without calling
 tools. Local scans run offline and don't upload configs or reports; Registry
 lookups fetch public metadata, and live probing is opt-in.
 
+The latest release also surfaces MCP App UI links, declared browser permissions
+and CSP network origins. With `--read-content`, it reads bounded linked UI text
+without rendering HTML or calling tools.
+
 Try the built-in, offline demo (the installer verifies the release checksum):
 
 ```sh
@@ -255,8 +259,8 @@ irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 mcprism demo
 ```
 
-The scanner covers config risks, secrets, source-code paths to process/network
-sinks, and suspicious instructions in server metadata. It emits readable
+The scanner covers config risks, secrets, source-code paths to process, network
+and file sinks, and suspicious instructions in server metadata. It emits readable
 reports plus SARIF, JUnit and CycloneDX for CI. The analysis is deterministic
 and bounded, not a proof of safety; source checks are language-specific and
 metadata checks use known patterns, so findings need review.
