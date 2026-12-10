@@ -19,6 +19,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    exclude-paths:
+      - action.yml
     groups:
       actions-minor-and-patch:
         patterns:
