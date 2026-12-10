@@ -25,7 +25,7 @@ Java SAST 也会检查已声明为 `ProcessBuilder` 的对象后续调用 `.comm
 
 JS/TS 支持新版 `McpServer.registerTool(...)`、旧式 `.tool(...)` 及底层 request handler，并可提取代码块和简写箭头回调、直接传入的稳定具名 handler，以及通过显式模块命名空间导入的 handler。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
 
-MCP806 和 MCP808 报告中的代码片段会将匹配到的凭据替换为 `[REDACTED]`，避免分享扫描报告时再次暴露密钥。Docker 检查对疑似密钥变量名给出中危提示；识别到常见凭据前缀时为高危。普通低熵值和明显占位符会跳过。MCP809 会提示没有 digest 的外部 `FROM` 镜像；跳过 `scratch`、已命名的前置构建阶段、已含 digest 的镜像和动态变量镜像，不会联网解析标签。固定 digest 有助于构建可复现，但需配合 Dependabot 或 Docker Scout 等方式审查更新，及时获取安全修复。Docker 转义指令及反斜杠/反引号续行会被识别，但不会求值 shell 展开表达式。
+MCP806 和 MCP808 报告中的代码片段会将匹配到的凭据替换为 `[REDACTED]`，避免分享扫描报告时再次暴露密钥。Docker 检查对疑似密钥变量名给出中危提示；识别到常见凭据前缀时为高危。普通低熵值和明显占位符会跳过。MCP809 会提示没有 digest 的外部 `FROM` 镜像；跳过 `scratch`、已命名的前置构建阶段、已含 digest 的镜像和动态变量镜像，不会联网解析标签。固定 digest 有助于构建可复现，但需配合 Dependabot 或 Docker Scout 等方式审查更新，及时获取安全修复。MCP810 只报告最终镜像阶段明确设置为 `root`/UID 0 的情况，并沿已命名的前置构建阶段追踪显式 `USER` 设置；不会联网推断基础镜像默认用户。Docker 转义指令及反斜杠/反引号续行会被识别，但不会求值 shell 展开表达式。
 
 分析器是轻量、离线的模式匹配和有限数据流追踪，不是完整的 AST 或全程序污点分析器。Go 使用标准库 parser 识别函数边界；不同语言的分析能力并不相同。对多种语言，mcprism 能追踪局部别名、传给明确 helper 的参数和部分跨文件 helper 链，但不会建立任意调用图。对已识别的 Go MCP handler，传给已解析 helper 的 `CallToolRequest` 会作为不可信输入继续追踪，因此 helper 内部提取的工具参数仍能流向危险 sink。
 

@@ -1030,6 +1030,20 @@ with reviewed Dependabot updates or Docker Scout recommendations. See Docker's
 [base-image version guidance](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)
 and [reproducible-build guidance](https://docs.docker.com/build/building/reproducible-builds/).
 
+## MCP810 — Final container stage explicitly runs as root
+
+Severity: medium. OWASP MCP02.
+
+The scan reports an explicit `USER root` or UID 0 setting that remains effective
+in the final image. It follows explicit `USER` settings through named build
+stages, so a final stage based on a prior stage can inherit the finding. It does
+not infer the default user of an external base image or flag a Dockerfile that
+never sets `USER`; that would require resolving the image configuration. If the
+service can run without elevated privileges, switch the final stage to a
+dedicated non-root user after privileged build setup. See Docker's guidance on
+[running containers](https://docs.docker.com/engine/containers/run/#user) and
+[Dockerfile best practices](https://docs.docker.com/build/building/best-practices/#user).
+
 ---
 
 ## Limits

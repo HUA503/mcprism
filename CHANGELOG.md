@@ -11,6 +11,7 @@ semantic versioning.
 - Scan Dockerfile and Containerfile variants for secret-like `ARG` and `ENV`
   declarations, with credential values redacted from findings.
 - Flag container base image references that are not pinned by an immutable digest.
+- Report when a container's final stage explicitly runs as root.
 
 ## [0.43.81] - 2026-12-10
 

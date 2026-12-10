@@ -79,6 +79,7 @@ fixed code for each.
 | MCP807 | MCP05 | Medium | Tool input selects a dynamic module or runtime type |
 | MCP808 | MCP01 | Medium (High for hardcoded credential) | Secret-like Docker ARG or ENV declaration |
 | MCP809 | MCP04 | Medium | Base image reference is not pinned by digest |
+| MCP810 | MCP02 | Medium | Final container stage explicitly runs as root |
 
 ## Connectivity & cross-server
 
@@ -100,7 +101,7 @@ fixed code for each.
 | OWASP | Risk | Covered by |
 |---|---|---|
 | MCP01 | Token mismanagement & secret exposure | MCP101, MCP102, MCP108, MCP404, MCP806, MCP808 |
-| MCP02 | Privilege escalation via scope creep | MCP103, MCP105, MCP301, MCP303, MCP701, MCP802, MCP803 |
+| MCP02 | Privilege escalation via scope creep | MCP103, MCP105, MCP301, MCP303, MCP701, MCP802, MCP803, MCP810 |
 | MCP03 | Tool poisoning (rug pull, schema poisoning, shadowing) | MCP201-MCP206, MCP601 |
 | MCP04 | Software supply chain & dependency tampering | MCP106, MCP402, MCP403, MCP809 |
 | MCP05 | Command injection & execution | MCP104, MCP302, MCP801, MCP804, MCP805, MCP807 |

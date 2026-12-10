@@ -2,6 +2,7 @@ package sast
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -13,11 +14,19 @@ type dockerSecretVariable struct {
 	hasValue bool
 }
 
+type dockerStageUser struct {
+	alias    string
+	user     string
+	userLine srcLine
+}
+
 func analyzeDockerfile(path string) []Issue {
 	lines, _ := readLines(path)
 	lines = dockerLogicalLines(lines)
 	var issues []Issue
 	stageAliases := make(map[string]bool)
+	stageUsers := make(map[string]dockerStageUser)
+	var stages []dockerStageUser
 	for _, line := range lines {
 		instruction, body, ok := dockerInstruction(line.text)
 		if !ok {
@@ -36,6 +45,29 @@ func analyzeDockerfile(path string) []Issue {
 				}
 				if alias != "" {
 					stageAliases[strings.ToLower(alias)] = true
+				}
+				stage := dockerStageUser{alias: alias}
+				if inherited, ok := stageUsers[strings.ToLower(image)]; ok {
+					stage.user = inherited.user
+					stage.userLine = inherited.userLine
+				}
+				stages = append(stages, stage)
+				if alias != "" {
+					stageUsers[strings.ToLower(alias)] = stage
+				}
+			}
+			continue
+		}
+		if instruction == "USER" {
+			if len(stages) > 0 {
+				fields := strings.Fields(body)
+				if len(fields) > 0 {
+					last := &stages[len(stages)-1]
+					last.user = fields[0]
+					last.userLine = line
+					if last.alias != "" {
+						stageUsers[strings.ToLower(last.alias)] = *last
+					}
 				}
 			}
 			continue
@@ -75,7 +107,26 @@ func analyzeDockerfile(path string) []Issue {
 			})
 		}
 	}
+	if len(stages) > 0 {
+		final := stages[len(stages)-1]
+		if final.userLine.num > 0 && dockerUserIsRoot(final.user) {
+			issues = append(issues, Issue{
+				RuleID: "MCP810", Title: "Final container stage explicitly runs as root", Severity: SeverityMedium,
+				File: path, Line: final.userLine.num, Code: trimCode(final.userLine.text),
+				Advice: "Run the application as a dedicated non-root user with only the filesystem access it needs. Keep privileged setup in build steps, then switch users for the final image.",
+			})
+		}
+	}
 	return issues
+}
+
+func dockerUserIsRoot(user string) bool {
+	name, _, _ := strings.Cut(strings.TrimSpace(user), ":")
+	if strings.EqualFold(name, "root") {
+		return true
+	}
+	uid, err := strconv.ParseUint(name, 10, 32)
+	return err == nil && uid == 0
 }
 
 func dockerFromImage(body string) (image, alias string, ok bool) {

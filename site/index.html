@@ -124,7 +124,7 @@
           <article>
             <span class="view-mark source" aria-hidden="true">S</span>
             <h3>Source code</h3>
-            <p>Trace supported tool handlers toward command execution, network requests, and file access. Dockerfiles are checked for likely secrets in ARG/ENV and base images not pinned to a digest; secret values are redacted in findings. Entry-point coverage includes JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, and C#; analysis depth varies by language. Scan local code, a public GitHub archive, or a Claude Desktop MCPB bundle; mcprism never runs project or package code.</p>
+            <p>Trace supported tool handlers toward command execution, network requests, and file access. Dockerfiles are checked for likely secrets in ARG/ENV, base images not pinned to a digest, and an explicit root user in the final image; secret values are redacted in findings. Entry-point coverage includes JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, and C#; analysis depth varies by language. Scan local code, a public GitHub archive, or a Claude Desktop MCPB bundle; mcprism never runs project or package code.</p>
             <code>mcprism vet ./server.mcpb</code>
           </article>
           <article>

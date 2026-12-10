@@ -172,7 +172,7 @@ func Analyze(in Input) *Result {
 	r.CoverageWarnings = append(r.CoverageWarnings, coverageWarnings...)
 	r.CoverageWarnings = append(r.CoverageWarnings, in.CoverageWarnings...)
 	// Schema heuristics only when the server's own code is unavailable; when a
-	// source tree exists, the SAST rules (MCP801–MCP809) are more precise.
+	// source tree exists, the SAST rules (MCP801–MCP810) are more precise.
 	if in.Server.ProjectDir == "" {
 		r.Findings = append(r.Findings, schemaHeuristicRules(in)...)
 	}
