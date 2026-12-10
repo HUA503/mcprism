@@ -64,6 +64,7 @@ var srcOWASP = map[string]string{
 	"MCP805": "MCP05",
 	"MCP806": "MCP01",
 	"MCP807": "MCP05",
+	"MCP808": "MCP01",
 }
 
 var srcDescription = map[string]string{
@@ -74,6 +75,7 @@ var srcDescription = map[string]string{
 	"MCP805": "A tool handler deserializes agent-controlled data with an unsafe loader (pickle, marshal, yaml.load without SafeLoader). Crafted data can lead to code execution or object injection.",
 	"MCP806": "The server source contains a hardcoded credential. Anyone with the source or the built artifact can extract it and reuse it.",
 	"MCP807": "A tool handler uses an agent-controlled argument to select a module or runtime type (for example, require(), dynamic import(), Class.forName() or Type.GetType()). The agent may load unexpected code or select a type outside the intended set.",
+	"MCP808": "A Dockerfile declares an ARG or ENV whose name suggests it may carry a secret. Build arguments and image environment variables can be exposed in image metadata or the resulting container; use a BuildKit secret mount for build-time credentials and runtime secret injection for container credentials.",
 }
 
 var srcReferences = map[string][]string{
@@ -84,4 +86,5 @@ var srcReferences = map[string][]string{
 	"MCP805": {"https://cwe.mitre.org/data/definitions/502.html"},
 	"MCP806": {"https://cwe.mitre.org/data/definitions/798.html"},
 	"MCP807": {"https://cwe.mitre.org/data/definitions/829.html", "https://cwe.mitre.org/data/definitions/470.html"},
+	"MCP808": {"https://docs.docker.com/build/building/secrets/", "https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/"},
 }

@@ -5,6 +5,7 @@
 // (tool arguments) into dangerous sinks: process execution, outbound network
 // calls and filesystem paths. It covers JavaScript/TypeScript, Python, Go,
 // Rust, Swift, C# and bounded subsets of Java and Kotlin MCP tool handlers.
+// Dockerfiles are also checked for secret-like ARG and ENV declarations.
 package sast
 
 // Severity is the severity of a source-code finding.

@@ -77,6 +77,7 @@ fixed code for each.
 | MCP805 | MCP05 | High | Unsafe deserialization (pickle/marshal/yaml.load) |
 | MCP806 | MCP01 | High (Medium suspected) | Hardcoded credential in the source |
 | MCP807 | MCP05 | Medium | Tool input selects a dynamic module or runtime type |
+| MCP808 | MCP01 | Medium (High for hardcoded credential) | Secret-like Docker ARG or ENV declaration |
 
 ## Connectivity & cross-server
 
@@ -97,7 +98,7 @@ fixed code for each.
 
 | OWASP | Risk | Covered by |
 |---|---|---|
-| MCP01 | Token mismanagement & secret exposure | MCP101, MCP102, MCP108, MCP404, MCP806 |
+| MCP01 | Token mismanagement & secret exposure | MCP101, MCP102, MCP108, MCP404, MCP806, MCP808 |
 | MCP02 | Privilege escalation via scope creep | MCP103, MCP105, MCP301, MCP303, MCP701, MCP802, MCP803 |
 | MCP03 | Tool poisoning (rug pull, schema poisoning, shadowing) | MCP201-MCP206, MCP601 |
 | MCP04 | Software supply chain & dependency tampering | MCP106, MCP402, MCP403 |

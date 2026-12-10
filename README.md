@@ -30,7 +30,8 @@ servers. It looks at a server from three angles:
    cleartext transport, credentials in config, cloud metadata and private
    network targets.
 2. **Source code** — when the implementation is on disk, it reads the
-   JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# tool handlers and traces arguments an agent can control into
+   JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# tool handlers, checks Docker build
+   files for secret-like `ARG`/`ENV`, and traces arguments an agent can control into
    language-supported dangerous sinks: process execution, outbound requests
    (SSRF) and filesystem paths, plus checks for hardcoded secrets. Eval and
    unsafe deserialization checks apply to languages with those sinks.
@@ -712,7 +713,9 @@ mcprism vet ./mcp-server
 mcprism vet ./mcp-server/src/tool.ts
 ```
 
-It recognizes the common SDKs and frameworks:
+It recognizes the common SDKs and frameworks. Dockerfile and Containerfile
+variants are also checked for secret-like build arguments and image environment
+variables; hardcoded credential values are redacted in the report.
 
 - JavaScript/TypeScript: `McpServer` from `@modelcontextprotocol/server` (SDK
   v2) or `@modelcontextprotocol/sdk` (SDK v1), with `registerTool(...)` and
@@ -749,6 +752,7 @@ name the file and line, show the code, and say how to fix it:
 | MCP805 | Unsafe deserialization (`pickle`, `marshal`, `yaml.load`) | high |
 | MCP806 | Hardcoded credential in the source | high |
 | MCP807 | Dynamic module `require`/import whose name comes from tool input | medium |
+| MCP808 | Secret-like Docker `ARG`/`ENV`; hardcoded credential values are high severity | medium |
 
 It recognizes the usual safe patterns and stays quiet when they are present, to
 keep false positives down:

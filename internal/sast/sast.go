@@ -129,6 +129,10 @@ func AnalyzeDetailed(root string) (Analysis, error) {
 			issues = append(issues, analyzeSwiftWithIndex(p, swiftIndex)...)
 			continue
 		}
+		if isDockerfileName(p) {
+			issues = append(issues, analyzeDockerfile(p)...)
+			continue
+		}
 		if isJSSourceExt(filepath.Ext(p)) {
 			jsIssues, limited := analyzeJSWithPathAliasesDetailed(p, root, jsPathAliases)
 			issues = append(issues, jsIssues...)
@@ -254,9 +258,29 @@ func depthOf(rel string) int {
 }
 
 func sourceExtSupported(name string) bool {
+	if isDockerfileName(name) {
+		return true
+	}
 	switch strings.ToLower(filepath.Ext(name)) {
 	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
 		return true
+	}
+	return false
+}
+
+func isDockerfileName(name string) bool {
+	base := strings.ToLower(filepath.Base(name))
+	if base == "dockerfile" || base == "containerfile" ||
+		strings.HasSuffix(base, ".dockerfile") || strings.HasSuffix(base, ".containerfile") {
+		return true
+	}
+	if strings.HasPrefix(base, "dockerfile.") || strings.HasPrefix(base, "containerfile.") {
+		switch strings.ToLower(filepath.Ext(base)) {
+		case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
+			return false
+		default:
+			return true
+		}
 	}
 	return false
 }
@@ -290,6 +314,9 @@ func AnalyzeFileDetailed(path string) ([]Issue, []string) {
 	_ = file.Close()
 	if info.Size() > maxSourceFileSize {
 		return nil, []string{fmt.Sprintf("SAST skipped supported source file %s above the 2 MiB per-file limit (not analyzed).", coveragePath(filepath.Dir(path), path))}
+	}
+	if isDockerfileName(path) {
+		return analyzeDockerfile(path), nil
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs":
@@ -339,8 +366,7 @@ func IsSourceProject(dir string) bool {
 			}
 			return nil
 		}
-		switch strings.ToLower(filepath.Ext(d.Name())) {
-		case ".js", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".cs", ".kt", ".kts", ".swift":
+		if sourceExtSupported(d.Name()) {
 			found = true
 		}
 		return nil
@@ -443,7 +469,7 @@ func readLines(path string) ([]srcLine, string) {
 
 var secretAssignRe = regexp.MustCompile(`(?:const|let|var|private|readonly)?\s*([A-Za-z_][A-Za-z0-9_]*)\s*[:=]\s*["'` + "`" + `]([^"'` + "`" + `]{8,})["'` + "`" + `]`)
 
-var secretNameRe = regexp.MustCompile(`(?i)(token|secret|password|passwd|api[_-]?key|private[_-]?key|credential|(?:^|[^a-z0-9])auth(?:orization)?(?:[^a-z0-9]|$))`)
+var secretNameRe = regexp.MustCompile(`(?i)(token|secret|password|passwd|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|credential|(?:^|[^a-z0-9])auth(?:orization)?(?:[^a-z0-9]|$))`)
 
 var knownSecretPrefixes = []string{
 	"sk-", "ghp_", "github_pat_", "xoxb", "xoxp", "xoxa", "AKIA", "AIza",

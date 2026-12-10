@@ -1,0 +1,117 @@
+package sast
+
+import (
+	"regexp"
+	"strings"
+)
+
+var dockerEnvAssignmentRe = regexp.MustCompile(`([A-Za-z_][A-Za-z0-9_.-]*)=(?:"([^"]*)"|'([^']*)'|([^\s]+))`)
+
+type dockerSecretVariable struct {
+	name     string
+	value    string
+	hasValue bool
+}
+
+func analyzeDockerfile(path string) []Issue {
+	lines, _ := readLines(path)
+	var issues []Issue
+	for _, line := range lines {
+		instruction, body, ok := dockerInstruction(line.text)
+		if !ok || (instruction != "ARG" && instruction != "ENV") {
+			continue
+		}
+		for _, variable := range dockerSecretVariables(instruction, body) {
+			if !secretNameRe.MatchString(variable.name) || isSecretAllowlisted(line) {
+				continue
+			}
+			if variable.hasValue && isPlaceholderVal(variable.value) {
+				continue
+			}
+
+			severity := SeverityMedium
+			title := "Secret-like Docker build argument or environment variable"
+			if variable.hasValue && isKnownSecretValue(variable.value) {
+				severity = SeverityHigh
+				title = "Hardcoded secret in Docker build definition"
+			} else if variable.hasValue && (!isOpaqueSecretCandidate(variable.value) || len(variable.value) < 14 || shannon(variable.value) < 3.8) {
+				// A secret-shaped name is not enough to flag an ordinary literal such
+				// as "development" or an environment variable reference.
+				if !strings.Contains(variable.value, "$") {
+					continue
+				}
+			}
+
+			code := instruction + " " + variable.name
+			if variable.hasValue {
+				code += "=[REDACTED]"
+			}
+			issues = append(issues, Issue{
+				RuleID: "MCP808", Title: title, Severity: severity,
+				File: path, Line: line.num, Code: code,
+				Advice: "Do not pass credentials through Docker ARG or ENV. Use a BuildKit --mount=type=secret for build-time secrets, and inject runtime secrets through your deployment platform.",
+			})
+		}
+	}
+	return issues
+}
+
+func dockerInstruction(line string) (instruction, body string, ok bool) {
+	trimmed := strings.TrimSpace(line)
+	if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+		return "", "", false
+	}
+	fields := strings.Fields(trimmed)
+	if len(fields) < 2 {
+		return "", "", false
+	}
+	cut := strings.Index(trimmed, fields[0]) + len(fields[0])
+	return strings.ToUpper(fields[0]), strings.TrimSpace(trimmed[cut:]), true
+}
+
+func dockerSecretVariables(instruction, body string) []dockerSecretVariable {
+	if instruction == "ARG" {
+		var out []dockerSecretVariable
+		for _, field := range strings.Fields(body) {
+			name, value, hasValue := strings.Cut(field, "=")
+			if name == "" {
+				continue
+			}
+			out = append(out, dockerSecretVariable{name: name, value: unquoteDockerValue(value), hasValue: hasValue})
+		}
+		return out
+	}
+
+	matches := dockerEnvAssignmentRe.FindAllStringSubmatch(body, -1)
+	if len(matches) > 0 {
+		out := make([]dockerSecretVariable, 0, len(matches))
+		for _, match := range matches {
+			value := match[2]
+			if value == "" {
+				value = match[3]
+			}
+			if value == "" {
+				value = match[4]
+			}
+			out = append(out, dockerSecretVariable{name: match[1], value: value, hasValue: true})
+		}
+		return out
+	}
+
+	// Docker also accepts the legacy `ENV name value` form, where the rest of
+	// the instruction is a single value and may contain spaces.
+	fields := strings.Fields(body)
+	if len(fields) == 0 {
+		return nil
+	}
+	value := strings.TrimSpace(body[len(fields[0]):])
+	return []dockerSecretVariable{{name: fields[0], value: unquoteDockerValue(value), hasValue: value != ""}}
+}
+
+func unquoteDockerValue(value string) string {
+	value = strings.TrimSpace(value)
+	if len(value) >= 2 && ((value[0] == '"' && value[len(value)-1] == '"') || (value[0] == '\'' && value[len(value)-1] == '\'')) {
+		return value[1 : len(value)-1]
+	}
+	return value
+}

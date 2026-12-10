@@ -46,7 +46,10 @@ local username or temp-directory layout.
 | C# | Official C# SDK methods marked `[McpServerTool]` inside `[McpServerToolType]` classes |
 
 Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
-`.rs`, `.java`, `.cs`, `.kt`, `.kts` and `.swift` are reviewed. Cargo projects are recognized through
+`.rs`, `.java`, `.cs`, `.kt`, `.kts` and `.swift` are reviewed. Files named
+`Dockerfile`, `Containerfile`, or their suffixed variants are checked for secret-like
+`ARG` and `ENV` declarations (MCP808) and hardcoded credential values (MCP808 high).
+Use BuildKit secret mounts for build-time secrets. Cargo projects are recognized through
 `Cargo.toml`; Java projects through Maven or Gradle manifests; C# projects
 through `.csproj` or `.sln` files; Swift projects through `Package.swift` or
 their `.swift` source files. Build output such as `target/`, `build/`,
@@ -990,6 +993,25 @@ server.tool("load", { name: z.enum(["weather", "calendar"]) }, async ({ name }) 
 ```
 
 Do not construct a module name or path from tool input.
+
+## MCP808 — Secret-like Docker build arguments and environment variables
+
+Severity: medium for a secret-shaped variable name; high when a known credential
+prefix is present. Values are redacted from finding evidence.
+
+Dockerfiles such as `Dockerfile`, `Dockerfile.prod`, and `Containerfile` are
+checked for `ARG` and `ENV` declarations whose names suggest a password, token,
+API/access key, or other credential. A declared secret-like variable can be
+reported even without a literal default; a high-confidence hardcoded value is
+reported at high severity. Ordinary low-entropy values and obvious placeholders
+are skipped. The check is line-oriented and does not fully parse Dockerfile
+continuations or shell expansions, so review unusual formatting manually.
+
+Do not place credentials in build arguments or image environment variables.
+Use BuildKit `RUN --mount=type=secret` for build-time credentials and inject
+runtime credentials through the deployment platform. See [Docker build
+secrets](https://docs.docker.com/build/building/secrets/) and the
+[SecretsUsedInArgOrEnv check](https://docs.docker.com/reference/build-checks/secrets-used-in-arg-or-env/).
 
 ---
 

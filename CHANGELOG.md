@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Scan Dockerfile and Containerfile variants for secret-like `ARG` and `ENV`
+  declarations, with credential values redacted from findings.
+
 ## [0.43.81] - 2026-12-10
 
 ### Added

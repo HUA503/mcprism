@@ -18,7 +18,7 @@ MCP server 把 AI 助手连接到 GitHub、文件、数据库等外部工具和�
 mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server 的安全扫描器。它从三个角度审查一个 server：
 
 1. **配置**：客户端如何启动或连接它——版本是否固定、是否明文传输、配置里有没有凭据、是否指向云元数据或内网。
-2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
+2. **源码**：当实现代码就在本地时，读取 JS/TS/Python/Go/Rust/Java/Kotlin/Swift/C# 的工具 handler；按语言支持范围追踪 agent 可控参数是否流入命令执行、网络请求（SSRF）、文件路径等危险操作，并检查硬编码密钥。也会检查 Dockerfile/Containerfile 中疑似承载密钥的 `ARG`/`ENV`，报告会遮蔽密钥值。动态代码加载和不安全反序列化仅在支持这些 sink 的语言中检查。
 3. **运行时**：自动协商新版无状态 MCP 协议或旧版握手，列出 tools、resources、参数化资源模板和 prompts，并检查元数据是否被投毒；同时提示 MCP App 界面链接、声明的浏览器权限和网络来源。显式开启 `--read-content` 后会读取有限的正文和关联界面资源，但不会渲染 HTML 或调用工具。
 
 每个 server 都会得到一份发现清单、一个 0–100 的分数和一个 A–F 的评级。整个工具是一个 Go 二进制，没有运行时依赖。本地配置和源码扫描完全离线；`registry` 命令会主动连接官方 Registry 获取公开元数据，但不会启动或连接条目中的 server。动态探测必须显式开启（`--dynamic` / `--probe`）。
@@ -564,6 +564,8 @@ mcprism vet ./mcp-server/src/tool.ts
 
 它能识别常见的 SDK 和框架：
 
+此外，`Dockerfile`、`Dockerfile.prod`、`Containerfile` 等文件会检查疑似密钥变量和硬编码凭据；报告不会展示凭据值。
+
 - JavaScript/TypeScript：`@modelcontextprotocol/server`（SDK v2）或 `@modelcontextprotocol/sdk`（SDK v1）的 `McpServer`，支持 `registerTool(...)`、旧式 `.tool(...)` 注册、底层 `Server.setRequestHandler`、简写或代码块回调、直接传入的稳定具名 handler，以及通过显式模块命名空间导入的 handler。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
 - Python：`FastMCP` 的 `@mcp.tool()` 装饰器、底层 `call_tool` handler，以及 `.tool(...)`、`.add_tool(...)`、`.register_tool(...)` 直接传入的本地函数回调。
 - Go：mcp-go 的 `server.AddTool` / `mcp.AddTool` 内联回调、直接命名的
@@ -585,6 +587,7 @@ mcprism vet ./mcp-server/src/tool.ts
 | MCP805 | 不安全反序列化（`pickle`、`marshal`、`yaml.load`） | high |
 | MCP806 | 源码中硬编码凭据 | high |
 | MCP807 | 动态 `require`/import 的模块名来自工具输入 | medium |
+| MCP808 | Docker `ARG`/`ENV` 中疑似承载密钥的变量；硬编码凭据为 high | medium |
 
 为了压低误报，它能识别常见的安全写法，出现时就不报：
 
