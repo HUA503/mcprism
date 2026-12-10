@@ -61,7 +61,7 @@ mcprism demo
 しません。実際に設定済みの MCP サーバーをスキャンするには
 `mcprism scan` を実行してください。
 
-組み込みの Go、JavaScript、Python コード例をオフラインでスキャンするには：
+組み込みの Go、JavaScript、Python、Ruby、PHP コード例をオフラインでスキャンするには：
 
 ```sh
 mcprism demo --source

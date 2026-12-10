@@ -61,7 +61,7 @@ La démo intégrée fonctionne hors ligne, ne lit aucune de vos configurations e
 ne démarre aucun serveur. Pour analyser les serveurs MCP réellement configurés,
 exécutez `mcprism scan`.
 
-Analysez hors ligne les exemples de code Go, JavaScript et Python intégrés :
+Analysez hors ligne les exemples de code Go, JavaScript, Python, Ruby et PHP intégrés :
 
 ```sh
 mcprism demo --source

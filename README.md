@@ -100,7 +100,8 @@ The built-in demo is included in the binary, so you do not need a repository
 checkout or an MCP client. It scans one clean and several intentionally
 vulnerable examples. The scan runs offline, never reads your config, and never
 starts a server. Findings are expected and the demo exits successfully. Add
-`--source` to also scan bundled vulnerable Go, JavaScript and Python handlers.
+`--source` to also scan bundled vulnerable Go, JavaScript, Python, Ruby and PHP
+handlers.
 mcprism writes them to a temporary directory, analyzes them without running
 them, then removes the directory.
 

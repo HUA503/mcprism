@@ -61,7 +61,7 @@ mcprism demo
 серверы. Чтобы проверить реально настроенные MCP-серверы, выполните
 `mcprism scan`.
 
-Чтобы проверить встроенные примеры кода Go, JavaScript и Python офлайн:
+Чтобы проверить встроенные примеры кода Go, JavaScript, Python, Ruby и PHP офлайн:
 
 ```sh
 mcprism demo --source

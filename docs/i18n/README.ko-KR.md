@@ -60,7 +60,7 @@ mcprism demo
 내장 데모는 오프라인으로 실행되며 사용자 설정을 읽거나 서버를 시작하지
 않습니다. 실제로 구성한 MCP 서버를 검사하려면 `mcprism scan`을 실행하세요.
 
-내장된 Go, JavaScript, Python 코드 예제를 오프라인으로 검사하려면:
+내장된 Go, JavaScript, Python, Ruby, PHP 코드 예제를 오프라인으로 검사하려면:
 
 ```sh
 mcprism demo --source

@@ -61,7 +61,7 @@ La demostración incluida funciona sin conexión, no lee tu configuración ni
 inicia ningún servidor. Para analizar los servidores MCP que tienes configurados,
 ejecuta `mcprism scan`.
 
-Analiza sin conexión los ejemplos integrados de código Go, JavaScript y Python:
+Analiza sin conexión los ejemplos integrados de código Go, JavaScript, Python, Ruby y PHP:
 
 ```sh
 mcprism demo --source
