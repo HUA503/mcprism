@@ -37,9 +37,9 @@ servers. It looks at a server from three angles:
 3. **Runtime** — it negotiates the current stateless MCP protocol or the legacy
    handshake, then lists tools, resources, parameterized resource templates
    and prompts and checks their metadata for poisoning. It also surfaces MCP
-   App UI links and requested browser permissions. `--read-content` requests
-   bounded resource, linked UI and prompt text without rendering UI HTML or
-   calling tools.
+   App UI links, requested browser permissions and declared network origins.
+   `--read-content` requests bounded resource, linked UI and prompt text without
+   rendering UI HTML or calling tools.
 
 Every server gets a list of findings, a 0–100 score and an A–F grade. mcprism
 ships as one Go binary with no runtime dependencies. Local config and source
@@ -279,7 +279,7 @@ path setup. Scans are static and do not launch MCP servers.
   change. The lock keeps no raw descriptions, schemas, metadata or resource
   URIs. Saving and verifying connect to the
   server to enumerate capabilities; they never call tools.
-- Deterministic. 37 built-in rules map to OWASP MCP01–MCP07 where
+- Deterministic. 38 built-in rules map to OWASP MCP01–MCP07 where
   applicable. Config and source scans
   never touch the network; registry commands only fetch public metadata from
   the official registry. Live probing is opt-in and starts the server, so run

@@ -98,6 +98,8 @@ interactive MCP App UI resource; this is a coverage notice, not a vulnerability.
 With `--read-content`, mcprism scans bounded UI text without rendering the HTML.
 MCP208 reports declared camera, microphone, geolocation or clipboard-write
 permissions as an informational notice; the host may not grant them.
+MCP209 lists origins declared for MCP App connections, embedded resources,
+frames and base URIs. It reports policy metadata, not observed network traffic.
 
 ### 3. Read your secrets and send them out
 

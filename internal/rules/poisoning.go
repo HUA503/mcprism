@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -155,14 +156,22 @@ var (
 // can carry injected instructions, hidden Unicode or encoded payloads.
 func metadataPoisoningRules(in Input) []Finding {
 	var f []Finding
-	requestedPermissions := map[string]bool{}
-	permissionLocation := ""
+	requestedPermissions := map[string]map[string]bool{}
+	declaredOrigins := map[string]map[string]bool{}
 	collectPermissions := func(metadata, location string) {
 		for _, permission := range mcpAppPermissions(metadata) {
-			requestedPermissions[permission] = true
-			if permissionLocation == "" {
-				permissionLocation = location
+			if requestedPermissions[location] == nil {
+				requestedPermissions[location] = map[string]bool{}
 			}
+			requestedPermissions[location][permission] = true
+		}
+	}
+	collectOrigins := func(metadata, location string) {
+		for _, origin := range mcpAppCSPOrigins(metadata) {
+			if declaredOrigins[location] == nil {
+				declaredOrigins[location] = map[string]bool{}
+			}
+			declaredOrigins[location][origin] = true
 		}
 	}
 	if in.Init != nil && strings.TrimSpace(in.Init.Instructions) != "" {
@@ -173,7 +182,9 @@ func metadataPoisoningRules(in Input) []Finding {
 		scan := strings.Join([]string{content.Text, content.Metadata}, "\n")
 		f = append(f, scanContentMetadata(in.Server.Name, content.Kind+" content", location, scan, content.MIMEType)...)
 		if isMCPAppHTML(content.MIMEType) || strings.HasPrefix(strings.ToLower(content.Name), "ui://") {
-			collectPermissions(content.Metadata, location)
+			appLocation := "mcp-app-ui:" + content.Name
+			collectPermissions(content.Metadata, appLocation)
+			collectOrigins(content.Metadata, appLocation)
 		}
 	}
 
@@ -181,7 +192,9 @@ func metadataPoisoningRules(in Input) []Finding {
 		scan := strings.Join([]string{t.Name, t.Title, t.Description, string(t.Annotations), string(t.InputSchema), string(t.Metadata)}, "\n")
 		f = append(f, scanMetadata(in.Server.Name, "tool", "tool:"+t.Name, scan)...)
 		if uri := strings.TrimSpace(t.UIResourceURI()); strings.HasPrefix(strings.ToLower(uri), "ui://") {
-			collectPermissions(string(t.Metadata), "tool:"+t.Name)
+			appLocation := "mcp-app-ui:" + uri
+			collectPermissions(string(t.Metadata), appLocation)
+			collectOrigins(string(t.Metadata), appLocation)
 			f = append(f, Finding{
 				RuleID: "MCP207", Title: "Interactive MCP App UI linked",
 				Severity: SeverityInfo, Server: in.Server.Name, Location: "tool:" + t.Name,
@@ -218,7 +231,9 @@ func metadataPoisoningRules(in Input) []Finding {
 		}
 		f = append(f, scanMetadata(in.Server.Name, "resource", loc, scan)...)
 		if strings.HasPrefix(strings.ToLower(r.URI), "ui://") || isMCPAppHTML(r.MIMEType) {
-			collectPermissions(string(r.Metadata), loc)
+			appLocation := "mcp-app-ui:" + r.URI
+			collectPermissions(string(r.Metadata), appLocation)
+			collectOrigins(string(r.Metadata), appLocation)
 		}
 	}
 
@@ -252,19 +267,53 @@ func metadataPoisoningRules(in Input) []Finding {
 		}
 		f = append(f, scanMetadata(in.Server.Name, "prompt", "prompt:"+p.Name, b.String())...)
 	}
-	if len(requestedPermissions) > 0 {
+	permissionLocations := make([]string, 0, len(requestedPermissions))
+	for location := range requestedPermissions {
+		permissionLocations = append(permissionLocations, location)
+	}
+	sort.Strings(permissionLocations)
+	for _, location := range permissionLocations {
 		var permissions []string
 		for _, permission := range []string{"camera", "microphone", "geolocation", "clipboardWrite"} {
-			if requestedPermissions[permission] {
+			if requestedPermissions[location][permission] {
 				permissions = append(permissions, permission)
 			}
 		}
 		f = append(f, Finding{
 			RuleID: "MCP208", Title: "MCP App requests browser permissions",
-			Severity: SeverityInfo, Server: in.Server.Name, Location: permissionLocation,
+			Severity: SeverityInfo, Server: in.Server.Name, Location: location,
 			Evidence:    strings.Join(permissions, ", "),
 			Description: "The MCP App metadata requests browser capabilities. A host may apply, ignore or further restrict these requests; this finding does not mean the permissions were granted.",
 			Advice:      "Review whether each requested permission is needed and how the host presents or enforces it.",
+			References:  []string{"https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx"},
+		})
+	}
+	originLocations := make([]string, 0, len(declaredOrigins))
+	for location := range declaredOrigins {
+		originLocations = append(originLocations, location)
+	}
+	sort.Strings(originLocations)
+	for _, location := range originLocations {
+		origins := make([]string, 0, len(declaredOrigins[location]))
+		for origin := range declaredOrigins[location] {
+			origins = append(origins, origin)
+		}
+		sort.Strings(origins)
+		const maxOrigins = 20
+		evidenceOrigins := origins
+		if len(evidenceOrigins) > maxOrigins {
+			evidenceOrigins = evidenceOrigins[:maxOrigins]
+		}
+		evidence := strings.Join(evidenceOrigins, "; ")
+		if len(origins) > len(evidenceOrigins) {
+			evidence += fmt.Sprintf("; … %d more", len(origins)-len(evidenceOrigins))
+		}
+		f = append(f, Finding{
+			RuleID: "MCP209", Title: "MCP App declares network origins",
+			Severity: SeverityInfo, Server: in.Server.Name, Location: location,
+			Evidence:    clipEvidence(evidence, 500),
+			Description: "The MCP App metadata declares origins for connections, embedded resources, frames or base URIs. A host may enforce a Content Security Policy using these declarations; they do not prove that requests occurred.",
+			Advice:      "Review each declared origin and keep the list limited to services the UI needs.",
 			References:  []string{"https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx"},
 		})
 	}
@@ -288,6 +337,36 @@ func mcpAppPermissions(metadata string) []string {
 		}
 	}
 	return requested
+}
+
+func mcpAppCSPOrigins(metadata string) []string {
+	var envelope struct {
+		UI struct {
+			CSP struct {
+				ConnectDomains  []string `json:"connectDomains"`
+				ResourceDomains []string `json:"resourceDomains"`
+				FrameDomains    []string `json:"frameDomains"`
+				BaseURIDomains  []string `json:"baseUriDomains"`
+			} `json:"csp"`
+		} `json:"ui"`
+	}
+	if json.Unmarshal([]byte(metadata), &envelope) != nil {
+		return nil
+	}
+	var origins []string
+	appendField := func(field string, values []string) {
+		for _, value := range values {
+			value = strings.TrimSpace(value)
+			if value != "" {
+				origins = append(origins, field+"="+redactTextURLs(value))
+			}
+		}
+	}
+	appendField("connectDomains", envelope.UI.CSP.ConnectDomains)
+	appendField("resourceDomains", envelope.UI.CSP.ResourceDomains)
+	appendField("frameDomains", envelope.UI.CSP.FrameDomains)
+	appendField("baseUriDomains", envelope.UI.CSP.BaseURIDomains)
+	return origins
 }
 
 // scanMetadata runs the shared poisoning checks (MCP201–MCP205) over one

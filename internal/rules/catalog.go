@@ -34,6 +34,7 @@ var ruleCatalog = []CatalogEntry{
 	{"MCP206", "Missing description or schema", "", "low", "poisoning"},
 	{"MCP207", "Interactive MCP App UI linked", "", "info", "runtime"},
 	{"MCP208", "MCP App requests browser permissions", "", "info", "runtime"},
+	{"MCP209", "MCP App declares network origins", "", "info", "runtime"},
 
 	{"MCP301", "Dangerous capability combination", "MCP02", "high", "capability"},
 	{"MCP302", "Tool runs arbitrary commands", "MCP05", "high", "capability"},
