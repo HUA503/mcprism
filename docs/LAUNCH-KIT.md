@@ -10,7 +10,31 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.78](https://github.com/HUA503/mcprism/releases/tag/v0.43.78) discovers MCP servers bundled with installed Claude Code plugins, including `.mcp.json`, inline `plugin.json` definitions and manifest-referenced config files. Discovery reviews installed plugin caches, so it can include a plugin disabled in the current project. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.79](https://github.com/HUA503/mcprism/releases/tag/v0.43.79) statically reviews Claude Desktop MCPB bundles before installation, including declared tools and prompts, user-configuration defaults and supported bundled source code. Bundle contents are never executed. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+
+## v0.43.79 release post
+
+**English**
+
+I released mcprism v0.43.79. You can now review a Claude Desktop `.mcpb`
+bundle before installing it: mcprism checks its manifest, declared tools and
+prompts, user-configuration defaults and supported server source without
+running the package. This release also improves Go helper tracking and fixes
+two source-scanning reliability issues.
+
+Try the offline demo with a binary from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.79), or
+review a local bundle with `mcprism vet ./server.mcpb`.
+
+**简体中文**
+
+我发布了 mcprism v0.43.79。现在可以在安装 Claude Desktop 扩展前，静态审查
+`.mcpb` 包：检查 manifest、声明的 tools 和 prompts、用户配置默认值，以及支持的
+server 源码；扫描不会运行扩展包。本次还改进了 Go helper 追踪，并修复了两项源码
+扫描稳定性问题。
+
+从 [GitHub Release 下载 v0.43.79](https://github.com/HUA503/mcprism/releases/tag/v0.43.79)
+后运行 `mcprism demo` 离线体验；审查本地扩展包可运行 `mcprism vet ./server.mcpb`。
 
 ## v0.43.78 release post
 
