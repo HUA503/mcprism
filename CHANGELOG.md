@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.83] - 2026-12-11
+
 ### Fixed
 
 - Parse legacy Docker `ENV name value` declarations as one variable even when
