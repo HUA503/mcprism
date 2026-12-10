@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [0.43.79] - 2026-12-10
+
+### Added
+
+- Scan Claude Desktop MCPB bundles, including declared tools and prompts,
+  user-configuration defaults, and supported bundled source code without
+  executing package contents.
+- Follow reassigned Go helper arguments and return values during source review.
+
+### Fixed
+
+- Prevent JavaScript and Go source scans from crashing on unsupported regular
+  expression lookaheads.
+- Avoid reporting regex-signature constants as possible hardcoded credentials.
+
+### Changed
+
+- Update terminal UI dependencies and the Nix Go module hash.
+
 ## [0.43.78] - 2026-12-04
 
 ### Added
