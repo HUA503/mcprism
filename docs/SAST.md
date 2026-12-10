@@ -50,8 +50,9 @@ Files with the extensions `.js .jsx .ts .tsx .mts .cts .mjs .cjs`, `.py`, `.go`,
 `.rs`, `.java`, `.cs`, `.kt`, `.kts`, `.swift` and `.rb` are reviewed. Ruby
 support is limited to conventional `MCP::Tool` classes with `call` methods;
 within those methods it tracks simple local assignments to process, network and
-filesystem sinks, and flags dynamic evaluation (MCP804). It does not parse Ruby
-syntax or follow helper methods.
+filesystem sinks, flags dynamic evaluation (MCP804), and detects agent-controlled
+input passed to `Marshal.load` / `Marshal.restore` or `YAML.unsafe_load`
+(MCP805). It does not parse Ruby syntax or follow helper methods.
 Files named
 `Dockerfile`, `Containerfile`, or their suffixed variants are checked for secret-like
 `ARG` and `ENV` declarations (MCP808) and hardcoded credential values (MCP808 high).

@@ -19,6 +19,7 @@ var (
 		`eval|instance_eval|class_eval|` +
 		`Net::HTTP\.(?:get|post|start|request)|` +
 		`(?:URI\.open|open|File\.(?:open|read|write|binread|binwrite|delete|unlink)))\s*\(`)
+	rubyUnsafeDeserializeRe = regexp.MustCompile(`\b(?:Marshal\.(?:load|restore)|YAML\.unsafe_load)\s*\(`)
 )
 
 type rubyHandler struct {
@@ -137,6 +138,14 @@ func scanRubyHandler(path string, handler rubyHandler) []Issue {
 	var out []Issue
 	for _, line := range handler.lines {
 		code := clean(line.text)
+		for _, match := range rubyUnsafeDeserializeRe.FindAllStringIndex(code, -1) {
+			open := strings.LastIndexByte(code[match[0]:match[1]], '(') + match[0]
+			close := matchClose(code, open, '(', ')')
+			if close < 0 || !exprIsTainted(code[open+1:close]) {
+				continue
+			}
+			out = append(out, Issue{RuleID: "MCP805", Title: "Unsafe deserialization of tool input", Severity: SeverityHigh, File: path, Line: line.num, Code: trimCode(line.text), Advice: "Do not deserialize agent-controlled data with Marshal or YAML.unsafe_load. Prefer JSON or another safe data format."})
+		}
 		for _, match := range rubySinkRe.FindAllStringIndex(code, -1) {
 			open := strings.LastIndexByte(code[match[0]:match[1]], '(') + match[0]
 			close := matchClose(code, open, '(', ')')
