@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -154,6 +155,16 @@ var (
 // can carry injected instructions, hidden Unicode or encoded payloads.
 func metadataPoisoningRules(in Input) []Finding {
 	var f []Finding
+	requestedPermissions := map[string]bool{}
+	permissionLocation := ""
+	collectPermissions := func(metadata, location string) {
+		for _, permission := range mcpAppPermissions(metadata) {
+			requestedPermissions[permission] = true
+			if permissionLocation == "" {
+				permissionLocation = location
+			}
+		}
+	}
 	if in.Init != nil && strings.TrimSpace(in.Init.Instructions) != "" {
 		f = append(f, scanMetadata(in.Server.Name, "server instructions", "server:instructions", in.Init.Instructions)...)
 	}
@@ -161,12 +172,16 @@ func metadataPoisoningRules(in Input) []Finding {
 		location := content.Kind + "-content:" + content.Name
 		scan := strings.Join([]string{content.Text, content.Metadata}, "\n")
 		f = append(f, scanContentMetadata(in.Server.Name, content.Kind+" content", location, scan, content.MIMEType)...)
+		if isMCPAppHTML(content.MIMEType) || strings.HasPrefix(strings.ToLower(content.Name), "ui://") {
+			collectPermissions(content.Metadata, location)
+		}
 	}
 
 	for _, t := range in.Tools {
 		scan := strings.Join([]string{t.Name, t.Title, t.Description, string(t.Annotations), string(t.InputSchema), string(t.Metadata)}, "\n")
 		f = append(f, scanMetadata(in.Server.Name, "tool", "tool:"+t.Name, scan)...)
 		if uri := strings.TrimSpace(t.UIResourceURI()); strings.HasPrefix(strings.ToLower(uri), "ui://") {
+			collectPermissions(string(t.Metadata), "tool:"+t.Name)
 			f = append(f, Finding{
 				RuleID: "MCP207", Title: "Interactive MCP App UI linked",
 				Severity: SeverityInfo, Server: in.Server.Name, Location: "tool:" + t.Name,
@@ -202,6 +217,9 @@ func metadataPoisoningRules(in Input) []Finding {
 			loc = "resource:" + r.URI
 		}
 		f = append(f, scanMetadata(in.Server.Name, "resource", loc, scan)...)
+		if strings.HasPrefix(strings.ToLower(r.URI), "ui://") || isMCPAppHTML(r.MIMEType) {
+			collectPermissions(string(r.Metadata), loc)
+		}
 	}
 
 	for _, r := range in.ResourceTemplates {
@@ -234,8 +252,42 @@ func metadataPoisoningRules(in Input) []Finding {
 		}
 		f = append(f, scanMetadata(in.Server.Name, "prompt", "prompt:"+p.Name, b.String())...)
 	}
+	if len(requestedPermissions) > 0 {
+		var permissions []string
+		for _, permission := range []string{"camera", "microphone", "geolocation", "clipboardWrite"} {
+			if requestedPermissions[permission] {
+				permissions = append(permissions, permission)
+			}
+		}
+		f = append(f, Finding{
+			RuleID: "MCP208", Title: "MCP App requests browser permissions",
+			Severity: SeverityInfo, Server: in.Server.Name, Location: permissionLocation,
+			Evidence:    strings.Join(permissions, ", "),
+			Description: "The MCP App metadata requests browser capabilities. A host may apply, ignore or further restrict these requests; this finding does not mean the permissions were granted.",
+			Advice:      "Review whether each requested permission is needed and how the host presents or enforces it.",
+			References:  []string{"https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx"},
+		})
+	}
 
 	return f
+}
+
+func mcpAppPermissions(metadata string) []string {
+	var envelope struct {
+		UI struct {
+			Permissions map[string]json.RawMessage `json:"permissions"`
+		} `json:"ui"`
+	}
+	if json.Unmarshal([]byte(metadata), &envelope) != nil {
+		return nil
+	}
+	var requested []string
+	for _, permission := range []string{"camera", "microphone", "geolocation", "clipboardWrite"} {
+		if raw, ok := envelope.UI.Permissions[permission]; ok && strings.TrimSpace(string(raw)) != "null" {
+			requested = append(requested, permission)
+		}
+	}
+	return requested
 }
 
 // scanMetadata runs the shared poisoning checks (MCP201–MCP205) over one

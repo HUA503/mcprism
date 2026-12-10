@@ -33,6 +33,7 @@ var ruleCatalog = []CatalogEntry{
 	{"MCP205", "Directive language (weak signal)", "MCP03", "low", "poisoning"},
 	{"MCP206", "Missing description or schema", "", "low", "poisoning"},
 	{"MCP207", "Interactive MCP App UI linked", "", "info", "runtime"},
+	{"MCP208", "MCP App requests browser permissions", "", "info", "runtime"},
 
 	{"MCP301", "Dangerous capability combination", "MCP02", "high", "capability"},
 	{"MCP302", "Tool runs arbitrary commands", "MCP05", "high", "capability"},

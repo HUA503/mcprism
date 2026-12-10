@@ -96,6 +96,8 @@ theft instructions and "hide this from the user" phrasing in descriptions and
 arguments (MCP201 through MCP206). MCP207 reports that a tool links an
 interactive MCP App UI resource; this is a coverage notice, not a vulnerability.
 With `--read-content`, mcprism scans bounded UI text without rendering the HTML.
+MCP208 reports declared camera, microphone, geolocation or clipboard-write
+permissions as an informational notice; the host may not grant them.
 
 ### 3. Read your secrets and send them out
 

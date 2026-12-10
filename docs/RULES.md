@@ -1,10 +1,10 @@
 # Rule catalog
 
-mcprism ships with 36 deterministic built-in rules. Findings are mapped to the
+mcprism ships with 37 deterministic built-in rules. Findings are mapped to the
 OWASP Top 10 for Agentic Applications - MCP risks (MCP01-MCP07) where
-applicable; MCP206 is a usability finding and MCP207 is an MCP App coverage
-notice, both without an OWASP category. No rule needs an LLM or an internet
-connection; everything runs locally.
+applicable; MCP206 is a usability finding, while MCP207 and MCP208 are MCP App
+coverage and permission notices. These three rules have no OWASP category. No
+rule needs an LLM or an internet connection; everything runs locally.
 
 Severity is contextual and can be raised by other signals, such as a recognized
 credential format or an Authorization header over plaintext HTTP. Rules can be
@@ -34,6 +34,7 @@ disabled, reweighted or suppressed through policy; see POLICIES.md.
 | MCP205 | MCP03 | Low | Directive language steering model behavior (weak signal) |
 | MCP206 | — | Low/Info | Missing description or input schema (usability) |
 | MCP207 | — | Info | Tool links an interactive MCP App UI resource; review cue, not a vulnerability finding |
+| MCP208 | — | Info | MCP App metadata requests camera, microphone, geolocation or clipboard-write permissions; the host may not grant them |
 
 ## Capability modeling
 
