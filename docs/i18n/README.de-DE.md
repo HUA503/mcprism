@@ -168,6 +168,8 @@ Oder laden Sie eine Binärdatei von der Seite der [Veröffentlichungen](https://
 
 Alternativ installieren Sie mit WinGet: `winget install --id HUA503.mcprism --exact`. Aktualisierungen des Community-Katalogs können später als GitHub-Releases erscheinen.
 
+Ab dem nächsten stabilen Release enthält jedes Plattformarchiv außerdem eine CycloneDX-SBOM (`*.cyclonedx.json`) mit den darin erkannten Go-Modulen. Ihr SHA-256-Hash steht in `checksums.txt`; der Herkunftsnachweis dieses Release deckt die Prüfsummendatei ab.
+
 Mit Nix Flakes installieren Sie die aktuelle Version aus `main` unter Linux oder macOS (x86_64 und aarch64):
 
 ```sh

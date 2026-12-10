@@ -168,6 +168,8 @@ O descarga un binario desde la página de [versiones](https://github.com/HUA503/
 
 También puedes instalarlo con WinGet: `winget install --id HUA503.mcprism --exact`. El catálogo comunitario puede tardar en reflejar las últimas versiones de GitHub.
 
+A partir de la próxima versión estable, cada archivo de distribución incluirá también un SBOM CycloneDX (`*.cyclonedx.json`) con los módulos de Go detectados en él. Su hash SHA-256 aparecerá en `checksums.txt`, cubierto por la atestación de procedencia de esa versión.
+
 Con Nix flakes, instala la versión más reciente de `main` en Linux o macOS (x86_64 y aarch64):
 
 ```sh

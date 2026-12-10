@@ -74,6 +74,8 @@ go install github.com/HUA503/mcprism/cmd/mcprism@latest
 
 Também há pacotes para WinGet, Scoop e Nix. Veja todas as opções na [página de releases](https://github.com/HUA503/mcprism/releases) ou no [guia completo de instalação em inglês](../../README.md#install).
 
+A partir da próxima versão estável, cada arquivo de release também incluirá um SBOM CycloneDX (`*.cyclonedx.json`) com os módulos Go detectados. O hash SHA-256 do SBOM constará em `checksums.txt`, coberto pela atestação de proveniência da release.
+
 ## Comandos do dia a dia
 
 ```sh

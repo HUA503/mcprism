@@ -209,6 +209,8 @@ brew install HUA503/mcprism/mcprism
 
 يمكنك أيضًا التثبيت عبر WinGet: `winget install --id HUA503.mcprism --exact`. قد يتأخر تحديث كتالوج المجتمع عن أحدث إصدار على GitHub.
 
+ابتداءً من الإصدار المستقر التالي، سيحتوي أرشيف كل منصة أيضًا على SBOM بتنسيق CycloneDX (`*.cyclonedx.json`) يسرد وحدات Go التي تعرّف عليها Syft في الأرشيف. سيُدرج تجزئة SBOM في `checksums.txt`، ويشملها إثبات مصدر الإصدار نفسه.
+
 باستخدام Nix flakes، ثبّت أحدث إصدار من `main` على Linux أو macOS (x86_64 وaarch64):
 
 ```sh

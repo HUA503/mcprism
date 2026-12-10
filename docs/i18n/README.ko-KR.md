@@ -167,6 +167,8 @@ brew install HUA503/mcprism/mcprism
 
 WinGet으로도 설치할 수 있습니다: `winget install --id HUA503.mcprism --exact`. 커뮤니티 카탈로그 업데이트는 GitHub 최신 릴리스보다 늦을 수 있습니다.
 
+다음 안정 릴리스부터 플랫폼별 아카이브에 CycloneDX SBOM(`*.cyclonedx.json`)도 포함됩니다. SBOM에는 해당 아카이브에서 탐지한 Go 모듈이 나열되며 SHA-256 해시는 `checksums.txt`에 기록됩니다. 이 체크섬 파일은 릴리스 출처 증명의 대상입니다.
+
 Nix flakes로 Linux 또는 macOS(x86_64, aarch64)에 `main`의 최신 버전을 설치할 수 있습니다.
 
 ```sh
