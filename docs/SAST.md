@@ -1004,8 +1004,9 @@ checked for `ARG` and `ENV` declarations whose names suggest a password, token,
 API/access key, or other credential. A declared secret-like variable can be
 reported even without a literal default; a high-confidence hardcoded value is
 reported at high severity. Ordinary low-entropy values and obvious placeholders
-are skipped. The check is line-oriented and does not fully parse Dockerfile
-continuations or shell expansions, so review unusual formatting manually.
+are skipped. Docker escape directives and backslash/backtick line continuations
+are recognized. Shell expansions are not evaluated, so review unusual computed
+values manually.
 
 Do not place credentials in build arguments or image environment variables.
 Use BuildKit `RUN --mount=type=secret` for build-time credentials and inject

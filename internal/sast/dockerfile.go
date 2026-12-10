@@ -15,6 +15,7 @@ type dockerSecretVariable struct {
 
 func analyzeDockerfile(path string) []Issue {
 	lines, _ := readLines(path)
+	lines = dockerLogicalLines(lines)
 	var issues []Issue
 	for _, line := range lines {
 		instruction, body, ok := dockerInstruction(line.text)
@@ -54,6 +55,74 @@ func analyzeDockerfile(path string) []Issue {
 		}
 	}
 	return issues
+}
+
+// dockerLogicalLines joins instructions continued with Docker's configured
+// escape character. The default is backslash; the parser directive can switch
+// this to a backtick for Windows-oriented Dockerfiles.
+func dockerLogicalLines(lines []srcLine) []srcLine {
+	escape := dockerEscapeCharacter(lines)
+	var out []srcLine
+	var textParts, originalParts []string
+	var start srcLine
+	continuing := false
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line.text)
+		if continuing && (trimmed == "" || strings.HasPrefix(trimmed, "#")) {
+			continue
+		}
+		if !continuing {
+			if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+				continue
+			}
+			start = line
+		}
+
+		part := strings.TrimRight(line.text, " \t\r")
+		continued := strings.HasSuffix(part, string(escape))
+		if continued {
+			part = strings.TrimSuffix(part, string(escape))
+		}
+		textParts = append(textParts, strings.TrimSpace(part))
+		originalParts = append(originalParts, line.original)
+		continuing = continued
+		if !continuing {
+			start.text = strings.Join(textParts, " ")
+			start.original = strings.Join(originalParts, " ")
+			out = append(out, start)
+			textParts = nil
+			originalParts = nil
+		}
+	}
+	if continuing {
+		start.text = strings.Join(textParts, " ")
+		start.original = strings.Join(originalParts, " ")
+		out = append(out, start)
+	}
+	return out
+}
+
+func dockerEscapeCharacter(lines []srcLine) rune {
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line.text)
+		if trimmed == "" {
+			continue
+		}
+		if !strings.HasPrefix(trimmed, "#") {
+			break
+		}
+		key, value, ok := strings.Cut(strings.TrimSpace(strings.TrimPrefix(trimmed, "#")), "=")
+		if ok && strings.EqualFold(strings.TrimSpace(key), "escape") {
+			value = strings.TrimSpace(value)
+			if value == "`" {
+				return '`'
+			}
+			if value == "\\" {
+				return '\\'
+			}
+		}
+	}
+	return '\\'
 }
 
 func dockerInstruction(line string) (instruction, body string, ok bool) {
