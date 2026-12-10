@@ -6,6 +6,12 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Follow PHP tool arguments through direct calls to uniquely declared local
+  functions, with bounded same-file helper tracing and coverage warnings; the
+  PHP source demo now shows a command sink behind two helpers.
+
 ## [0.43.83] - 2026-12-11
 
 ### Fixed

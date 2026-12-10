@@ -57,14 +57,46 @@ input passed to `Marshal.load` / `Marshal.restore` or `YAML.unsafe_load` is
 reported as MCP805. It does not parse Ruby syntax or follow helper methods.
 PHP support recognizes official SDK `#[McpTool]` methods. Within a method it
 tracks simple local assignments and interpolated variables to command, network,
-filesystem, dynamic-include and unsafe-deserialization sinks. It excludes
-parameters typed as `RequestContext`; dependency injection, general PHP syntax
-and cross-file helpers are not resolved.
+filesystem, dynamic-include and unsafe-deserialization sinks. It follows direct,
+unqualified calls to uniquely declared top-level functions in the same file,
+propagating taint by positional arguments through at most eight calls and 64
+distinct taint states per tool. Calls with named or unpacked arguments are not
+followed. It excludes entry-point parameters typed as `RequestContext`; method
+dispatch, dependency injection, general PHP syntax and cross-file helpers are
+not resolved. PHP `use function` aliases and files with multiple namespace
+declarations are not indexed for helper calls.
 
 For example, an agent-controlled `$url` passed to `file_get_contents($url)` in
 an `#[McpTool]` method is reported as MCP802, while tool input passed to
 `exec(...)` is reported as MCP801. The PHP SDK's `RequestContext` parameter is
 excluded from the tool-input sources.
+
+Tool input passed through an unambiguous local function is also followed:
+
+```php
+final class ExampleTools
+{
+    #[McpTool]
+    public function run(string $command): string
+    {
+        return runCommand($command);
+    }
+}
+
+function runCommand(string $command): string
+{
+    return runCommandInner($command);
+}
+
+function runCommandInner(string $command): string
+{
+    exec($command); // MCP801
+    return 'done';
+}
+```
+
+If helper traversal reaches its depth, taint-state or function-index limit, the
+analysis includes a coverage warning so the partial trace is visible.
 Files named
 `Dockerfile`, `Containerfile`, or their suffixed variants are checked for secret-like
 `ARG` and `ENV` declarations (MCP808) and hardcoded credential values (MCP808 high).

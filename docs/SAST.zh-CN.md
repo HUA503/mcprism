@@ -12,7 +12,7 @@ mcprism vet ./path/to/server --format sarif --output mcprism.sarif
 
 ## 检查范围
 
-当前识别 JS/TS、Python、Go、Rust、Java、C#、Kotlin、Swift、Ruby 和 PHP 中的一组常见 MCP 工具入口，并按语言检查适用的风险：命令/进程调用、agent 可控的网络目标（SSRF）、路径操作、动态代码或模块加载、不安全反序列化及硬编码凭据。Ruby 仅覆盖继承 `MCP::Tool` 的类中常规 `call` 方法；追踪简单局部赋值、双引号字符串 `#{...}` 插值和反引号命令，并报告动态代码执行及 agent 参数传入 `Marshal.load`、`Marshal.restore` 和 `YAML.unsafe_load`。PHP 仅识别官方 SDK 的 `#[McpTool]` 方法，跟踪简单局部赋值和插值变量流向命令、网络、文件、动态 include 和反序列化操作；会排除 `RequestContext` 类型的参数，不解析依赖注入或跨文件 helper。两种语言都不会解析完整语法。也会检查 `Dockerfile`、`Containerfile` 及带后缀的变体中的敏感 `ARG`/`ENV` 声明，发现的凭据值会在报告中遮蔽。各语言的入口、API 和安全写法示例见英文详表 [SAST.md](SAST.md)。
+当前识别 JS/TS、Python、Go、Rust、Java、C#、Kotlin、Swift、Ruby 和 PHP 中的一组常见 MCP 工具入口，并按语言检查适用的风险：命令/进程调用、agent 可控的网络目标（SSRF）、路径操作、动态代码或模块加载、不安全反序列化及硬编码凭据。Ruby 仅覆盖继承 `MCP::Tool` 的类中常规 `call` 方法；追踪简单局部赋值、双引号字符串 `#{...}` 插值和反引号命令，并报告动态代码执行及 agent 参数传入 `Marshal.load`、`Marshal.restore` 和 `YAML.unsafe_load`。PHP 识别官方 SDK 的 `#[McpTool]` 方法，追踪方法内局部赋值和插值变量，并沿同文件中唯一声明的顶层函数按位置传递参数污点，最多跟踪 8 层调用和 64 种污点状态；命名参数和参数展开不会跟踪。它会检查命令、网络、文件、动态 include 和反序列化操作，排除入口方法中 `RequestContext` 类型的参数；不解析方法动态分派、依赖注入、跨文件 helper、`use function` 别名或多 namespace 文件。达到追踪上限时会给出覆盖警告。Ruby 和 PHP 都不会解析完整语法。也会检查 `Dockerfile`、`Containerfile` 及带后缀的变体中的敏感 `ARG`/`ENV` 声明，发现的凭据值会在报告中遮蔽。各语言的入口、API 和安全写法示例见英文详表 [SAST.md](SAST.md)。
 
 Python 检查也覆盖 `asyncio.create_subprocess_shell` 和
 `asyncio.create_subprocess_exec`：由工具参数控制的 shell 命令字符串会报为

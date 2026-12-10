@@ -5,12 +5,26 @@ import (
 	"strings"
 )
 
+const (
+	maxPHPHelperDepth      = 8
+	maxPHPHelperStates     = 64
+	maxPHPIndexedFunctions = 256
+	maxPHPIndexedClasses   = 64
+)
+
 // PHP analysis recognizes the official MCP PHP SDK's #[McpTool] methods. The
 // pass is lexical: it tracks local variables and PHP string interpolation in a
-// single method, but does not resolve framework containers or cross-file calls.
+// single method, plus direct calls to uniquely declared local functions. It
+// does not resolve framework containers, method dispatch or cross-file calls.
 var (
 	phpMcpToolAttributeRe = regexp.MustCompile(`(?i)#\[\s*(?:\\?[A-Za-z_]\w*(?:\\[A-Za-z_]\w*)*\\)?McpTool\b`)
 	phpMethodAfterAttrRe  = regexp.MustCompile(`(?is)^\s*(?:(?:#\[[^\]]*\])\s*)*(?:(?:public|protected|private|static|final|abstract)\s+)*function\s*&?\s*([A-Za-z_]\w*)\s*\(`)
+	phpFunctionDeclRe     = regexp.MustCompile(`\bfunction\s*&?\s*([A-Za-z_]\w*)\s*\(`)
+	phpNamespaceDeclRe    = regexp.MustCompile(`\bnamespace(?:\s+[^;{]+)?\s*[;{]`)
+	phpFunctionImportRe   = regexp.MustCompile(`\buse\s+function\b`)
+	phpClassDeclRe        = regexp.MustCompile(`\b(?:class|trait|interface|enum)\b[^{};]*\{`)
+	phpFunctionCallRe     = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*\(`)
+	phpNamedArgumentRe    = regexp.MustCompile(`^\s*[A-Za-z_]\w*\s*:`)
 	phpParamNameRe        = regexp.MustCompile(`\$([A-Za-z_]\w*)`)
 	phpContextParamRe     = regexp.MustCompile(`\bRequestContext\b`)
 	phpAssignmentRe       = regexp.MustCompile(`(?m)^\s*\$([A-Za-z_]\w*)\s*(?:\|\|=|&&=|[+*/%.-]?=)\s*([^\n;]*)(?:;|$)`)
@@ -25,17 +39,27 @@ var (
 )
 
 type phpHandler struct {
-	params    []string
-	body      string
-	startLine int
+	name          string
+	params        []string
+	taintedParams []string
+	urlParams     []string
+	taintOverride bool
+	body          string
+	startLine     int
 }
 
 func analyzePHP(path string) []Issue {
+	issues, _ := analyzePHPDetailed(path)
+	return issues
+}
+
+func analyzePHPDetailed(path string) ([]Issue, bool) {
 	lines, src := readLines(path)
 	if src == "" {
-		return nil
+		return nil, false
 	}
 	code := maskPHP(src, true)
+	helperFunctions, indexLimited := indexPHPFunctions(src, code)
 	var handlers []phpHandler
 	for _, attr := range phpMcpToolAttributeRe.FindAllStringIndex(code, -1) {
 		open := strings.IndexByte(code[attr[0]:attr[1]], '[') + attr[0]
@@ -55,7 +79,7 @@ func analyzePHP(path string) []Issue {
 		if paramClose < 0 {
 			continue
 		}
-		params := phpParameters(src[paramOpen+1 : paramClose])
+		params := phpFormalParameters(src[paramOpen+1 : paramClose])
 		bodyOpenRel := strings.IndexByte(code[paramClose+1:], '{')
 		if bodyOpenRel < 0 {
 			continue
@@ -69,13 +93,18 @@ func analyzePHP(path string) []Issue {
 			continue
 		}
 		handlers = append(handlers, phpHandler{
-			params: params, body: src[bodyOpen+1 : bodyClose],
+			name: methodMatch[method[2]:method[3]], params: params,
+			taintedParams: phpToolInputParameters(src[paramOpen+1 : paramClose]), taintOverride: true,
+			body:      src[bodyOpen+1 : bodyClose],
 			startLine: strings.Count(src[:bodyOpen+1], "\n") + 1,
 		})
 	}
 	var out []Issue
+	limited := indexLimited && len(handlers) > 0
 	for _, handler := range handlers {
-		out = append(out, scanPHPHandler(path, lines, handler)...)
+		issues, handlerLimited := scanPHPHandlerGraph(path, lines, handler, helperFunctions)
+		out = append(out, issues...)
+		limited = limited || handlerLimited
 	}
 	masked := strings.Split(maskPHP(src, false), "\n")
 	for i, line := range lines {
@@ -85,10 +114,22 @@ func analyzePHP(path string) []Issue {
 		}
 		out = append(out, lineSecretIssues(path, line)...)
 	}
-	return dedupIssues(out)
+	return dedupIssues(out), limited
 }
 
-func phpParameters(text string) []string {
+func phpFormalParameters(text string) []string {
+	var params []string
+	for _, parameter := range splitCallArgs(text) {
+		if match := phpParamNameRe.FindStringSubmatch(parameter); match != nil {
+			params = append(params, match[1])
+		} else {
+			params = append(params, "")
+		}
+	}
+	return params
+}
+
+func phpToolInputParameters(text string) []string {
 	var params []string
 	for _, parameter := range splitCallArgs(text) {
 		if phpContextParamRe.MatchString(parameter) {
@@ -101,18 +142,93 @@ func phpParameters(text string) []string {
 	return params
 }
 
+func indexPHPFunctions(src, syntax string) (map[string]phpHandler, bool) {
+	functions := map[string]phpHandler{}
+	ambiguous := map[string]bool{}
+	if len(phpNamespaceDeclRe.FindAllStringIndex(syntax, 2)) > 1 || phpFunctionImportRe.MatchString(syntax) {
+		return functions, false
+	}
+	classMatches := phpClassDeclRe.FindAllStringIndex(syntax, maxPHPIndexedClasses+1)
+	if len(classMatches) > maxPHPIndexedClasses {
+		return functions, true
+	}
+	classRanges := make([][2]int, 0, len(classMatches))
+	for _, match := range classMatches {
+		open := strings.LastIndexByte(syntax[match[0]:match[1]], '{') + match[0]
+		close := matchClose(syntax, open, '{', '}')
+		if close >= 0 {
+			classRanges = append(classRanges, [2]int{open, close})
+		}
+	}
+	functionRanges := make([][2]int, 0)
+	functionMatches := phpFunctionDeclRe.FindAllStringSubmatchIndex(syntax, maxPHPIndexedFunctions+1)
+	indexLimited := len(functionMatches) > maxPHPIndexedFunctions
+	if indexLimited {
+		functionMatches = functionMatches[:maxPHPIndexedFunctions]
+	}
+	for _, match := range functionMatches {
+		declaration := match[0]
+		insideClass := false
+		for _, classRange := range classRanges {
+			if declaration > classRange[0] && declaration < classRange[1] {
+				insideClass = true
+				break
+			}
+		}
+		if insideClass {
+			continue
+		}
+		insideFunction := false
+		for _, functionRange := range functionRanges {
+			if declaration > functionRange[0] && declaration < functionRange[1] {
+				insideFunction = true
+				break
+			}
+		}
+		if insideFunction {
+			continue
+		}
+		name := strings.ToLower(syntax[match[2]:match[3]])
+		open := strings.LastIndexByte(syntax[match[0]:match[1]], '(') + match[0]
+		paramsEnd := matchClose(syntax, open, '(', ')')
+		if paramsEnd < 0 {
+			continue
+		}
+		bodyOpenRel := strings.IndexByte(syntax[paramsEnd+1:], '{')
+		if bodyOpenRel < 0 {
+			continue
+		}
+		bodyOpen := paramsEnd + 1 + bodyOpenRel
+		if strings.Contains(syntax[paramsEnd+1:bodyOpen], ";") {
+			continue
+		}
+		bodyClose := matchClose(syntax, bodyOpen, '{', '}')
+		if bodyClose < 0 {
+			continue
+		}
+		functionRanges = append(functionRanges, [2]int{declaration, bodyClose})
+		handler := phpHandler{
+			name:      name,
+			params:    phpFormalParameters(src[open+1 : paramsEnd]),
+			body:      src[bodyOpen+1 : bodyClose],
+			startLine: strings.Count(src[:bodyOpen+1], "\n") + 1,
+		}
+		if _, exists := functions[name]; exists {
+			delete(functions, name)
+			ambiguous[name] = true
+			continue
+		}
+		if !ambiguous[name] {
+			functions[name] = handler
+		}
+	}
+	return functions, indexLimited
+}
+
 func scanPHPHandler(path string, fileLines []srcLine, handler phpHandler) []Issue {
 	code := maskPHP(handler.body, false)
 	syntax := maskPHP(handler.body, true)
-	tainted := make(map[string]bool, len(handler.params))
-	urlTainted := map[string]bool{}
-	for _, param := range handler.params {
-		tainted[param] = true
-		lower := strings.ToLower(param)
-		if strings.Contains(lower, "url") || strings.Contains(lower, "uri") || strings.Contains(lower, "endpoint") {
-			urlTainted[param] = true
-		}
-	}
+	tainted, urlTainted := phpHandlerTaint(handler)
 	exprIsTainted := func(expr string) bool { return phpExpressionIsTainted(expr, tainted) }
 	for changed := true; changed; {
 		changed = false
@@ -238,6 +354,153 @@ func scanPHPHandler(path string, fileLines []srcLine, handler phpHandler) []Issu
 		out = append(out, Issue{RuleID: "MCP804", Title: "Tool argument controls a PHP include", Severity: SeverityCritical, File: path, Line: line, Code: codeAt(line), Advice: "Do not include files selected by tool input. Use a fixed mapping to trusted application files."})
 	}
 	return dedupIssues(out)
+}
+
+func scanPHPHandlerGraph(path string, fileLines []srcLine, initial phpHandler, helpers map[string]phpHandler) ([]Issue, bool) {
+	type workItem struct {
+		handler phpHandler
+		depth   int
+	}
+	queue := []workItem{{handler: initial}}
+	seen := map[string]bool{}
+	var out []Issue
+	limited := false
+	for cursor := 0; cursor < len(queue); cursor++ {
+		item := queue[cursor]
+		out = append(out, scanPHPHandler(path, fileLines, item.handler)...)
+		tainted, urlTainted := phpHandlerTaint(item.handler)
+		code := maskPHP(item.handler.body, false)
+		syntax := maskPHP(item.handler.body, true)
+		for _, match := range phpFunctionCallRe.FindAllStringSubmatchIndex(syntax, -1) {
+			if match[0] > 0 {
+				prev := syntax[match[0]-1]
+				if prev == '>' || prev == ':' || prev == '\\' {
+					continue
+				}
+			}
+			if phpPreviousKeyword(syntax, match[0], "new") || phpPreviousKeyword(syntax, match[0], "function") {
+				continue
+			}
+			name := strings.ToLower(syntax[match[2]:match[3]])
+			helper, ok := helpers[name]
+			if !ok {
+				continue
+			}
+			open := strings.LastIndexByte(syntax[match[0]:match[1]], '(') + match[0]
+			close := matchClose(code, open, '(', ')')
+			if close < 0 {
+				continue
+			}
+			args := splitCallArgs(code[open+1 : close])
+			namedOrUnpacked := false
+			for _, arg := range args {
+				if strings.Contains(arg, "...") || phpNamedArgumentRe.MatchString(arg) {
+					namedOrUnpacked = true
+					break
+				}
+			}
+			if namedOrUnpacked {
+				continue
+			}
+			child := helper
+			child.taintOverride = true
+			child.taintedParams = nil
+			child.urlParams = nil
+			var signature strings.Builder
+			signature.WriteString(name)
+			signature.WriteByte('|')
+			for i, param := range helper.params {
+				if param == "" {
+					signature.WriteByte('-')
+					continue
+				}
+				argTainted := i < len(args) && phpExpressionIsTainted(args[i], tainted)
+				argURL := argTainted && phpExpressionIsTainted(args[i], urlTainted)
+				if argTainted {
+					child.taintedParams = append(child.taintedParams, param)
+					signature.WriteByte('1')
+				} else {
+					signature.WriteByte('0')
+				}
+				if argURL {
+					child.urlParams = append(child.urlParams, param)
+					signature.WriteByte('u')
+				} else {
+					signature.WriteByte('_')
+				}
+			}
+			if len(child.taintedParams) == 0 {
+				continue
+			}
+			key := signature.String()
+			if seen[key] {
+				continue
+			}
+			if item.depth >= maxPHPHelperDepth || len(seen) >= maxPHPHelperStates {
+				limited = true
+				continue
+			}
+			seen[key] = true
+			queue = append(queue, workItem{handler: child, depth: item.depth + 1})
+		}
+	}
+	return dedupIssues(out), limited
+}
+
+func phpPreviousKeyword(text string, offset int, keyword string) bool {
+	i := offset
+	for i > 0 && (text[i-1] == ' ' || text[i-1] == '\t' || text[i-1] == '\r' || text[i-1] == '\n') {
+		i--
+	}
+	end := i
+	for i > 0 && (isPHPIdentifierStart(text[i-1]) || text[i-1] >= '0' && text[i-1] <= '9') {
+		i--
+	}
+	return strings.EqualFold(text[i:end], keyword)
+}
+
+func phpHandlerTaint(handler phpHandler) (map[string]bool, map[string]bool) {
+	tainted := make(map[string]bool, len(handler.params))
+	urlTainted := map[string]bool{}
+	sourceParams := handler.params
+	if handler.taintOverride {
+		sourceParams = handler.taintedParams
+	}
+	for _, param := range sourceParams {
+		if param == "" {
+			continue
+		}
+		tainted[param] = true
+		lower := strings.ToLower(param)
+		if strings.Contains(lower, "url") || strings.Contains(lower, "uri") || strings.Contains(lower, "endpoint") {
+			urlTainted[param] = true
+		}
+	}
+	for _, param := range handler.urlParams {
+		if param != "" {
+			urlTainted[param] = true
+		}
+	}
+	code := maskPHP(handler.body, false)
+	for changed := true; changed; {
+		changed = false
+		for _, match := range phpAssignmentRe.FindAllStringSubmatch(code, -1) {
+			if !tainted[match[1]] && phpExpressionIsTainted(match[2], tainted) {
+				tainted[match[1]] = true
+				changed = true
+			}
+			if !urlTainted[match[1]] {
+				for _, ref := range phpParamNameRe.FindAllStringSubmatch(match[2], -1) {
+					if urlTainted[ref[1]] {
+						urlTainted[match[1]] = true
+						changed = true
+						break
+					}
+				}
+			}
+		}
+	}
+	return tainted, urlTainted
 }
 
 func phpURLIntent(args string, urlTainted map[string]bool) bool {
