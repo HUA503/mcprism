@@ -8,7 +8,8 @@
     ru: ["Копировать", "Скопировано", "Не удалось скопировать"],
     ar: ["نسخ", "تم النسخ", "تعذر النسخ"],
     ko: ["복사", "복사됨", "복사 실패"],
-    ja: ["コピー", "コピーしました", "コピーできません"]
+    ja: ["コピー", "コピーしました", "コピーできません"],
+    "pt-BR": ["Copiar", "Copiado", "Falha ao copiar"]
   };
   const motionLabels = {
     en: "Play demo animation",
@@ -19,7 +20,8 @@
     ru: "Воспроизвести демонстрацию",
     ar: "تشغيل العرض المتحرك",
     ko: "데모 애니메이션 재생",
-    ja: "デモアニメーションを再生"
+    ja: "デモアニメーションを再生",
+    "pt-BR": "Reproduzir animação de demonstração"
   };
   const stillLabels = {
     en: "Show still image",
@@ -30,7 +32,8 @@
     ru: "Показать статичное изображение",
     ar: "عرض صورة ثابتة",
     ko: "정지 이미지 표시",
-    ja: "静止画を表示"
+    ja: "静止画を表示",
+    "pt-BR": "Mostrar imagem estática"
   };
   const language = document.documentElement.lang;
   const text = labels[language] || labels.en;
