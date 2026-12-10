@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_npm:
-        description: Publish the npm launcher for a selected stable release tag
+        description: Publish only after npm Trusted Publishing is configured for this repository and workflow
         type: boolean
         required: true
         default: false
