@@ -179,7 +179,8 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          npm install --global npm@11.5.1
+          npm install --global npm@11.21.3
+          npm --version
           package_version="${RELEASE_TAG#v}"
           npm version "$package_version" --no-git-tag-version --allow-same-version
           npm publish --access public
