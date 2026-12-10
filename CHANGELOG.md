@@ -36,6 +36,9 @@ semantic versioning.
 
 ### Changed
 
+- Run the Nix package workflow only when Go sources, embedded examples, or Nix
+  package inputs change, avoiding unrelated builds on documentation-only work.
+
 - Improve bounded variable tracking for mutable maps and aliases in JavaScript,
   TypeScript, Python and Go source analysis.
 - Show the highest-priority findings and clearer report counts in GitHub Action

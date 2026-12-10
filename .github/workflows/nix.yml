@@ -3,7 +3,33 @@ name: Nix package
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/workflows/nix.yml"
+      - ".gitattributes"
+      - ".gitignore"
+      - "LICENSE"
+      - "flake.nix"
+      - "flake.lock"
+      - "go.mod"
+      - "go.sum"
+      - "go.work"
+      - "go.work.sum"
+      - "**/*.go"
+      - "examples/**"
   pull_request:
+    paths:
+      - ".github/workflows/nix.yml"
+      - ".gitattributes"
+      - ".gitignore"
+      - "LICENSE"
+      - "flake.nix"
+      - "flake.lock"
+      - "go.mod"
+      - "go.sum"
+      - "go.work"
+      - "go.work.sum"
+      - "**/*.go"
+      - "examples/**"
 
 permissions:
   contents: read
