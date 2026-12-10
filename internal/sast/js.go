@@ -1544,7 +1544,7 @@ func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[s
 		}
 	}
 	assign := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=;\n]+)?\s*=\s*([^=;\n][^;\n]*)|\b([A-Za-z_$][\w$]*)\s*=\s*([^=;\n][^;\n]*)`)
-	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*\s*\.\s*[A-Za-z_$][\w$]*)\s*=\s*([^=].*)$`)
+	fieldAssign := regexp.MustCompile(`^\s*([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\]))\s*=\s*([^=].*)$`)
 	helperAliases := jsLocalFunctionAliases(lines, seeds, functions)
 	for changed := true; changed; {
 		changed = false
@@ -1568,9 +1568,15 @@ func jsTaintedNamesWithHelpers(lines []srcLine, seeds []string, staticMaps map[s
 			}
 			if m := fieldAssign.FindStringSubmatch(text); m != nil {
 				target := normalizeTaintTarget(m[1])
-				if !set[target] && jsExprControllable(m[2], mapKeys(set)) {
-					set[target] = true
-					changed = true
+				if jsExprControllable(m[2], mapKeys(set)) {
+					if !set[target] {
+						set[target] = true
+						changed = true
+					}
+					if base := jsDynamicMapBase(target); base != "" && !set[base] {
+						set[base] = true
+						changed = true
+					}
 				}
 			}
 		}
@@ -1583,13 +1589,67 @@ func jsStaticMapNames(src string) map[string]string {
 	mapStart := regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\{`)
 	names := map[string]string{}
 	for _, m := range mapStart.FindAllStringSubmatchIndex(structure, -1) {
+		name := structure[m[2]:m[3]]
 		open := m[1] - 1
 		close := matchClose(structure, open, '{', '}')
-		if close >= 0 {
-			names[structure[m[2]:m[3]]] = structure[open+1 : close]
+		if close >= 0 && !jsStaticMapModified(structure, name, m[0], close) {
+			names[name] = structure[open+1 : close]
 		}
 	}
 	return names
+}
+
+func jsStaticMapModified(text, name string, declarationStart, literalEnd int) bool {
+	quoted := regexp.QuoteMeta(name)
+	assignment := regexp.MustCompile(`\b` + quoted + `\s*=`)
+	for _, match := range assignment.FindAllStringIndex(text, -1) {
+		if match[0] > declarationStart && match[0] >= literalEnd &&
+			(match[1] == len(text) || text[match[1]] != '=') {
+			return true
+		}
+	}
+	if jsMapMutation(text, name) {
+		return true
+	}
+	aliases := map[string]bool{name: true}
+	aliasAssignment := regexp.MustCompile(`(?m)^\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_$][\w$]*)\s*;?\s*$`)
+	assignments := aliasAssignment.FindAllStringSubmatch(text, -1)
+	for changed := true; changed; {
+		changed = false
+		for _, assignment := range assignments {
+			alias, target := assignment[1], assignment[2]
+			if aliases[target] && !aliases[alias] {
+				aliases[alias] = true
+				changed = true
+			}
+		}
+	}
+	for alias := range aliases {
+		if alias != name && jsMapMutation(text, alias) {
+			return true
+		}
+	}
+	return false
+}
+
+func jsMapMutation(text, name string) bool {
+	quoted := regexp.QuoteMeta(name)
+	fieldAssignment := regexp.MustCompile(`\b` + quoted + `\s*(?:\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\])\s*(=|\+\+|--)`)
+	for _, match := range fieldAssignment.FindAllStringIndex(text, -1) {
+		if match[1] == len(text) || text[match[1]] != '=' {
+			return true
+		}
+	}
+	deletion := regexp.MustCompile(`\bdelete\s+` + quoted + `\s*(?:\.\s*[A-Za-z_$][\w$]*|\s*\[[^\n]+\])`)
+	if deletion.MatchString(text) {
+		return true
+	}
+	mutatingMethod := regexp.MustCompile(`\b` + quoted + `\s*\.\s*(set|delete|clear|add)\s*\(`)
+	if mutatingMethod.MatchString(text) {
+		return true
+	}
+	objectMutation := regexp.MustCompile(`\b(?:Object\s*\.\s*(assign|defineProperty)|Reflect\s*\.\s*set)\s*\(\s*` + quoted + `\b`)
+	return objectMutation.MatchString(text)
 }
 
 func jsStaticMapLookup(expr string, staticMaps map[string]string, tainted []string) bool {
@@ -1599,6 +1659,18 @@ func jsStaticMapLookup(expr string, staticMaps map[string]string, tainted []stri
 	}
 	body, ok := staticMaps[m[1]]
 	return ok && !jsControllable(body, tainted)
+}
+
+func jsDynamicMapBase(target string) string {
+	m := regexp.MustCompile(`^([A-Za-z_$][\w$]*)\s*\[\s*(.+?)\s*\]$`).FindStringSubmatch(target)
+	if m == nil {
+		return ""
+	}
+	key := strings.TrimSpace(m[2])
+	if len(key) >= 2 && (key[0] == '\'' || key[0] == '"') && key[len(key)-1] == key[0] {
+		return ""
+	}
+	return m[1]
 }
 
 func mapKeys(set map[string]bool) []string {

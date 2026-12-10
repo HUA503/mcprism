@@ -80,7 +80,7 @@ var pyReturnExprRe = regexp.MustCompile(`^return\s+(.+?)\s*(?:#.*)?$`)
 var pyCallableExprRe = regexp.MustCompile(`^[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*$`)
 var pyFromImportRe = regexp.MustCompile(`^from\s+(\.*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\.+)\s+import\s+(.+?)\s*$`)
 var pyImportRe = regexp.MustCompile(`^import\s+(.+?)\s*$`)
-var pyFieldAssignRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[\s*['"][A-Za-z_]\w*['"]\s*\]))\s*=\s*(.*)$`)
+var pyFieldAssignRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*|\s*\[[^\n]+\]))\s*=\s*(.*)$`)
 var pyFieldBaseRe = regexp.MustCompile(`^([A-Za-z_]\w*)\s*(?:\.|\[)`)
 var pyAbsoluteWindowsPathRe = regexp.MustCompile(`^(?:[rRuU])?["'](?:[A-Za-z]:[/\\]|[/\\]{2})`)
 
@@ -1048,9 +1048,15 @@ func pyTaintedNamesWithHelpers(lines []srcLine, seeds []string, fileStaticMaps m
 			}
 			if field := pyFieldAssignRe.FindStringSubmatch(line.text); field != nil {
 				target := normalizeTaintTarget(field[1])
-				if !set[target] && pyControllable(field[2], params) {
-					set[target] = true
-					changed = true
+				if pyControllable(field[2], params) {
+					if !set[target] {
+						set[target] = true
+						changed = true
+					}
+					if base := pyDynamicMapBase(target); base != "" && !set[base] {
+						set[base] = true
+						changed = true
+					}
 				}
 			}
 			m := assign.FindStringSubmatch(line.text)
@@ -1282,6 +1288,18 @@ func pyMapMutation(text, name string) bool {
 func pyStaticMapLookup(expr string, staticMaps map[string]bool) bool {
 	m := regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*\[[^\]]+\]\s*$`).FindStringSubmatch(expr)
 	return m != nil && staticMaps[m[1]]
+}
+
+func pyDynamicMapBase(target string) string {
+	m := regexp.MustCompile(`^([A-Za-z_]\w*)\s*\[\s*(.+?)\s*\]$`).FindStringSubmatch(target)
+	if m == nil {
+		return ""
+	}
+	key := strings.TrimSpace(m[2])
+	if len(key) >= 2 && (key[0] == '\'' || key[0] == '"') && key[len(key)-1] == key[0] {
+		return ""
+	}
+	return m[1]
 }
 
 func pyBodyRange(lines []srcLine, defIdx, baseIndent int) []srcLine {
