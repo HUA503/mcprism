@@ -10,7 +10,31 @@ The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift and C#, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.79](https://github.com/HUA503/mcprism/releases/tag/v0.43.79) statically reviews Claude Desktop MCPB bundles before installation, including declared tools and prompts, user-configuration defaults and supported bundled source code. Bundle contents are never executed. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+**Latest improvement:** [v0.43.80](https://github.com/HUA503/mcprism/releases/tag/v0.43.80) checks MCPB platform-specific launch overrides and warns when bundled source is hidden in excluded dependency/build directories or packaged as executable/compiled files outside source analysis. The installers also accept `MC_PRISM_INSTALL_DIR` on Linux, macOS and Windows. Open WebUI admins can review Streamable HTTP endpoints with the [manual review guide](OPEN-WEBUI.md); its admin-managed connections are not auto-discovered.
+
+## v0.43.80 release post
+
+**English**
+
+I released mcprism v0.43.80. It now audits platform-specific launch overrides
+inside Claude Desktop MCPB bundles and reports when part of a bundle cannot be
+covered by source analysis, such as code in excluded build/dependency folders
+or packaged executable files. The installers also let you choose a custom
+install directory with `MC_PRISM_INSTALL_DIR` on Linux, macOS and Windows.
+
+Try the offline demo with a binary from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.80), or
+review a local bundle with `mcprism vet ./server.mcpb`.
+
+**简体中文**
+
+我发布了 mcprism v0.43.80。现在会审查 Claude Desktop MCPB 包中按平台指定的启动
+覆盖项；如果部分代码位于扫描排除的依赖/构建目录，或以静态分析无法检查的可执行
+文件形式打包，报告会提示覆盖不完整。Linux、macOS 和 Windows 安装脚本也支持通过
+`MC_PRISM_INSTALL_DIR` 选择安装目录。
+
+从 [GitHub Release 下载 v0.43.80](https://github.com/HUA503/mcprism/releases/tag/v0.43.80)
+后运行 `mcprism demo` 离线体验；审查本地 MCPB 包可运行 `mcprism vet ./server.mcpb`。
 
 ## v0.43.79 release post
 
