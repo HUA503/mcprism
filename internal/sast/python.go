@@ -750,12 +750,28 @@ func extractPythonHandlers(lines []srcLine) []handlerBlock {
 			continue
 		}
 		isCallTool := strings.Contains(t, "call_tool")
-		// Skip stacked decorators, comments and blank lines to reach the def.
-		j := i + 1
+		decoratorEnd, ok := pythonDecoratorEnd(lines, i)
+		if !ok {
+			continue
+		}
+		// Skip stacked decorators, including multiline SDK decorators, to reach
+		// the function definition without mistaking decorator arguments for code.
+		j := decoratorEnd + 1
 		for j < n {
 			tt := strings.TrimSpace(lines[j].text)
-			if tt == "" || strings.HasPrefix(tt, "@") || strings.HasPrefix(tt, "#") {
+			if tt == "" || strings.HasPrefix(tt, "#") {
 				j++
+				continue
+			}
+			if strings.HasPrefix(tt, "@") {
+				if pyToolDecRe.MatchString(tt) && strings.Contains(tt, "call_tool") {
+					isCallTool = true
+				}
+				end, ok := pythonDecoratorEnd(lines, j)
+				if !ok {
+					break
+				}
+				j = end + 1
 				continue
 			}
 			break
@@ -779,6 +795,61 @@ func extractPythonHandlers(lines []srcLine) []handlerBlock {
 		i = j
 	}
 	return blocks
+}
+
+// pythonDecoratorEnd returns the last line of a decorator. It tracks quoted
+// strings so a parenthesis in a tool title or description cannot end a
+// multiline decorator early.
+func pythonDecoratorEnd(lines []srcLine, start int) (int, bool) {
+	depth := 0
+	opened := false
+	var quote byte
+	triple := false
+	for lineIndex := start; lineIndex < len(lines); lineIndex++ {
+		line := lines[lineIndex].text
+		for i := 0; i < len(line); i++ {
+			ch := line[i]
+			if quote != 0 {
+				if ch == '\\' {
+					i++
+					continue
+				}
+				if triple && i+2 < len(line) && ch == quote && line[i+1] == quote && line[i+2] == quote {
+					quote, triple = 0, false
+					i += 2
+					continue
+				}
+				if !triple && ch == quote {
+					quote = 0
+				}
+				continue
+			}
+			if ch == '\'' || ch == '"' {
+				quote = ch
+				triple = i+2 < len(line) && line[i+1] == ch && line[i+2] == ch
+				if triple {
+					i += 2
+				}
+				continue
+			}
+			switch ch {
+			case '(':
+				opened = true
+				depth++
+			case ')':
+				if opened {
+					depth--
+					if depth == 0 {
+						return lineIndex, true
+					}
+				}
+			}
+		}
+		if !opened {
+			return lineIndex, true
+		}
+	}
+	return 0, false
 }
 
 var pyRegisteredToolCallRe = regexp.MustCompile(`\.\s*(add_tool|register_tool|addTool|registerTool|tool)\s*\(`)
