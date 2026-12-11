@@ -77,13 +77,13 @@ mcprism v0.43.83 修复了 Dockerfile 扫描：旧式 `ENV NAME value` 中，即
 
 **English**
 
-I released mcprism v0.43.82. The offline `mcprism demo --source` now walks through vulnerable MCP tool handlers across ten languages, including Ruby and PHP. Source review also checks Dockerfiles for likely secrets, unpinned base images, and explicit root users. The demo scans fixed examples without reading your client configs or starting a server; secret values are redacted in findings.
+I released mcprism v0.43.82. The offline `mcprism demo --source` now walks through vulnerable MCP tool handlers across all 11 supported languages (10 analyzers; JavaScript and TypeScript share one), including Ruby and PHP. Source review also checks Dockerfiles for likely secrets, unpinned base images, and explicit root users. The demo scans fixed examples without reading your client configs or starting a server; secret values are redacted in findings.
 
 Try it with `mcprism demo --source`, or install the binary from [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.82).
 
 **简体中文**
 
-我发布了 mcprism v0.43.82。离线命令 `mcprism demo --source` 现在会展示十种语言的 MCP 工具处理函数漏洞样例，包括 Ruby 和 PHP。源码检查也会审查 Dockerfile 中疑似密钥、未固定 digest 的基础镜像和显式 root 用户。Demo 只扫描内置样例，不读取客户端配置，也不会启动 server；报告会遮蔽密钥值。
+我发布了 mcprism v0.43.82。离线命令 `mcprism demo --source` 现在会展示 11 种语言（10 个分析器，JS/TS 共用一个）的 MCP 工具处理函数漏洞样例，包括 Ruby 和 PHP。源码检查也会审查 Dockerfile 中疑似密钥、未固定 digest 的基础镜像和显式 root 用户。Demo 只扫描内置样例，不读取客户端配置，也不会启动 server；报告会遮蔽密钥值。
 
 运行 `mcprism demo --source` 体验，或从 [GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.82) 下载二进制。
 
@@ -317,9 +317,10 @@ explicit live probing, it lists tool and resource metadata without calling
 tools. Local scans run offline and don't upload configs or reports; Registry
 lookups fetch public metadata, and live probing is opt-in.
 
-The latest release adds Ruby and PHP to source review and includes an offline
-vulnerable-source demo in all ten supported languages. It also checks Docker
-build files for likely secrets, unpinned base images and explicit root users.
+Source review includes Ruby and PHP and an offline vulnerable-source demo across
+all 11 supported languages (10 analyzers; JavaScript and TypeScript share one).
+It also checks Docker build files for likely secrets, unpinned base images and
+explicit root users.
 
 Try the built-in, offline demo (the installer verifies the release checksum):
 
@@ -507,7 +508,7 @@ https://github.com/HUA503/mcprism
 | [Project website](https://hua503.github.io/mcprism/) | Live Dec 3, 2026 | Bilingual English/Chinese landing page deployed from `main` with GitHub Pages Actions; release workflow now triggers a deployment after updating version pins. Repository homepage points here; all nine README language editions link to the site. | Discovery and onboarding |
 | GitHub Actions Marketplace | Not listed (checked Dec 10, 2026; Marketplace search returns 0 results) | The public repository has one root composite action. Listing copy and owner publishing steps are prepared in [the Marketplace guide](GITHUB-ACTION-MARKETPLACE.md); the owner must accept the Developer Agreement and complete the release UI's 2FA step. Add the listing link to the READMEs and site once it is live. | Distribution |
 | [awesome-agent-security](https://github.com/basitalisandhu/awesome-agent-security/pull/38) | PR #38 ready for review Dec 10, 2026 | Adds mcprism to the MCP server and skills scanner list; entry describes offline-first config/source/metadata review, CI policy gates and opt-in live inspection without tool calls. The list requires maintained, documented projects and one-sentence descriptions. | Agent security tools |
-| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open and mergeable; listing refreshed Dec 11, 2026 | Rebased onto upstream main `26db873` per the maintainer's Nov 10 request; entry now names all ten supported SAST languages, including Ruby and PHP, while retaining static-by-default scans and opt-in live inspection that never calls tools; awaiting review | MCP Scanners |
+| [awesome-agentic-mcp-security](https://github.com/mcp-security-project/awesome-agentic-mcp-security/pull/44) | Open and mergeable; listing refreshed Dec 11, 2026 | Rebased onto upstream main `26db873` per the maintainer's Nov 10 request; entry now names all 11 supported SAST languages (10 analyzers; JavaScript and TypeScript share one), including Ruby and PHP, while retaining static-by-default scans and opt-in live inspection that never calls tools; awaiting review | MCP Scanners |
 | [AIM-Intelligence/awesome-mcp-security](https://github.com/AIM-Intelligence/awesome-mcp-security/pull/78) | PR #78 opened and marked ready for review Dec 10, 2026 | Adds mcprism to the Tools list; contribution guide accepts PRs, and the repository had no mcprism entry when checked. Awaiting maintainer review | MCP security tools |
 | [awesome-ai-pentesting](https://github.com/skyvanguard/awesome-ai-pentesting/pull/28) | PR #28 opened Dec 11, 2026; open and mergeable | Adds mcprism to AI Security, which accepts tools that protect AI systems without using AI/ML. README format and checker tests pass; link check reports two existing 530 errors from the maintainer's own website, not the mcprism URL; rerun is unavailable to this account | AI security tools |
 | [Puliczek/awesome-mcp-security](https://github.com/Puliczek/awesome-mcp-security/pull/405) | Closed by maintainer Nov 30, 2026 | Revisit only after meeting the published criteria: 50+ stars, at least 3 months of project history, and a commit within the prior 6 months; current repo has 4 stars | Tools and code |

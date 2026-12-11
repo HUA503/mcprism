@@ -81,7 +81,8 @@ semantic versioning.
 ### Added
 
 - Extend source analysis with Ruby and PHP MCP tool handlers, and include
-  vulnerable source examples for all ten supported languages in `demo --source`.
+  vulnerable source examples for all 11 supported languages in `demo --source`
+  (JavaScript and TypeScript share one analyzer).
 - Check Dockerfile and Containerfile variants for secret-like build arguments
   and environment variables, unpinned base images, and explicit root users in
   final stages. Secret values are redacted from findings.
