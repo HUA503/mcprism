@@ -83,7 +83,7 @@ func analyzePythonDetailed(path string, scanRoots ...string) ([]Issue, bool) {
 // ---------- handler extraction ----------
 
 var pyToolDecRe = regexp.MustCompile(`@[\w\.]+\.(tool|call_tool)\b`)
-var pyDefRe = regexp.MustCompile(`\bdef\s+(\w+)\s*\(([^)]*)\)`)
+var pyDefRe = regexp.MustCompile(`^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(`)
 var pyCallRe = regexp.MustCompile(`\b([A-Za-z_]\w*)\s*\(`)
 var pyAssignmentTargetRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*(.*?)\s*$`)
 var pyKeywordArgRe = regexp.MustCompile(`^\s*([A-Za-z_]\w*)\s*=\s*(.*)$`)
@@ -914,29 +914,181 @@ func extractPythonRegisteredHandlers(sourceLines []srcLine, functions map[string
 }
 
 func parsePyDef(line string) (string, []string, bool) {
-	m := pyDefRe.FindStringSubmatch(line)
-	if m == nil {
+	match := pyDefRe.FindStringSubmatchIndex(line)
+	if match == nil {
+		return "", nil, false
+	}
+	open := strings.LastIndexByte(line[:match[1]], '(')
+	close := pythonMatchingDelimiter(line, open)
+	if open < 0 || close < 0 {
 		return "", nil, false
 	}
 	var params []string
-	for _, p := range strings.Split(m[2], ",") {
+	for _, p := range splitPythonTopLevel(line[open+1:close], ',') {
 		p = strings.TrimSpace(p)
-		if p == "/" {
+		if p == "/" || p == "*" {
 			continue
 		}
-		if eq := strings.Index(p, "="); eq >= 0 {
+		if eq := pythonTopLevelIndex(p, '='); eq >= 0 {
 			p = strings.TrimSpace(p[:eq])
 		}
-		if ci := strings.Index(p, ":"); ci >= 0 {
+		if ci := pythonTopLevelIndex(p, ':'); ci >= 0 {
 			p = strings.TrimSpace(p[:ci])
 		}
-		p = strings.TrimPrefix(strings.TrimPrefix(p, "*"), "*")
+		p = strings.TrimLeft(p, "*")
 		if p == "" || p == "self" || p == "cls" {
 			continue
 		}
 		params = append(params, p)
 	}
-	return m[1], params, true
+	return line[match[2]:match[3]], params, true
+}
+
+// pythonMatchingDelimiter finds the matching close for an opening parenthesis,
+// while ignoring delimiters inside strings and nested (), [] and {} literals.
+func pythonMatchingDelimiter(text string, start int) int {
+	if start < 0 || start >= len(text) || text[start] != '(' {
+		return -1
+	}
+	stack := []byte{'('}
+	var quote byte
+	triple := false
+	for i := start + 1; i < len(text); i++ {
+		ch := text[i]
+		if quote != 0 {
+			if ch == '\\' {
+				i++
+				continue
+			}
+			if triple && i+2 < len(text) && ch == quote && text[i+1] == quote && text[i+2] == quote {
+				quote, triple = 0, false
+				i += 2
+				continue
+			}
+			if !triple && ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\'' || ch == '"' {
+			quote = ch
+			triple = i+2 < len(text) && text[i+1] == ch && text[i+2] == ch
+			if triple {
+				i += 2
+			}
+			continue
+		}
+		switch ch {
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) == 0 || !pythonDelimitersMatch(stack[len(stack)-1], ch) {
+				return -1
+			}
+			stack = stack[:len(stack)-1]
+			if len(stack) == 0 {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+func pythonDelimitersMatch(open, close byte) bool {
+	return open == '(' && close == ')' || open == '[' && close == ']' || open == '{' && close == '}'
+}
+
+func splitPythonTopLevel(text string, delimiter byte) []string {
+	var out []string
+	start := 0
+	stack := make([]byte, 0, 4)
+	var quote byte
+	triple := false
+	for i := 0; i < len(text); i++ {
+		ch := text[i]
+		if quote != 0 {
+			if ch == '\\' {
+				i++
+				continue
+			}
+			if triple && i+2 < len(text) && ch == quote && text[i+1] == quote && text[i+2] == quote {
+				quote, triple = 0, false
+				i += 2
+				continue
+			}
+			if !triple && ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\'' || ch == '"' {
+			quote = ch
+			triple = i+2 < len(text) && text[i+1] == ch && text[i+2] == ch
+			if triple {
+				i += 2
+			}
+			continue
+		}
+		switch ch {
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 && pythonDelimitersMatch(stack[len(stack)-1], ch) {
+				stack = stack[:len(stack)-1]
+			}
+		default:
+			if ch == delimiter && len(stack) == 0 {
+				out = append(out, text[start:i])
+				start = i + 1
+			}
+		}
+	}
+	return append(out, text[start:])
+}
+
+func pythonTopLevelIndex(text string, target byte) int {
+	stack := make([]byte, 0, 4)
+	var quote byte
+	triple := false
+	for i := 0; i < len(text); i++ {
+		ch := text[i]
+		if quote != 0 {
+			if ch == '\\' {
+				i++
+				continue
+			}
+			if triple && i+2 < len(text) && ch == quote && text[i+1] == quote && text[i+2] == quote {
+				quote, triple = 0, false
+				i += 2
+				continue
+			}
+			if !triple && ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\'' || ch == '"' {
+			quote = ch
+			triple = i+2 < len(text) && text[i+1] == ch && text[i+2] == ch
+			if triple {
+				i += 2
+			}
+			continue
+		}
+		switch ch {
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 && pythonDelimitersMatch(stack[len(stack)-1], ch) {
+				stack = stack[:len(stack)-1]
+			}
+		default:
+			if ch == target && len(stack) == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 // parsePyDefAt parses a comment-masked function signature that may span several

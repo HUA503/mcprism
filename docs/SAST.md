@@ -37,7 +37,7 @@ local username or temp-directory layout.
 | Language | Entry points recognized |
 |---|---|
 | JavaScript / TypeScript | `McpServer.registerTool(...)` / `.tool(...)`, `Server.setRequestHandler(CallToolRequestSchema, ...)`, generic `.registerTool(...)` / `.tool(...)` registrations |
-| Python | `FastMCP` `@mcp.tool()` (including multiline decorators and multiline function signatures), low-level `call_tool` handler, and direct local function callbacks passed to `.tool(...)`, `.add_tool(...)` or `.register_tool(...)` |
+| Python | `FastMCP` `@mcp.tool()` (including multiline decorators and function signatures with nested annotations/defaults), low-level `call_tool` handler, and direct local function callbacks passed to `.tool(...)`, `.add_tool(...)` or `.register_tool(...)` |
 | Go | mcp-go `server.AddTool(...)` / `mcp.AddTool(...)` inline callbacks, directly named handlers, method values, and simple local aliases or function literals assigned before registration; directory scans also resolve exported handlers from local packages in the scan tree |
 | Rust | official `rmcp` SDK methods marked with `#[tool]` |
 | Kotlin | Official Kotlin SDK `server.addTool(...) { request -> ... }` callbacks |

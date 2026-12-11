@@ -593,7 +593,7 @@ mcprism vet ./mcp-server/src/tool.ts
 此外，`Dockerfile`、`Dockerfile.prod`、`Containerfile` 等文件会检查疑似密钥变量和硬编码凭据；报告不会展示凭据值。未固定 digest 的基础镜像和最终阶段明确以 root 运行也会提示。建议自动化审查镜像更新，避免错过安全修复。
 
 - JavaScript/TypeScript：`@modelcontextprotocol/server`（SDK v2）或 `@modelcontextprotocol/sdk`（SDK v1）的 `McpServer`，支持 `registerTool(...)`、旧式 `.tool(...)` 注册、底层 `Server.setRequestHandler`、简写或代码块回调、直接传入的稳定具名 handler，以及通过显式模块命名空间导入的 handler。跨文件 handler 仅在扫描范围内能唯一解析到本地导出时才会跟踪。
-- Python：`FastMCP` 的 `@mcp.tool()` 装饰器（支持多行函数签名）、底层 `call_tool` handler，以及 `.tool(...)`、`.add_tool(...)`、`.register_tool(...)` 直接传入的本地函数回调。
+- Python：`FastMCP` 的 `@mcp.tool()` 装饰器（支持多行函数签名和嵌套默认值表达式）、底层 `call_tool` handler，以及 `.tool(...)`、`.add_tool(...)`、`.register_tool(...)` 直接传入的本地函数回调。
 - Go：mcp-go 的 `server.AddTool` / `mcp.AddTool` 内联回调、直接命名的
   handler、方法值，以及注册前赋给局部变量的简单别名或函数字面量；目录扫描
   还可解析扫描目录中本地包导出的 handler。handler 需使用 `context.Context`

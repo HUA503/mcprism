@@ -13,6 +13,7 @@ semantic versioning.
 - Preserve Python positional helper-argument mapping when signatures use `/`
   for positional-only parameters.
 - Recognize MCP handlers and helpers with multiline Python function signatures.
+- Parse nested Python parameter types and default expressions without truncating signatures.
 
 ## [0.43.85] - 2026-12-11
 
