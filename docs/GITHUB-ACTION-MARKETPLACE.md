@@ -17,7 +17,7 @@ SARIF to CI.
 
 **Secondary category:** Code Scanning Ready.
 
-**Release title:** mcprism v0.43.84
+**Release title:** mcprism v0.43.85
 
 **Release description:**
 
@@ -32,7 +32,7 @@ The root `README.md` contains the complete input/output reference and workflow
 examples. A minimal workflow step is:
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.84
+- uses: HUA503/mcprism@v0.43.85
   with:
     target: mcp.json
     fail-on: high
