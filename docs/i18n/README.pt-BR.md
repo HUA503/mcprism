@@ -18,6 +18,7 @@ O relatório apresenta os riscos encontrados em cada servidor, uma pontuação e
 [![CodeQL](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml/badge.svg)](https://github.com/HUA503/mcprism/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://img.shields.io/badge/OpenSSF-Scorecard-success)](https://scorecard.dev/viewer/?uri=github.com/HUA503/mcprism)
 [![Versão](https://img.shields.io/github/v/release/HUA503/mcprism)](https://github.com/HUA503/mcprism/releases)
+[![Go Reference](https://pkg.go.dev/badge/github.com/HUA503/mcprism.svg)](https://pkg.go.dev/github.com/HUA503/mcprism)
 [![Licença](https://img.shields.io/github/license/HUA503/mcprism)](../../LICENSE)
 
 </div>
