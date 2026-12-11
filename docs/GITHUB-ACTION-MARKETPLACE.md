@@ -45,13 +45,17 @@ uploads results to GitHub Code Scanning.
 
 ## Owner publishing steps
 
-1. Open the repository's root `action.yml` on GitHub and choose **Draft a
-   release** from the Marketplace publishing banner.
-2. Accept the Developer Agreement if prompted.
+The current stable tag already has a release, so edit that release instead of
+creating another tag or release. This publishes the existing Action version and
+does not start a new binary release.
+
+1. Open the [v0.43.85 release editor](https://github.com/HUA503/mcprism/releases/edit/v0.43.85).
+2. If GitHub asks, accept the Marketplace Developer Agreement as the repository
+   owner, then return to the release editor.
 3. Select **Publish this Action to the GitHub Marketplace**.
-4. Choose the primary category and the optional secondary category, add the
-   release title and description above, then publish the current stable tag.
-5. Complete GitHub's two-factor authentication prompt.
+4. Choose **Security** as the primary category and **Code Scanning Ready** as
+   the secondary category. Use the release title and description above.
+5. Save the release update and complete GitHub's two-factor authentication.
 6. Once the listing is live, add its Marketplace link to both READMEs and the
    project website.
 
