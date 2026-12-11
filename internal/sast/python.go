@@ -517,9 +517,12 @@ func buildPythonFunctionScope(path string, lines []srcLine, depth int, scopes *p
 	scopes.staticMaps[key] = pyStaticMapNames(lines, nil)
 	scopes.imports[key] = parsePythonImports(lines, true)
 	localNames := map[string]bool{}
-	for _, line := range maskedPythonLines(lines) {
-		if m := pyDefRe.FindStringSubmatch(line.text); m != nil {
-			localNames[m[1]] = true
+	masked := maskedPythonLines(lines)
+	for i := 0; i < len(masked); i++ {
+		name, _, defEnd, ok := parsePyDefAt(masked, i)
+		if ok {
+			localNames[name] = true
+			i = defEnd
 		}
 	}
 	mergePythonImportedFunctions(path, lines, functions, localNames, depth, scopes)
@@ -744,6 +747,7 @@ func pythonPathWithin(root, candidate string) bool {
 func extractPythonHandlers(lines []srcLine) []handlerBlock {
 	var blocks []handlerBlock
 	n := len(lines)
+	masked := maskedPythonLines(lines)
 	for i := 0; i < n; i++ {
 		t := strings.TrimSpace(lines[i].text)
 		if !strings.HasPrefix(t, "@") || !pyToolDecRe.MatchString(t) {
@@ -779,12 +783,12 @@ func extractPythonHandlers(lines []srcLine) []handlerBlock {
 		if j >= n {
 			continue
 		}
-		fnName, params, ok := parsePyDef(lines[j].text)
+		fnName, params, defEnd, ok := parsePyDefAt(masked, j)
 		if !ok {
 			continue
 		}
 		baseIndent := indentOf(lines[j].text)
-		body := pyBodyRange(lines, j, baseIndent)
+		body := pyBodyRangeFrom(lines, defEnd+1, baseIndent)
 		if body == nil {
 			continue
 		}
@@ -792,7 +796,7 @@ func extractPythonHandlers(lines []srcLine) []handlerBlock {
 			params = append(params, "arguments")
 		}
 		blocks = append(blocks, handlerBlock{name: fnName, params: params, pyParams: append([]string(nil), params...), lines: body})
-		i = j
+		i = defEnd
 	}
 	return blocks
 }
@@ -935,18 +939,39 @@ func parsePyDef(line string) (string, []string, bool) {
 	return m[1], params, true
 }
 
+// parsePyDefAt parses a comment-masked function signature that may span several
+// lines and returns the final signature line so callers can start scanning at
+// its body.
+func parsePyDefAt(lines []srcLine, start int) (string, []string, int, bool) {
+	if start < 0 || start >= len(lines) {
+		return "", nil, start, false
+	}
+	definition := strings.TrimSpace(lines[start].text)
+	if !strings.HasPrefix(definition, "def ") && !strings.HasPrefix(definition, "async def ") {
+		return "", nil, start, false
+	}
+	end, ok := pythonDecoratorEnd(lines, start)
+	if !ok {
+		return "", nil, start, false
+	}
+	header := joinLines(lines[start : end+1])
+	name, params, ok := parsePyDef(header)
+	return name, params, end, ok
+}
+
 // extractPythonFunctions indexes unambiguous same-file function definitions.
 // Ambiguous names (for example methods with the same short name) are omitted
 // so a call cannot taint an unrelated body.
 func extractPythonFunctions(lines []srcLine) map[string]handlerBlock {
 	functions := map[string]handlerBlock{}
 	ambiguous := map[string]bool{}
-	for i, line := range lines {
-		name, params, ok := parsePyDef(line.text)
+	masked := maskedPythonLines(lines)
+	for i := 0; i < len(lines); i++ {
+		name, params, defEnd, ok := parsePyDefAt(masked, i)
 		if !ok || ambiguous[name] {
 			continue
 		}
-		body := pyBodyRange(lines, i, indentOf(line.text))
+		body := pyBodyRangeFrom(lines, defEnd+1, indentOf(lines[i].text))
 		if body == nil {
 			continue
 		}
@@ -956,6 +981,7 @@ func extractPythonFunctions(lines []srcLine) map[string]handlerBlock {
 			continue
 		}
 		functions[name] = handlerBlock{name: name, params: params, pyParams: append([]string(nil), params...), lines: body}
+		i = defEnd
 	}
 	return functions
 }
@@ -1467,10 +1493,10 @@ func pyDynamicMapBase(target string) string {
 	return m[1]
 }
 
-func pyBodyRange(lines []srcLine, defIdx, baseIndent int) []srcLine {
+func pyBodyRangeFrom(lines []srcLine, bodyStart, baseIndent int) []srcLine {
 	var out []srcLine
 	started := false
-	for k := defIdx + 1; k < len(lines); k++ {
+	for k := bodyStart; k < len(lines); k++ {
 		t := lines[k].text
 		if strings.TrimSpace(t) == "" {
 			if started {

@@ -12,6 +12,7 @@ semantic versioning.
   glob metacharacters such as `[` or `]`.
 - Preserve Python positional helper-argument mapping when signatures use `/`
   for positional-only parameters.
+- Recognize MCP handlers and helpers with multiline Python function signatures.
 
 ## [0.43.85] - 2026-12-11
 

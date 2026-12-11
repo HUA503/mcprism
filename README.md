@@ -762,8 +762,8 @@ final image is also checked for an explicit root user.
   low-level `Server.setRequestHandler`, concise or block-bodied callbacks, and
   stable same-file handlers passed by name and handlers reached through
   explicit namespace imports.
-- Python: the `FastMCP` `@mcp.tool()` decorator and the low-level `call_tool`
-  handler.
+- Python: the `FastMCP` `@mcp.tool()` decorator (including multiline function
+  signatures) and the low-level `call_tool` handler.
 - Go: mcp-go `server.AddTool` / `mcp.AddTool` inline callbacks, directly named
   handlers, method values, and simple local aliases or function literals
   assigned before registration. Directory scans can also resolve exported
