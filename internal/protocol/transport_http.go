@@ -211,11 +211,12 @@ func (t *httpTransport) roundTrip(ctx context.Context, req RPCRequest) (*RPCResp
 	if err := validateProbeURL(httpReq.URL); err != nil {
 		return nil, err
 	}
-	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("Accept", "application/json, text/event-stream")
 	for k, v := range t.headers {
 		httpReq.Header.Set(k, v)
 	}
+	// Protocol-required headers take precedence over caller-supplied headers.
+	httpReq.Header.Set("Content-Type", "application/json")
+	httpReq.Header.Set("Accept", "application/json, text/event-stream")
 	t.mu.Lock()
 	if version := requestProtocolVersion(req.Params); version != "" {
 		t.protocolVersion = version
@@ -226,6 +227,7 @@ func (t *httpTransport) roundTrip(ctx context.Context, req RPCRequest) (*RPCResp
 	}
 	if modern {
 		httpReq.Header.Set("Mcp-Method", req.Method)
+		httpReq.Header.Del("Mcp-Name")
 		if name, ok := mcpNameHeaderValue(req.Method, req.Params); ok {
 			httpReq.Header.Set("Mcp-Name", name)
 		}
