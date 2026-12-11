@@ -286,7 +286,8 @@ winget install --id HUA503.mcprism --exact
 刷新已经打开的 shell 的 PATH。
 
 WinGet 版本需要提交到社区源并经过审核，可能晚于 GitHub 最新 Release。
-如果需要立即使用最新版，请运行上面的 PowerShell 安装脚本。
+如果需要立即使用最新版，请运行上面的 PowerShell 安装脚本。目录版本和提交流程见
+[WinGet 安装说明](docs/WINGET.md)。
 
 两个安装脚本都支持通过 `MC_PRISM_VERSION` 固定安装某个版本（可带或不带
 开头的 `v`）；不设置该变量或将其设为 `latest` 时会安装最新版本。安装前

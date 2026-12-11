@@ -393,7 +393,8 @@ After installing or upgrading with WinGet, open a new terminal before running
 
 WinGet updates require community manifest review, so its catalog version may
 lag behind the latest GitHub release. Use the PowerShell installer above when
-you need the newest release immediately.
+you need the newest release immediately. See the [WinGet package guide](docs/WINGET.md)
+for catalog and submission details.
 
 Both installer scripts accept `MC_PRISM_VERSION` to install a specific release
 (with or without the leading `v`); leave it unset or set it to `latest` to use
