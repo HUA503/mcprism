@@ -10,6 +10,8 @@ semantic versioning.
 
 - Discover installed GitHub Copilot CLI plugins when `COPILOT_HOME` contains
   glob metacharacters such as `[` or `]`.
+- Preserve Python positional helper-argument mapping when signatures use `/`
+  for positional-only parameters.
 
 ## [0.43.85] - 2026-12-11
 

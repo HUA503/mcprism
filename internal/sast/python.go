@@ -917,6 +917,9 @@ func parsePyDef(line string) (string, []string, bool) {
 	var params []string
 	for _, p := range strings.Split(m[2], ",") {
 		p = strings.TrimSpace(p)
+		if p == "/" {
+			continue
+		}
 		if eq := strings.Index(p, "="); eq >= 0 {
 			p = strings.TrimSpace(p[:eq])
 		}
