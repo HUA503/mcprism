@@ -106,6 +106,8 @@ Claude Code 支持通过 `CLAUDE_CONFIG_DIR` 和 `CLAUDE_CODE_PLUGIN_CACHE_DIR` 
 调整配置目录和插件缓存目录。
 这是对已安装插件文件的预检，可能会包含当前项目中未启用的插件；Claude Code 会综合用户、项目、本地覆盖和组织托管设置决定实际启用状态。
 
+对于 GitHub Copilot CLI，`mcprism scan` 也会检查 `~/.copilot/installed-plugins/`（或 `$COPILOT_HOME`）中的已安装插件：优先读取 Agent Plugins 标准 `mcp.json`，并兼容旧版 Copilot 插件清单。它只静态读取插件缓存，不会运行插件；缓存中的未启用插件也可能出现在结果里。
+
 ### 在 GitHub Actions 中拦截高风险配置
 
 如果你的项目包含 MCP 配置，把下面步骤加到现有 workflow，即可在发现高风险项时让构建失败：
