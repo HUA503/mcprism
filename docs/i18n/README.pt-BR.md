@@ -44,7 +44,7 @@ A demonstração usa exemplos incluídos no binário. Ela funciona offline, não
 
 ## O que o mcprism verifica
 
-- **Configurações MCP:** comandos de inicialização, versões de pacotes, credenciais, transporte e destinos de rede. `mcprism scan` procura configurações de clientes compatíveis, como Claude, Codex, Cursor, VS Code, Gemini CLI, OpenCode, OpenClaw e outros.
+- **Configurações MCP:** comandos de inicialização, versões de pacotes, credenciais, transporte e destinos de rede. `mcprism scan` procura configurações de clientes compatíveis, como Claude, Codex, Pi, Cursor, VS Code, Gemini CLI, OpenCode, OpenClaw e outros.
 - **Código-fonte:** quando o código está disponível localmente, `mcprism vet ./servidor` analisa handlers (funções que atendem às chamadas das ferramentas) em JavaScript/TypeScript, Python, Go, Rust, Java, Kotlin, Swift, C#, Ruby e PHP. Ruby cobre classes `MCP::Tool` com métodos `call` convencionais e atribuições locais simples; PHP reconhece métodos `#[McpTool]` do SDK oficial. As regras procuram, entre outros riscos, entradas controladas por ferramentas que chegam a comandos, requisições de rede ou caminhos de arquivos. A profundidade da análise varia por linguagem.
 - **Dockerfile e Containerfile:** sinaliza valores com aparência de segredo em `ARG` e `ENV`, imagens-base sem digest fixo e execução explícita como root no estágio final. Valores de credenciais são ocultados nos resultados.
 - **Metadados de ferramentas:** a inspeção ao vivo, quando solicitada, lista ferramentas, recursos e prompts, procura instruções suspeitas e mostra informações sobre interfaces MCP App, permissões de navegador e origens de rede. Ela não chama as ferramentas.

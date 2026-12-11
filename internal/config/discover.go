@@ -206,6 +206,19 @@ func globalCandidates() []candPath {
 
 	// Claude Code（顶层 mcpServers + projects.<path>.mcpServers）
 	add("claude-code", "global", filepath.Join(home, ".claude.json"))
+
+	// Pi reads user-level MCP servers from its agent directory. The directory
+	// can be relocated with PI_CODING_AGENT_DIR.
+	piAgentDir := os.Getenv("PI_CODING_AGENT_DIR")
+	if piAgentDir == "" {
+		piAgentDir = filepath.Join(home, ".pi", "agent")
+	} else if !filepath.IsAbs(piAgentDir) {
+		if absolute, err := filepath.Abs(piAgentDir); err == nil {
+			piAgentDir = absolute
+		}
+	}
+	add("pi", "global", filepath.Join(piAgentDir, "mcp.json"))
+
 	if runtime.GOOS == "windows" {
 		// Visual Studio uses a per-user .mcp.json in addition to solution files.
 		add("visual-studio", "global", filepath.Join(home, ".mcp.json"))
@@ -799,6 +812,7 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, "librechat.yaml"), "librechat", "project"},
 			candPath{filepath.Join(d, "mcp-servers.json"), "cherry-studio", "project"},
 			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
+			candPath{filepath.Join(d, ".pi", "mcp.json"), "pi", "project"},
 			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},
 			candPath{filepath.Join(d, ".vs", "mcp.json"), "visual-studio", "project"},
 			candPath{filepath.Join(d, ".junie", "mcp", "mcp.json"), "junie", "project"},

@@ -182,7 +182,7 @@ Unter Linux und macOS wird bei fehlenden Schreibrechten für `/usr/local/bin` na
 ## Schnellstart
 
 ```sh
-# Findet automatisch die Konfigurationen von Claude, Codex, Gemini CLI, OpenCode, Roo Code, Cursor, VS Code, Windsurf, ...
+# Findet automatisch die Konfigurationen von Claude, Codex, Pi, Gemini CLI, OpenCode, Roo Code, Cursor, VS Code, Windsurf, ...
 mcprism scan
 
 # Eine bestimmte Konfigurationsdatei

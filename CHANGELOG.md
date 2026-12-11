@@ -8,6 +8,7 @@ semantic versioning.
 
 ### Added
 
+- Auto-discover Pi MCP servers from the user agent directory and project `.pi/mcp.json`.
 - Add machine-readable JSON output to `inventory verify`, including definition
   changes and enumeration-coverage warnings, with a versioned JSON Schema.
 

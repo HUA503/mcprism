@@ -494,7 +494,7 @@ SBOM or vulnerability-management tools.
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, LibreChat, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Factory Droid, Visual Studio, Claude, Codex, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
+# Auto-discover configs for Amp, LibreChat, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Factory Droid, Visual Studio, Claude, Codex, Pi, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -989,6 +989,10 @@ The full list with the OWASP crosswalk is in [docs/RULES.md](docs/RULES.md).
 Open WebUI keeps MCP connections in its admin UI, not a local config file, so
 they are not auto-discovered. See the [Open WebUI review guide](docs/OPEN-WEBUI.md)
 to inspect a Streamable HTTP endpoint directly.
+
+Pi reads global servers from `~/.pi/agent/mcp.json` (relocated with
+`PI_CODING_AGENT_DIR`) and project servers from `.pi/mcp.json`. Both use the
+standard `mcpServers` object and are included in `scan` and `doctor` discovery.
 
 Kimi Code CLI reads user servers from `$KIMI_CODE_HOME/mcp.json` (default
 `~/.kimi-code/mcp.json`) and project servers from `.kimi-code/mcp.json`.
