@@ -66,9 +66,9 @@ Use the archive filename for the platform you downloaded. The command checks
 that its digest matches a signed attestation from this repository's release
 workflow.
 
-Upcoming releases also include a portable `mcprism.intoto.jsonl` attestation
-bundle as a release asset. For a release that includes this file, verify against
-the downloaded bundle with:
+Releases from [v0.43.64](https://github.com/HUA503/mcprism/releases/tag/v0.43.64)
+onward also include a portable `mcprism.intoto.jsonl` attestation bundle as a
+release asset. Verify against the downloaded bundle with:
 
 ```sh
 gh attestation verify mcprism_linux_amd64.tar.gz \

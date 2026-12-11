@@ -486,12 +486,12 @@ Releases that include `mcprism.intoto.jsonl` also let you verify against the
 downloaded bundle directly by adding `--bundle mcprism.intoto.jsonl` to the
 command above.
 
-Starting with the next stable release, each platform archive will also include
-a CycloneDX SBOM (`*.cyclonedx.json`) listing the Go modules detected in that
-archive. The SBOM is included in `checksums.txt`, whose provenance is covered by
-the same release attestation. Download the SBOM beside your archive from the
-[Releases page](https://github.com/HUA503/mcprism/releases) and use it with your
-SBOM or vulnerability-management tools.
+Since [v0.43.84](https://github.com/HUA503/mcprism/releases/tag/v0.43.84), each
+platform archive includes a CycloneDX SBOM (`*.cyclonedx.json`) listing the Go
+modules detected in that archive. The SBOM is included in `checksums.txt`, whose
+provenance is covered by the same release attestation. Download the SBOM beside
+your archive from the [Releases page](https://github.com/HUA503/mcprism/releases)
+and use it with your SBOM or vulnerability-management tools.
 
 ## Quick start
 

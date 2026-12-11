@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Update release docs to match the SBOM and portable provenance assets already
+  published.
+
 ### Fixed
 
 - Discover installed GitHub Copilot CLI plugins when `COPILOT_HOME` contains
