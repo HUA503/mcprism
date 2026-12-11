@@ -6,17 +6,21 @@ downloads the matching release archive, verifies the SHA-256 checksum from the
 same release, and caches the executable for later use.
 
 The npm package is an optional distribution channel. A normal mcprism release
-does not publish or update it, and most users should install the native binary
-or use the GitHub Action instead. As of 2026-12-10, npm's latest published
-version is [0.43.62](https://www.npmjs.com/package/mcprism/v/0.43.62), while the
-current GitHub release is newer. That npm version rejects valid `--fail-on`
-values; severity gates require the native binary or GitHub Action at v0.43.70
-or later. The repository variable `NPM_PUBLISH` is no longer used.
+does not publish or update it, so npm does not need to be republished for every
+release. Most users should install the native binary or use the GitHub Action
+instead. As of 2026-12-11, npm's latest published version is
+[0.43.62](https://www.npmjs.com/package/mcprism/v/0.43.62), while the current
+GitHub release is v0.43.85. That npm version rejects valid `--fail-on` values;
+severity gates require the native binary or GitHub Action at v0.43.70 or later.
+The repository variable `NPM_PUBLISH` is no longer used.
 
-An npm publish was attempted for a later release, but npm returned HTTP 404.
-Do not retry until the package's Trusted Publisher configuration has been
-verified against the repository and workflow below. This setup issue does not
-affect GitHub releases or the other installation channels.
+Publishing v0.43.81 was attempted twice on Dec 10, 2026, and npm returned HTTP
+404 even though the package exists. npm can return this response when the
+Trusted Publisher identity does not match; the workflow filename, repository,
+and optional GitHub Environment must match exactly. Do not retry until the
+package's Trusted Publisher configuration has been checked against the
+workflow below. This setup issue does not affect GitHub releases or the other
+installation channels.
 
 ## Publish a selected release manually
 
@@ -40,5 +44,6 @@ The npm package's trusted publisher should point to:
 - GitHub user or organization: `HUA503`
 - Repository: `mcprism`
 - Workflow filename: `release.yml`
+- GitHub Environment: leave unset; the `npm-publish` job does not declare one.
 
 No long-lived npm token is stored in GitHub. See the [npm trusted publishing guide](https://docs.npmjs.com/trusted-publishers/) and [mcprism release workflow](../.github/workflows/release.yml).
