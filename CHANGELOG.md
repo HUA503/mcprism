@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.84] - 2026-12-11
+
 ### Added
 
 - Generate a CycloneDX SBOM for every release archive and include it in the attested checksum manifest.
@@ -20,6 +22,9 @@ semantic versioning.
 
 ### Fixed
 
+- Redact command and URL credentials consistently in terminal, HTML, Markdown,
+  and CycloneDX output; omit raw environment variables, headers, commands, and
+  arguments from `inspect --format json`.
 - Reduce prompt-injection false positives from benign “you are now” descriptions.
 - Stop treating generic “before you …” and “run the command” wording as high-risk injection by itself.
 - Avoid treating Ruby instance or global callable variables as same-class
@@ -28,6 +33,8 @@ semantic versioning.
 
 ### Changed
 
+- Improve HTML report layout on narrow screens and make findings tables
+  horizontally scrollable on mobile.
 - Document that the WinGet catalog still offers `0.43.81` while the `0.43.83` update PR is open.
 - Improve landing-page heading wrapping and touch target sizes across locales.
 - Restrict VS Code Marketplace publishing to stable version tags.

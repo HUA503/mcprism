@@ -5,12 +5,35 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.83](https://github.com/HUA503/mcprism/releases/tag/v0.43.83).**
+**Current release: [v0.43.84](https://github.com/HUA503/mcprism/releases/tag/v0.43.84).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift, C#, Ruby and PHP, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.83](https://github.com/HUA503/mcprism/releases/tag/v0.43.83) fixes Dockerfile parsing for legacy `ENV NAME value` declarations when the value itself contains `=`. Secret-like variable names are still checked instead of being mistaken for assignments inside the value.
+**Latest improvement:** [v0.43.84](https://github.com/HUA503/mcprism/releases/tag/v0.43.84) keeps configured credentials out of reports and `inspect --format json`; it also makes HTML reports easier to read on phones.
+
+## v0.43.84 release post
+
+**English**
+
+I released mcprism v0.43.84. Scan reports now consistently use the redacted
+server target, and `inspect --format json` no longer serializes raw environment
+variables, headers, commands or arguments. This release also adds mobile-friendly
+HTML reports, bounded Ruby and PHP helper tracing, fewer generic injection
+false positives, and CycloneDX SBOMs for release archives.
+
+Try `mcprism demo --source` offline, or install the release from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.84).
+
+**简体中文**
+
+mcprism v0.43.84 修复了凭据可能进入报告的问题：所有扫描报告统一使用脱敏后的
+目标信息，`inspect --format json` 不再序列化原始环境变量、请求头、命令或参数。
+本次还加入适配手机的 HTML 报告、有限范围的 Ruby/PHP helper 追踪、更少的通用提示注入
+误报，以及每个发布压缩包对应的 CycloneDX SBOM。
+
+运行 `mcprism demo --source` 可离线体验，或从
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.84) 下载。
 
 ## v0.43.83 release post
 
