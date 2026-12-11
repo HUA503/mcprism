@@ -409,7 +409,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 mcprism は Claude Desktop、Claude Code、Pi、ZCode、Factory Droid、Visual Studio、GitHub Copilot CLI、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Continue などが使う JSON/JSONC MCP 設定を読み取り、`mcpServers` オブジェクトと配列の両形式に対応します。3 種類すべての MCP トランスポート（stdio、Streamable HTTP、旧 HTTP+SSE）をサポートします。
 
-mcprism は、Claude Code にインストールされたプラグイン内の MCP 設定も検査します。`.mcp.json` と `.claude-plugin/plugin.json` の `mcpServers`（インライン定義または設定ファイルへのパス参照）を読み取り、プラグインキャッシュ内のファイルだけを対象にします。インストール済みキャッシュを検査するため、現在のプロジェクトで無効なプラグインも含まれる場合があります。 `CLAUDE_CONFIG_DIR` と `CLAUDE_CODE_PLUGIN_CACHE_DIR` で各パスを変更できます。
+mcprism は、Claude Code にインストールされたプラグイン内の MCP 設定も検査します。`.mcp.json` と `.claude-plugin/plugin.json` の `mcpServers`（インライン定義または設定ファイルへのパス参照）を読み取り、プラグインキャッシュ内のファイルだけを対象にします。インストール済みキャッシュを検査するため、現在のプロジェクトで無効なプラグインも含まれる場合があります。 `CLAUDE_CONFIG_DIR` と `CLAUDE_CODE_PLUGIN_CACHE_DIR` で各パスを変更できます。GitHub Copilot CLI にインストールされたプラグインについても、`mcp.json` と従来形式のプラグイン設定ファイルから MCP 設定を検出します。
 
 LibreChat の `librechat.yaml` にあるトップレベルの `mcpServers` も検出します。stdio、SSE、HTTP（Streamable HTTP を含む）を読み取り、ヘッダーと管理者 API キーのハードコードを検査します。WebSocket はスキップし、`CONFIG_PATH` が URL の場合はダウンロードしません。
 
