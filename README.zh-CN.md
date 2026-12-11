@@ -459,7 +459,7 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 
 `inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举 tools、resources、资源模板和 prompts，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件保存工具/prompt 名称、资源的不透明标识和哈希，不保存原始描述、schema、元数据或资源 URI。v1/v2 锁文件需重新保存一次，以纳入完整元数据指纹。首次审查通过后保存，升级后运行 verify；发现定义新增、删除或变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
 
-`inventory verify --format json` 会向标准输出写入可供 CI 后续步骤处理的结果，包含 `matched`、`changeCount`、逐项变化和枚举警告。文本和 JSON 格式的退出码一致：匹配时为 `0`，定义或枚举覆盖范围有变化时为 `1`。
+`inventory verify --format json` 会向标准输出写入带版本号的结果，包含 `matched`、`changeCount`、逐项变化和枚举警告。JSON Schema 见 [`inventory-verify.schema.json`](docs/schemas/inventory-verify.schema.json)。文本和 JSON 格式的退出码一致：匹配时为 `0`，定义或枚举覆盖范围有变化时为 `1`。
 
 ### Shell 自动补全
 

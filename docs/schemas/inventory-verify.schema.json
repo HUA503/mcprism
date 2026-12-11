@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/HUA503/mcprism/main/docs/schemas/inventory-verify.schema.json",
+  "title": "mcprism inventory verify JSON output",
+  "description": "Machine-readable result emitted by mcprism inventory verify --format json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "server", "matched", "changeCount", "changes", "warnings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "server": { "type": "string", "minLength": 1 },
+    "matched": { "type": "boolean" },
+    "changeCount": { "type": "integer", "minimum": 0 },
+    "changes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name", "current"],
+            "properties": {
+              "kind": { "const": "added" },
+              "name": { "type": "string", "minLength": 1 },
+              "current": { "type": "string", "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name", "previous"],
+            "properties": {
+              "kind": { "const": "removed" },
+              "name": { "type": "string", "minLength": 1 },
+              "previous": { "type": "string", "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name", "previous", "current"],
+            "properties": {
+              "kind": { "const": "changed" },
+              "name": { "type": "string", "minLength": 1 },
+              "previous": { "type": "string", "minLength": 1 },
+              "current": { "type": "string", "minLength": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name", "previous", "current"],
+            "properties": {
+              "kind": { "const": "coverage" },
+              "name": { "enum": ["tools", "resources", "resourceTemplates", "prompts"] },
+              "previous": { "enum": ["available", "unavailable"] },
+              "current": { "enum": ["available", "unavailable"] }
+            }
+          }
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

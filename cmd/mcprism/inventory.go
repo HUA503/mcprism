@@ -111,13 +111,14 @@ func inventoryVerifyCmd() *cobra.Command {
 			if format == "json" {
 				warnings = redactInventoryWarnings(warnings)
 				output := struct {
-					Server      string             `json:"server"`
-					Matched     bool               `json:"matched"`
-					ChangeCount int                `json:"changeCount"`
-					Changes     []inventory.Change `json:"changes"`
-					Warnings    []string           `json:"warnings"`
+					SchemaVersion int                `json:"schemaVersion"`
+					Server        string             `json:"server"`
+					Matched       bool               `json:"matched"`
+					ChangeCount   int                `json:"changeCount"`
+					Changes       []inventory.Change `json:"changes"`
+					Warnings      []string           `json:"warnings"`
 				}{
-					Server: current.Server, Matched: len(changes) == 0,
+					SchemaVersion: 1, Server: current.Server, Matched: len(changes) == 0,
 					ChangeCount: len(changes), Changes: changes, Warnings: warnings,
 				}
 				if output.Changes == nil {

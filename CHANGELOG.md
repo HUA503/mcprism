@@ -9,7 +9,7 @@ semantic versioning.
 ### Added
 
 - Add machine-readable JSON output to `inventory verify`, including definition
-  changes and enumeration-coverage warnings.
+  changes and enumeration-coverage warnings, with a versioned JSON Schema.
 
 ### Fixed
 
