@@ -407,7 +407,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 ## 対応クライアントとトランスポート
 
-mcprism は Claude Desktop、Claude Code、Factory Droid、Visual Studio、GitHub Copilot CLI、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Continue などが使う JSON/JSONC MCP 設定を読み取り、`mcpServers` オブジェクトと配列の両形式に対応します。3 種類すべての MCP トランスポート（stdio、Streamable HTTP、旧 HTTP+SSE）をサポートします。
+mcprism は Claude Desktop、Claude Code、Pi、ZCode、Factory Droid、Visual Studio、GitHub Copilot CLI、Zed、Cursor、VS Code（GitHub Copilot Chat）、Windsurf、Cline、Continue などが使う JSON/JSONC MCP 設定を読み取り、`mcpServers` オブジェクトと配列の両形式に対応します。3 種類すべての MCP トランスポート（stdio、Streamable HTTP、旧 HTTP+SSE）をサポートします。
 
 mcprism は、Claude Code にインストールされたプラグイン内の MCP 設定も検査します。`.mcp.json` と `.claude-plugin/plugin.json` の `mcpServers`（インライン定義または設定ファイルへのパス参照）を読み取り、プラグインキャッシュ内のファイルだけを対象にします。インストール済みキャッシュを検査するため、現在のプロジェクトで無効なプラグインも含まれる場合があります。 `CLAUDE_CONFIG_DIR` と `CLAUDE_CODE_PLUGIN_CACHE_DIR` で各パスを変更できます。
 

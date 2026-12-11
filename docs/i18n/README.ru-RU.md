@@ -407,7 +407,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 ## Поддерживаемые клиенты и транспорты
 
-mcprism читает конфигурацию MCP в JSON/JSONC, которую используют Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue и похожие инструменты, — и как объект `mcpServers`, и как массив. Поддерживаются все три транспорта MCP: stdio, Streamable HTTP и устаревший HTTP+SSE.
+mcprism читает конфигурацию MCP в JSON/JSONC, которую используют Claude Desktop, Claude Code, Pi, ZCode, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue и похожие инструменты, — и как объект `mcpServers`, и как массив. Поддерживаются все три транспорта MCP: stdio, Streamable HTTP и устаревший HTTP+SSE.
 
 mcprism также проверяет MCP-конфигурации установленных плагинов Claude Code. Он читает `.mcp.json` и `mcpServers` из `.claude-plugin/plugin.json` (встроенное описание или путь к файлу конфигурации), ограничиваясь файлами в кэше плагинов. Поскольку проверяется кэш установленных плагинов, в результат могут попасть плагины, отключённые в текущем проекте. Пути можно изменить с помощью переменных `CLAUDE_CONFIG_DIR` и `CLAUDE_CODE_PLUGIN_CACHE_DIR`.
 

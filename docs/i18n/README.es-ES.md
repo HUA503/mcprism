@@ -407,7 +407,7 @@ La lista completa con la correspondencia OWASP está en [docs/RULES.md](../RULES
 
 ## Clientes y transportes admitidos
 
-mcprism lee la configuración MCP JSON/JSONC que usan Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue y herramientas parecidas, tanto en formato de objeto `mcpServers` como de array. Admite los tres transportes MCP: stdio, Streamable HTTP y el heredado HTTP+SSE.
+mcprism lee la configuración MCP JSON/JSONC que usan Claude Desktop, Claude Code, Pi, ZCode, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue y herramientas parecidas, tanto en formato de objeto `mcpServers` como de array. Admite los tres transportes MCP: stdio, Streamable HTTP y el heredado HTTP+SSE.
 
 mcprism también revisa las configuraciones MCP de los complementos instalados de Claude Code. Lee `.mcp.json` y `mcpServers` de `.claude-plugin/plugin.json` (definido allí o mediante una ruta a un archivo de configuración), siempre dentro de la caché de complementos. Como se inspecciona la caché de complementos instalados, pueden aparecer complementos desactivados en el proyecto actual. Las rutas se pueden cambiar con las variables `CLAUDE_CONFIG_DIR` y `CLAUDE_CODE_PLUGIN_CACHE_DIR`.
 

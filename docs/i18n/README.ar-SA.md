@@ -488,7 +488,7 @@ server.tool("git", { name: z.string() }, async ({ name }) => {
 
 ## العملاء ووسائل النقل المدعومة
 
-يقرأ mcprism تكوين MCP بصيغ JSON/JSONC الذي تستخدمه Claude Desktop وClaude Code وFactory Droid وVisual Studio وGitHub Copilot CLI وZed وCursor وVS Code (GitHub Copilot Chat) وWindsurf وCline وContinue وأدوات مشابهة، سواء على هيئة كائن `mcpServers` أو مصفوفة. يدعم وسائل نقل MCP الثلاث جميعها: stdio وStreamable HTTP وHTTP+SSE القديم.
+يقرأ mcprism تكوين MCP بصيغ JSON/JSONC الذي تستخدمه Claude Desktop وClaude Code وPi وZCode وFactory Droid وVisual Studio وGitHub Copilot CLI وZed وCursor وVS Code (GitHub Copilot Chat) وWindsurf وCline وContinue وأدوات مشابهة، سواء على هيئة كائن `mcpServers` أو مصفوفة. يدعم وسائل نقل MCP الثلاث جميعها: stdio وStreamable HTTP وHTTP+SSE القديم.
 
 يفحص mcprism أيضًا إعدادات MCP في إضافات Claude Code المثبّتة. يقرأ `.mcp.json` ومدخل `mcpServers` في `.claude-plugin/plugin.json`، سواء أكان تعريفًا مضمّنًا أم مسارًا إلى ملف إعداد. يقتصر الفحص على ملفات ذاكرة الإضافات المؤقتة؛ لذلك قد تظهر إضافات غير مفعّلة في المشروع الحالي. يمكن تغيير المسارات عبر متغيري البيئة `CLAUDE_CONFIG_DIR` و`CLAUDE_CODE_PLUGIN_CACHE_DIR`.
 

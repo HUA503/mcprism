@@ -407,7 +407,7 @@ Die vollständige Liste mit OWASP-Abgleich steht in [docs/RULES.md](../RULES.md)
 
 ## Unterstützte Clients und Transports
 
-mcprism liest die JSON/JSONC-MCP-Konfiguration, die Claude Desktop, Claude Code, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue und ähnliche Tools verwenden, sowohl als `mcpServers`-Objekt als auch als Array. Alle drei MCP-Transports werden unterstützt: stdio, Streamable HTTP und das ältere HTTP+SSE.
+mcprism liest die JSON/JSONC-MCP-Konfiguration, die Claude Desktop, Claude Code, Pi, ZCode, Factory Droid, Visual Studio, GitHub Copilot CLI, Zed, Cursor, VS Code (GitHub Copilot Chat), Windsurf, Cline, Continue und ähnliche Tools verwenden, sowohl als `mcpServers`-Objekt als auch als Array. Alle drei MCP-Transports werden unterstützt: stdio, Streamable HTTP und das ältere HTTP+SSE.
 
 mcprism prüft auch MCP-Konfigurationen in installierten Claude-Code-Plugins. Es liest `.mcp.json` sowie `mcpServers` aus `.claude-plugin/plugin.json` (inline oder als Verweis auf eine Konfigurationsdatei) und bleibt dabei innerhalb des Plugin-Caches. Da der Cache installierte Plugins enthält, können auch Plugins erscheinen, die im aktuellen Projekt deaktiviert sind. Die Pfade können über `CLAUDE_CONFIG_DIR` und `CLAUDE_CODE_PLUGIN_CACHE_DIR` geändert werden.
 
