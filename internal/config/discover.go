@@ -219,6 +219,11 @@ func globalCandidates() []candPath {
 	}
 	add("pi", "global", filepath.Join(piAgentDir, "mcp.json"))
 
+	// ZCode keeps its dedicated user MCP config under .zcode/cli. It also
+	// supports the shared .agents/mcp.json format used by several agents.
+	add("zcode", "global", filepath.Join(home, ".zcode", "cli", "config.json"))
+	add("generic", "global", filepath.Join(home, ".agents", "mcp.json"))
+
 	if runtime.GOOS == "windows" {
 		// Visual Studio uses a per-user .mcp.json in addition to solution files.
 		add("visual-studio", "global", filepath.Join(home, ".mcp.json"))
@@ -813,6 +818,8 @@ func projectCandidates(dir string) []candPath {
 			candPath{filepath.Join(d, "mcp-servers.json"), "cherry-studio", "project"},
 			candPath{filepath.Join(d, ".mcp.json"), "generic", "project"},
 			candPath{filepath.Join(d, ".pi", "mcp.json"), "pi", "project"},
+			candPath{filepath.Join(d, ".zcode", "config.json"), "zcode", "project"},
+			candPath{filepath.Join(d, ".agents", "mcp.json"), "generic", "project"},
 			candPath{filepath.Join(d, ".agents", ".mcp.json"), "warp", "project"},
 			candPath{filepath.Join(d, ".vs", "mcp.json"), "visual-studio", "project"},
 			candPath{filepath.Join(d, ".junie", "mcp", "mcp.json"), "junie", "project"},

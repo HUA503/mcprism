@@ -66,6 +66,8 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isAmpConfig := (d.Name() == "settings.json" || d.Name() == "settings.jsonc") && filepath.Base(filepath.Dir(p)) == ".amp"
 		isAmpSkill := (strings.EqualFold(d.Name(), "SKILL.md") || strings.EqualFold(d.Name(), "mcp.json")) && isAmpSkillPath(root, p)
 		isOpenCodeConfig := d.Name() == "opencode.json" || d.Name() == "opencode.jsonc"
+		isZCodeConfig := d.Name() == "config.json" && filepath.Base(filepath.Dir(p)) == ".zcode"
+		isSharedAgentsMCPConfig := d.Name() == "mcp.json" && filepath.Base(filepath.Dir(p)) == ".agents"
 		isJunieConfig := d.Name() == "mcp.json" &&
 			filepath.Base(filepath.Dir(p)) == "mcp" &&
 			filepath.Base(filepath.Dir(filepath.Dir(p))) == ".junie"
@@ -77,7 +79,7 @@ func WalkDir(root string) ([]*ClientFile, error) {
 		isContinueConfig := isContinueConfigPath(p)
 		isGooseConfig := isGooseConfigPath(p)
 		isHermesConfig := isHermesConfigPath(p)
-		if !isConfigName(d.Name()) && !isLibreChatConfig && !isCodexConfig && !isMistralVibeConfig && !isMistralVibePlugin && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isKiloConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
+		if !isConfigName(d.Name()) && !isLibreChatConfig && !isCodexConfig && !isMistralVibeConfig && !isMistralVibePlugin && !isGeminiConfig && !isQwenConfig && !isAntigravityConfig && !isOpenClawConfig && !isKiloConfig && !isAmpConfig && !isAmpSkill && !isOpenCodeConfig && !isZCodeConfig && !isRooCodeConfig && !isCopilotProjectConfig && !isZedConfig && !isTraeConfig && !isContinueConfig && !isGooseConfig && !isHermesConfig {
 			return nil
 		}
 		client := "walk"
@@ -104,6 +106,10 @@ func WalkDir(root string) ([]*ClientFile, error) {
 			client = "amp"
 		} else if isOpenCodeConfig {
 			client = "opencode"
+		} else if isZCodeConfig {
+			client = "zcode"
+		} else if isSharedAgentsMCPConfig {
+			client = "generic"
 		} else if isJunieConfig {
 			client = "junie"
 		} else if isJetBrainsAirConfig {

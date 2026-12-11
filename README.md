@@ -494,7 +494,7 @@ SBOM or vulnerability-management tools.
 ## Quick start
 
 ```sh
-# Auto-discover configs for Amp, LibreChat, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Factory Droid, Visual Studio, Claude, Codex, Pi, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
+# Auto-discover configs for Amp, LibreChat, Mistral Vibe, Kilo Code, Kimi Code, Kimi CLI, Factory Droid, Visual Studio, Claude, Codex, Pi, ZCode, Antigravity, Qwen Code, Kiro, Trae, Amazon Q, GitHub Copilot CLI, Goose, Zed, Gemini CLI, OpenClaw, Hermes Agent, OpenCode, Jan, Warp, and Cherry Studio exports
 mcprism scan
 
 # See which MCP configs auto-discovery can find
@@ -994,6 +994,11 @@ Pi reads global servers from `~/.pi/agent/mcp.json` (relocated with
 `PI_CODING_AGENT_DIR`) and project servers from `.pi/mcp.json`. Both use the
 standard `mcpServers` object and are included in `scan` and `doctor` discovery.
 
+ZCode servers are discovered from `~/.zcode/cli/config.json` and project
+`.zcode/config.json` (`mcp.servers`), plus the shared `~/.agents/mcp.json` and
+project `.agents/mcp.json` (`mcpServers`). ZCode workspace servers still
+require trust inside ZCode before its agent connects to them.
+
 Kimi Code CLI reads user servers from `$KIMI_CODE_HOME/mcp.json` (default
 `~/.kimi-code/mcp.json`) and project servers from `.kimi-code/mcp.json`.
 Project entries that only change enablement or tool filters inherit their
@@ -1013,7 +1018,7 @@ for solution-specific servers. Both use the standard top-level `servers` map;
 
 mcprism reads the JSON/JSONC MCP config used by Amp, Kilo Code, Kimi Code CLI,
 Kimi CLI, Claude Desktop, Claude Code,
-Factory Droid, Visual Studio, GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, Zed, Cursor,
+Factory Droid, Visual Studio, GitHub Copilot CLI, Antigravity IDE/CLI, Qwen Code, Trae, Junie, JetBrains Air, ZCode, Zed, Cursor,
 LM Studio, Jan, Warp, AnythingLLM Desktop, VS Code (GitHub Copilot Chat), Windsurf,
 Cline, Roo Code, Continue and similar tools, Kiro's global `~/.kiro/settings/mcp.json`
 and project `.kiro/settings/mcp.json`, Amazon Q Developer's global

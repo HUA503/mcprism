@@ -133,6 +133,8 @@ func ParseFile(path, client, scope string) (*ClientFile, error) {
 		servers, err = ParseCopilotBytes(data)
 	} else if strings.EqualFold(filepath.Base(path), "opencode.json") || strings.EqualFold(filepath.Base(path), "opencode.jsonc") {
 		servers, err = ParseOpenCodeBytes(data)
+	} else if client == "zcode" {
+		servers, err = ParseZCodeBytes(data)
 	} else if strings.EqualFold(filepath.Base(path), "openclaw.json") {
 		servers, err = ParseOpenClawBytes(data)
 	} else {
@@ -413,6 +415,78 @@ func ParseOpenCodeBytes(data []byte) ([]*Server, error) {
 		}
 		if server == nil {
 			return nil, fmt.Errorf("invalid OpenCode MCP server %q: missing or unsupported type, command, or URL", name)
+		}
+		servers = append(servers, server)
+	}
+	return servers, nil
+}
+
+// ParseZCodeBytes extracts ZCode's mcp.servers map from JSON/JSONC.
+// ZCode uses command + args + env for stdio servers, and url + headers for
+// remote servers. Its remote transport defaults to Streamable HTTP.
+func ParseZCodeBytes(data []byte) ([]*Server, error) {
+	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
+	cleaned := stripTrailingCommas(stripJSONC(data))
+	var root map[string]json.RawMessage
+	if err := json.Unmarshal(cleaned, &root); err != nil {
+		return nil, err
+	}
+	if len(root["mcp"]) == 0 || string(root["mcp"]) == "null" {
+		return nil, nil
+	}
+	var mcp map[string]json.RawMessage
+	if err := json.Unmarshal(root["mcp"], &mcp); err != nil {
+		return nil, fmt.Errorf("invalid ZCode mcp configuration: %w", err)
+	}
+	if len(mcp["servers"]) == 0 || string(mcp["servers"]) == "null" {
+		return nil, nil
+	}
+	var entries map[string]json.RawMessage
+	if err := json.Unmarshal(mcp["servers"], &entries); err != nil {
+		return nil, fmt.Errorf("invalid ZCode mcp.servers: %w", err)
+	}
+	names := make([]string, 0, len(entries))
+	for name := range entries {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	servers := make([]*Server, 0, len(names))
+	for _, name := range names {
+		var dto struct {
+			Command   string            `json:"command"`
+			Args      []string          `json:"args"`
+			Env       map[string]string `json:"env"`
+			URL       string            `json:"url"`
+			Type      string            `json:"type"`
+			Transport string            `json:"transport"`
+			Headers   map[string]string `json:"headers"`
+			Cwd       string            `json:"cwd"`
+		}
+		if err := json.Unmarshal(entries[name], &dto); err != nil {
+			return nil, fmt.Errorf("invalid ZCode MCP server %q: %w", name, err)
+		}
+		server := &Server{Name: name, Command: dto.Command, Args: dto.Args, Env: dto.Env,
+			URL: dto.URL, Headers: dto.Headers, Cwd: dto.Cwd,
+			Raw: append(json.RawMessage(nil), entries[name]...)}
+		if strings.TrimSpace(dto.Command) != "" {
+			server.Transport = TransportStdio
+			servers = append(servers, server)
+			continue
+		}
+		if strings.TrimSpace(dto.URL) == "" {
+			return nil, fmt.Errorf("invalid ZCode MCP server %q: missing command or URL", name)
+		}
+		transport := strings.ToLower(strings.TrimSpace(dto.Transport))
+		if transport == "" {
+			transport = strings.ToLower(strings.TrimSpace(dto.Type))
+		}
+		switch transport {
+		case "sse", "http+sse":
+			server.Transport = TransportSSE
+		case "", "http", "streamable-http", "streamablehttp":
+			server.Transport = TransportHTTP
+		default:
+			return nil, fmt.Errorf("invalid ZCode MCP server %q: unsupported transport %q", name, transport)
 		}
 		servers = append(servers, server)
 	}

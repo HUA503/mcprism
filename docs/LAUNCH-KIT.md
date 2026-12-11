@@ -253,7 +253,7 @@ Go source analysis follows tool-controlled inputs through exported helpers
 in local module packages; Rust directory scans follow explicitly imported
 helpers inside the same Cargo package. Both have bounded traversal. It
 automatically discovers configs from Amp, LibreChat, Mistral Vibe, Kilo Code, Claude, Codex, Pi, Cursor, VS Code, Windsurf,
-Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, Kiro, Amazon Q,
+Cline, Roo Code, Gemini CLI, Qwen Code, Antigravity, OpenCode, ZCode, Kiro, Amazon Q,
 GitHub Copilot CLI, Trae, OpenClaw, Hermes Agent, and Zed.
 For ongoing review, `inventory save` and `inventory verify` detect changes to
 tools, resources, resource templates, and prompts, including metadata; the lock
@@ -261,8 +261,9 @@ stores fingerprints and opaque resource IDs, not raw descriptions, schemas,
 metadata, or resource URIs. The
 GitHub Action can enforce that check in CI.
 Automatic config discovery includes GitHub Copilot CLI's user and
-repository-level MCP configurations, plus Zed's user, project, and
-agent-profile settings.
+repository-level MCP configurations, ZCode's user, workspace, and shared
+`.agents/mcp.json` configurations, plus Zed's user, project, and agent-profile
+settings.
 Inventory commands connect to the server to enumerate MCP capabilities, so run
 them on a dedicated runner without secrets.
 
