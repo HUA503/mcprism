@@ -80,8 +80,8 @@ mcprism demo --source
 要扫描你实际配置的 MCP 客户端，运行 `mcprism scan`。
 
 想体验真实协议下的 prompt/resource 正文扫描，可以在源码仓库里构建并运行
-内置的安全示例 server。它会返回中英文提示注入样本，展示中文检测效果；内容是固定文本，
-不会执行恶意描述里的动作：
+内置的安全示例 server。它会返回中文提示注入样本和被换行拆开的英文指令，展示中文及跨行检测；
+内容是固定文本，不会执行恶意描述里的动作：
 
 ```sh
 mkdir -p bin && go build -o bin/testserver ./examples/testserver

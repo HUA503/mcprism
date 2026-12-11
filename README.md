@@ -118,8 +118,8 @@ To scan your configured MCP clients, run `mcprism scan`.
 
 To try live inspection of prompt/resource bodies, build and scan the bundled
 fixture from a source checkout. It returns fixed English and Chinese injection
-examples and never performs the actions described in its deliberately hostile
-text:
+examples, including an English directive split across a line break. It never
+performs the actions described in its deliberately hostile text:
 
 ```sh
 mkdir -p bin && go build -o bin/testserver ./examples/testserver
