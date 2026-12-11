@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Discover installed GitHub Copilot CLI plugins when `COPILOT_HOME` contains
+  glob metacharacters such as `[` or `]`.
+
 ## [0.43.85] - 2026-12-11
 
 ### Added

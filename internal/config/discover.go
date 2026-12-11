@@ -696,9 +696,31 @@ func pathWithin(root, path string) bool {
 // layout. Agent Plugins use a fixed root mcp.json; legacy plugins can use an
 // inline mcpServers map or point mcpServers at a config file.
 func githubCopilotPluginCandidates(copilotHome string) []candPath {
-	pluginDirs, err := filepath.Glob(filepath.Join(copilotHome, "installed-plugins", "*", "*"))
+	if strings.TrimSpace(copilotHome) == "" {
+		return nil
+	}
+	marketplaces, err := os.ReadDir(filepath.Join(copilotHome, "installed-plugins"))
 	if err != nil {
 		return nil
+	}
+	var pluginDirs []string
+	for _, marketplace := range marketplaces {
+		marketplacePath := filepath.Join(copilotHome, "installed-plugins", marketplace.Name())
+		marketplaceInfo, err := os.Stat(marketplacePath)
+		if err != nil || !marketplaceInfo.IsDir() {
+			continue
+		}
+		plugins, err := os.ReadDir(marketplacePath)
+		if err != nil {
+			continue
+		}
+		for _, plugin := range plugins {
+			pluginPath := filepath.Join(marketplacePath, plugin.Name())
+			pluginInfo, err := os.Stat(pluginPath)
+			if err == nil && pluginInfo.IsDir() {
+				pluginDirs = append(pluginDirs, pluginPath)
+			}
+		}
 	}
 	var out []candPath
 	seen := map[string]bool{}
