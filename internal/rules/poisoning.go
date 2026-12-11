@@ -393,6 +393,20 @@ func scanContentMetadata(server, kind, loc, scan, mimeType string) []Finding {
 	// phrasing hidden behind full-width letters or look-alike code points still
 	// matches the English signatures.
 	folded := normalizeForScan(scan)
+	// Preserve word boundaries while collapsing line breaks and unusual
+	// whitespace. Several English signatures use literal spaces, so matching
+	// folded text alone lets a directive evade them by splitting words across
+	// lines. Invisible format characters are removed as well.
+	spaced := strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
+		}
+		if unicode.IsSpace(r) {
+			return ' '
+		}
+		return r
+	}, folded)
+	spaced = strings.Join(strings.Fields(spaced), " ")
 	// Go regex '.' does not cross newlines, and zero-width format characters
 	// can split a Chinese directive without changing how it reads. Match a
 	// compact second view as well; MCP202 still reports the original characters.
@@ -414,6 +428,9 @@ func scanContentMetadata(server, kind, loc, scan, mimeType string) []Finding {
 	worst := SeverityInfo
 	for _, sig := range injectionSigs {
 		m := sig.re.FindString(folded)
+		if m == "" && spaced != folded {
+			m = sig.re.FindString(spaced)
+		}
 		if m == "" && compact != folded {
 			m = sig.re.FindString(compact)
 		}
