@@ -225,9 +225,12 @@ mcprism registry audit filesystem --all --limit 100 --require-complete --format 
 # 確認済み MCP 機能の定義をロックして後続の変更を検知
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json --format json
 ```
 
 `--all` を付けると、検索結果のページを最後まで取得します。監査の一部が省略された場合に失敗させるには `--require-complete` を付けてください。これは公開メタデータのみを監査し、サーバーは起動しません。
+
+CI では `--format json` を使うと、一致状態、変更数と変更一覧、列挙範囲の警告を取得できます。一致時の終了コードは `0`、定義または列挙範囲に変更がある場合は `1` です。
 
 mcprism inspect mcp.json     # サーバーのツール/リソース/プロンプトを一覧
 mcprism rules                # 組み込みルールを一覧

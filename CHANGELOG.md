@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Add machine-readable JSON output to `inventory verify`, including definition
+  changes and enumeration-coverage warnings.
+
+### Fixed
+
+- Recognize Python FastMCP tool handlers with multiline and stacked decorators.
+
 ## [0.43.84] - 2026-12-11
 
 ### Added

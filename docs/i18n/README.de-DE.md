@@ -225,9 +225,12 @@ mcprism registry audit filesystem --all --limit 100 --require-complete --format 
 # Geprüfte MCP-Fähigkeiten sperren und Änderungen erkennen
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json --format json
 ```
 
 Mit `--all` werden alle Ergebnisseiten durchlaufen. Ergänzen Sie `--require-complete`, damit ein unvollständiges Audit fehlschlägt. Geprüft werden nur öffentliche Metadaten; die Server werden nicht gestartet.
+
+Für CI liefert `--format json` den Übereinstimmungsstatus, die Anzahl und Liste der Änderungen sowie Warnungen zur Aufzählungsabdeckung. Bei Übereinstimmung ist der Exit-Code `0`, bei Abweichungen oder geänderter Abdeckung `1`.
 
 mcprism inspect mcp.json     # Tools/Ressourcen/Prompts eines Servers auflisten
 mcprism rules                # eingebaute Regeln auflisten

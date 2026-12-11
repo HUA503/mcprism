@@ -268,9 +268,12 @@ mcprism registry audit filesystem --all --limit 100 --require-complete --format 
 # حفظ قائمة إمكانات MCP التي تمت مراجعتها واكتشاف تغييراتها
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json --format json
 ```
 
 أضف `--all` لمتابعة جميع صفحات النتائج. أضف `--require-complete` لكي يفشل الأمر إذا كان التدقيق غير مكتمل. تُفحص البيانات الوصفية العامة فقط، ولا تُشغّل الخوادم.
+
+للتكامل مع CI، يعرض `--format json` حالة التطابق وعدد التغييرات وقائمتها وتحذيرات نطاق التعداد. رمز الخروج هو `0` عند التطابق و`1` عند وجود تغييرات أو اختلاف في نطاق التغطية.
 
 mcprism inspect mcp.json     # تعداد أدوات/موارد/أوامر الخادم
 mcprism rules                # تعداد القواعد المدمجة
