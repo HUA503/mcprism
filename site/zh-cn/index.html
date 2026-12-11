@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4f5f9">
-    <meta name="description" content="发现已配置的 MCP Server，检查启动命令和本地源码。本地扫描离线运行；实时元数据检查需主动开启。">
+    <meta name="description" content="在 AI 接入 MCP Server 前检查启动命令、凭据、网络目标和本地源码；修复风险或接入 CI 门禁。本地配置与源码扫描离线运行。">
     <meta property="og:type" content="website">
     <meta property="og:title" content="mcprism — 连接前检查 MCP Server">
-    <meta property="og:description" content="发现已配置的 MCP Server，检查启动命令和本地源码。本地扫描离线运行；实时元数据检查需主动开启。">
+    <meta property="og:description" content="在 AI 接入 MCP Server 前检查启动命令、凭据、网络目标和本地源码；修复风险或接入 CI 门禁。本地配置与源码扫描离线运行。">
     <meta property="og:url" content="https://hua503.github.io/mcprism/zh-cn/">
     <meta property="og:locale" content="zh_CN">
     <meta property="og:locale:alternate" content="en_US">
@@ -26,7 +26,7 @@
     <meta property="og:image:alt" content="mcprism 在把 MCP Server 接入 AI 前检查安全风险">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="mcprism — 连接前检查 MCP Server">
-    <meta name="twitter:description" content="发现已配置的 MCP Server，检查启动命令和本地源码。本地扫描离线运行；实时元数据检查需主动开启。">
+    <meta name="twitter:description" content="在 AI 接入 MCP Server 前检查启动命令、凭据、网络目标和本地源码；修复风险或接入 CI 门禁。本地配置与源码扫描离线运行。">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/HUA503/mcprism/main/assets/social-preview-zh-cn.jpg">
     <meta name="twitter:image:alt" content="mcprism 在把 MCP Server 接入 AI 前检查安全风险">
     <link rel="canonical" href="https://hua503.github.io/mcprism/zh-cn/">
@@ -51,7 +51,7 @@
         "alternateName": "MCP Server Security Scanner",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Windows, macOS, Linux",
-        "description": "开源 MCP Server 安全扫描器，可检查配置、源码和工具元数据。本地扫描离线运行，实时检查需主动开启。",
+        "description": "开源 MCP 安全扫描器，可发现 AI 客户端中的 Server，检查配置和源码，并为开发者与 CI 报告风险。",
         "isAccessibleForFree": true,
         "codeRepository": "https://github.com/HUA503/mcprism",
         "license": "https://github.com/HUA503/mcprism/blob/main/LICENSE",
@@ -85,8 +85,8 @@
       <section class="hero wrap">
         <div class="hero-copy">
           <p class="eyebrow"><span class="signal"></span> MCP 安全审查</p>
-          <h1>先检查 AI 客户端里已经配置的 MCP Server。</h1>
-          <p class="intro">运行 <code>mcprism scan</code> 可发现受支持客户端的配置，并检查启动命令和本地源码。实时检查工具元数据需要主动开启；本地配置和源码扫描始终离线运行。</p>
+          <h1>让 AI 接入 MCP Server 前，先看清它能访问什么。</h1>
+          <p class="intro"><code>mcprism scan</code> 会发现受支持 AI 客户端里的 Server 配置，检查启动命令、凭据、网络目标和本地源码。你可以按报告修复风险，或把门禁接入 CI。本地配置和源码扫描离线运行；主动开启实时检查后，只枚举能力与元数据，不会调用工具。</p>
           <div class="hero-actions">
             <a class="button primary" href="#try-it">安全体验示例</a>
             <a class="text-link" href="https://github.com/HUA503/mcprism">查看源代码 <span aria-hidden="true">↗</span></a>
@@ -96,7 +96,7 @@
         </div>
         <figure class="hero-visual">
           <div class="spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <img fetchpriority="high" class="demo-visual" src="../assets/tui.png" alt="mcprism 扫描 MCP Server 示例并展示安全发现" width="1767" height="403" data-still="../assets/tui.png" data-animation="../assets/demo.gif"><button class="motion-toggle" type="button" aria-pressed="false" hidden></button>
+          <img fetchpriority="high" class="demo-visual" src="../assets/tui.png" alt="mcprism 扫描 MCP Server 示例并展示安全发现" width="1767" height="403" data-still="../assets/tui.png" data-animation="../assets/demo.gif?v=0.43.85"><button class="motion-toggle" type="button" aria-pressed="false" hidden></button>
           <figcaption><span>单个二进制文件</span><span>无需运行时依赖</span><span>开源</span></figcaption>
         </figure>
       </section>

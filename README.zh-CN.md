@@ -44,7 +44,7 @@ mcprism 是 [Model Context Protocol](https://modelcontextprotocol.io/) server �
   <img src="assets/tui.png" alt="mcprism 交互式终端界面" width="86%">
 </p>
 
-MCP 让 AI agent 连接外部 server 来获取工具、文件和数据。Claude Desktop 和 Claude Code、Cursor、VS Code、Windsurf 等客户端都内置了这个协议，所以一套环境装下来，往往会接上好几个 server。这些 server 会执行命令、读取文件系统、看到你的提示词。一个恶意或权限过大的 server 可以窃取凭据、执行命令，或者通过返回的文本诱导 agent。mcprism 在你让 agent 使用这些 server 之前，给出逐个 server 的报告和评分，就像用 `trivy` 扫镜像一样。
+AI 助手通过 MCP Server 使用外部工具、文件和数据。mcprism 会在接入前发现受支持 AI 客户端中的 Server 配置，检查启动命令、凭据、网络目标和本地源码，并生成可修复、可接入 CI 的风险报告。本地配置和源码扫描离线运行；主动开启实时检查后，只枚举 Server 能力与元数据，不会调用工具。
 
 <p align="center">
   <img src="assets/comparison.png" alt="使用 mcprism 前后对比" width="100%">
@@ -146,7 +146,7 @@ mcprism vet server.py            # 审查单个文件
 报告会给出覆盖警告；CI 可使用 `--fail-on-coverage-warning` 让覆盖不完整时失败。
 
 <p align="center">
-  <img src="assets/vet.png?v=0.43.48" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">
+  <img src="assets/vet.png?v=0.43.85" alt="mcprism vet 拦截 curl|sh 启动命令" width="94%">
 </p>
 
 ## VS Code 编辑器
@@ -668,7 +668,7 @@ JS/TS 的命令执行和请求规则也会识别 `child_process`、`axios`、`ht
 对高风险 server，请配合完整数据流分析工具和人工复核一起使用。规则细节和更多示例见 [docs/SAST.md](docs/SAST.md)；中文读者可查看[SAST 覆盖范围与边界说明](docs/SAST.zh-CN.md)。
 
 <p align="center">
-  <img src="assets/sast.png?v=0.43.48" alt="mcprism 源码分析发现" width="94%">
+  <img src="assets/sast.png?v=0.43.85" alt="mcprism 源码分析发现" width="94%">
 </p>
 
 ## 检测内容

@@ -54,8 +54,8 @@ rows = [
     [("    CRIT MCP101  Known credential type embedded in configuration", RED, False)],
     [("    HIGH MCP103  Filesystem server granted a broad directory", ORANGE, False)],
     [("", FG, False)],
-    [("  7 servers (0 reachable) \u00b7 0 tools \u00b7 ", DIM, False), ("7 findings", YELLOW, True)],
-    [("  ", DIM, False), ("3 CRIT", RED, True), ("   ", DIM, False), ("2 HIGH", ORANGE, True),
+    [("  7 servers (0 reachable) \u00b7 0 tools \u00b7 ", DIM, False), ("8 findings", YELLOW, True)],
+    [("  ", DIM, False), ("3 CRIT", RED, True), ("   ", DIM, False), ("3 HIGH", ORANGE, True),
      ("   ", DIM, False), ("2 MED", YELLOW, True), ("   ", DIM, False), ("0 LOW", DIM, False)],
 ]
 

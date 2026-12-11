@@ -71,14 +71,12 @@ probing is strictly opt-in (`--dynamic` / `--probe`).
   <img src="assets/tui.png" alt="mcprism interactive terminal UI" width="86%">
 </p>
 
-MCP connects your AI agent to outside servers for tools, files and data. The
-protocol is built into Claude Desktop and Claude Code, Cursor, VS Code,
-Windsurf and others, so a typical setup reaches several servers before long.
-Those servers run commands, read the filesystem and see your prompts. A
-malicious or over-privileged server can steal credentials, run commands, or
-steer the agent through the text it returns. mcprism gives you a per-server
-report and a score before you let an agent use them, the way you would run
-`trivy` against an image.
+AI agents rely on MCP servers to reach tools, files and data. Before you
+connect one, mcprism finds configured servers across supported AI clients and
+reviews their launch commands, credentials, network targets and local source
+code. It reports concrete risks you can fix or enforce in CI. Local config and
+source scans run offline; optional live inspection lists server capabilities
+and metadata without calling tools.
 
 <p align="center">
   <img src="assets/comparison.png" alt="Before and after using mcprism" width="100%">
@@ -201,7 +199,7 @@ or when the bundle includes executable/compiled files outside source analysis;
 use `--fail-on-coverage-warning` to make incomplete source coverage fail CI.
 
 <p align="center">
-  <img src="assets/vet.png?v=0.43.48" alt="mcprism vet catching a curl|sh launch command" width="94%">
+  <img src="assets/vet.png?v=0.43.85" alt="mcprism vet catching a curl|sh launch command" width="94%">
 </p>
 
 ## VS Code
@@ -927,7 +925,7 @@ analyzer and manual review. Rule details and more examples are in
 [docs/SAST.md](docs/SAST.md).
 
 <p align="center">
-  <img src="assets/sast.png?v=0.43.48" alt="mcprism source-code review findings" width="94%">
+  <img src="assets/sast.png?v=0.43.85" alt="mcprism source-code review findings" width="94%">
 </p>
 
 ## What it detects
