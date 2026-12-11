@@ -53,8 +53,8 @@ def main() -> None:
     flake = ROOT / "flake.nix"
     content = replace_one(
         flake,
-        r'^([ \t]*version[ \t]*=[ \t]*")[^"]+(";[ \t]*)\r?$',
-        rf"\g<1>{version}\g<2>",
+        r'^([ \t]*version[ \t]*=[ \t]*")[^"]+(";[ \t]*)(\r?)$',
+        rf"\g<1>{version}\g<2>\g<3>",
     )
     write_text_preserving_newlines(flake, content)
     changed.append(flake)
@@ -62,8 +62,8 @@ def main() -> None:
     gitlab = ROOT / "examples" / "gitlab-ci.yml"
     content = replace_one(
         gitlab,
-        r'^([ \t]*MC_PRISM_VERSION:\s*")[^"]+("\s*(?:#.*)?)\r?$',
-        rf"\g<1>{tag}\g<2>",
+        r'^([ \t]*MC_PRISM_VERSION:\s*")[^"]+("\s*(?:#.*)?)(\r?)$',
+        rf"\g<1>{tag}\g<2>\g<3>",
     )
     write_text_preserving_newlines(gitlab, content)
     changed.append(gitlab)
@@ -72,6 +72,7 @@ def main() -> None:
         ROOT / ".pre-commit-hooks.yaml",
         ROOT / "README.md",
         ROOT / "README.zh-CN.md",
+        ROOT / "docs" / "GITHUB-ACTION-MARKETPLACE.md",
     ]
     version_docs.extend(sorted((ROOT / "docs" / "i18n").glob("README.*.md")))
     # Keep release pins in the pre-commit hook, READMEs, and website aligned.
@@ -111,11 +112,21 @@ def main() -> None:
             write_text_preserving_newlines(path, updated)
             changed.append(path)
 
+    marketplace_doc = ROOT / "docs" / "GITHUB-ACTION-MARKETPLACE.md"
+    content = replace_one(
+        marketplace_doc,
+        r'^(\*\*Release title:\*\* mcprism )v\d+\.\d+\.\d+(\r?)$',
+        rf"\g<1>{tag}\g<2>",
+    )
+    write_text_preserving_newlines(marketplace_doc, content)
+    if marketplace_doc not in changed:
+        changed.append(marketplace_doc)
+
     launch_kit = ROOT / "docs" / "LAUNCH-KIT.md"
     content = replace_one(
         launch_kit,
-        r'^(\*\*Current release: \[)v\d+\.\d+\.\d+(\]\(https://github\.com/HUA503/mcprism/releases/tag/)v\d+\.\d+\.\d+(\)\.\*\*)\r?$',
-        rf"\g<1>{tag}\g<2>{tag}\g<3>",
+        r'^(\*\*Current release: \[)v\d+\.\d+\.\d+(\]\(https://github\.com/HUA503/mcprism/releases/tag/)v\d+\.\d+\.\d+(\)\.\*\*)(\r?)$',
+        rf"\g<1>{tag}\g<2>{tag}\g<3>\g<4>",
     )
     write_text_preserving_newlines(launch_kit, content)
     changed.append(launch_kit)
