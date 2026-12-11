@@ -19,6 +19,7 @@ semantic versioning.
   for positional-only parameters.
 - Recognize MCP handlers and helpers with multiline Python function signatures.
 - Parse nested Python parameter types and default expressions without truncating signatures.
+- Send required MCP routing headers for modern Streamable HTTP content reads.
 
 ## [0.43.85] - 2026-12-11
 

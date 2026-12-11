@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -141,6 +142,47 @@ func requestProtocolVersion(params any) string {
 	return version
 }
 
+func mcpNameHeaderValue(method string, params any) (string, bool) {
+	values, ok := params.(map[string]any)
+	if !ok {
+		return "", false
+	}
+	var value string
+	switch method {
+	case "tools/call", "prompts/get":
+		value, ok = values["name"].(string)
+	case "resources/read":
+		value, ok = values["uri"].(string)
+	default:
+		return "", false
+	}
+	if !ok {
+		return "", false
+	}
+	return encodeMCPHeaderValue(value), true
+}
+
+func encodeMCPHeaderValue(value string) string {
+	plain := true
+	for i := 0; i < len(value); i++ {
+		ch := value[i]
+		if ch != ' ' && ch != '\t' && (ch < '!' || ch > '~') {
+			plain = false
+			break
+		}
+	}
+	if len(value) > 0 && (value[0] == ' ' || value[0] == '\t' || value[len(value)-1] == ' ' || value[len(value)-1] == '\t') {
+		plain = false
+	}
+	if strings.HasPrefix(value, "=?base64?") && strings.HasSuffix(value, "?=") {
+		plain = false
+	}
+	if plain {
+		return value
+	}
+	return "=?base64?" + base64.StdEncoding.EncodeToString([]byte(value)) + "?="
+}
+
 func (t *httpTransport) call(ctx context.Context, id int64, method string, params any) (json.RawMessage, error) {
 	resp, err := t.roundTrip(ctx, RPCRequest{JSONRPC: "2.0", ID: id, Method: method, Params: params})
 	if err != nil {
@@ -174,13 +216,19 @@ func (t *httpTransport) roundTrip(ctx context.Context, req RPCRequest) (*RPCResp
 	for k, v := range t.headers {
 		httpReq.Header.Set(k, v)
 	}
-	httpReq.Header.Set("Mcp-Method", req.Method)
 	t.mu.Lock()
 	if version := requestProtocolVersion(req.Params); version != "" {
 		t.protocolVersion = version
 	}
+	modern := t.protocolVersion == ModernVersion
 	if t.protocolVersion != "" {
 		httpReq.Header.Set("MCP-Protocol-Version", t.protocolVersion)
+	}
+	if modern {
+		httpReq.Header.Set("Mcp-Method", req.Method)
+		if name, ok := mcpNameHeaderValue(req.Method, req.Params); ok {
+			httpReq.Header.Set("Mcp-Name", name)
+		}
 	}
 	if t.session != "" {
 		httpReq.Header.Set("Mcp-Session-Id", t.session)
