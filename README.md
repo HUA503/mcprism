@@ -14,8 +14,9 @@ configuration and local source code and reports potential risks. Run
 `mcprism scan` to check servers already configured in your AI client, or
 `mcprism doctor` if discovery finds no servers. Use `mcprism vet ...` to review
 one before adding it. It also checks MCP servers bundled with plugins installed
-in Claude Code, Codex and the ChatGPT desktop app. Optional live inspection
-lists tools without calling them; add `--read-content` to scan bounded prompt,
+in Claude Code, Codex, GitHub Copilot CLI, and the ChatGPT desktop app. Optional
+live inspection lists tools without calling them; add `--read-content` to scan
+bounded prompt,
 resource and linked MCP App UI text too. If you do not use MCP servers, you
 probably do not need mcprism yet.
 
@@ -138,14 +139,15 @@ mcprism doctor
 mcprism scan --client claude-code
 ```
 
-`mcprism scan` also checks MCP servers bundled with installed Claude Code
-plugins. It reads the installed plugin manifest and the plugin's `.mcp.json` or
-`mcpServers` entry in `.claude-plugin/plugin.json`; plugin cache paths can be
-relocated with Claude Code's `CLAUDE_CONFIG_DIR` and
-`CLAUDE_CODE_PLUGIN_CACHE_DIR` environment variables.
-This is a preflight of installed plugin files and may include a plugin that is
-disabled in the current project; Claude Code resolves enablement across user,
-project, local and managed settings.
+`mcprism scan` also checks MCP servers bundled with installed Claude Code and
+GitHub Copilot CLI plugins. For Claude Code it reads the installed plugin
+manifest and `.mcp.json` or `mcpServers` entry in `.claude-plugin/plugin.json`;
+for Copilot it checks Agent Plugins `mcp.json` files and legacy Copilot plugin
+manifests under `~/.copilot/installed-plugins/` (or `$COPILOT_HOME`). Plugin
+cache paths can be relocated with `CLAUDE_CONFIG_DIR`,
+`CLAUDE_CODE_PLUGIN_CACHE_DIR` and `COPILOT_HOME`. This preflight can include
+plugins disabled in the current workspace because it checks installed plugin
+files on disk.
 
 ### Block risky MCP configs in GitHub Actions
 
@@ -1048,6 +1050,8 @@ in `~/.config/zed/settings.json` (or `~/.zed/settings.json` on macOS) and
 `.zed/settings.json` for projects, including profile-specific server maps.
 Copilot CLI user servers come from `~/.copilot/mcp-config.json` (or
 `$COPILOT_HOME`); project servers come from `.mcp.json` and `.github/mcp.json`.
+Installed Copilot CLI plugins are also scanned for bundled MCP servers; the
+default plugin root is `~/.copilot/installed-plugins/<marketplace>/<plugin>/`.
 OpenCode uses `mcp.servers` in `opencode.json` or
 `opencode.jsonc`; local command arrays, environment maps, and remote URLs are
 normalized for the same checks. It understands `mcpServers` / `servers` JSON

@@ -320,6 +320,7 @@ func globalCandidates() []candPath {
 		copilotHome = filepath.Join(home, ".copilot")
 	}
 	add("github-copilot-cli", "global", filepath.Join(copilotHome, "mcp-config.json"))
+	out = append(out, githubCopilotPluginCandidates(copilotHome)...)
 
 	// Amazon Q Developer IDE stores its default agent and legacy MCP config here.
 	amazonQDir := filepath.Join(home, ".aws", "amazonq")
@@ -689,6 +690,101 @@ func claudeCodePluginCandidates(configDir string) []candPath {
 func pathWithin(root, path string) bool {
 	rel, err := filepath.Rel(root, path)
 	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
+}
+
+// githubCopilotPluginCandidates follows the Copilot CLI installed-plugin
+// layout. Agent Plugins use a fixed root mcp.json; legacy plugins can use an
+// inline mcpServers map or point mcpServers at a config file.
+func githubCopilotPluginCandidates(copilotHome string) []candPath {
+	pluginDirs, err := filepath.Glob(filepath.Join(copilotHome, "installed-plugins", "*", "*"))
+	if err != nil {
+		return nil
+	}
+	var out []candPath
+	seen := map[string]bool{}
+	for _, pluginDir := range pluginDirs {
+		root, err := filepath.EvalSymlinks(pluginDir)
+		if err != nil {
+			continue
+		}
+		root, err = filepath.Abs(root)
+		if err != nil {
+			continue
+		}
+		info, err := os.Stat(root)
+		if err != nil || !info.IsDir() {
+			continue
+		}
+		add := func(path string) bool {
+			resolved, err := filepath.EvalSymlinks(path)
+			if err != nil {
+				return false
+			}
+			resolved, err = filepath.Abs(resolved)
+			if err != nil || !pathWithin(root, resolved) || seen[candidatePathKey(resolved)] {
+				return false
+			}
+			info, err := os.Stat(resolved)
+			if err != nil || !info.Mode().IsRegular() {
+				return false
+			}
+			seen[candidatePathKey(resolved)] = true
+			out = append(out, candPath{resolved, "github-copilot-plugin", "global"})
+			return true
+		}
+		if add(filepath.Join(root, "mcp.json")) {
+			continue
+		}
+
+		manifestPaths := []string{
+			filepath.Join(root, "plugin.json"),
+			filepath.Join(root, ".plugin", "plugin.json"),
+			filepath.Join(root, ".claude-plugin", "plugin.json"),
+		}
+		manifestFound := false
+		for _, manifestPath := range manifestPaths {
+			resolvedManifest, err := filepath.EvalSymlinks(manifestPath)
+			if err != nil {
+				continue
+			}
+			resolvedManifest, err = filepath.Abs(resolvedManifest)
+			if err != nil || !pathWithin(root, resolvedManifest) {
+				continue
+			}
+			manifestData, err := os.ReadFile(resolvedManifest)
+			if err != nil {
+				continue
+			}
+			cleaned := stripTrailingCommas(stripJSONC(manifestData))
+			var manifest map[string]json.RawMessage
+			if json.Unmarshal(cleaned, &manifest) != nil || len(manifest["mcpServers"]) == 0 || string(manifest["mcpServers"]) == "null" {
+				continue
+			}
+			var configRel string
+			if json.Unmarshal(manifest["mcpServers"], &configRel) == nil {
+				if filepath.IsAbs(configRel) {
+					manifestFound = true
+					break
+				}
+				configPath := filepath.Join(root, filepath.FromSlash(configRel))
+				if add(configPath) {
+					manifestFound = true
+					break
+				}
+				continue
+			}
+			var inline map[string]json.RawMessage
+			if json.Unmarshal(manifest["mcpServers"], &inline) == nil && add(resolvedManifest) {
+				manifestFound = true
+				break
+			}
+		}
+		if manifestFound {
+			continue
+		}
+		add(filepath.Join(root, ".mcp.json"))
+	}
+	return out
 }
 
 func filterKimiPluginServers(servers []*Server, pluginID string, pluginEnabled bool, states map[string]bool) []*Server {

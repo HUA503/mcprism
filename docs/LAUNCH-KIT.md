@@ -261,9 +261,9 @@ stores fingerprints and opaque resource IDs, not raw descriptions, schemas,
 metadata, or resource URIs. The
 GitHub Action can enforce that check in CI.
 Automatic config discovery includes GitHub Copilot CLI's user and
-repository-level MCP configurations, ZCode's user, workspace, and shared
-`.agents/mcp.json` configurations, plus Zed's user, project, and agent-profile
-settings.
+repository-level MCP configurations and its installed plugins' bundled MCP
+configs, ZCode's user, workspace, and shared `.agents/mcp.json` configurations,
+plus Zed's user, project, and agent-profile settings.
 Inventory commands connect to the server to enumerate MCP capabilities, so run
 them on a dedicated runner without secrets.
 
