@@ -442,6 +442,7 @@ mcprism profiles --format json  # 导出基线名称和说明
 # 锁定一个已审查服务器的 MCP 能力定义，并检测后续变化
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json --format json
 ```
 
 `doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。文本和 JSON 格式都会用通用警告标出无法解析的配置，不会输出解析器摘录或配置内容。即使有警告，只要发现过程完成，`doctor` 仍会以成功状态退出；脚本应检查 JSON 中的 `warnings` 数组，不能仅凭退出码判断发现是否完整。该命令不会启动 server，也不会连接 URL。
@@ -457,6 +458,8 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json
 Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 会继续按游标分页并审计所有匹配项；`--require-complete` 会在仍有配置无法审计时返回非零状态。解读报告前请检查标准错误输出中的警告，因为这些警告可能不会写入报告。
 
 `inventory save` 和 `inventory verify` 会连接远程服务或启动 stdio 进程来枚举 tools、resources、资源模板和 prompts，但不会调用工具。先审查目标；不可信服务请在沙箱中运行。锁文件保存工具/prompt 名称、资源的不透明标识和哈希，不保存原始描述、schema、元数据或资源 URI。v1/v2 锁文件需重新保存一次，以纳入完整元数据指纹。首次审查通过后保存，升级后运行 verify；发现定义新增、删除或变化时退出码为 1。只有审阅变更后才用 `--force` 覆盖锁。
+
+`inventory verify --format json` 会向标准输出写入可供 CI 后续步骤处理的结果，包含 `matched`、`changeCount`、逐项变化和枚举警告。文本和 JSON 格式的退出码一致：匹配时为 `0`，定义或枚举覆盖范围有变化时为 `1`。
 
 ### Shell 自动补全
 

@@ -566,7 +566,13 @@ mcprism profiles --format json  # export profile names and descriptions
 # Lock one reviewed server's MCP definitions and detect later drift
 mcprism inventory save one-server.json --output server.mcp.lock.json
 mcprism inventory verify one-server.json --baseline server.mcp.lock.json
+mcprism inventory verify one-server.json --baseline server.mcp.lock.json --format json
 ```
+
+`inventory verify --format json` writes a machine-readable drift summary to
+stdout with `matched`, `changeCount`, per-definition changes and enumeration
+warnings. It keeps the same exit codes as text output: `0` for a match and `1`
+when definitions or enumeration coverage differ.
 
 `doctor --format json` reports the project path, whether global client configs
 were included, and each discovered config's client, scope, server count, and

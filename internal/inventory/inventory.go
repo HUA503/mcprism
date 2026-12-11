@@ -55,10 +55,10 @@ type Snapshot struct {
 
 // Change describes a definition change or a change in enumeration coverage.
 type Change struct {
-	Kind     string
-	Name     string
-	Previous string
-	Current  string
+	Kind     string `json:"kind"`
+	Name     string `json:"name"`
+	Previous string `json:"previous,omitempty"`
+	Current  string `json:"current,omitempty"`
 }
 
 // fingerprintInput is the complete MCP tool definition, including schemas,

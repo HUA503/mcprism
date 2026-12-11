@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -72,13 +73,16 @@ func inventorySaveCmd() *cobra.Command {
 }
 
 func inventoryVerifyCmd() *cobra.Command {
-	var baseline, transport string
+	var baseline, transport, format string
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:   "verify <target>",
 		Short: "Fail if a server's MCP definitions differ from a saved lock",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
+			if format != "text" && format != "json" {
+				return fmt.Errorf("invalid --format %q (expected text or json)", format)
+			}
 			if baseline == "" {
 				return fmt.Errorf("--baseline is required")
 			}
@@ -103,6 +107,32 @@ func inventoryVerifyCmd() *cobra.Command {
 			changes, err := inventory.Compare(previous, current)
 			if err != nil {
 				return err
+			}
+			if format == "json" {
+				warnings = redactInventoryWarnings(warnings)
+				output := struct {
+					Server      string             `json:"server"`
+					Matched     bool               `json:"matched"`
+					ChangeCount int                `json:"changeCount"`
+					Changes     []inventory.Change `json:"changes"`
+					Warnings    []string           `json:"warnings"`
+				}{
+					Server: current.Server, Matched: len(changes) == 0,
+					ChangeCount: len(changes), Changes: changes, Warnings: warnings,
+				}
+				if output.Changes == nil {
+					output.Changes = []inventory.Change{}
+				}
+				if output.Warnings == nil {
+					output.Warnings = []string{}
+				}
+				if err := json.NewEncoder(os.Stdout).Encode(output); err != nil {
+					return fmt.Errorf("write inventory JSON: %w", err)
+				}
+				if len(changes) > 0 {
+					return errInventoryDrift
+				}
+				return nil
 			}
 			if len(changes) == 0 {
 				fmt.Fprintf(os.Stdout, "MCP inventory matches the saved lock for %q (%d tools, %d resources, %d resource templates, %d prompts)\n",
@@ -130,7 +160,16 @@ func inventoryVerifyCmd() *cobra.Command {
 	cmd.Flags().StringVar(&baseline, "baseline", "", "saved MCP inventory lock file")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "connection and enumeration timeout")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
+	cmd.Flags().StringVar(&format, "format", "text", "output format: text|json")
 	return cmd
+}
+
+func redactInventoryWarnings(warnings []string) []string {
+	redacted := make([]string, 0, len(warnings))
+	for _, warning := range warnings {
+		redacted = append(redacted, rules.RedactSecrets(warning))
+	}
+	return redacted
 }
 
 func enumerateForInventory(target, transport string, timeout time.Duration) (*config.Server, inventory.Snapshot, []string, error) {
