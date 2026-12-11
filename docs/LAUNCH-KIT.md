@@ -5,12 +5,36 @@ The post text is written in first person because these communities expect a
 person, not a press release. Adapt each post to the channel and your own voice;
 don't cross-post identical text everywhere.
 
-**Current release: [v0.43.84](https://github.com/HUA503/mcprism/releases/tag/v0.43.84).**
+**Current release: [v0.43.85](https://github.com/HUA503/mcprism/releases/tag/v0.43.85).**
 The copy below reflects the current product and privacy boundaries.
 Source review covers MCP tool handlers in JS/TS, Python, Go, Rust, Java, Kotlin,
 Swift, C#, Ruby and PHP, with bounded, language-specific helper tracking.
 
-**Latest improvement:** [v0.43.84](https://github.com/HUA503/mcprism/releases/tag/v0.43.84) keeps configured credentials out of reports and `inspect --format json`; it also makes HTML reports easier to read on phones.
+**Latest improvement:** [v0.43.85](https://github.com/HUA503/mcprism/releases/tag/v0.43.85) discovers Pi and ZCode MCP configs and MCP configs bundled with installed GitHub Copilot CLI plugins; it also adds machine-readable inventory verification.
+
+## v0.43.85 release post
+
+**English**
+
+mcprism v0.43.85 is out. `mcprism scan` now discovers MCP servers bundled with
+installed GitHub Copilot CLI plugins, alongside the recent Pi and ZCode
+discovery support. `mcprism inventory verify --format json` also makes it easier
+to enforce inventory changes and coverage warnings in scripts and CI. Local
+scans stay offline and do not run plugin code.
+
+Try `mcprism demo` offline, then run `mcprism scan` to review your configured
+clients. Download the release from
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.85).
+
+**简体中文**
+
+mcprism v0.43.85 已发布。`mcprism scan` 现在能发现 GitHub Copilot CLI 已安装插件附带的
+MCP Server，并补齐了近期加入的 Pi、ZCode 配置发现能力。`mcprism inventory verify
+--format json` 可将 inventory 变更和覆盖警告接入脚本及 CI。所有本地扫描仍离线运行，
+不会执行插件代码。
+
+可先运行 `mcprism demo` 离线体验，再运行 `mcprism scan` 检查已配置的客户端。可从
+[GitHub Releases](https://github.com/HUA503/mcprism/releases/tag/v0.43.85) 下载。
 
 ## v0.43.84 release post
 

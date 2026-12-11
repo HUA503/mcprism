@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.85] - 2026-12-11
+
 ### Added
 
 - Discover MCP configs bundled in installed GitHub Copilot CLI plugins, including Agent Plugins `mcp.json` and legacy Copilot manifests.
