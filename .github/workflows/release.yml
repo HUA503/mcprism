@@ -224,7 +224,9 @@ jobs:
           ref: refs/tags/${{ inputs.release_tag }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          # Node 26.14.0 bundles npm 11.21.2, which supports OIDC publishing
+          # with dist-tags without a separate global npm installation.
+          node-version: 26.14.0
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Confirm npm version is unpublished
@@ -241,7 +243,6 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          npm install --global npm@11.21.3
           npm --version
           package_version="${RELEASE_TAG#v}"
           npm version "$package_version" --no-git-tag-version --allow-same-version
