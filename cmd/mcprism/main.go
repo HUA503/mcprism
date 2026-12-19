@@ -71,7 +71,7 @@ func exitCode(err error) int {
 	switch {
 	case err == nil:
 		return 0
-	case errors.Is(err, errAuditFailed), errors.Is(err, errCoverageIncomplete), errors.Is(err, errInventoryDrift), errors.Is(err, errInventoryIncomplete), errors.Is(err, errDiscoveryIncomplete):
+	case errors.Is(err, errAuditFailed), errors.Is(err, errCoverageIncomplete), errors.Is(err, errInventoryDrift), errors.Is(err, errInventoryIncomplete), errors.Is(err, errDiscoveryIncomplete), errors.Is(err, errNoDiscoveredServers):
 		return 1
 	default:
 		fmt.Fprintln(os.Stderr, "Error:", ui.SafeText(err.Error()))

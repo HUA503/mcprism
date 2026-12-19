@@ -596,8 +596,8 @@ warnings, using the same client matching as `scan --client`.
 
 `mcprism doctor --require-complete` also exits nonzero if discovery reports
 warnings, while still printing the requested diagnostics (available since
-v0.43.74). An empty discovery with no warnings still exits successfully; check
-`serverCount` in JSON if your automation also requires at least one server.
+v0.43.74). Add `--require-servers` to return exit code `1` when discovery finds
+zero servers. Both flags preserve the diagnostics in table and JSON output.
 
 An automatic `scan` stops without writing an audit report if any discovered
 MCP config cannot be parsed, so a partial discovery cannot look like a clean

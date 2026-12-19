@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.89] - 2026-12-20
+
+### Added
+
+- Add `doctor --require-servers` to fail automation when discovery finds no MCP
+  servers while preserving table and JSON diagnostics.
+
 ## [0.43.88] - 2026-12-20
 
 ### Added

@@ -456,8 +456,7 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json --forma
 使用 `mcprism doctor --client Cursor` 可以只查看 Cursor 的配置和警告，客户端名称的匹配方式与 `scan --client` 一致。
 
 `mcprism doctor --require-complete` 在有发现警告时仍输出诊断信息，同时以非零
-状态退出（从 v0.43.74 开始提供）。没有警告但也没有发现 server 时仍会成功退出；
-如果自动化流程要求至少有一个 server，还应检查 JSON 中的 `serverCount`。
+状态退出（从 v0.43.74 开始提供）。加上 `--require-servers`，没有发现任何 server 时会返回退出码 `1`。两个选项都保留表格和 JSON 诊断输出。
 
 自动执行 `scan` 时，只要发现有 MCP 配置无法解析，就会停止且不生成审计报告，避免把不完整的发现结果误认为安全。运行 `mcprism doctor` 查看出错文件；修复期间也可以加 `--allow-incomplete-discovery` 继续扫描其余可读配置，但命令仍会打印警告并以非零状态结束。
 

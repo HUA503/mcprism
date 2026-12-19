@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,10 +12,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var errNoDiscoveredServers = errors.New("no MCP servers found during config discovery")
+
 func doctorCmd() *cobra.Command {
 	var project string
 	var projectOnly bool
 	var requireComplete bool
+	var requireServers bool
 	var format string
 	var client string
 	cmd := &cobra.Command{
@@ -58,6 +62,13 @@ configs, but does not resolve server credential variables.`,
 			for _, file := range files {
 				serverCount += len(file.Servers)
 			}
+			var discoveryErr error
+			switch {
+			case requireComplete && len(warnings) > 0:
+				discoveryErr = errDiscoveryIncomplete
+			case requireServers && serverCount == 0:
+				discoveryErr = errNoDiscoveredServers
+			}
 			if format == "json" {
 				type configFile struct {
 					Client      string `json:"client"`
@@ -93,10 +104,7 @@ configs, but does not resolve server credential variables.`,
 				if err := encoder.Encode(output); err != nil {
 					return err
 				}
-				if requireComplete && len(warnings) > 0 {
-					return errDiscoveryIncomplete
-				}
-				return nil
+				return discoveryErr
 			}
 
 			fmt.Printf("mcprism %s · config discovery\n", version)
@@ -128,16 +136,14 @@ configs, but does not resolve server credential variables.`,
 				}
 				fmt.Println("Try 'mcprism scan path/to/config.json', or run 'mcprism demo' to explore the built-in examples.")
 			}
-			if requireComplete && len(warnings) > 0 {
-				return errDiscoveryIncomplete
-			}
-			return nil
+			return discoveryErr
 		},
 	}
 	cmd.Flags().StringVar(&project, "project", "", "project directory for project-level config discovery")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
 	cmd.Flags().StringVar(&client, "client", "", "show discovery results for one client")
 	cmd.Flags().BoolVar(&requireComplete, "require-complete", false, "exit non-zero when config discovery has warnings")
+	cmd.Flags().BoolVar(&requireServers, "require-servers", false, "exit non-zero when no MCP servers are found")
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json")
 	return cmd
 }
