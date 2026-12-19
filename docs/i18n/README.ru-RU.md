@@ -272,7 +272,7 @@ mcprism profiles --format json  # вывести имена и описания 
 Сканирование двух локальных серверов в статическом режиме:
 
 ```text
-◆ mcprism   v0.43.87 · 2026-12-19
+◆ mcprism   v0.43.88 · 2026-12-20
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -455,7 +455,7 @@ mcprism также поддерживает Mistral Vibe и обнаружива
 Чтобы видеть результаты прямо в проверках workflow, используйте GitHub Action. По умолчанию она добавляет до 25 аннотаций на каждый отчёт; загружать SARIF нужно только для сохранения результатов в GitHub Code Scanning:
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.87
+- uses: HUA503/mcprism@v0.43.88
   with:
     target: mcp.json
     fail-on: high
