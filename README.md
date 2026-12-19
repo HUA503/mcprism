@@ -562,6 +562,7 @@ mcprism inspect mcp.json     # list a server's tools/resources/prompts
 mcprism inspect mcp.json --read-content  # also inspect bounded prompt/resource text
 mcprism rules                # list built-in rules
 mcprism rules --format json  # export rule IDs, categories and default severities
+mcprism rules --category source --severity high  # filter by category and exact default severity
 mcprism profiles             # list built-in profiles
 mcprism profiles --format json  # export profile names and descriptions
 

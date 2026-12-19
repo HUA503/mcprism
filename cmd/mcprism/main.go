@@ -353,13 +353,35 @@ func dim(s string) string {
 // ---------- rules / profiles ----------
 
 func rulesCmd() *cobra.Command {
-	var format string
+	var format, category, severity string
 	cmd := &cobra.Command{
 		Use:   "rules",
 		Short: "List the built-in rules",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			catalog := rules.Catalog()
+			category = strings.ToLower(strings.TrimSpace(category))
+			severity = strings.ToLower(strings.TrimSpace(severity))
+			categoryKnown, severityKnown := category == "", severity == ""
+			filtered := catalog[:0]
+			for _, entry := range catalog {
+				if entry.Category == category {
+					categoryKnown = true
+				}
+				if entry.DefaultSeverity == severity {
+					severityKnown = true
+				}
+				if (category == "" || entry.Category == category) && (severity == "" || entry.DefaultSeverity == severity) {
+					filtered = append(filtered, entry)
+				}
+			}
+			if !categoryKnown {
+				return fmt.Errorf("unknown rule category %q; run 'mcprism rules --format json' for available categories", category)
+			}
+			if !severityKnown {
+				return fmt.Errorf("unknown default rule severity %q", severity)
+			}
+			catalog = filtered
 			if strings.EqualFold(format, "json") {
 				encoder := json.NewEncoder(cmd.OutOrStdout())
 				encoder.SetIndent("", "  ")
@@ -379,6 +401,8 @@ func rulesCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&format, "format", "table", "output format: table|json")
+	cmd.Flags().StringVar(&category, "category", "", "filter by rule category, for example source or static")
+	cmd.Flags().StringVar(&severity, "severity", "", "filter by exact default severity (critical|high|medium|low|info)")
 	return cmd
 }
 

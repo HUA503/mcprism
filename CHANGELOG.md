@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.88] - 2026-12-20
+
+### Added
+
+- Filter the built-in rule catalog by category and exact default severity in
+  both table and JSON output.
+
 ## [0.43.87] - 2026-12-20
 
 ### Added

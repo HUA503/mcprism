@@ -441,6 +441,7 @@ mcprism inspect mcp.json     # 列出 server 的 tools/resources/prompts
 mcprism inspect mcp.json --read-content  # 同时检查有限数量的正文
 mcprism rules                # 列出内置规则
 mcprism rules --format json  # 导出规则 ID、类别和默认严重级别
+mcprism rules --category source --severity high  # 按类别和默认严重级别筛选
 mcprism profiles             # 列出内置基线
 mcprism profiles --format json  # 导出基线名称和说明
 
