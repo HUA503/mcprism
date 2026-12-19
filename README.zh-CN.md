@@ -468,6 +468,8 @@ Registry 批量审计默认只检查一页（最多 100 条）。加上 `--all` 
 
 `inventory verify --format json` 会向标准输出写入带版本号的结果，包含 `matched`、`changeCount`、逐项变化和枚举警告。JSON Schema 见 [`inventory-verify.schema.json`](docs/schemas/inventory-verify.schema.json)。文本和 JSON 格式的退出码一致：匹配时为 `0`，定义或枚举覆盖范围有变化时为 `1`。
 
+使用 `inventory save --require-complete` 时，只要枚举有警告就不会写入或覆盖锁文件。使用 `inventory verify --require-complete` 时，即使已枚举的定义一致，只要存在警告也会返回退出码 `1`。JSON 仍通过 `matched` 和 `warnings` 分别报告比较结果和覆盖问题。
+
 ### Shell 自动补全
 
 `mcprism completion` 可生成 Bash、Zsh、Fish 和 PowerShell 的补全脚本。在当前终端执行对应命令：

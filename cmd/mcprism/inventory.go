@@ -17,6 +17,7 @@ import (
 )
 
 var errInventoryDrift = errors.New("MCP inventory differs from the saved lock")
+var errInventoryIncomplete = errors.New("MCP inventory enumeration is incomplete")
 
 func inventoryCmd() *cobra.Command {
 	cmd := &cobra.Command{
@@ -33,7 +34,7 @@ func inventoryCmd() *cobra.Command {
 func inventorySaveCmd() *cobra.Command {
 	var output, transport string
 	var timeout time.Duration
-	var force bool
+	var force, requireComplete bool
 	cmd := &cobra.Command{
 		Use:   "save <target>",
 		Short: "Save a privacy-preserving lock of a server's MCP definitions",
@@ -57,6 +58,9 @@ func inventorySaveCmd() *cobra.Command {
 				return err
 			}
 			printInventoryWarnings(warnings)
+			if requireComplete && len(warnings) > 0 {
+				return errInventoryIncomplete
+			}
 			if err := inventory.Save(output, lock, force); err != nil {
 				return err
 			}
@@ -67,6 +71,7 @@ func inventorySaveCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVarP(&output, "output", "o", "", "path for the new lock file")
 	cmd.Flags().BoolVar(&force, "force", false, "replace an existing lock file after reviewing the changes")
+	cmd.Flags().BoolVar(&requireComplete, "require-complete", false, "do not write a lock if enumeration has warnings")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "connection and enumeration timeout")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
 	return cmd
@@ -75,6 +80,7 @@ func inventorySaveCmd() *cobra.Command {
 func inventoryVerifyCmd() *cobra.Command {
 	var baseline, transport, format string
 	var timeout time.Duration
+	var requireComplete bool
 	cmd := &cobra.Command{
 		Use:   "verify <target>",
 		Short: "Fail if a server's MCP definitions differ from a saved lock",
@@ -133,9 +139,16 @@ func inventoryVerifyCmd() *cobra.Command {
 				if len(changes) > 0 {
 					return errInventoryDrift
 				}
+				if requireComplete && len(warnings) > 0 {
+					return errInventoryIncomplete
+				}
 				return nil
 			}
 			if len(changes) == 0 {
+				if requireComplete && len(warnings) > 0 {
+					printInventoryWarnings(warnings)
+					return errInventoryIncomplete
+				}
 				fmt.Fprintf(os.Stdout, "MCP inventory matches the saved lock for %q (%d tools, %d resources, %d resource templates, %d prompts)\n",
 					current.Server, len(current.Tools), len(current.Resources), len(current.ResourceTemplates), len(current.Prompts))
 				printInventoryWarnings(warnings)
@@ -162,6 +175,7 @@ func inventoryVerifyCmd() *cobra.Command {
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "connection and enumeration timeout")
 	cmd.Flags().StringVar(&transport, "transport", "", "force transport for URL targets: http|sse")
 	cmd.Flags().StringVar(&format, "format", "text", "output format: text|json")
+	cmd.Flags().BoolVar(&requireComplete, "require-complete", false, "exit non-zero when enumeration has warnings")
 	return cmd
 }
 

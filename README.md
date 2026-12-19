@@ -577,6 +577,11 @@ JSON Schema is [`inventory-verify.schema.json`](docs/schemas/inventory-verify.sc
 It keeps the same exit codes as text output: `0` for a match and `1` when
 definitions or enumeration coverage differ.
 
+Use `--require-complete` with `inventory save` to leave the lock file untouched
+when enumeration reports warnings. With `inventory verify`, the flag returns
+exit code `1` on warnings even if the observed definitions match. JSON still
+reports the comparison in `matched` and the coverage problems in `warnings`.
+
 `doctor --format json` reports the project path, whether global client configs
 were included, and each discovered config's client, scope, server count, and
 path. Both table and JSON warnings identify discovered configs that could not

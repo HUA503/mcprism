@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.87] - 2026-12-20
+
+### Added
+
+- Add `inventory save --require-complete` to prevent writing a partial lock and
+  `inventory verify --require-complete` to fail CI on enumeration warnings.
+
 ## [0.43.86] - 2026-12-20
 
 ### Added
