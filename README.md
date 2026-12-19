@@ -64,7 +64,7 @@ probing is strictly opt-in (`--dynamic` / `--probe`).
 ---
 
 <p align="center">
-  <img src="assets/demo.gif?v=0.43.85" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
+  <img src="assets/demo.gif?v=0.43.86" alt="mcprism checking safe and vulnerable MCP server configurations" width="78%">
 </p>
 
 <p align="center">
@@ -154,7 +154,7 @@ If you maintain a project that includes an MCP config, add this step to an
 existing workflow to fail the build on high-risk findings:
 
 ```yaml
-- uses: HUA503/mcprism@v0.43.85
+- uses: HUA503/mcprism@v0.43.86
   with:
     target: mcp.json
     fail-on: high
@@ -339,7 +339,7 @@ curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | sh
 curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_INSTALL_DIR="$HOME/.local/bin" sh
 
 # Pin a release instead of installing the latest one
-curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.85 sh
+curl -fsSL https://raw.githubusercontent.com/HUA503/mcprism/main/install.sh | MC_PRISM_VERSION=v0.43.86 sh
 ```
 
 ```powershell
@@ -350,7 +350,7 @@ irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 $env:MC_PRISM_INSTALL_DIR = "$env:USERPROFILE\tools\mcprism"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Pin a release instead of installing the latest one
-$env:MC_PRISM_VERSION = "v0.43.85"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
+$env:MC_PRISM_VERSION = "v0.43.86"; irm https://raw.githubusercontent.com/HUA503/mcprism/main/install.ps1 | iex
 
 # Clear the pin before a later install of the latest release in this session
 Remove-Item Env:MC_PRISM_VERSION
@@ -679,7 +679,7 @@ from command errors.
 Scanning two local servers in static mode:
 
 ```text
-◆ mcprism   v0.43.85 · 2026-12-11
+◆ mcprism   v0.43.86 · 2026-12-20
 ────────────────────────────────────────────────
  A  notes  ◌ static only
   npx -y @acme/notes-mcp@2.0.1
@@ -1199,7 +1199,7 @@ configs are checked before they are committed:
 
 ```yaml
 - repo: https://github.com/HUA503/mcprism
-  rev: v0.43.85
+  rev: v0.43.86
   hooks:
     - id: mcprism
 ```
@@ -1239,7 +1239,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: mcprism
-        uses: HUA503/mcprism@v0.43.85
+        uses: HUA503/mcprism@v0.43.86
         with:
           target: mcp.json
           source-target: ./server
