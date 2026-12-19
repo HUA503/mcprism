@@ -495,16 +495,7 @@ func discoverAll(projectDir string, includeGlobal, allowIncomplete bool, client 
 	if err != nil {
 		return nil, nil, false, err
 	}
-	client = strings.TrimSpace(client)
-	if client != "" {
-		filteredWarnings := warnings[:0]
-		for _, warning := range warnings {
-			if strings.EqualFold(warning.Client, client) {
-				filteredWarnings = append(filteredWarnings, warning)
-			}
-		}
-		warnings = filteredWarnings
-	}
+	cfs, warnings = filterDiscoveredClient(cfs, warnings, client)
 	if len(warnings) > 0 {
 		for _, warning := range warnings {
 			fmt.Fprintf(os.Stderr, "mcprism: warning: MCP config %s: %s\n", warning.Path, warning.Message)
@@ -516,9 +507,6 @@ func discoverAll(projectDir string, includeGlobal, allowIncomplete bool, client 
 	var servers []*config.Server
 	var files []string
 	for _, cf := range cfs {
-		if client != "" && !strings.EqualFold(cf.Client, client) {
-			continue
-		}
 		servers = append(servers, cf.Servers...)
 		files = append(files, cf.Path)
 	}

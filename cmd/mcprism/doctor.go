@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/HUA503/mcprism/internal/config"
 	"github.com/spf13/cobra"
@@ -15,6 +16,7 @@ func doctorCmd() *cobra.Command {
 	var projectOnly bool
 	var requireComplete bool
 	var format string
+	var client string
 	cmd := &cobra.Command{
 		Use:   "doctor",
 		Short: "Explain which MCP configs mcprism discovers",
@@ -51,6 +53,7 @@ configs, but does not resolve server credential variables.`,
 			if err != nil {
 				return err
 			}
+			files, warnings = filterDiscoveredClient(files, warnings, client)
 			serverCount := 0
 			for _, file := range files {
 				serverCount += len(file.Servers)
@@ -98,6 +101,9 @@ configs, but does not resolve server credential variables.`,
 
 			fmt.Printf("mcprism %s · config discovery\n", version)
 			fmt.Printf("Project: %s\n", projectDir)
+			if name := strings.TrimSpace(client); name != "" {
+				fmt.Printf("Client filter: %q\n", name)
+			}
 			if projectOnly {
 				fmt.Println("Global client configs: skipped")
 			} else {
@@ -130,7 +136,28 @@ configs, but does not resolve server credential variables.`,
 	}
 	cmd.Flags().StringVar(&project, "project", "", "project directory for project-level config discovery")
 	cmd.Flags().BoolVar(&projectOnly, "project-only", false, "discover project configs only (skip global client configs)")
+	cmd.Flags().StringVar(&client, "client", "", "show discovery results for one client")
 	cmd.Flags().BoolVar(&requireComplete, "require-complete", false, "exit non-zero when config discovery has warnings")
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "output format: table|json")
 	return cmd
+}
+
+func filterDiscoveredClient(files []*config.ClientFile, warnings []config.DiscoveryWarning, client string) ([]*config.ClientFile, []config.DiscoveryWarning) {
+	client = strings.TrimSpace(client)
+	if client == "" {
+		return files, warnings
+	}
+	matchingFiles := files[:0]
+	for _, file := range files {
+		if strings.EqualFold(file.Client, client) {
+			matchingFiles = append(matchingFiles, file)
+		}
+	}
+	matchingWarnings := warnings[:0]
+	for _, warning := range warnings {
+		if strings.EqualFold(warning.Client, client) {
+			matchingWarnings = append(matchingWarnings, warning)
+		}
+	}
+	return matchingFiles, matchingWarnings
 }

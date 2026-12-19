@@ -585,6 +585,9 @@ successfully when discovery finishes even if warnings exist; scripts should
 inspect the JSON `warnings` array rather than use its exit code as a completeness
 gate. It does not launch servers or connect to URLs.
 
+Use `mcprism doctor --client Cursor` to see only Cursor config files and
+warnings, using the same client matching as `scan --client`.
+
 `mcprism doctor --require-complete` also exits nonzero if discovery reports
 warnings, while still printing the requested diagnostics (available since
 v0.43.74). An empty discovery with no warnings still exits successfully; check

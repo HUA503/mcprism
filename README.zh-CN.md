@@ -452,6 +452,8 @@ mcprism inventory verify one-server.json --baseline server.mcp.lock.json --forma
 
 `doctor --format json` 会输出项目路径、是否包含用户级客户端配置，以及每个发现项的客户端、范围、server 数和路径。文本和 JSON 格式都会用通用警告标出无法解析的配置，不会输出解析器摘录或配置内容。即使有警告，只要发现过程完成，`doctor` 仍会以成功状态退出；脚本应检查 JSON 中的 `warnings` 数组，不能仅凭退出码判断发现是否完整。该命令不会启动 server，也不会连接 URL。
 
+使用 `mcprism doctor --client Cursor` 可以只查看 Cursor 的配置和警告，客户端名称的匹配方式与 `scan --client` 一致。
+
 `mcprism doctor --require-complete` 在有发现警告时仍输出诊断信息，同时以非零
 状态退出（从 v0.43.74 开始提供）。没有警告但也没有发现 server 时仍会成功退出；
 如果自动化流程要求至少有一个 server，还应检查 JSON 中的 `serverCount`。

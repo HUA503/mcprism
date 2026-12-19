@@ -6,6 +6,12 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.86] - 2026-12-20
+
+### Added
+
+- Filter `doctor` diagnostics by client using the same matching rules as `scan`.
+
 ### Changed
 
 - Update release docs to match the SBOM and portable provenance assets already
